@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lootgoblinsstash.local/schemas/denizen.schema.json",
+  "title": "Loot Goblin's Stash denizen definition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "displayName", "role", "habitats", "roomArchetypes", "senses", "aggroTriggers", "bribe", "signatureExploit", "spawn"],
+  "properties": {
+    "id": { "$ref": "#/$defs/denizenId" },
+    "displayName": { "type": "string", "minLength": 1 },
+    "role": { "enum": ["CORE_FACTION", "NPC_BROKER", "SPECIALIST_MONSTER", "ANOMALY", "AUTOMATON", "RIVAL_SCAVENGER"] },
+    "habitats": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/floor" }, "uniqueItems": true },
+    "roomArchetypes": { "type": "array", "items": { "$ref": "#/$defs/room" }, "uniqueItems": true },
+    "senses": { "$ref": "#/$defs/senses" },
+    "aggroTriggers": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "bribe": { "$ref": "#/$defs/bribe" },
+    "signatureExploit": { "type": "string", "minLength": 1 },
+    "spawn": { "$ref": "#/$defs/spawn" },
+    "relations": {
+      "type": "object",
+      "additionalProperties": { "enum": ["HOSTILE", "NEUTRAL", "FRIENDLY"] }
+    }
+  },
+  "$defs": {
+    "denizenId": {
+      "enum": ["ORC_BRUISER", "SKELETON_CREW", "TRAPSMITH", "BARNABY", "CRUCIBLE_OOZE", "HEX_WEAVER", "SKITTER_QUEEN_VESPERA", "CLOCKWORK_TAX_CUSTODIAN", "CARRION_ROOKS", "SUMP_WARDEN_MURK"]
+    },
+    "floor": {
+      "enum": ["F1_SUNKEN_CISTERN", "F2_CLOCKWORK_RELIQUARY", "F3_ASHFALL_OSSUARY", "F4_SOVEREIGNS_VAULT"]
+    },
+    "room": {
+      "enum": ["HERO_SPINE_HUB", "SKIRMISH", "HIGH_SECURITY_VAULT", "CAMP_ALCOVE", "SILK_VAULT_CAVERN", "HEX_WEAVER_SHRINE", "MURK_CANAL", "SUMP_SLUICE_BASIN", "GRAND_HALL", "CARRION_RAFTERS", "EXTRACTION"]
+    },
+    "senses": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sight", "hearing"],
+      "properties": {
+        "sight": { "type": "boolean" },
+        "hearing": { "type": "boolean" },
+        "webTremor": { "type": "boolean" },
+        "waterSplash": { "type": "boolean" },
+        "scent": { "type": "boolean" },
+        "metallicClinkMin": { "type": "integer", "minimum": 0, "maximum": 5 }
+      }
+    },
+    "bribe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["accepts"],
+      "properties": {
+        "accepts": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^(00[1-9]|0[1-9][0-9]|10[0-8])$" },
+          "uniqueItems": true
+        },
+        "altCurrency": { "enum": ["HP_TITHE", "DOG_TAGS", "LEECHES"] },
+        "guardSeconds": { "type": "integer", "minimum": 0 },
+        "guardSecondsBoosted": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "spawn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["baseChance"],
+      "properties": {
+        "baseChance": { "type": "number", "minimum": 0, "maximum": 1 },
+        "guaranteedFloors": { "type": "array", "items": { "$ref": "#/$defs/floor" }, "uniqueItems": true }
+      }
+    }
+  }
+}

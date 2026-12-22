@@ -6,26 +6,7 @@ namespace LGS.Core.Tests;
 
 public sealed class ItemSchemaTests
 {
-    private static readonly ItemSchemaValidator Schema = ItemSchemaValidator.FromEmbeddedResource();
-
-    private const string ValidArmor = """
-        {
-          "id": "034",
-          "displayId": "#034",
-          "name": "Paladin's Fluted Breastplate",
-          "category": "B",
-          "tier": "T3",
-          "footprint": { "width": 2, "height": 3 },
-          "rotatable": true,
-          "weightKg": 7.5,
-          "baseGP": 280,
-          "clink": 5,
-          "tags": [],
-          "condition": { "default": "INTACT", "shattered": 0.45, "battleWorn": 0.75, "intact": 1.00, "masterwork": 1.35 },
-          "stripSeconds": 4.5,
-          "artKey": "item.icon.034"
-        }
-        """;
+    private static readonly JsonSchemaValidator Schema = CatalogSchemas.Item;
 
     private const string CursedHourglass = """
         {
@@ -54,10 +35,10 @@ public sealed class ItemSchemaTests
     [Fact]
     public void ValidItem_MatchesSchema_AndRoundTrips()
     {
-        Assert.True(Schema.IsValid(ValidArmor));
+        Assert.True(Schema.IsValid(TestData.Item));
 
         var item = Assert.IsType<ItemDef>(
-            JsonSerializer.Deserialize<ItemDef>(ValidArmor, LgsJson.Options));
+            JsonSerializer.Deserialize<ItemDef>(TestData.Item, LgsJson.Options));
 
         Assert.Equal("034", item.Id);
         Assert.Equal(new GridFootprint(2, 3), item.Footprint);
@@ -73,7 +54,7 @@ public sealed class ItemSchemaTests
     [InlineData("\"masterwork\": 1.35", "\"masterwork\": 1.50", "condition")]
     public void InvalidItem_IsRejectedBySchema(string original, string replacement, string reason)
     {
-        var invalid = ValidArmor.Replace(original, replacement, StringComparison.Ordinal);
+        var invalid = TestData.Item.Replace(original, replacement, StringComparison.Ordinal);
 
         Assert.False(Schema.IsValid(invalid), $"schema should reject invalid {reason}");
     }
@@ -95,7 +76,7 @@ public sealed class ItemSchemaTests
     public void DomainValidator_RejectsMismatchedDisplayId()
     {
         var item = Assert.IsType<ItemDef>(
-            JsonSerializer.Deserialize<ItemDef>(ValidArmor, LgsJson.Options));
+            JsonSerializer.Deserialize<ItemDef>(TestData.Item, LgsJson.Options));
 
         var errors = ItemDefValidator.Validate(item with { DisplayId = "#999" });
 

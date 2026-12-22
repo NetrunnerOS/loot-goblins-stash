@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lootgoblinsstash.local/schemas/perk.schema.json",
+  "title": "Loot Goblin's Stash perk definition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "tree", "tier", "effects", "unlock"],
+  "properties": {
+    "id": { "type": "integer", "minimum": 1, "maximum": 33 },
+    "name": { "type": "string", "minLength": 1 },
+    "tree": { "enum": ["SNEAK", "HOARDER", "ALCHEMIST", "PRY_RAT", "HOBGOBLIN", "UNIVERSAL"] },
+    "tier": { "enum": ["CORE", "T1", "T2", "T3"] },
+    "effects": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/effect" } },
+    "unlock": { "$ref": "#/$defs/unlock" },
+    "prerequisiteIds": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 1, "maximum": 33 },
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "unlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["INNATE", "XP", "STASH_MILESTONE", "RAID_SURVIVAL"] },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "denizenId": {
+      "enum": ["ORC_BRUISER", "SKELETON_CREW", "TRAPSMITH", "BARNABY", "CRUCIBLE_OOZE", "HEX_WEAVER", "SKITTER_QUEEN_VESPERA", "CLOCKWORK_TAX_CUSTODIAN", "CARRION_ROOKS", "SUMP_WARDEN_MURK"]
+    },
+    "effect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["SET_SAFE_LOAD", "SET_SACK_GRID", "ADD_SACK_ROWS", "SET_MAX_SACK_DURABILITY", "SHIFT_TEAR_THRESHOLD", "MOVE_SPEED_MULT", "STRIP_TIME_MULT", "NOISE_MULT", "VISION_DETECTION_MULT", "BRIBE_COST_MULT", "TAX_RATE_SET", "TEAR_CONDITION_FLOOR", "SECRET_POCKET_GRID", "REAGENT_SLOTS", "SPECIAL"] },
+        "kg": { "type": "number", "exclusiveMinimum": 0 },
+        "cols": { "type": "integer", "minimum": 1 },
+        "rows": { "type": "integer", "minimum": 1 },
+        "value": { "type": "number" },
+        "toL": { "type": "number", "exclusiveMinimum": 0 },
+        "mode": { "enum": ["CROUCH", "ALL", "SPRINT_RECOVERY"] },
+        "scope": { "enum": ["FOOTSTEP", "ALL"] },
+        "requires": { "type": "string", "minLength": 1 },
+        "factions": { "type": "array", "items": { "$ref": "#/$defs/denizenId" }, "minItems": 1, "uniqueItems": true },
+        "condition": { "enum": ["SHATTERED", "BATTLE_WORN", "INTACT", "MASTERWORK"] },
+        "count": { "type": "integer", "minimum": 1 },
+        "zeroClink": { "type": "boolean" },
+        "hook": { "type": "string", "minLength": 1 },
+        "params": { "type": "object" }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "SET_SAFE_LOAD" } }, "required": ["kind"] }, "then": { "required": ["kg"] } },
+        { "if": { "properties": { "kind": { "const": "SET_SACK_GRID" } }, "required": ["kind"] }, "then": { "required": ["cols", "rows"] } },
+        { "if": { "properties": { "kind": { "const": "ADD_SACK_ROWS" } }, "required": ["kind"] }, "then": { "required": ["rows"] } },
+        { "if": { "properties": { "kind": { "const": "SET_MAX_SACK_DURABILITY" } }, "required": ["kind"] }, "then": { "required": ["value"] } },
+        { "if": { "properties": { "kind": { "const": "SHIFT_TEAR_THRESHOLD" } }, "required": ["kind"] }, "then": { "required": ["toL"] } },
+        { "if": { "properties": { "kind": { "const": "MOVE_SPEED_MULT" } }, "required": ["kind"] }, "then": { "required": ["mode", "value"] } },
+        { "if": { "properties": { "kind": { "const": "STRIP_TIME_MULT" } }, "required": ["kind"] }, "then": { "required": ["value"] } },
+        { "if": { "properties": { "kind": { "const": "NOISE_MULT" } }, "required": ["kind"] }, "then": { "required": ["scope", "value"] } },
+        { "if": { "properties": { "kind": { "const": "VISION_DETECTION_MULT" } }, "required": ["kind"] }, "then": { "required": ["value"] } },
+        { "if": { "properties": { "kind": { "const": "BRIBE_COST_MULT" } }, "required": ["kind"] }, "then": { "required": ["factions", "value"] } },
+        { "if": { "properties": { "kind": { "const": "TAX_RATE_SET" } }, "required": ["kind"] }, "then": { "required": ["value"] } },
+        { "if": { "properties": { "kind": { "const": "TEAR_CONDITION_FLOOR" } }, "required": ["kind"] }, "then": { "required": ["condition"] } },
+        { "if": { "properties": { "kind": { "const": "SECRET_POCKET_GRID" } }, "required": ["kind"] }, "then": { "required": ["cols", "rows"] } },
+        { "if": { "properties": { "kind": { "const": "REAGENT_SLOTS" } }, "required": ["kind"] }, "then": { "required": ["count", "zeroClink"] } },
+        { "if": { "properties": { "kind": { "const": "SPECIAL" } }, "required": ["kind"] }, "then": { "required": ["hook"] } }
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lootgoblinsstash.local/schemas/tuning.schema.json",
+  "title": "Loot Goblin's Stash tuning registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "constants"],
+  "properties": {
+    "schemaVersion": { "const": "0.1" },
+    "convention": { "type": "string" },
+    "constants": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value", "gddRef"],
+        "properties": {
+          "value": { "type": "number" },
+          "gddRef": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

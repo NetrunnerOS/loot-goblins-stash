@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lootgoblinsstash.local/schemas/goblin-variant.schema.json",
+  "title": "Loot Goblin's Stash playable variant definition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "displayName", "hpMax", "safeLoadKg", "sackGrid", "secretPocket", "reagentSlots", "stance", "baseNoiseBonusM", "ventilation", "bribeCostMultiplier", "staminaRegenMult", "innatePerkId", "unlock"],
+  "properties": {
+    "id": { "enum": ["SNEAK", "HOARDER", "ALCHEMIST", "PRY_RAT", "HOBGOBLIN"] },
+    "displayName": { "type": "string", "minLength": 1 },
+    "hpMax": { "type": "integer", "minimum": 1 },
+    "safeLoadKg": { "type": "number", "exclusiveMinimum": 0 },
+    "sackGrid": { "$ref": "#/$defs/grid" },
+    "secretPocket": { "$ref": "#/$defs/grid" },
+    "reagentSlots": { "type": "integer", "minimum": 0 },
+    "stance": { "$ref": "#/$defs/stance" },
+    "baseNoiseBonusM": { "type": "number", "minimum": 0 },
+    "ventilation": { "$ref": "#/$defs/ventilation" },
+    "bribeCostMultiplier": { "type": "number", "exclusiveMinimum": 0 },
+    "staminaRegenMult": { "type": "number", "exclusiveMinimum": 0 },
+    "innatePerkId": { "type": "integer", "minimum": 1, "maximum": 33 },
+    "unlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "description"],
+      "properties": {
+        "kind": { "enum": ["START", "MILESTONE", "RAID_SURVIVAL"] },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "$defs": {
+    "grid": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "stance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["crouchNoiseMult", "visibilityCrouch", "visibilityStand", "visibilityLimp"],
+      "properties": {
+        "crouchNoiseMult": { "type": "number", "exclusiveMinimum": 0 },
+        "visibilityCrouch": { "type": "number", "exclusiveMinimum": 0 },
+        "visibilityStand": { "type": "number", "exclusiveMinimum": 0 },
+        "visibilityLimp": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "ventilation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["oneTileVents", "twoTileCulverts"],
+      "properties": {
+        "oneTileVents": { "type": "boolean" },
+        "twoTileCulverts": { "type": "boolean" }
+      }
+    }
+  }
+}

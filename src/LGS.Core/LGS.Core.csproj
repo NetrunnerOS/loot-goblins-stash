@@ -12,6 +12,11 @@
 
   <ItemGroup>
     <EmbeddedResource Include="..\..\data\schemas\item.schema.json" LogicalName="LGS.Core.Schemas.item.schema.json" />
+    <EmbeddedResource Include="..\..\data\schemas\perk.schema.json" LogicalName="LGS.Core.Schemas.perk.schema.json" />
+    <EmbeddedResource Include="..\..\data\schemas\denizen.schema.json" LogicalName="LGS.Core.Schemas.denizen.schema.json" />
+    <EmbeddedResource Include="..\..\data\schemas\goblin-variant.schema.json" LogicalName="LGS.Core.Schemas.goblin-variant.schema.json" />
+    <EmbeddedResource Include="..\..\data\schemas\floor.schema.json" LogicalName="LGS.Core.Schemas.floor.schema.json" />
+    <EmbeddedResource Include="..\..\data\schemas\tuning.schema.json" LogicalName="LGS.Core.Schemas.tuning.schema.json" />
   </ItemGroup>
 
 </Project>
