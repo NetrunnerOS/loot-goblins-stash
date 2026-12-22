@@ -14,6 +14,7 @@ $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
 $overridesPath = Join-Path $PSScriptRoot 'overrides.json'
 $overrides = @{}
+$safeLoadOverrides = @{}
 $curseOverrides = @{}
 if (Test-Path $overridesPath) {
     $overrideJson = [System.IO.File]::ReadAllText($overridesPath, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
@@ -21,6 +22,12 @@ if (Test-Path $overridesPath) {
     if ($null -ne $itemsProperty) {
         foreach ($property in $itemsProperty.Value.PSObject.Properties) {
             $overrides[$property.Name] = $property.Value
+        }
+    }
+    $safeLoadProperty = $overrideJson.PSObject.Properties['safeLoadKg']
+    if ($null -ne $safeLoadProperty) {
+        foreach ($property in $safeLoadProperty.Value.PSObject.Properties) {
+            $safeLoadOverrides[$property.Name] = [double]$property.Value
         }
     }
     $cursesProperty = $overrideJson.PSObject.Properties['curses']
@@ -379,6 +386,7 @@ foreach ($block in $variantBlocks) {
         continue
     }
     $safeLoad = ConvertTo-Double -Text $Matches[1] -Path "$id.safeLoadKg"
+    if ($safeLoadOverrides.ContainsKey($id)) { $safeLoad = $safeLoadOverrides[$id] }
 
     if ($block.Cells[1] -notmatch '(\d+)\s*HP') {
         $failures.Add("$id : cannot parse HP.")
@@ -447,7 +455,9 @@ foreach ($block in $perkBlocks) {
     $effectList = New-Object 'System.Collections.Generic.List[object]'
 
     if ($effectText -match 'W_max = (\d+(?:\.\d+)?) kg') {
-        $effectList.Add([ordered]@{ kind = 'SET_SAFE_LOAD'; kg = ConvertTo-Double -Text $Matches[1] -Path "perk $id kg" })
+        $kg = ConvertTo-Double -Text $Matches[1] -Path "perk $id kg"
+        if ($safeLoadOverrides.ContainsKey($tree)) { $kg = $safeLoadOverrides[$tree] }
+        $effectList.Add([ordered]@{ kind = 'SET_SAFE_LOAD'; kg = $kg })
     }
     if ($effectText -match '(\d+)[\u00D7x](\d+) sack grid') {
         $effectList.Add([ordered]@{ kind = 'SET_SACK_GRID'; cols = [int]$Matches[1]; rows = [int]$Matches[2] })

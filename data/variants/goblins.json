@@ -3,7 +3,7 @@
         "id":  "SNEAK",
         "displayName":  "Sneak",
         "hpMax":  100,
-        "safeLoadKg":  18,
+        "safeLoadKg":  11,
         "sackGrid":  {
                          "width":  5,
                          "height":  4
@@ -36,7 +36,7 @@
         "id":  "HOARDER",
         "displayName":  "Hoarder",
         "hpMax":  115,
-        "safeLoadKg":  38,
+        "safeLoadKg":  23,
         "sackGrid":  {
                          "width":  7,
                          "height":  6
@@ -69,7 +69,7 @@
         "id":  "ALCHEMIST",
         "displayName":  "Alchemist Goblin",
         "hpMax":  100,
-        "safeLoadKg":  22,
+        "safeLoadKg":  13,
         "sackGrid":  {
                          "width":  6,
                          "height":  4
@@ -102,7 +102,7 @@
         "id":  "PRY_RAT",
         "displayName":  "Pry-Rat",
         "hpMax":  100,
-        "safeLoadKg":  24,
+        "safeLoadKg":  14,
         "sackGrid":  {
                          "width":  6,
                          "height":  4
@@ -135,7 +135,7 @@
         "id":  "HOBGOBLIN",
         "displayName":  "Hobgoblin",
         "hpMax":  165,
-        "safeLoadKg":  32,
+        "safeLoadKg":  19,
         "sackGrid":  {
                          "width":  6,
                          "height":  6

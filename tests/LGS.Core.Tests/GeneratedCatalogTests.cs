@@ -17,7 +17,7 @@ public sealed class GeneratedCatalogTests
         Assert.Equal(4, bundle.Floors.Count);
 
         Assert.Equal(165, bundle.GoblinVariants[GoblinVariantId.HOBGOBLIN].HpMax);
-        Assert.Equal(32, bundle.GoblinVariants[GoblinVariantId.HOBGOBLIN].SafeLoadKg);
+        Assert.Equal(19, bundle.GoblinVariants[GoblinVariantId.HOBGOBLIN].SafeLoadKg);
         Assert.Equal(6, bundle.GoblinVariants[GoblinVariantId.ALCHEMIST].ReagentSlots);
         Assert.Equal(0.15, bundle.Denizens[DenizenId.CRUCIBLE_OOZE].Spawn.BaseChance);
         Assert.Empty(FloorDefValidator.ValidateSet(bundle.Floors.Values));
@@ -55,17 +55,17 @@ public sealed class GeneratedCatalogTests
     {
         var variants = CatalogLoader.LoadFromDirectory(Path.Combine(RepoPaths.Root(), "data")).GoblinVariants;
 
-        Assert.Equal((100, 18.0), (variants[GoblinVariantId.SNEAK].HpMax, variants[GoblinVariantId.SNEAK].SafeLoadKg));
+        Assert.Equal((100, 11.0), (variants[GoblinVariantId.SNEAK].HpMax, variants[GoblinVariantId.SNEAK].SafeLoadKg));
         Assert.Equal(new GridFootprint(5, 4), variants[GoblinVariantId.SNEAK].SackGrid);
-        Assert.Equal((115, 38.0), (variants[GoblinVariantId.HOARDER].HpMax, variants[GoblinVariantId.HOARDER].SafeLoadKg));
+        Assert.Equal((115, 23.0), (variants[GoblinVariantId.HOARDER].HpMax, variants[GoblinVariantId.HOARDER].SafeLoadKg));
         Assert.Equal(new GridFootprint(7, 6), variants[GoblinVariantId.HOARDER].SackGrid);
-        Assert.Equal((100, 22.0), (variants[GoblinVariantId.ALCHEMIST].HpMax, variants[GoblinVariantId.ALCHEMIST].SafeLoadKg));
+        Assert.Equal((100, 13.0), (variants[GoblinVariantId.ALCHEMIST].HpMax, variants[GoblinVariantId.ALCHEMIST].SafeLoadKg));
         Assert.Equal(6, variants[GoblinVariantId.ALCHEMIST].ReagentSlots);
         Assert.Equal(1.25, variants[GoblinVariantId.PRY_RAT].StaminaRegenMult);
         Assert.Equal(GoblinUnlockKind.MILESTONE, variants[GoblinVariantId.PRY_RAT].Unlock.Kind);
 
         var hob = variants[GoblinVariantId.HOBGOBLIN];
-        Assert.Equal((165, 32.0), (hob.HpMax, hob.SafeLoadKg));
+        Assert.Equal((165, 19.0), (hob.HpMax, hob.SafeLoadKg));
         Assert.Equal(new GridFootprint(6, 6), hob.SackGrid);
         Assert.Equal(GoblinUnlockKind.RAID_SURVIVAL, hob.Unlock.Kind);
         Assert.False(hob.Ventilation.OneTileVents);

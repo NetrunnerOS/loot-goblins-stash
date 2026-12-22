@@ -1,4 +1,5 @@
 {
+  "safeLoadKg": { "SNEAK": 11, "HOARDER": 23, "ALCHEMIST": 13, "PRY_RAT": 14, "HOBGOBLIN": 19 },
   "items": {
     "001": { "tags": ["WEAPON_1H", "HOBGOBLIN_COMBAT"], "specialRefs": ["hobgoblin:wieldable"] },
     "002": { "tags": ["WEAPON_1H", "HOBGOBLIN_COMBAT", "POCKET", "SECRET_POCKET_OK"], "specialRefs": ["cocoon:slice"] },

@@ -42,7 +42,7 @@ public sealed class LoadRulesTests
     [InlineData(1.60, LoadTier.SEAM_STRAIN)]
     public void Evaluate_LimitReachedBySummingWeights_StaysInLowerTier(double limit, LoadTier expected)
     {
-        foreach (var safeLoadKg in new[] { 18.0, 22, 24, 32, 38 })
+        foreach (var safeLoadKg in new[] { 11.0, 13, 14, 19, 23 })
         {
             var carriedKg = Enumerable.Repeat(limit * safeLoadKg / 30, 30).Sum();
 
