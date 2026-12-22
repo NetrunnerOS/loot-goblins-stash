@@ -6,4 +6,12 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="JsonSchema.Net" Version="9.7.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\data\schemas\item.schema.json" LogicalName="LGS.Core.Schemas.item.schema.json" />
+  </ItemGroup>
+
 </Project>

@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lootgoblinsstash.local/schemas/item.schema.json",
+  "title": "Loot Goblin's Stash item definition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "displayId", "name", "category", "tier", "footprint", "weightKg", "baseGP", "clink", "tags", "condition", "artKey"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^(00[1-9]|0[1-9][0-9]|10[0-8])$" },
+    "displayId": { "type": "string", "pattern": "^#(00[1-9]|0[1-9][0-9]|10[0-8])$" },
+    "name": { "type": "string", "minLength": 1 },
+    "category": { "enum": ["A", "B", "C", "D", "E", "F"] },
+    "tier": { "enum": ["T1", "T2", "T3", "T4", "CURSED", "UTIL"] },
+    "footprint": { "$ref": "#/$defs/footprint" },
+    "rotatable": { "type": "boolean", "default": true },
+    "weightKg": { "type": "number", "minimum": 0 },
+    "baseGP": { "type": "integer", "minimum": 0 },
+    "clink": { "type": "integer", "minimum": 0, "maximum": 5 },
+    "tags": { "type": "array", "items": { "$ref": "#/$defs/tag" }, "uniqueItems": true },
+    "sharpBorderPenalty": { "enum": [0.10, 0.15] },
+    "royalHeat": { "const": 12 },
+    "condition": { "$ref": "#/$defs/condition" },
+    "curse": { "$ref": "#/$defs/curse" },
+    "stack": { "$ref": "#/$defs/stack" },
+    "stripSeconds": { "type": "number", "minimum": 0 },
+    "specialRefs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+    "artKey": { "type": "string", "pattern": "^item\\.icon\\.[0-9]{3}$" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "clink": { "const": 0 } }, "required": ["clink"] },
+      "then": { "properties": { "tags": { "contains": { "const": "PAD" } } } }
+    },
+    {
+      "if": { "properties": { "tags": { "contains": { "const": "PAD" } } }, "required": ["tags"] },
+      "then": { "properties": { "clink": { "const": 0 } } }
+    },
+    {
+      "if": { "properties": { "tags": { "contains": { "const": "ROYAL" } } }, "required": ["tags"] },
+      "then": { "required": ["royalHeat"] }
+    }
+  ],
+  "$defs": {
+    "footprint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "height": { "type": "integer", "minimum": 1, "maximum": 4 }
+      }
+    },
+    "tag": {
+      "enum": ["PAD", "ROYAL", "SHARP", "CURSED", "HOLY", "FRAGILE", "MAGIC", "STACKABLE", "SECRET_POCKET_OK", "VENT_LOCK", "WEAPON_1H", "SHIELD", "HOBGOBLIN_COMBAT", "POCKET", "FLAMMABLE", "WATER_RUIN", "COIN_STORAGE", "CURSE_GRID_LOCK"]
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default", "shattered", "battleWorn", "intact", "masterwork"],
+      "properties": {
+        "default": { "enum": ["SHATTERED", "BATTLE_WORN", "INTACT", "MASTERWORK"] },
+        "shattered": { "const": 0.45 },
+        "battleWorn": { "const": 0.75 },
+        "intact": { "const": 1.00 },
+        "masterwork": { "const": 1.35 }
+      }
+    },
+    "curse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["curseId", "effects", "cleanseCost"],
+      "properties": {
+        "curseId": { "type": "string", "minLength": 1 },
+        "effects": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/curseEffect" } },
+        "cleanseCost": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "dogTags": { "type": "integer", "minimum": 1 },
+            "hpTithe": { "type": "integer", "minimum": 1 }
+          },
+          "anyOf": [{ "required": ["dogTags"] }, { "required": ["hpTithe"] }]
+        },
+        "barnabyMultiplier": { "const": 1.75 },
+        "hexWeaverPurifiedMultiplier": { "const": 1.40 }
+      }
+    },
+    "stack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxUnits", "unit"],
+      "properties": {
+        "maxUnits": { "type": "integer", "minimum": 2 },
+        "unit": { "enum": ["COUNT", "GOLD"] },
+        "goldPerCell": { "type": "integer", "minimum": 1 },
+        "weightPerUnitKg": { "type": "number", "minimum": 0 }
+      }
+    },
+    "curseEffect": {
+      "oneOf": [
+        { "$ref": "#/$defs/weightGrowth" },
+        { "$ref": "#/$defs/noisePulse" },
+        { "$ref": "#/$defs/hpOnGridMove" },
+        { "$ref": "#/$defs/hpDrain" },
+        { "$ref": "#/$defs/requireUiFlip" },
+        { "$ref": "#/$defs/gridLock" },
+        { "$ref": "#/$defs/ventLock" },
+        { "$ref": "#/$defs/audioParanoia" },
+        { "$ref": "#/$defs/goldDrain" },
+        { "$ref": "#/$defs/royalTag" },
+        { "$ref": "#/$defs/torchSnub" },
+        { "$ref": "#/$defs/revealToFaction" }
+      ]
+    },
+    "weightGrowth": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "kgPerMinute", "maxKg"],
+      "properties": { "kind": { "const": "WEIGHT_GROWTH" }, "kgPerMinute": { "type": "number", "exclusiveMinimum": 0 }, "maxKg": { "type": "number", "exclusiveMinimum": 0 } }
+    },
+    "noisePulse": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "radiusM", "everySeconds"],
+      "properties": { "kind": { "const": "NOISE_PULSE" }, "radiusM": { "type": "number", "exclusiveMinimum": 0 }, "everySeconds": { "type": "number", "exclusiveMinimum": 0 } }
+    },
+    "hpOnGridMove": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "damage"],
+      "properties": { "kind": { "const": "HP_ON_GRID_MOVE" }, "damage": { "type": "integer", "minimum": 1 } }
+    },
+    "hpDrain": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "damage", "everySeconds"],
+      "properties": { "kind": { "const": "HP_DRAIN" }, "damage": { "type": "integer", "minimum": 1 }, "everySeconds": { "type": "number", "exclusiveMinimum": 0 } }
+    },
+    "requireUiFlip": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "everySeconds", "failDamage"],
+      "properties": { "kind": { "const": "REQUIRE_UI_FLIP" }, "everySeconds": { "type": "number", "exclusiveMinimum": 0 }, "failDamage": { "type": "integer", "minimum": 1 } }
+    },
+    "gridLock": {
+      "type": "object", "additionalProperties": false, "required": ["kind"], "properties": { "kind": { "const": "GRID_LOCK" } }
+    },
+    "ventLock": {
+      "type": "object", "additionalProperties": false, "required": ["kind"], "properties": { "kind": { "const": "VENT_LOCK" } }
+    },
+    "audioParanoia": {
+      "type": "object", "additionalProperties": false, "required": ["kind"], "properties": { "kind": { "const": "AUDIO_PARANOIA" } }
+    },
+    "goldDrain": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "gpPerMinute", "resaleBonusPerMeal"],
+      "properties": { "kind": { "const": "GOLD_DRAIN" }, "gpPerMinute": { "type": "integer", "minimum": 1 }, "resaleBonusPerMeal": { "type": "integer", "minimum": 0 } }
+    },
+    "royalTag": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "heatPerExtraction"],
+      "properties": { "kind": { "const": "ROYAL_TAG" }, "heatPerExtraction": { "const": 12 } }
+    },
+    "torchSnub": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "radiusM"],
+      "properties": { "kind": { "const": "TORCH_SNUB" }, "radiusM": { "type": "number", "exclusiveMinimum": 0 } }
+    },
+    "revealToFaction": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "factionId"],
+      "properties": { "kind": { "const": "REVEAL_TO_FACTION" }, "factionId": { "type": "string", "minLength": 1 } }
+    }
+  }
+}
