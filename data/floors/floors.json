@@ -35,7 +35,8 @@
                     ],
         "specialistLairs":  [
                                 "CARRION_RAFTERS",
-                                "GRAND_HALL"
+                                "GRAND_HALL",
+                                "SILK_VAULT_CAVERN"
                             ],
         "lootBias":  [
                          "Enchanted trinkets",
@@ -57,7 +58,8 @@
                     ],
         "specialistLairs":  [
                                 "SILK_VAULT_CAVERN",
-                                "HEX_WEAVER_SHRINE"
+                                "HEX_WEAVER_SHRINE",
+                                "CARRION_RAFTERS"
                             ],
         "lootBias":  [
                          "Relics",

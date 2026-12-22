@@ -75,4 +75,21 @@ public sealed class GeneratedCatalogTests
         Assert.Equal(1.35, hob.Stance.VisibilityStand);
         Assert.Equal(0.65, hob.BribeCostMultiplier);
     }
+
+    [Fact]
+    public void EveryDenizen_HasARoomOnEachFloorItLivesOn()
+    {
+        var bundle = CatalogLoader.LoadFromDirectory(Path.Combine(RepoPaths.Root(), "data"));
+        var lairs = bundle.Floors.Values.SelectMany(floor => floor.SpecialistLairs).ToHashSet();
+
+        // Rooms that are nobody's lair on any floor, such as SKIRMISH, can appear anywhere.
+        var homeless =
+            from denizen in bundle.Denizens.Values
+            from floor in denizen.Habitats
+            where !denizen.RoomArchetypes.Any(room =>
+                !lairs.Contains(room) || bundle.Floors[floor].SpecialistLairs.Contains(room))
+            select $"{denizen.Id} on {floor}";
+
+        Assert.Empty(homeless);
+    }
 }

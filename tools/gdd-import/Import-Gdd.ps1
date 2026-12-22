@@ -342,6 +342,9 @@ foreach ($block in $floorBlocks) {
     if ($lairText -match 'Tax-Custodian|Grand Hall') { $lairs.Add('GRAND_HALL') }
     if ($lairText -match 'sluice') { $lairs.Add('SUMP_SLUICE_BASIN') }
     if ($index -eq 4) { $lairs.Add('HIGH_SECURITY_VAULT') }
+    # Not in the GDD floor text: homes for Vespera on Floor 2 and the Carrion Rooks on Floor 3.
+    if ($index -eq 2) { $lairs.Add('SILK_VAULT_CAVERN') }
+    if ($index -eq 3) { $lairs.Add('CARRION_RAFTERS') }
     if ($lairs.Count -eq 0) { $lairs.Add('SKIRMISH') }
 
     $floors.Add([ordered]@{
