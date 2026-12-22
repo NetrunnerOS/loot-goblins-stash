@@ -39,13 +39,13 @@ public sealed class SeamTearRulesTests
     }
 
     [Fact]
-    public void Advance_ChecksEveryTenMetres_AndCarriesTheRest()
+    public void Advance_ChecksEveryFifteenMetres_AndCarriesTheRest()
     {
         Assert.Equal(0, Rules.Advance(0, 0).Count);
 
-        var first = Rules.Advance(0, 9);
+        var first = Rules.Advance(0, 14);
         Assert.Equal(0, first.Count);
-        var second = Rules.Advance(first.CarryM, 14);
+        var second = Rules.Advance(first.CarryM, 19);
         Assert.Equal(2, second.Count);
         Assert.Equal(3, second.CarryM, 9);
     }
@@ -55,7 +55,7 @@ public sealed class SeamTearRulesTests
     {
         var checks = 0;
         var carry = 0.0;
-        for (var i = 0; i < 1000; i++)
+        for (var i = 0; i < 1500; i++)
         {
             var step = Rules.Advance(carry, 0.1);
             checks += step.Count;
