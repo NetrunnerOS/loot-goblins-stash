@@ -1,0 +1,3330 @@
+[
+    {
+        "id":  "001",
+        "displayId":  "#001",
+        "name":  "Rusted Squire’s Shortsword",
+        "category":  "A",
+        "tier":  "T1",
+        "footprint":  {
+                          "width":  1,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  1.4,
+        "baseGP":  18,
+        "clink":  2,
+        "tags":  [
+                     "WEAPON_1H",
+                     "HOBGOBLIN_COMBAT"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.001",
+        "specialRefs":  [
+                            "hobgoblin:wieldable"
+                        ]
+    },
+    {
+        "id":  "002",
+        "displayId":  "#002",
+        "name":  "Notch-Blade Rogue Dagger",
+        "category":  "A",
+        "tier":  "T1",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.5,
+        "baseGP":  22,
+        "clink":  1,
+        "tags":  [
+                     "WEAPON_1H",
+                     "HOBGOBLIN_COMBAT",
+                     "POCKET",
+                     "SECRET_POCKET_OK"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.002",
+        "specialRefs":  [
+                            "cocoon:slice"
+                        ]
+    },
+    {
+        "id":  "003",
+        "displayId":  "#003",
+        "name":  "Splintered Oaken Buckler",
+        "category":  "A",
+        "tier":  "T1",
+        "footprint":  {
+                          "width":  2,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  2.2,
+        "baseGP":  20,
+        "clink":  1,
+        "tags":  [
+                     "SHIELD",
+                     "HOBGOBLIN_COMBAT"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.003"
+    },
+    {
+        "id":  "004",
+        "displayId":  "#004",
+        "name":  "Halberdier’s Detached Pike-Head",
+        "category":  "A",
+        "tier":  "T1",
+        "footprint":  {
+                          "width":  1,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  1.8,
+        "baseGP":  28,
+        "clink":  2,
+        "tags":  [
+                     "SHARP"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.004",
+        "sharpBorderPenalty":  0.1
+    },
+    {
+        "id":  "005",
+        "displayId":  "#005",
+        "name":  "Crossbow with Snapped String",
+        "category":  "A",
+        "tier":  "T1",
+        "footprint":  {
+                          "width":  2,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  2.6,
+        "baseGP":  35,
+        "clink":  2,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.005",
+        "specialRefs":  [
+                            "trapsmith:buy-1.5x"
+                        ]
+    },
+    {
+        "id":  "006",
+        "displayId":  "#006",
+        "name":  "Paladin’s Sun-Mace",
+        "category":  "A",
+        "tier":  "T2",
+        "footprint":  {
+                          "width":  1,
+                          "height":  3
+                      },
+        "rotatable":  true,
+        "weightKg":  3.8,
+        "baseGP":  95,
+        "clink":  3,
+        "tags":  [
+                     "HOLY",
+                     "WEAPON_1H",
+                     "HOBGOBLIN_COMBAT"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.006"
+    },
+    {
+        "id":  "007",
+        "displayId":  "#007",
+        "name":  "Ranger’s Yew Recurve Bow",
+        "category":  "A",
+        "tier":  "T2",
+        "footprint":  {
+                          "width":  1,
+                          "height":  3
+                      },
+        "rotatable":  true,
+        "weightKg":  1.1,
+        "baseGP":  80,
+        "clink":  0,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.007"
+    },
+    {
+        "id":  "008",
+        "displayId":  "#008",
+        "name":  "Executioner’s Broad Cleaver",
+        "category":  "A",
+        "tier":  "T2",
+        "footprint":  {
+                          "width":  2,
+                          "height":  3
+                      },
+        "rotatable":  true,
+        "weightKg":  5.2,
+        "baseGP":  110,
+        "clink":  3,
+        "tags":  [
+                     "SHARP"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.008",
+        "sharpBorderPenalty":  0.15
+    },
+    {
+        "id":  "009",
+        "displayId":  "#009",
+        "name":  "Duelist’s Silvered Rapier",
+        "category":  "A",
+        "tier":  "T2",
+        "footprint":  {
+                          "width":  1,
+                          "height":  3
+                      },
+        "rotatable":  true,
+        "weightKg":  1.3,
+        "baseGP":  125,
+        "clink":  2,
+        "tags":  [
+                     "WEAPON_1H",
+                     "HOBGOBLIN_COMBAT"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.009",
+        "specialRefs":  [
+                            "skeleton:carrier-despised"
+                        ]
+    },
+    {
+        "id":  "010",
+        "displayId":  "#010",
+        "name":  "Ironclad Tower Kite Shield",
+        "category":  "A",
+        "tier":  "T2",
+        "footprint":  {
+                          "width":  2,
+                          "height":  3
+                      },
+        "rotatable":  true,
+        "weightKg":  6.5,
+        "baseGP":  130,
+        "clink":  4,
+        "tags":  [
+                     "SHIELD"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.010"
+    },
+    {
+        "id":  "011",
+        "displayId":  "#011",
+        "name":  "Assassin’s Paired Stilettos",
+        "category":  "A",
+        "tier":  "T2",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.6,
+        "baseGP":  115,
+        "clink":  1,
+        "tags":  [
+                     "WEAPON_1H",
+                     "HOBGOBLIN_COMBAT"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.011",
+        "specialRefs":  [
+                            "noise:zero-if-cloth-wrapped"
+                        ]
+    },
+    {
+        "id":  "012",
+        "displayId":  "#012",
+        "name":  "Pyromancer’s Ruby Focus Staff",
+        "category":  "A",
+        "tier":  "T3",
+        "footprint":  {
+                          "width":  1,
+                          "height":  3
+                      },
+        "rotatable":  true,
+        "weightKg":  1.9,
+        "baseGP":  240,
+        "clink":  1,
+        "tags":  [
+                     "MAGIC"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.012"
+    },
+    {
+        "id":  "013",
+        "displayId":  "#013",
+        "name":  "Dwarven Runehammer",
+        "category":  "A",
+        "tier":  "T3",
+        "footprint":  {
+                          "width":  2,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  5.8,
+        "baseGP":  260,
+        "clink":  3,
+        "tags":  [
+                     "MAGIC"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.013",
+        "specialRefs":  [
+                            "wall:smash-cracked"
+                        ]
+    },
+    {
+        "id":  "014",
+        "displayId":  "#014",
+        "name":  "Knight-Captain’s Flamberge",
+        "category":  "A",
+        "tier":  "T3",
+        "footprint":  {
+                          "width":  2,
+                          "height":  3
+                      },
+        "rotatable":  true,
+        "weightKg":  4.9,
+        "baseGP":  290,
+        "clink":  3,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.014"
+    },
+    {
+        "id":  "015",
+        "displayId":  "#015",
+        "name":  "Brass Clockwork Chakram",
+        "category":  "A",
+        "tier":  "T3",
+        "footprint":  {
+                          "width":  2,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  1.6,
+        "baseGP":  230,
+        "clink":  3,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.015",
+        "specialRefs":  [
+                            "noise:ambient-1m"
+                        ]
+    },
+    {
+        "id":  "016",
+        "displayId":  "#016",
+        "name":  "Necromancer’s Carved Rib-Wand",
+        "category":  "A",
+        "tier":  "T3",
+        "footprint":  {
+                          "width":  1,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  0.4,
+        "baseGP":  275,
+        "clink":  0,
+        "tags":  [
+                     "MAGIC"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.016",
+        "specialRefs":  [
+                            "floor3:bone-pile-neutral"
+                        ]
+    },
+    {
+        "id":  "017",
+        "displayId":  "#017",
+        "name":  "Gilded Ceremonial Joust-Lance",
+        "category":  "A",
+        "tier":  "T3",
+        "footprint":  {
+                          "width":  1,
+                          "height":  4
+                      },
+        "rotatable":  false,
+        "weightKg":  4.4,
+        "baseGP":  310,
+        "clink":  3,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.017"
+    },
+    {
+        "id":  "018",
+        "displayId":  "#018",
+        "name":  "Mithril Aegis Buckler",
+        "category":  "A",
+        "tier":  "T4",
+        "footprint":  {
+                          "width":  2,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  1.2,
+        "baseGP":  520,
+        "clink":  2,
+        "tags":  [
+                     "SHIELD",
+                     "HOBGOBLIN_COMBAT"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.018"
+    },
+    {
+        "id":  "019",
+        "displayId":  "#019",
+        "name":  "Dragonbone Greatbow",
+        "category":  "A",
+        "tier":  "T4",
+        "footprint":  {
+                          "width":  2,
+                          "height":  3
+                      },
+        "rotatable":  true,
+        "weightKg":  2.1,
+        "baseGP":  580,
+        "clink":  1,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.019"
+    },
+    {
+        "id":  "020",
+        "displayId":  "#020",
+        "name":  "Sovereign’s Astral Longsword",
+        "category":  "A",
+        "tier":  "T4",
+        "footprint":  {
+                          "width":  1,
+                          "height":  3
+                      },
+        "rotatable":  true,
+        "weightKg":  2.4,
+        "baseGP":  750,
+        "clink":  2,
+        "tags":  [
+                     "ROYAL",
+                     "MAGIC",
+                     "WEAPON_1H"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.020",
+        "royalHeat":  12
+    },
+    {
+        "id":  "021",
+        "displayId":  "#021",
+        "name":  "Mud-Stained Wool Cloak",
+        "category":  "B",
+        "tier":  "T1",
+        "footprint":  {
+                          "width":  2,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  1.1,
+        "baseGP":  15,
+        "clink":  0,
+        "tags":  [
+                     "PAD"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.021",
+        "specialRefs":  [
+                            "crucibleOoze:snack"
+                        ]
+    },
+    {
+        "id":  "022",
+        "displayId":  "#022",
+        "name":  "Boar-Hide Scout Jerkin",
+        "category":  "B",
+        "tier":  "T1",
+        "footprint":  {
+                          "width":  2,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  2,
+        "baseGP":  32,
+        "clink":  0,
+        "tags":  [
+                     "PAD"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.022",
+        "stripSeconds":  2
+    },
+    {
+        "id":  "023",
+        "displayId":  "#023",
+        "name":  "Dented Footman Kettle Helm",
+        "category":  "B",
+        "tier":  "T1",
+        "footprint":  {
+                          "width":  2,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  2.1,
+        "baseGP":  26,
+        "clink":  3,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.023",
+        "stripSeconds":  1.2,
+        "specialRefs":  [
+                            "orc:bribe",
+                            "carrionRooks:trade"
+                        ]
+    },
+    {
+        "id":  "024",
+        "displayId":  "#024",
+        "name":  "Rusted Chainmail Coif",
+        "category":  "B",
+        "tier":  "T1",
+        "footprint":  {
+                          "width":  1,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  1.9,
+        "baseGP":  30,
+        "clink":  4,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.024",
+        "specialRefs":  [
+                            "crucibleOoze:refurbish"
+                        ]
+    },
+    {
+        "id":  "025",
+        "displayId":  "#025",
+        "name":  "Cleric’s Torn Linen Vestments",
+        "category":  "B",
+        "tier":  "T1",
+        "footprint":  {
+                          "width":  2,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.6,
+        "baseGP":  24,
+        "clink":  0,
+        "tags":  [
+                     "PAD"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.025"
+    },
+    {
+        "id":  "026",
+        "displayId":  "#026",
+        "name":  "Fur-Lined Camp Bedroll",
+        "category":  "B",
+        "tier":  "T1",
+        "footprint":  {
+                          "width":  2,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  1.5,
+        "baseGP":  18,
+        "clink":  0,
+        "tags":  [
+                     "PAD"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.026",
+        "specialRefs":  [
+                            "heroCamp:perimeter-loot"
+                        ]
+    },
+    {
+        "id":  "027",
+        "displayId":  "#027",
+        "name":  "Rogue’s Soft-Sole Boots",
+        "category":  "B",
+        "tier":  "T2",
+        "footprint":  {
+                          "width":  2,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.8,
+        "baseGP":  75,
+        "clink":  0,
+        "tags":  [
+                     "PAD"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.027",
+        "stripSeconds":  1.5
+    },
+    {
+        "id":  "028",
+        "displayId":  "#028",
+        "name":  "Vanguard’s Steel Greaves",
+        "category":  "B",
+        "tier":  "T2",
+        "footprint":  {
+                          "width":  2,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  3.4,
+        "baseGP":  85,
+        "clink":  3,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.028",
+        "stripSeconds":  3
+    },
+    {
+        "id":  "029",
+        "displayId":  "#029",
+        "name":  "Spiked Mercenary Pauldrons",
+        "category":  "B",
+        "tier":  "T2",
+        "footprint":  {
+                          "width":  2,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  3.8,
+        "baseGP":  95,
+        "clink":  3,
+        "tags":  [
+                     "SHARP"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.029",
+        "sharpBorderPenalty":  0.1,
+        "stripSeconds":  2.8
+    },
+    {
+        "id":  "030",
+        "displayId":  "#030",
+        "name":  "Brass Artificer Gear-Goggles",
+        "category":  "B",
+        "tier":  "T2",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.4,
+        "baseGP":  105,
+        "clink":  1,
+        "tags":  [
+                     "MAGIC"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.030",
+        "specialRefs":  [
+                            "utility:reveal-ward-wires"
+                        ]
+    },
+    {
+        "id":  "031",
+        "displayId":  "#031",
+        "name":  "Heavy Iron Gauntlets",
+        "category":  "B",
+        "tier":  "T2",
+        "footprint":  {
+                          "width":  2,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  2.3,
+        "baseGP":  70,
+        "clink":  3,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.031",
+        "stripSeconds":  1.5
+    },
+    {
+        "id":  "032",
+        "displayId":  "#032",
+        "name":  "Noble’s Velvet Surcoat",
+        "category":  "B",
+        "tier":  "T2",
+        "footprint":  {
+                          "width":  2,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  0.9,
+        "baseGP":  140,
+        "clink":  0,
+        "tags":  [
+                     "PAD"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.032"
+    },
+    {
+        "id":  "033",
+        "displayId":  "#033",
+        "name":  "Mage’s Star-Silk Robe",
+        "category":  "B",
+        "tier":  "T3",
+        "footprint":  {
+                          "width":  2,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  0.7,
+        "baseGP":  235,
+        "clink":  0,
+        "tags":  [
+                     "PAD",
+                     "MAGIC"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.033"
+    },
+    {
+        "id":  "034",
+        "displayId":  "#034",
+        "name":  "Paladin’s Fluted Breastplate",
+        "category":  "B",
+        "tier":  "T3",
+        "footprint":  {
+                          "width":  2,
+                          "height":  3
+                      },
+        "rotatable":  true,
+        "weightKg":  7.5,
+        "baseGP":  280,
+        "clink":  5,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.034",
+        "stripSeconds":  4.5
+    },
+    {
+        "id":  "035",
+        "displayId":  "#035",
+        "name":  "Ash-Walker’s Carved Bone Mask",
+        "category":  "B",
+        "tier":  "T3",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.5,
+        "baseGP":  190,
+        "clink":  1,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.035",
+        "stripSeconds":  1
+    },
+    {
+        "id":  "036",
+        "displayId":  "#036",
+        "name":  "Templar Visored Greathelm",
+        "category":  "B",
+        "tier":  "T3",
+        "footprint":  {
+                          "width":  2,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  3.2,
+        "baseGP":  215,
+        "clink":  4,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.036",
+        "stripSeconds":  3
+    },
+    {
+        "id":  "037",
+        "displayId":  "#037",
+        "name":  "Shadow-Weave Assassin Hood",
+        "category":  "B",
+        "tier":  "T3",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.3,
+        "baseGP":  250,
+        "clink":  0,
+        "tags":  [
+                     "PAD"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.037"
+    },
+    {
+        "id":  "038",
+        "displayId":  "#038",
+        "name":  "Mithril Linked Chain Shirt",
+        "category":  "B",
+        "tier":  "T4",
+        "footprint":  {
+                          "width":  2,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  2,
+        "baseGP":  540,
+        "clink":  2,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.038",
+        "stripSeconds":  3.5
+    },
+    {
+        "id":  "039",
+        "displayId":  "#039",
+        "name":  "Royal Guard Gilded Cuirass",
+        "category":  "B",
+        "tier":  "T4",
+        "footprint":  {
+                          "width":  2,
+                          "height":  3
+                      },
+        "rotatable":  true,
+        "weightKg":  6.8,
+        "baseGP":  660,
+        "clink":  4,
+        "tags":  [
+                     "ROYAL"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.039",
+        "royalHeat":  12,
+        "stripSeconds":  5
+    },
+    {
+        "id":  "040",
+        "displayId":  "#040",
+        "name":  "Crown of the Vault-Warden",
+        "category":  "B",
+        "tier":  "T4",
+        "footprint":  {
+                          "width":  2,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  1.4,
+        "baseGP":  820,
+        "clink":  2,
+        "tags":  [
+                     "ROYAL"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.040",
+        "royalHeat":  12,
+        "specialRefs":  [
+                            "raid:priority-target"
+                        ]
+    },
+    {
+        "id":  "041",
+        "displayId":  "#041",
+        "name":  "Soggy Leather Coin Pouch",
+        "category":  "C",
+        "tier":  "T1",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.4,
+        "baseGP":  35,
+        "clink":  2,
+        "tags":  [
+                     "STACKABLE",
+                     "COIN_STORAGE"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.041",
+        "stack":  {
+                      "maxUnits":  150,
+                      "unit":  "GOLD",
+                      "goldPerCell":  150
+                  }
+    },
+    {
+        "id":  "042",
+        "displayId":  "#042",
+        "name":  "Tarnished Silver Rosary",
+        "category":  "C",
+        "tier":  "T1",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.2,
+        "baseGP":  40,
+        "clink":  1,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.042"
+    },
+    {
+        "id":  "043",
+        "displayId":  "#043",
+        "name":  "Adventurer’s Guild Dog-Tags",
+        "category":  "C",
+        "tier":  "T1",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.1,
+        "baseGP":  25,
+        "clink":  2,
+        "tags":  [
+                     "STACKABLE"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.043",
+        "stack":  {
+                      "maxUnits":  5,
+                      "unit":  "COUNT"
+                  },
+        "specialRefs":  [
+                            "syndicate:bounty",
+                            "hexWeaver:reagent"
+                        ]
+    },
+    {
+        "id":  "044",
+        "displayId":  "#044",
+        "name":  "Jar of Pulled Gold Teeth",
+        "category":  "C",
+        "tier":  "T1",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.5,
+        "baseGP":  55,
+        "clink":  3,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.044",
+        "specialRefs":  [
+                            "carrionRooks:trade",
+                            "hero:glitter-bomb-bait"
+                        ]
+    },
+    {
+        "id":  "045",
+        "displayId":  "#045",
+        "name":  "Brass Pocket Sundial",
+        "category":  "C",
+        "tier":  "T2",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.3,
+        "baseGP":  85,
+        "clink":  1,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.045",
+        "specialRefs":  [
+                            "utility:encounter-timer"
+                        ]
+    },
+    {
+        "id":  "046",
+        "displayId":  "#046",
+        "name":  "Ruby Noble Signet Ring",
+        "category":  "C",
+        "tier":  "T2",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.1,
+        "baseGP":  120,
+        "clink":  0,
+        "tags":  [
+                     "SECRET_POCKET_OK",
+                     "POCKET"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.046",
+        "specialRefs":  [
+                            "rookNest:loot"
+                        ]
+    },
+    {
+        "id":  "047",
+        "displayId":  "#047",
+        "name":  "Jeweler’s Folding Loupe",
+        "category":  "C",
+        "tier":  "T2",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.2,
+        "baseGP":  95,
+        "clink":  1,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.047",
+        "specialRefs":  [
+                            "utility:free-appraisal"
+                        ]
+    },
+    {
+        "id":  "048",
+        "displayId":  "#048",
+        "name":  "Jade Serpent Figurine",
+        "category":  "C",
+        "tier":  "T2",
+        "footprint":  {
+                          "width":  1,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  0.9,
+        "baseGP":  135,
+        "clink":  1,
+        "tags":  [
+                     "FRAGILE"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.048"
+    },
+    {
+        "id":  "049",
+        "displayId":  "#049",
+        "name":  "Alabaster Altar Chalice",
+        "category":  "C",
+        "tier":  "T2",
+        "footprint":  {
+                          "width":  1,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  1.1,
+        "baseGP":  145,
+        "clink":  2,
+        "tags":  [
+                     "SHARP"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.049"
+    },
+    {
+        "id":  "050",
+        "displayId":  "#050",
+        "name":  "Rolled Guild Tapestry",
+        "category":  "C",
+        "tier":  "T2",
+        "footprint":  {
+                          "width":  1,
+                          "height":  3
+                      },
+        "rotatable":  true,
+        "weightKg":  1.6,
+        "baseGP":  150,
+        "clink":  0,
+        "tags":  [
+                     "PAD"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.050"
+    },
+    {
+        "id":  "051",
+        "displayId":  "#051",
+        "name":  "Wax-Sealed Royal Writ",
+        "category":  "C",
+        "tier":  "T3",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.1,
+        "baseGP":  260,
+        "clink":  0,
+        "tags":  [
+                     "ROYAL",
+                     "SECRET_POCKET_OK"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.051",
+        "royalHeat":  12,
+        "specialRefs":  [
+                            "taxCustodian:frame-heroes"
+                        ]
+    },
+    {
+        "id":  "052",
+        "displayId":  "#052",
+        "name":  "Clockwork Heart-Spring",
+        "category":  "C",
+        "tier":  "T3",
+        "footprint":  {
+                          "width":  2,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  2.4,
+        "baseGP":  290,
+        "clink":  2,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.052",
+        "specialRefs":  [
+                            "stashTrap:tier3-part",
+                            "taxCustodian:bribe"
+                        ]
+    },
+    {
+        "id":  "053",
+        "displayId":  "#053",
+        "name":  "Illuminated Prayer Grimoire",
+        "category":  "C",
+        "tier":  "T3",
+        "footprint":  {
+                          "width":  2,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  1.8,
+        "baseGP":  270,
+        "clink":  0,
+        "tags":  [
+                     "WATER_RUIN"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.053"
+    },
+    {
+        "id":  "054",
+        "displayId":  "#054",
+        "name":  "Prism Focusing Lens",
+        "category":  "C",
+        "tier":  "T3",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.3,
+        "baseGP":  310,
+        "clink":  1,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.054",
+        "specialRefs":  [
+                            "utility:refract-ward-beams"
+                        ]
+    },
+    {
+        "id":  "055",
+        "displayId":  "#055",
+        "name":  "Astral Navigator’s Compass",
+        "category":  "C",
+        "tier":  "T3",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.4,
+        "baseGP":  295,
+        "clink":  1,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.055",
+        "specialRefs":  [
+                            "utility:nearest-dumbwaiter"
+                        ]
+    },
+    {
+        "id":  "056",
+        "displayId":  "#056",
+        "name":  "Ossuary Saint’s Reliquary",
+        "category":  "C",
+        "tier":  "T3",
+        "footprint":  {
+                          "width":  2,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  3,
+        "baseGP":  350,
+        "clink":  2,
+        "tags":  [
+                     "HOLY"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.056",
+        "specialRefs":  [
+                            "floor3:calm-mist"
+                        ]
+    },
+    {
+        "id":  "057",
+        "displayId":  "#057",
+        "name":  "Bottled Wisp-Lantern",
+        "category":  "C",
+        "tier":  "T3",
+        "footprint":  {
+                          "width":  1,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  0.8,
+        "baseGP":  280,
+        "clink":  2,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.057",
+        "specialRefs":  [
+                            "stealth:glow-leak-2m"
+                        ]
+    },
+    {
+        "id":  "058",
+        "displayId":  "#058",
+        "name":  "Guildmaster’s Debt Ledger",
+        "category":  "C",
+        "tier":  "T3",
+        "footprint":  {
+                          "width":  1,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  0.9,
+        "baseGP":  330,
+        "clink":  0,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.058",
+        "specialRefs":  [
+                            "tax:next-run-5pct"
+                        ]
+    },
+    {
+        "id":  "059",
+        "displayId":  "#059",
+        "name":  "Uncut Blood-Diamond",
+        "category":  "C",
+        "tier":  "T4",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.2,
+        "baseGP":  640,
+        "clink":  0,
+        "tags":  [
+                     "SECRET_POCKET_OK"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.059",
+        "specialRefs":  [
+                            "rookNest:prized"
+                        ]
+    },
+    {
+        "id":  "060",
+        "displayId":  "#060",
+        "name":  "Sovereign Bullion Ingot",
+        "category":  "C",
+        "tier":  "T4",
+        "footprint":  {
+                          "width":  2,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  6,
+        "baseGP":  700,
+        "clink":  1,
+        "tags":  [
+                     "ROYAL"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.060",
+        "royalHeat":  12
+    },
+    {
+        "id":  "061",
+        "displayId":  "#061",
+        "name":  "Platinum Temple Candelabra",
+        "category":  "C",
+        "tier":  "T4",
+        "footprint":  {
+                          "width":  2,
+                          "height":  3
+                      },
+        "rotatable":  true,
+        "weightKg":  4.5,
+        "baseGP":  680,
+        "clink":  3,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.061"
+    },
+    {
+        "id":  "062",
+        "displayId":  "#062",
+        "name":  "Mythic Phoenix-Amber",
+        "category":  "C",
+        "tier":  "T4",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.4,
+        "baseGP":  900,
+        "clink":  0,
+        "tags":  [
+                     "MAGIC"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.062",
+        "specialRefs":  [
+                            "damage:immune-acid-fire"
+                        ]
+    },
+    {
+        "id":  "063",
+        "displayId":  "#063",
+        "name":  "Weeping Idol of Guilt",
+        "category":  "D",
+        "tier":  "CURSED",
+        "footprint":  {
+                          "width":  1,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  2,
+        "baseGP":  180,
+        "clink":  1,
+        "tags":  [
+                     "CURSED"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.063",
+        "specialRefs":  [
+                            "hexWeaver:cleansable"
+                        ],
+        "curse":  {
+                      "curseId":  "weeping-idol-of-guilt",
+                      "effects":  [
+                                      {
+                                          "kind":  "WEIGHT_GROWTH",
+                                          "kgPerMinute":  0.5,
+                                          "maxKg":  8.0
+                                      }
+                                  ],
+                      "cleanseCost":  {
+                                          "dogTags":  2,
+                                          "hpTithe":  15
+                                      },
+                      "barnabyMultiplier":  1.75,
+                      "hexWeaverPurifiedMultiplier":  1.40
+                  }
+    },
+    {
+        "id":  "064",
+        "displayId":  "#064",
+        "name":  "Chatter-Skull Charm",
+        "category":  "D",
+        "tier":  "CURSED",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.6,
+        "baseGP":  150,
+        "clink":  4,
+        "tags":  [
+                     "CURSED"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.064",
+        "specialRefs":  [
+                            "noise:periodic"
+                        ],
+        "curse":  {
+                      "curseId":  "chatter-skull-charm",
+                      "effects":  [
+                                      {
+                                          "kind":  "NOISE_PULSE",
+                                          "radiusM":  8,
+                                          "everySeconds":  25
+                                      }
+                                  ],
+                      "cleanseCost":  {
+                                          "dogTags":  2,
+                                          "hpTithe":  15
+                                      },
+                      "barnabyMultiplier":  1.75,
+                      "hexWeaverPurifiedMultiplier":  1.40
+                  }
+    },
+    {
+        "id":  "065",
+        "displayId":  "#065",
+        "name":  "Blood-Thirsty Kris",
+        "category":  "D",
+        "tier":  "CURSED",
+        "footprint":  {
+                          "width":  1,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  0.8,
+        "baseGP":  210,
+        "clink":  1,
+        "tags":  [
+                     "CURSED"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.065",
+        "specialRefs":  [
+                            "grid:bites-on-move"
+                        ],
+        "curse":  {
+                      "curseId":  "blood-thirsty-kris",
+                      "effects":  [
+                                      {
+                                          "kind":  "HP_ON_GRID_MOVE",
+                                          "damage":  3
+                                      }
+                                  ],
+                      "cleanseCost":  {
+                                          "dogTags":  2,
+                                          "hpTithe":  15
+                                      },
+                      "barnabyMultiplier":  1.75,
+                      "hexWeaverPurifiedMultiplier":  1.40
+                  }
+    },
+    {
+        "id":  "066",
+        "displayId":  "#066",
+        "name":  "Ring of Heavy Conscience",
+        "category":  "D",
+        "tier":  "CURSED",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  4.5,
+        "baseGP":  195,
+        "clink":  0,
+        "tags":  [
+                     "CURSED"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.066",
+        "specialRefs":  [
+                            "weight:static-heavy"
+                        ],
+        "curse":  {
+                      "curseId":  "ring-of-heavy-conscience",
+                      "effects":  [
+                                      {
+                                          "kind":  "SPECIAL",
+                                          "hook":  "curse:heavy-conscience",
+                                          "params":  {
+                                                         "kg":  4.5
+                                                     }
+                                      }
+                                  ],
+                      "cleanseCost":  {
+                                          "dogTags":  2,
+                                          "hpTithe":  15
+                                      },
+                      "barnabyMultiplier":  1.75,
+                      "hexWeaverPurifiedMultiplier":  1.40
+                  }
+    },
+    {
+        "id":  "067",
+        "displayId":  "#067",
+        "name":  "Shrieking Sovereign Coin",
+        "category":  "D",
+        "tier":  "CURSED",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.1,
+        "baseGP":  220,
+        "clink":  1,
+        "tags":  [
+                     "CURSED"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.067",
+        "specialRefs":  [
+                            "noise:one-shot-on-enter"
+                        ],
+        "curse":  {
+                      "curseId":  "shrieking-sovereign-coin",
+                      "effects":  [
+                                      {
+                                          "kind":  "SPECIAL",
+                                          "hook":  "curse:one-shot-wail",
+                                          "params":  {
+                                                         "radiusM":  14,
+                                                         "trigger":  "ON_ENTER_SACK"
+                                                     }
+                                      }
+                                  ],
+                      "cleanseCost":  {
+                                          "dogTags":  2,
+                                          "hpTithe":  15
+                                      },
+                      "barnabyMultiplier":  1.75,
+                      "hexWeaverPurifiedMultiplier":  1.40
+                  }
+    },
+    {
+        "id":  "068",
+        "displayId":  "#068",
+        "name":  "Necrotic Hourglass",
+        "category":  "D",
+        "tier":  "CURSED",
+        "footprint":  {
+                          "width":  1,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  1.2,
+        "baseGP":  240,
+        "clink":  2,
+        "tags":  [
+                     "CURSED"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.068",
+        "specialRefs":  [
+                            "ui:flip-timer"
+                        ],
+        "curse":  {
+                      "curseId":  "necrotic-hourglass",
+                      "effects":  [
+                                      {
+                                          "kind":  "REQUIRE_UI_FLIP",
+                                          "everySeconds":  60,
+                                          "failDamage":  10
+                                      }
+                                  ],
+                      "cleanseCost":  {
+                                          "dogTags":  2,
+                                          "hpTithe":  15
+                                      },
+                      "barnabyMultiplier":  1.75,
+                      "hexWeaverPurifiedMultiplier":  1.40
+                  }
+    },
+    {
+        "id":  "069",
+        "displayId":  "#069",
+        "name":  "Hexed Mirror Shard",
+        "category":  "D",
+        "tier":  "CURSED",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.4,
+        "baseGP":  175,
+        "clink":  2,
+        "tags":  [
+                     "CURSED"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.069",
+        "specialRefs":  [
+                            "audio:paranoia"
+                        ],
+        "curse":  {
+                      "curseId":  "hexed-mirror-shard",
+                      "effects":  [
+                                      {
+                                          "kind":  "AUDIO_PARANOIA"
+                                      }
+                                  ],
+                      "cleanseCost":  {
+                                          "dogTags":  2,
+                                          "hpTithe":  15
+                                      },
+                      "barnabyMultiplier":  1.75,
+                      "hexWeaverPurifiedMultiplier":  1.40
+                  }
+    },
+    {
+        "id":  "070",
+        "displayId":  "#070",
+        "name":  "Glutton’s Gold Goblet",
+        "category":  "D",
+        "tier":  "CURSED",
+        "footprint":  {
+                          "width":  1,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  1.1,
+        "baseGP":  260,
+        "clink":  2,
+        "tags":  [
+                     "CURSED"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.070",
+        "specialRefs":  [
+                            "gold:drain-adjacent"
+                        ],
+        "curse":  {
+                      "curseId":  "gluttons-gold-goblet",
+                      "effects":  [
+                                      {
+                                          "kind":  "GOLD_DRAIN",
+                                          "gpPerMinute":  5,
+                                          "resaleBonusPerMeal":  10
+                                      }
+                                  ],
+                      "cleanseCost":  {
+                                          "dogTags":  2,
+                                          "hpTithe":  15
+                                      },
+                      "barnabyMultiplier":  1.75,
+                      "hexWeaverPurifiedMultiplier":  1.40
+                  }
+    },
+    {
+        "id":  "071",
+        "displayId":  "#071",
+        "name":  "Parasitic Iron Gauntlet",
+        "category":  "D",
+        "tier":  "CURSED",
+        "footprint":  {
+                          "width":  2,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  2.2,
+        "baseGP":  230,
+        "clink":  3,
+        "tags":  [
+                     "CURSED",
+                     "CURSE_GRID_LOCK"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.071",
+        "specialRefs":  [
+                            "grid:locked"
+                        ],
+        "curse":  {
+                      "curseId":  "parasitic-iron-gauntlet",
+                      "effects":  [
+                                      {
+                                          "kind":  "GRID_LOCK"
+                                      }
+                                  ],
+                      "cleanseCost":  {
+                                          "dogTags":  2,
+                                          "hpTithe":  15
+                                      },
+                      "barnabyMultiplier":  1.75,
+                      "hexWeaverPurifiedMultiplier":  1.40
+                  }
+    },
+    {
+        "id":  "072",
+        "displayId":  "#072",
+        "name":  "Banshee-String Lute",
+        "category":  "D",
+        "tier":  "CURSED",
+        "footprint":  {
+                          "width":  2,
+                          "height":  3
+                      },
+        "rotatable":  true,
+        "weightKg":  1.9,
+        "baseGP":  310,
+        "clink":  3,
+        "tags":  [
+                     "CURSED"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.072",
+        "specialRefs":  [
+                            "noise:on-sprint-jump"
+                        ],
+        "curse":  {
+                      "curseId":  "banshee-string-lute",
+                      "effects":  [
+                                      {
+                                          "kind":  "SPECIAL",
+                                          "hook":  "curse:noise-on-action",
+                                          "params":  {
+                                                         "radiusM":  10,
+                                                         "actions":  [
+                                                                         "SPRINT",
+                                                                         "JUMP"
+                                                                     ]
+                                                     }
+                                      }
+                                  ],
+                      "cleanseCost":  {
+                                          "dogTags":  2,
+                                          "hpTithe":  15
+                                      },
+                      "barnabyMultiplier":  1.75,
+                      "hexWeaverPurifiedMultiplier":  1.40
+                  }
+    },
+    {
+        "id":  "073",
+        "displayId":  "#073",
+        "name":  "Taxman’s Cursed Abacus",
+        "category":  "D",
+        "tier":  "CURSED",
+        "footprint":  {
+                          "width":  2,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  1,
+        "baseGP":  250,
+        "clink":  3,
+        "tags":  [
+                     "CURSED"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.073",
+        "specialRefs":  [
+                            "skeleton:reveals-carrier"
+                        ],
+        "curse":  {
+                      "curseId":  "taxmans-cursed-abacus",
+                      "effects":  [
+                                      {
+                                          "kind":  "REVEAL_TO_FACTION",
+                                          "factionId":  "SKELETON_CREW"
+                                      }
+                                  ],
+                      "cleanseCost":  {
+                                          "dogTags":  2,
+                                          "hpTithe":  15
+                                      },
+                      "barnabyMultiplier":  1.75,
+                      "hexWeaverPurifiedMultiplier":  1.40
+                  }
+    },
+    {
+        "id":  "074",
+        "displayId":  "#074",
+        "name":  "Doom-Sayer’s Grimoire",
+        "category":  "D",
+        "tier":  "CURSED",
+        "footprint":  {
+                          "width":  2,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  2.1,
+        "baseGP":  340,
+        "clink":  0,
+        "tags":  [
+                     "CURSED"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.074",
+        "specialRefs":  [
+                            "light:torch-snub-3m"
+                        ],
+        "curse":  {
+                      "curseId":  "doom-sayers-grimoire",
+                      "effects":  [
+                                      {
+                                          "kind":  "TORCH_SNUB",
+                                          "radiusM":  3
+                                      }
+                                  ],
+                      "cleanseCost":  {
+                                          "dogTags":  2,
+                                          "hpTithe":  15
+                                      },
+                      "barnabyMultiplier":  1.75,
+                      "hexWeaverPurifiedMultiplier":  1.40
+                  }
+    },
+    {
+        "id":  "075",
+        "displayId":  "#075",
+        "name":  "Phantom Shackle-Ball",
+        "category":  "D",
+        "tier":  "CURSED",
+        "footprint":  {
+                          "width":  2,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  5.5,
+        "baseGP":  290,
+        "clink":  4,
+        "tags":  [
+                     "CURSED",
+                     "VENT_LOCK"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.075",
+        "specialRefs":  [
+                            "vent:crawl-disabled"
+                        ],
+        "curse":  {
+                      "curseId":  "phantom-shackle-ball",
+                      "effects":  [
+                                      {
+                                          "kind":  "VENT_LOCK"
+                                      }
+                                  ],
+                      "cleanseCost":  {
+                                          "dogTags":  2,
+                                          "hpTithe":  15
+                                      },
+                      "barnabyMultiplier":  1.75,
+                      "hexWeaverPurifiedMultiplier":  1.40
+                  }
+    },
+    {
+        "id":  "076",
+        "displayId":  "#076",
+        "name":  "Crown of Bleeding Thorns",
+        "category":  "D",
+        "tier":  "CURSED",
+        "footprint":  {
+                          "width":  2,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  1.6,
+        "baseGP":  480,
+        "clink":  2,
+        "tags":  [
+                     "ROYAL",
+                     "CURSED"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.076",
+        "royalHeat":  12,
+        "specialRefs":  [
+                            "hp:drain-15s"
+                        ],
+        "curse":  {
+                      "curseId":  "crown-of-bleeding-thorns",
+                      "effects":  [
+                                      {
+                                          "kind":  "HP_DRAIN",
+                                          "damage":  1,
+                                          "everySeconds":  15
+                                      }
+                                  ],
+                      "cleanseCost":  {
+                                          "dogTags":  2,
+                                          "hpTithe":  15
+                                      },
+                      "barnabyMultiplier":  1.75,
+                      "hexWeaverPurifiedMultiplier":  1.40
+                  }
+    },
+    {
+        "id":  "077",
+        "displayId":  "#077",
+        "name":  "Half-Drunk Healing Draught",
+        "category":  "E",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.3,
+        "baseGP":  25,
+        "clink":  2,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.077",
+        "specialRefs":  [
+                            "consumable:heal-25-over-4s"
+                        ]
+    },
+    {
+        "id":  "078",
+        "displayId":  "#078",
+        "name":  "Cracked Stamina Tonic",
+        "category":  "E",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.3,
+        "baseGP":  20,
+        "clink":  2,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.078",
+        "specialRefs":  [
+                            "consumable:stamina-50-8s"
+                        ]
+    },
+    {
+        "id":  "079",
+        "displayId":  "#079",
+        "name":  "Goblin Bat-Grease Flask",
+        "category":  "E",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.4,
+        "baseGP":  30,
+        "clink":  2,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.079",
+        "specialRefs":  [
+                            "consumable:grease-3m",
+                            "vespera:dampen-web-tremor"
+                        ]
+    },
+    {
+        "id":  "080",
+        "displayId":  "#080",
+        "name":  "Choke-Spore Smoke Bomb",
+        "category":  "E",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.2,
+        "baseGP":  35,
+        "clink":  0,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.080",
+        "specialRefs":  [
+                            "consumable:smoke-los-4m-9s",
+                            "vespera:muffle-cocoon-ranger"
+                        ]
+    },
+    {
+        "id":  "081",
+        "displayId":  "#081",
+        "name":  "Vial of Lock-Melting Acid",
+        "category":  "E",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.3,
+        "baseGP":  45,
+        "clink":  2,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.081",
+        "specialRefs":  [
+                            "consumable:melt-lock-1.5s",
+                            "crucibleOoze:sedate"
+                        ]
+    },
+    {
+        "id":  "082",
+        "displayId":  "#082",
+        "name":  "Flash-Powder Egg",
+        "category":  "E",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.2,
+        "baseGP":  40,
+        "clink":  1,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.082",
+        "specialRefs":  [
+                            "consumable:blind-cone-3.5s",
+                            "noise:pop-8m"
+                        ]
+    },
+    {
+        "id":  "083",
+        "displayId":  "#083",
+        "name":  "Foul Stench-Gourd",
+        "category":  "E",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.5,
+        "baseGP":  30,
+        "clink":  0,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.083",
+        "specialRefs":  [
+                            "heroCamp:vacate-20s"
+                        ]
+    },
+    {
+        "id":  "084",
+        "displayId":  "#084",
+        "name":  "Cleric’s Holy Water Phial",
+        "category":  "E",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.3,
+        "baseGP":  50,
+        "clink":  2,
+        "tags":  [
+                     "HOLY"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.084",
+        "specialRefs":  [
+                            "consumable:stun-undead",
+                            "curse:pause-60s"
+                        ]
+    },
+    {
+        "id":  "085",
+        "displayId":  "#085",
+        "name":  "Liquid Shadow Tincture",
+        "category":  "E",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.3,
+        "baseGP":  75,
+        "clink":  2,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.085",
+        "specialRefs":  [
+                            "stealth:invis-dim-7s"
+                        ]
+    },
+    {
+        "id":  "086",
+        "displayId":  "#086",
+        "name":  "Sticky Tar-Pitch Bladder",
+        "category":  "E",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  0.8,
+        "baseGP":  35,
+        "clink":  0,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.086",
+        "specialRefs":  [
+                            "hazard:root-2.5m",
+                            "hazard:flammable"
+                        ]
+    },
+    {
+        "id":  "087",
+        "displayId":  "#087",
+        "name":  "Spiced Rat-Jerky Rations",
+        "category":  "E",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.2,
+        "baseGP":  12,
+        "clink":  0,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.087",
+        "specialRefs":  [
+                            "consumable:heal-10",
+                            "murk:gullet-express"
+                        ]
+    },
+    {
+        "id":  "088",
+        "displayId":  "#088",
+        "name":  "Caffeinated Cave-Shroom",
+        "category":  "E",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.1,
+        "baseGP":  28,
+        "clink":  0,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.088",
+        "specialRefs":  [
+                            "utility:strip-lockpick-speed-45s"
+                        ]
+    },
+    {
+        "id":  "089",
+        "displayId":  "#089",
+        "name":  "Spark-Flint Decoy Cracker",
+        "category":  "E",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.2,
+        "baseGP":  22,
+        "clink":  1,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.089",
+        "specialRefs":  [
+                            "utility:decoy-clatter-12m"
+                        ]
+    },
+    {
+        "id":  "090",
+        "displayId":  "#090",
+        "name":  "Muffle-Wax Tube",
+        "category":  "E",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.2,
+        "baseGP":  38,
+        "clink":  0,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.090",
+        "specialRefs":  [
+                            "consumable:muffle-one-item"
+                        ]
+    },
+    {
+        "id":  "091",
+        "displayId":  "#091",
+        "name":  "Antivenom Moss Chew",
+        "category":  "E",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.1,
+        "baseGP":  20,
+        "clink":  0,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.091",
+        "specialRefs":  [
+                            "consumable:clear-poison"
+                        ]
+    },
+    {
+        "id":  "092",
+        "displayId":  "#092",
+        "name":  "Sovereign Elixir of Haste",
+        "category":  "E",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.3,
+        "baseGP":  110,
+        "clink":  2,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.092",
+        "specialRefs":  [
+                            "consumable:haste-35-12s"
+                        ]
+    },
+    {
+        "id":  "093",
+        "displayId":  "#093",
+        "name":  "Roasted Boar Ribs",
+        "category":  "F",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  2,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  1.2,
+        "baseGP":  25,
+        "clink":  0,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.093",
+        "specialRefs":  [
+                            "orc:bribe",
+                            "vespera:bait",
+                            "crucibleOoze:snack"
+                        ]
+    },
+    {
+        "id":  "094",
+        "displayId":  "#094",
+        "name":  "Horned Trophy-Helm",
+        "category":  "F",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  2,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  2.5,
+        "baseGP":  60,
+        "clink":  3,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.094",
+        "specialRefs":  [
+                            "orc:bribe-elite",
+                            "orc:ambush-nearest-party"
+                        ]
+    },
+    {
+        "id":  "095",
+        "displayId":  "#095",
+        "name":  "Bone-Tally Token",
+        "category":  "F",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.1,
+        "baseGP":  40,
+        "clink":  1,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.095",
+        "specialRefs":  [
+                            "skeleton:pass"
+                        ]
+    },
+    {
+        "id":  "096",
+        "displayId":  "#096",
+        "name":  "Jar of Marrow-Polish",
+        "category":  "F",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.4,
+        "baseGP":  45,
+        "clink":  1,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.096",
+        "specialRefs":  [
+                            "skeleton:bribe-redirect"
+                        ]
+    },
+    {
+        "id":  "097",
+        "displayId":  "#097",
+        "name":  "Pouch of Brass Sprockets",
+        "category":  "F",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.6,
+        "baseGP":  35,
+        "clink":  2,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.097",
+        "specialRefs":  [
+                            "trapsmith:pay",
+                            "taxCustodian:punch-card"
+                        ]
+    },
+    {
+        "id":  "098",
+        "displayId":  "#098",
+        "name":  "Coiled Piano-Wire Spool",
+        "category":  "F",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.3,
+        "baseGP":  30,
+        "clink":  0,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.098",
+        "specialRefs":  [
+                            "trapsmith:pay",
+                            "utility:tripwire"
+                        ]
+    },
+    {
+        "id":  "099",
+        "displayId":  "#099",
+        "name":  "Heavy Iron Pry-Bar",
+        "category":  "F",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  3
+                      },
+        "rotatable":  true,
+        "weightKg":  2.4,
+        "baseGP":  45,
+        "clink":  2,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.099",
+        "specialRefs":  [
+                            "utility:pry-masonry",
+                            "uses:5"
+                        ]
+    },
+    {
+        "id":  "100",
+        "displayId":  "#100",
+        "name":  "Sinew-and-Needle Kit",
+        "category":  "F",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.2,
+        "baseGP":  35,
+        "clink":  0,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.100",
+        "specialRefs":  [
+                            "utility:repair-sack-0.45"
+                        ]
+    },
+    {
+        "id":  "101",
+        "displayId":  "#101",
+        "name":  "Strap-Shear Hook Knife",
+        "category":  "F",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.3,
+        "baseGP":  50,
+        "clink":  1,
+        "tags":  [
+                     "POCKET"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.101",
+        "specialRefs":  [
+                            "strip:cut-strap-speed",
+                            "vespera:slice-cocoon"
+                        ]
+    },
+    {
+        "id":  "102",
+        "displayId":  "#102",
+        "name":  "Phosphor Chalk Stub",
+        "category":  "F",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.1,
+        "baseGP":  10,
+        "clink":  0,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.102",
+        "specialRefs":  [
+                            "utility:mark-map"
+                        ]
+    },
+    {
+        "id":  "103",
+        "displayId":  "#103",
+        "name":  "Asbestos Sack-Liner",
+        "category":  "F",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  2,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  0.5,
+        "baseGP":  65,
+        "clink":  0,
+        "tags":  [
+                     "PAD"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.103",
+        "specialRefs":  [
+                            "bag:fire-acid-protect",
+                            "crucibleOoze:fish-safe"
+                        ]
+    },
+    {
+        "id":  "104",
+        "displayId":  "#104",
+        "name":  "Barnaby’s Tongue-Jerky",
+        "category":  "F",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.3,
+        "baseGP":  55,
+        "clink":  0,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.104",
+        "specialRefs":  [
+                            "barnaby:refresh-stock"
+                        ]
+    },
+    {
+        "id":  "105",
+        "displayId":  "#105",
+        "name":  "Gossamer Silk-Wrap",
+        "category":  "F",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.1,
+        "baseGP":  85,
+        "clink":  0,
+        "tags":  [
+                     "PAD"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.105",
+        "specialRefs":  [
+                            "wrap:zero-clink",
+                            "wrap:seam-tear-proof"
+                        ]
+    },
+    {
+        "id":  "106",
+        "displayId":  "#106",
+        "name":  "Bottled Effigy Hex",
+        "category":  "F",
+        "tier":  "UTIL",
+        "footprint":  {
+                          "width":  1,
+                          "height":  1
+                      },
+        "rotatable":  true,
+        "weightKg":  0.2,
+        "baseGP":  95,
+        "clink":  1,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.106",
+        "specialRefs":  [
+                            "hexWeaver:brew",
+                            "hex:corpse-twitch",
+                            "hex:lead-marrow",
+                            "hex:red-mist"
+                        ]
+    },
+    {
+        "id":  "107",
+        "displayId":  "#107",
+        "name":  "Lead-Core Hobgoblin Sap-Cudgel",
+        "category":  "F",
+        "tier":  "T2",
+        "footprint":  {
+                          "width":  1,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  1.8,
+        "baseGP":  75,
+        "clink":  1,
+        "tags":  [
+                     "WEAPON_1H",
+                     "HOBGOBLIN_COMBAT"
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.107",
+        "specialRefs":  [
+                            "ko:extend-26s"
+                        ]
+    },
+    {
+        "id":  "108",
+        "displayId":  "#108",
+        "name":  "Sealed Alkahest Ooze-Jar",
+        "category":  "F",
+        "tier":  "T3",
+        "footprint":  {
+                          "width":  1,
+                          "height":  2
+                      },
+        "rotatable":  true,
+        "weightKg":  1.5,
+        "baseGP":  220,
+        "clink":  2,
+        "tags":  [
+
+                 ],
+        "condition":  {
+                          "default":  "INTACT",
+                          "shattered":  0.45,
+                          "battleWorn":  0.75,
+                          "intact":  1,
+                          "masterwork":  1.35
+                      },
+        "artKey":  "item.icon.108",
+        "specialRefs":  [
+                            "raid:tamed-ooze-grate"
+                        ]
+    }
+]

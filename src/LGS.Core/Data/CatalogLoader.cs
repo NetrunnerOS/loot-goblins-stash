@@ -19,7 +19,7 @@ public sealed record CatalogBundle(
 
 public static class CatalogLoader
 {
-    public static CatalogBundle Load(CatalogSources sources)
+    public static CatalogBundle Load(CatalogSources sources, bool requireComplete = false)
     {
         var errors = new List<string>();
 
@@ -31,6 +31,11 @@ public static class CatalogLoader
 
         CrossValidate(items, perks, denizens, variants, errors);
 
+        if (requireComplete)
+        {
+            ValidateComplete(items, perks, denizens, variants, floors, errors);
+        }
+
         if (errors.Count > 0)
         {
             throw new DataValidationException("Catalog data is invalid.", errors);
@@ -39,12 +44,26 @@ public static class CatalogLoader
         return new CatalogBundle(items, perks, denizens, variants, floors);
     }
 
-    public static CatalogBundle LoadFromDirectory(string dataRoot) => Load(new CatalogSources(
-        File.ReadAllText(Path.Combine(dataRoot, "items", "items.json")),
-        File.ReadAllText(Path.Combine(dataRoot, "perks", "perks.json")),
-        File.ReadAllText(Path.Combine(dataRoot, "denizens", "denizens.json")),
-        File.ReadAllText(Path.Combine(dataRoot, "variants", "goblins.json")),
-        File.ReadAllText(Path.Combine(dataRoot, "floors", "floors.json"))));
+    public static CatalogBundle LoadFromDirectory(string dataRoot) => Load(
+        new CatalogSources(
+            ReadFile(Path.Combine(dataRoot, "items", "items.json")),
+            ReadFile(Path.Combine(dataRoot, "perks", "perks.json")),
+            ReadFile(Path.Combine(dataRoot, "denizens", "denizens.json")),
+            ReadFile(Path.Combine(dataRoot, "variants", "goblins.json")),
+            ReadFile(Path.Combine(dataRoot, "floors", "floors.json"))),
+        requireComplete: true);
+
+    private static string ReadFile(string path)
+    {
+        try
+        {
+            return File.ReadAllText(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new DataValidationException("Catalog data could not be read.", [$"{path}: {ex.Message}"]);
+        }
+    }
 
     private static Dictionary<string, ItemDef> LoadItems(string json, List<string> errors)
     {
@@ -78,6 +97,7 @@ public static class CatalogLoader
                 continue;
             }
 
+            errors.AddRange(PerkDefValidator.Validate(perk).Select(error => $"{path}: {error}"));
             if (!result.TryAdd(perk.Id, perk))
             {
                 errors.Add($"{path}: duplicate perk id {perk.Id}.");
@@ -192,6 +212,71 @@ public static class CatalogLoader
                 }
             }
         }
+    }
+
+    private static void ValidateComplete(
+        IReadOnlyDictionary<string, ItemDef> items,
+        IReadOnlyDictionary<int, PerkDef> perks,
+        IReadOnlyDictionary<DenizenId, DenizenDef> denizens,
+        IReadOnlyDictionary<GoblinVariantId, GoblinVariantDef> variants,
+        IReadOnlyDictionary<FloorId, FloorDef> floors,
+        List<string> errors)
+    {
+        if (items.Count != 108)
+        {
+            errors.Add($"catalog.items: expected 108 entries, found {items.Count}.");
+        }
+
+        foreach (var id in Enumerable.Range(1, 108).Select(value => value.ToString("000")).Except(items.Keys))
+        {
+            errors.Add($"catalog.items: missing item {id}.");
+        }
+
+        (ItemCategory Category, int Expected)[] categoryCounts =
+        [
+            (ItemCategory.A, 20), (ItemCategory.B, 20), (ItemCategory.C, 22),
+            (ItemCategory.D, 14), (ItemCategory.E, 16), (ItemCategory.F, 16),
+        ];
+        foreach (var (category, expected) in categoryCounts)
+        {
+            var actual = items.Values.Count(item => item.Category == category);
+            if (actual != expected)
+            {
+                errors.Add($"catalog.items: category {category} expected {expected}, found {actual}.");
+            }
+        }
+
+        if (perks.Count != 33)
+        {
+            errors.Add($"catalog.perks: expected 33 entries, found {perks.Count}.");
+        }
+
+        foreach (var id in Enumerable.Range(1, 33).Except(perks.Keys))
+        {
+            errors.Add($"catalog.perks: missing perk {id}.");
+        }
+
+        if (denizens.Count != 10)
+        {
+            errors.Add($"catalog.denizens: expected 10 entries, found {denizens.Count}.");
+        }
+
+        foreach (var id in Enum.GetValues<DenizenId>().Except(denizens.Keys))
+        {
+            errors.Add($"catalog.denizens: missing denizen {id}.");
+        }
+
+        if (variants.Count != 5)
+        {
+            errors.Add($"catalog.goblinVariants: expected 5 entries, found {variants.Count}.");
+        }
+
+        foreach (var id in Enum.GetValues<GoblinVariantId>().Except(variants.Keys))
+        {
+            errors.Add($"catalog.goblinVariants: missing variant {id}.");
+        }
+
+        errors.AddRange(FloorDefValidator.ValidateSet(floors.Values));
     }
 
     private static IEnumerable<(JsonElement Element, string Path)> ReadArray(

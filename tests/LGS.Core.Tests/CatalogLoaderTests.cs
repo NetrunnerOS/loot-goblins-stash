@@ -20,6 +20,34 @@ public sealed class CatalogLoaderTests
     }
 
     [Fact]
+    public void InvalidJson_IsRejected()
+    {
+        var error = Assert.Throws<DataValidationException>(
+            () => CatalogLoader.Load(Sources(items: "[{")));
+
+        Assert.Contains(error.Errors, entry => entry.Contains("items: invalid JSON", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void DuplicateCatalogIds_AreRejected()
+    {
+        AssertDuplicate(Sources(perks: $"[{TestData.Perk},{TestData.Perk},{TestData.HobgoblinInnatePerk}]"), "duplicate perk id");
+        AssertDuplicate(Sources(denizens: $"[{TestData.Denizen},{TestData.Denizen}]"), "duplicate denizen id");
+        AssertDuplicate(Sources(variants: $"[{TestData.Hobgoblin},{TestData.Hobgoblin}]"), "duplicate goblin variant id");
+        AssertDuplicate(Sources(floors: $"[{TestData.Floor},{TestData.Floor}]"), "duplicate floor id");
+    }
+
+    [Fact]
+    public void CompleteCatalog_RejectsPartialBundle()
+    {
+        var error = Assert.Throws<DataValidationException>(
+            () => CatalogLoader.Load(Sources(), requireComplete: true));
+
+        Assert.Contains(error.Errors, entry => entry.Contains("catalog.items", StringComparison.Ordinal));
+        Assert.Contains(error.Errors, entry => entry.Contains("exactly four floors", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void DuplicateItemId_IsRejected()
     {
         var error = Assert.Throws<DataValidationException>(
@@ -58,6 +86,12 @@ public sealed class CatalogLoaderTests
     }
 
     private static CatalogBundle LoadValid() => CatalogLoader.Load(Sources());
+
+    private static void AssertDuplicate(CatalogSources sources, string expected)
+    {
+        var error = Assert.Throws<DataValidationException>(() => CatalogLoader.Load(sources));
+        Assert.Contains(error.Errors, entry => entry.Contains(expected, StringComparison.Ordinal));
+    }
 
     private static CatalogSources Sources(
         string? items = null,

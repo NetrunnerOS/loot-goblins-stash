@@ -18,6 +18,7 @@
     "spawn": { "$ref": "#/$defs/spawn" },
     "relations": {
       "type": "object",
+      "propertyNames": { "enum": ["ORC_BRUISER", "SKELETON_CREW", "TRAPSMITH", "BARNABY", "CRUCIBLE_OOZE", "HEX_WEAVER", "SKITTER_QUEEN_VESPERA", "CLOCKWORK_TAX_CUSTODIAN", "CARRION_ROOKS", "SUMP_WARDEN_MURK", "HERO_PARTY", "GOBLIN_PLAYER"] },
       "additionalProperties": { "enum": ["HOSTILE", "NEUTRAL", "FRIENDLY"] }
     }
   },

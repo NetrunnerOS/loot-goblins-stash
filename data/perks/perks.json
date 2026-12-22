@@ -1,0 +1,588 @@
+[
+    {
+        "id":  1,
+        "name":  "Shadow-Step \u0026 Quick-Strap",
+        "tree":  "SNEAK",
+        "tier":  "CORE",
+        "effects":  [
+                        {
+                            "kind":  "MOVE_SPEED_MULT",
+                            "mode":  "CROUCH",
+                            "value":  1.2
+                        },
+                        {
+                            "kind":  "STRIP_TIME_MULT",
+                            "value":  0.75
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "INNATE"
+                   }
+    },
+    {
+        "id":  2,
+        "name":  "Velvet Fingers",
+        "tree":  "SNEAK",
+        "tier":  "T1",
+        "effects":  [
+                        {
+                            "kind":  "SPECIAL",
+                            "hook":  "gdd.perk.2",
+                            "params":  {
+                                           "text":  "Can pickpocket/reverse-pickpocket 1 belt item on heroes in CAMP_RECOVERY or COMBAT_ENGAGED if D \u003c 50."
+                                       }
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "XP"
+                   }
+    },
+    {
+        "id":  3,
+        "name":  "Gutter Silhouette",
+        "tree":  "SNEAK",
+        "tier":  "T1",
+        "effects":  [
+                        {
+                            "kind":  "VISION_DETECTION_MULT",
+                            "value":  0.35,
+                            "requires":  "DIMMED_STATIONARY"
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "XP"
+                   }
+    },
+    {
+        "id":  4,
+        "name":  "Cutpurse Reflex",
+        "tree":  "SNEAK",
+        "tier":  "T2",
+        "effects":  [
+                        {
+                            "kind":  "TEAR_CONDITION_FLOOR",
+                            "condition":  "BATTLE_WORN"
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "XP"
+                   }
+    },
+    {
+        "id":  5,
+        "name":  "Snuff-Dart",
+        "tree":  "SNEAK",
+        "tier":  "T2",
+        "effects":  [
+                        {
+                            "kind":  "SPECIAL",
+                            "hook":  "gdd.perk.5",
+                            "params":  {
+                                           "text":  "Throw pebbles to extinguish torches up to 7 m away (12 s cooldown)."
+                                       }
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "XP"
+                   }
+    },
+    {
+        "id":  6,
+        "name":  "Ghost of the Vault",
+        "tree":  "SNEAK",
+        "tier":  "T3",
+        "effects":  [
+                        {
+                            "kind":  "SPECIAL",
+                            "hook":  "gdd.perk.6",
+                            "params":  {
+                                           "text":  "Stepping on pressure plates, webs, or alarm runes while L ≤ 0.60 delays trigger by 1.8 s."
+                                       }
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "XP"
+                   }
+    },
+    {
+        "id":  7,
+        "name":  "Iron-Back \u0026 Seam-Reinforce",
+        "tree":  "HOARDER",
+        "tier":  "CORE",
+        "effects":  [
+                        {
+                            "kind":  "SET_SAFE_LOAD",
+                            "kg":  38
+                        },
+                        {
+                            "kind":  "SET_SACK_GRID",
+                            "cols":  7,
+                            "rows":  6
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "INNATE"
+                   }
+    },
+    {
+        "id":  8,
+        "name":  "Pack-Rat Geometry",
+        "tree":  "HOARDER",
+        "tier":  "T1",
+        "effects":  [
+                        {
+                            "kind":  "SPECIAL",
+                            "hook":  "gdd.perk.8",
+                            "params":  {
+                                           "text":  "0 (Pad) cloth items also reduce the effective weight of adjacent metal items by 10%."
+                                       }
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "XP"
+                   }
+    },
+    {
+        "id":  9,
+        "name":  "Double-Stitched Gussets",
+        "tree":  "HOARDER",
+        "tier":  "T1",
+        "effects":  [
+                        {
+                            "kind":  "SET_MAX_SACK_DURABILITY",
+                            "value":  1.5
+                        },
+                        {
+                            "kind":  "SHIFT_TEAR_THRESHOLD",
+                            "toL":  1.5
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "XP"
+                   }
+    },
+    {
+        "id":  10,
+        "name":  "Shoulder Charge",
+        "tree":  "HOARDER",
+        "tier":  "T2",
+        "effects":  [
+                        {
+                            "kind":  "SPECIAL",
+                            "hook":  "gdd.perk.10",
+                            "params":  {
+                                           "text":  "When L ≥ 1.0, sprinting for 1.5 s lets you bowl over a single non-Vanguard hero, knocking loose 1 carried trinket (25 s CD)."
+                                       }
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "XP"
+                   }
+    },
+    {
+        "id":  11,
+        "name":  "Cheek-Pouch Expansion",
+        "tree":  "HOARDER",
+        "tier":  "T2",
+        "effects":  [
+                        {
+                            "kind":  "SECRET_POCKET_GRID",
+                            "cols":  2,
+                            "rows":  2
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "XP"
+                   }
+    },
+    {
+        "id":  12,
+        "name":  "Greed Momentum",
+        "tree":  "HOARDER",
+        "tier":  "T3",
+        "effects":  [
+                        {
+                            "kind":  "SPECIAL",
+                            "hook":  "gdd.perk.12",
+                            "params":  {
+                                           "text":  "Gain +1.5% movement speed per 100 GP of net loot value currently in your sack (caps at +22.5%)."
+                                       }
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "XP"
+                   }
+    },
+    {
+        "id":  13,
+        "name":  "Brew-Tinker",
+        "tree":  "ALCHEMIST",
+        "tier":  "CORE",
+        "effects":  [
+                        {
+                            "kind":  "REAGENT_SLOTS",
+                            "count":  6,
+                            "zeroClink":  true
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "INNATE"
+                   }
+    },
+    {
+        "id":  14,
+        "name":  "Fume Hood Lungs",
+        "tree":  "ALCHEMIST",
+        "tier":  "T1",
+        "effects":  [
+                        {
+                            "kind":  "SPECIAL",
+                            "hook":  "gdd.perk.14",
+                            "params":  {
+                                           "text":  "Immune to Floor 3 cursed mist, poison darts, Crucible Ooze fumes, and your own Stench-Gourds."
+                                       }
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "XP"
+                   }
+    },
+    {
+        "id":  15,
+        "name":  "Volatile Recycling",
+        "tree":  "ALCHEMIST",
+        "tier":  "T1",
+        "effects":  [
+                        {
+                            "kind":  "SPECIAL",
+                            "hook":  "gdd.perk.15",
+                            "params":  {
+                                           "text":  "Shattered glass items (0.45×) can be crushed into Caltrop Dust (slows pursuing heroes by 40% for 5 s)."
+                                       }
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "XP"
+                   }
+    },
+    {
+        "id":  16,
+        "name":  "Potent Bribe-Stew",
+        "tree":  "ALCHEMIST",
+        "tier":  "T2",
+        "effects":  [
+                        {
+                            "kind":  "SPECIAL",
+                            "hook":  "gdd.perk.16",
+                            "params":  {
+                                           "text":  "Cooking meat rations with cave-shrooms doubles Orc \u0026 Vespera feeding/guard timers (40 s → 80 s)."
+                                       }
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "XP"
+                   }
+    },
+    {
+        "id":  17,
+        "name":  "Acidic Salvage",
+        "tree":  "ALCHEMIST",
+        "tier":  "T2",
+        "effects":  [
+                        {
+                            "kind":  "SPECIAL",
+                            "hook":  "gdd.perk.17",
+                            "params":  {
+                                           "text":  "Dissolving locks with acid leaves 0 m noise and yields 1 Brass Sprocket scrap."
+                                       }
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "XP"
+                   }
+    },
+    {
+        "id":  18,
+        "name":  "Chain-Reaction Saboteur",
+        "tree":  "ALCHEMIST",
+        "tier":  "T3",
+        "effects":  [
+                        {
+                            "kind":  "SPECIAL",
+                            "hook":  "gdd.perk.18",
+                            "params":  {
+                                           "text":  "Environmental oil, steam vents, and poison clouds triggered by your flasks deal +75% morale damage to hero squads."
+                                       }
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "XP"
+                   }
+    },
+    {
+        "id":  19,
+        "name":  "Lever-Master",
+        "tree":  "PRY_RAT",
+        "tier":  "CORE",
+        "effects":  [
+                        {
+                            "kind":  "SPECIAL",
+                            "hook":  "gdd.perk.19",
+                            "params":  {
+                                           "text":  "Opens bolted shortcuts, Custodian panels \u0026 Tier 1–2 chests without lockpicks or Pry-Bar wear; +25% stamina regen."
+                                       }
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "INNATE"
+                   }
+    },
+    {
+        "id":  20,
+        "name":  "Vent-Gremlin",
+        "tree":  "PRY_RAT",
+        "tier":  "T1",
+        "effects":  [
+                        {
+                            "kind":  "SPECIAL",
+                            "hook":  "gdd.perk.20",
+                            "params":  {
+                                           "text":  "Move +35% faster inside 1-tile goblin crawlspaces and peek out of grates with 360° camera preview."
+                                       }
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "XP"
+                   }
+    },
+    {
+        "id":  21,
+        "name":  "Trap Hijacker",
+        "tree":  "PRY_RAT",
+        "tier":  "T2",
+        "effects":  [
+                        {
+                            "kind":  "SPECIAL",
+                            "hook":  "gdd.perk.21",
+                            "params":  {
+                                           "text":  "Disarming Floor 2–4 pressure traps converts them to target heroes only and refunds 1 Piano-Wire Spool."
+                                       }
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "XP"
+                   }
+    },
+    {
+        "id":  22,
+        "name":  "Dumbwaiter Overdrive",
+        "tree":  "PRY_RAT",
+        "tier":  "T3",
+        "effects":  [
+                        {
+                            "kind":  "SPECIAL",
+                            "hook":  "gdd.perk.22",
+                            "params":  {
+                                           "text":  "Calling an extraction dumbwaiter takes 3 s instead of 8 s and muffles the pulley bell by 70%."
+                                       }
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "XP"
+                   }
+    },
+    {
+        "id":  23,
+        "name":  "Vulture’s Nose",
+        "tree":  "UNIVERSAL",
+        "tier":  "T1",
+        "effects":  [
+                        {
+                            "kind":  "SPECIAL",
+                            "hook":  "gdd.perk.23",
+                            "params":  {
+                                           "text":  "Fresh hero corpses and spider cocoons within 18 m emit a scent trail color-coded by highest item tier carried."
+                                       }
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "XP"
+                   }
+    },
+    {
+        "id":  24,
+        "name":  "Barnaby’s Best Chum",
+        "tree":  "UNIVERSAL",
+        "tier":  "T1",
+        "effects":  [
+                        {
+                            "kind":  "SPECIAL",
+                            "hook":  "gdd.perk.24",
+                            "params":  {
+                                           "text":  "Barnaby reveals 1 extra shop slot and offers +15% higher trade credit on Cursed items."
+                                       }
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "XP"
+                   }
+    },
+    {
+        "id":  25,
+        "name":  "Play Possum",
+        "tree":  "UNIVERSAL",
+        "tier":  "T2",
+        "effects":  [
+                        {
+                            "kind":  "SPECIAL",
+                            "hook":  "gdd.perk.25",
+                            "params":  {
+                                           "text":  "Collapse motionless as a \"dead goblin\" (45 s CD). Heroes under D = 100 step past you unless a Rogue inspects closely."
+                                       }
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "XP"
+                   }
+    },
+    {
+        "id":  26,
+        "name":  "Syndicate Tax-Dodger",
+        "tree":  "UNIVERSAL",
+        "tier":  "T2",
+        "effects":  [
+                        {
+                            "kind":  "TAX_RATE_SET",
+                            "value":  0.09
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "XP"
+                   }
+    },
+    {
+        "id":  27,
+        "name":  "Curse Callous",
+        "tree":  "UNIVERSAL",
+        "tier":  "T2",
+        "effects":  [
+                        {
+                            "kind":  "SPECIAL",
+                            "hook":  "gdd.perk.27",
+                            "params":  {
+                                           "text":  "Halves the tick rate and HP damage of all Category D Cursed items inside your sack."
+                                       }
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "XP"
+                   }
+    },
+    {
+        "id":  28,
+        "name":  "Blood in the Water",
+        "tree":  "UNIVERSAL",
+        "tier":  "T3",
+        "effects":  [
+                        {
+                            "kind":  "SPECIAL",
+                            "hook":  "gdd.perk.28",
+                            "params":  {
+                                           "text":  "Whenever an adventurer dies within 15 m of you, gain 5 s of silent sprint and +50% strip speed."
+                                       }
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "XP"
+                   }
+    },
+    {
+        "id":  29,
+        "name":  "Iron Discipline \u0026 Skull-Cracker",
+        "tree":  "HOBGOBLIN",
+        "tier":  "CORE",
+        "effects":  [
+                        {
+                            "kind":  "SET_SAFE_LOAD",
+                            "kg":  32
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "INNATE"
+                   }
+    },
+    {
+        "id":  30,
+        "name":  "Quartermaster’s Eye",
+        "tree":  "HOBGOBLIN",
+        "tier":  "T1",
+        "effects":  [
+                        {
+                            "kind":  "BRIBE_COST_MULT",
+                            "factions":  [
+                                             "ORC_BRUISER",
+                                             "SKELETON_CREW",
+                                             "TRAPSMITH"
+                                         ],
+                            "value":  0.65
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "RAID_SURVIVAL"
+                   }
+    },
+    {
+        "id":  31,
+        "name":  "Breach \u0026 Buckle",
+        "tree":  "HOBGOBLIN",
+        "tier":  "T1",
+        "effects":  [
+                        {
+                            "kind":  "SPECIAL",
+                            "hook":  "gdd.perk.31",
+                            "params":  {
+                                           "text":  "Shoulder-barge locked wooden doors \u0026 cracked masonry with 0 tools; heroes hit by a bashed door fall prone and drop off-hand gear."
+                                       }
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "RAID_SURVIVAL"
+                   }
+    },
+    {
+        "id":  32,
+        "name":  "Tactical Disarm",
+        "tree":  "HOBGOBLIN",
+        "tier":  "T2",
+        "effects":  [
+                        {
+                            "kind":  "SPECIAL",
+                            "hook":  "gdd.perk.32",
+                            "params":  {
+                                           "text":  "Perfect-parrying a melee attack during GOBLIN_HUNT rips the attacker’s weapon or shield straight into your sack and deals 25% Squad Morale damage."
+                                       }
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "RAID_SURVIVAL"
+                   }
+    },
+    {
+        "id":  33,
+        "name":  "Syndicate Officer’s Voice",
+        "tree":  "HOBGOBLIN",
+        "tier":  "T3",
+        "effects":  [
+                        {
+                            "kind":  "SPECIAL",
+                            "hook":  "gdd.perk.33",
+                            "params":  {
+                                           "text":  "Blow a command horn (40 s CD) rallying all Denizens within 18 m (Orcs, Skeletons, Tax-Custodians) to attack pursuing heroes for 20 s free of charge."
+                                       }
+                        }
+                    ],
+        "unlock":  {
+                       "kind":  "RAID_SURVIVAL"
+                   }
+    }
+]

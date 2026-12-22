@@ -28,10 +28,6 @@
   },
   "allOf": [
     {
-      "if": { "properties": { "clink": { "const": 0 } }, "required": ["clink"] },
-      "then": { "properties": { "tags": { "contains": { "const": "PAD" } } } }
-    },
-    {
       "if": { "properties": { "tags": { "contains": { "const": "PAD" } } }, "required": ["tags"] },
       "then": { "properties": { "clink": { "const": 0 } } }
     },
@@ -109,7 +105,8 @@
         { "$ref": "#/$defs/goldDrain" },
         { "$ref": "#/$defs/royalTag" },
         { "$ref": "#/$defs/torchSnub" },
-        { "$ref": "#/$defs/revealToFaction" }
+        { "$ref": "#/$defs/revealToFaction" },
+        { "$ref": "#/$defs/specialCurse" }
       ]
     },
     "weightGrowth": {
@@ -156,6 +153,10 @@
     "revealToFaction": {
       "type": "object", "additionalProperties": false, "required": ["kind", "factionId"],
       "properties": { "kind": { "const": "REVEAL_TO_FACTION" }, "factionId": { "type": "string", "minLength": 1 } }
+    },
+    "specialCurse": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "hook"],
+      "properties": { "kind": { "const": "SPECIAL" }, "hook": { "type": "string", "minLength": 1 }, "params": { "type": "object" } }
     }
   }
 }

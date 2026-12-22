@@ -1,0 +1,167 @@
+[
+    {
+        "id":  "SNEAK",
+        "displayName":  "Sneak",
+        "hpMax":  100,
+        "safeLoadKg":  18,
+        "sackGrid":  {
+                         "width":  5,
+                         "height":  4
+                     },
+        "secretPocket":  {
+                             "width":  2,
+                             "height":  1
+                         },
+        "reagentSlots":  0,
+        "stance":  {
+                       "crouchNoiseMult":  0.45,
+                       "visibilityCrouch":  0.4,
+                       "visibilityStand":  1,
+                       "visibilityLimp":  1.6
+                   },
+        "baseNoiseBonusM":  0,
+        "ventilation":  {
+                            "oneTileVents":  true,
+                            "twoTileCulverts":  true
+                        },
+        "bribeCostMultiplier":  1,
+        "staminaRegenMult":  1,
+        "innatePerkId":  1,
+        "unlock":  {
+                       "kind":  "START",
+                       "description":  "Starter variant."
+                   }
+    },
+    {
+        "id":  "HOARDER",
+        "displayName":  "Hoarder",
+        "hpMax":  115,
+        "safeLoadKg":  38,
+        "sackGrid":  {
+                         "width":  7,
+                         "height":  6
+                     },
+        "secretPocket":  {
+                             "width":  2,
+                             "height":  1
+                         },
+        "reagentSlots":  0,
+        "stance":  {
+                       "crouchNoiseMult":  0.45,
+                       "visibilityCrouch":  0.4,
+                       "visibilityStand":  1,
+                       "visibilityLimp":  1.6
+                   },
+        "baseNoiseBonusM":  0,
+        "ventilation":  {
+                            "oneTileVents":  true,
+                            "twoTileCulverts":  true
+                        },
+        "bribeCostMultiplier":  1,
+        "staminaRegenMult":  1,
+        "innatePerkId":  7,
+        "unlock":  {
+                       "kind":  "START",
+                       "description":  "Starter variant."
+                   }
+    },
+    {
+        "id":  "ALCHEMIST",
+        "displayName":  "Alchemist Goblin",
+        "hpMax":  100,
+        "safeLoadKg":  22,
+        "sackGrid":  {
+                         "width":  6,
+                         "height":  4
+                     },
+        "secretPocket":  {
+                             "width":  2,
+                             "height":  1
+                         },
+        "reagentSlots":  6,
+        "stance":  {
+                       "crouchNoiseMult":  0.45,
+                       "visibilityCrouch":  0.4,
+                       "visibilityStand":  1,
+                       "visibilityLimp":  1.6
+                   },
+        "baseNoiseBonusM":  0,
+        "ventilation":  {
+                            "oneTileVents":  true,
+                            "twoTileCulverts":  true
+                        },
+        "bribeCostMultiplier":  1,
+        "staminaRegenMult":  1,
+        "innatePerkId":  13,
+        "unlock":  {
+                       "kind":  "START",
+                       "description":  "Starter variant."
+                   }
+    },
+    {
+        "id":  "PRY_RAT",
+        "displayName":  "Pry-Rat",
+        "hpMax":  100,
+        "safeLoadKg":  24,
+        "sackGrid":  {
+                         "width":  6,
+                         "height":  4
+                     },
+        "secretPocket":  {
+                             "width":  2,
+                             "height":  1
+                         },
+        "reagentSlots":  0,
+        "stance":  {
+                       "crouchNoiseMult":  0.45,
+                       "visibilityCrouch":  0.4,
+                       "visibilityStand":  1,
+                       "visibilityLimp":  1.6
+                   },
+        "baseNoiseBonusM":  0,
+        "ventilation":  {
+                            "oneTileVents":  true,
+                            "twoTileCulverts":  true
+                        },
+        "bribeCostMultiplier":  1,
+        "staminaRegenMult":  1.25,
+        "innatePerkId":  19,
+        "unlock":  {
+                       "kind":  "MILESTONE",
+                       "description":  "Unlocked via shortcut exploration milestones."
+                   }
+    },
+    {
+        "id":  "HOBGOBLIN",
+        "displayName":  "Hobgoblin",
+        "hpMax":  165,
+        "safeLoadKg":  32,
+        "sackGrid":  {
+                         "width":  6,
+                         "height":  6
+                     },
+        "secretPocket":  {
+                             "width":  2,
+                             "height":  1
+                         },
+        "reagentSlots":  0,
+        "stance":  {
+                       "crouchNoiseMult":  0.7,
+                       "visibilityCrouch":  0.75,
+                       "visibilityStand":  1.35,
+                       "visibilityLimp":  1.6
+                   },
+        "baseNoiseBonusM":  1.5,
+        "ventilation":  {
+                            "oneTileVents":  false,
+                            "twoTileCulverts":  true
+                        },
+        "bribeCostMultiplier":  0.65,
+        "staminaRegenMult":  1,
+        "innatePerkId":  29,
+        "unlock":  {
+                       "kind":  "RAID_SURVIVAL",
+                       "description":  "Survive your first Stash Defense Raid."
+                   }
+    }
+]

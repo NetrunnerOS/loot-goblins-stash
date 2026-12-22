@@ -1,0 +1,196 @@
+{
+  "items": {
+    "001": { "tags": ["WEAPON_1H", "HOBGOBLIN_COMBAT"], "specialRefs": ["hobgoblin:wieldable"] },
+    "002": { "tags": ["WEAPON_1H", "HOBGOBLIN_COMBAT", "POCKET", "SECRET_POCKET_OK"], "specialRefs": ["cocoon:slice"] },
+    "003": { "tags": ["SHIELD", "HOBGOBLIN_COMBAT"] },
+    "005": { "specialRefs": ["trapsmith:buy-1.5x"] },
+    "006": { "tags": ["HOLY", "WEAPON_1H", "HOBGOBLIN_COMBAT"] },
+    "009": { "tags": ["WEAPON_1H", "HOBGOBLIN_COMBAT"], "specialRefs": ["skeleton:carrier-despised"] },
+    "010": { "tags": ["SHIELD"] },
+    "011": { "tags": ["WEAPON_1H", "HOBGOBLIN_COMBAT"], "specialRefs": ["noise:zero-if-cloth-wrapped"] },
+    "012": { "tags": ["MAGIC"] },
+    "013": { "tags": ["MAGIC"], "specialRefs": ["wall:smash-cracked"] },
+    "015": { "specialRefs": ["noise:ambient-1m"] },
+    "016": { "tags": ["MAGIC"], "specialRefs": ["floor3:bone-pile-neutral"] },
+    "017": { "rotatable": false },
+    "018": { "tags": ["SHIELD", "HOBGOBLIN_COMBAT"] },
+    "020": { "tags": ["MAGIC", "WEAPON_1H"] },
+    "021": { "specialRefs": ["crucibleOoze:snack"] },
+    "023": { "specialRefs": ["orc:bribe", "carrionRooks:trade"] },
+    "024": { "specialRefs": ["crucibleOoze:refurbish"] },
+    "026": { "specialRefs": ["heroCamp:perimeter-loot"] },
+    "029": { "tags": ["SHARP"] },
+    "030": { "tags": ["MAGIC"], "specialRefs": ["utility:reveal-ward-wires"] },
+    "033": { "tags": ["MAGIC"] },
+    "040": { "specialRefs": ["raid:priority-target"] },
+
+    "041": { "tags": ["STACKABLE", "COIN_STORAGE"] },
+    "043": { "tags": ["STACKABLE"], "specialRefs": ["syndicate:bounty", "hexWeaver:reagent"] },
+    "044": { "specialRefs": ["carrionRooks:trade", "hero:glitter-bomb-bait"] },
+    "045": { "specialRefs": ["utility:encounter-timer"] },
+    "046": { "tags": ["SECRET_POCKET_OK", "POCKET"], "specialRefs": ["rookNest:loot"] },
+    "047": { "specialRefs": ["utility:free-appraisal"] },
+    "048": { "tags": ["FRAGILE"] },
+    "051": { "tags": ["SECRET_POCKET_OK"], "specialRefs": ["taxCustodian:frame-heroes"] },
+    "052": { "specialRefs": ["stashTrap:tier3-part", "taxCustodian:bribe"] },
+    "053": { "tags": ["WATER_RUIN"] },
+    "054": { "specialRefs": ["utility:refract-ward-beams"] },
+    "055": { "specialRefs": ["utility:nearest-dumbwaiter"] },
+    "056": { "tags": ["HOLY"], "specialRefs": ["floor3:calm-mist"] },
+    "057": { "specialRefs": ["stealth:glow-leak-2m"] },
+    "058": { "specialRefs": ["tax:next-run-5pct"] },
+    "059": { "tags": ["SECRET_POCKET_OK"], "specialRefs": ["rookNest:prized"] },
+    "062": { "tags": ["MAGIC"], "specialRefs": ["damage:immune-acid-fire"] },
+
+    "063": { "specialRefs": ["hexWeaver:cleansable"] },
+    "064": { "specialRefs": ["noise:periodic"] },
+    "065": { "specialRefs": ["grid:bites-on-move"] },
+    "066": { "specialRefs": ["weight:static-heavy"] },
+    "067": { "specialRefs": ["noise:one-shot-on-enter"] },
+    "068": { "specialRefs": ["ui:flip-timer"] },
+    "069": { "specialRefs": ["audio:paranoia"] },
+    "070": { "specialRefs": ["gold:drain-adjacent"] },
+    "071": { "tags": ["CURSE_GRID_LOCK"], "specialRefs": ["grid:locked"] },
+    "072": { "specialRefs": ["noise:on-sprint-jump"] },
+    "073": { "specialRefs": ["skeleton:reveals-carrier"] },
+    "074": { "specialRefs": ["light:torch-snub-3m"] },
+    "075": { "tags": ["VENT_LOCK"], "specialRefs": ["vent:crawl-disabled"] },
+    "076": { "specialRefs": ["hp:drain-15s"] },
+
+    "077": { "specialRefs": ["consumable:heal-25-over-4s"] },
+    "078": { "specialRefs": ["consumable:stamina-50-8s"] },
+    "079": { "specialRefs": ["consumable:grease-3m", "vespera:dampen-web-tremor"] },
+    "080": { "specialRefs": ["consumable:smoke-los-4m-9s", "vespera:muffle-cocoon-ranger"] },
+    "081": { "specialRefs": ["consumable:melt-lock-1.5s", "crucibleOoze:sedate"] },
+    "082": { "specialRefs": ["consumable:blind-cone-3.5s", "noise:pop-8m"] },
+    "083": { "specialRefs": ["heroCamp:vacate-20s"] },
+    "084": { "tags": ["HOLY"], "specialRefs": ["consumable:stun-undead", "curse:pause-60s"] },
+    "085": { "specialRefs": ["stealth:invis-dim-7s"] },
+    "086": { "specialRefs": ["hazard:root-2.5m", "hazard:flammable"] },
+    "087": { "specialRefs": ["consumable:heal-10", "murk:gullet-express"] },
+    "088": { "specialRefs": ["utility:strip-lockpick-speed-45s"] },
+    "089": { "specialRefs": ["utility:decoy-clatter-12m"] },
+    "090": { "specialRefs": ["consumable:muffle-one-item"] },
+    "091": { "specialRefs": ["consumable:clear-poison"] },
+    "092": { "specialRefs": ["consumable:haste-35-12s"] },
+
+    "093": { "specialRefs": ["orc:bribe", "vespera:bait", "crucibleOoze:snack"] },
+    "094": { "specialRefs": ["orc:bribe-elite", "orc:ambush-nearest-party"] },
+    "095": { "specialRefs": ["skeleton:pass"] },
+    "096": { "specialRefs": ["skeleton:bribe-redirect"] },
+    "097": { "specialRefs": ["trapsmith:pay", "taxCustodian:punch-card"] },
+    "098": { "specialRefs": ["trapsmith:pay", "utility:tripwire"] },
+    "099": { "specialRefs": ["utility:pry-masonry", "uses:5"] },
+    "100": { "specialRefs": ["utility:repair-sack-0.45"] },
+    "101": { "tags": ["POCKET"], "specialRefs": ["strip:cut-strap-speed", "vespera:slice-cocoon"] },
+    "102": { "specialRefs": ["utility:mark-map"] },
+    "103": { "specialRefs": ["bag:fire-acid-protect", "crucibleOoze:fish-safe"] },
+    "104": { "specialRefs": ["barnaby:refresh-stock"] },
+    "105": { "specialRefs": ["wrap:zero-clink", "wrap:seam-tear-proof"] },
+    "106": { "specialRefs": ["hexWeaver:brew", "hex:corpse-twitch", "hex:lead-marrow", "hex:red-mist"] },
+    "107": { "tags": ["WEAPON_1H", "HOBGOBLIN_COMBAT"], "specialRefs": ["ko:extend-26s"] },
+    "108": { "specialRefs": ["raid:tamed-ooze-grate"] }
+  },
+  "curses": {
+    "063": {
+      "curseId": "weeping-idol-of-guilt",
+      "effects": [{ "kind": "WEIGHT_GROWTH", "kgPerMinute": 0.5, "maxKg": 8.0 }],
+      "cleanseCost": { "dogTags": 2, "hpTithe": 15 },
+      "barnabyMultiplier": 1.75,
+      "hexWeaverPurifiedMultiplier": 1.40
+    },
+    "064": {
+      "curseId": "chatter-skull-charm",
+      "effects": [{ "kind": "NOISE_PULSE", "radiusM": 8, "everySeconds": 25 }],
+      "cleanseCost": { "dogTags": 2, "hpTithe": 15 },
+      "barnabyMultiplier": 1.75,
+      "hexWeaverPurifiedMultiplier": 1.40
+    },
+    "065": {
+      "curseId": "blood-thirsty-kris",
+      "effects": [{ "kind": "HP_ON_GRID_MOVE", "damage": 3 }],
+      "cleanseCost": { "dogTags": 2, "hpTithe": 15 },
+      "barnabyMultiplier": 1.75,
+      "hexWeaverPurifiedMultiplier": 1.40
+    },
+    "066": {
+      "curseId": "ring-of-heavy-conscience",
+      "effects": [{ "kind": "SPECIAL", "hook": "curse:heavy-conscience", "params": { "kg": 4.5 } }],
+      "cleanseCost": { "dogTags": 2, "hpTithe": 15 },
+      "barnabyMultiplier": 1.75,
+      "hexWeaverPurifiedMultiplier": 1.40
+    },
+    "067": {
+      "curseId": "shrieking-sovereign-coin",
+      "effects": [{ "kind": "SPECIAL", "hook": "curse:one-shot-wail", "params": { "radiusM": 14, "trigger": "ON_ENTER_SACK" } }],
+      "cleanseCost": { "dogTags": 2, "hpTithe": 15 },
+      "barnabyMultiplier": 1.75,
+      "hexWeaverPurifiedMultiplier": 1.40
+    },
+    "068": {
+      "curseId": "necrotic-hourglass",
+      "effects": [{ "kind": "REQUIRE_UI_FLIP", "everySeconds": 60, "failDamage": 10 }],
+      "cleanseCost": { "dogTags": 2, "hpTithe": 15 },
+      "barnabyMultiplier": 1.75,
+      "hexWeaverPurifiedMultiplier": 1.40
+    },
+    "069": {
+      "curseId": "hexed-mirror-shard",
+      "effects": [{ "kind": "AUDIO_PARANOIA" }],
+      "cleanseCost": { "dogTags": 2, "hpTithe": 15 },
+      "barnabyMultiplier": 1.75,
+      "hexWeaverPurifiedMultiplier": 1.40
+    },
+    "070": {
+      "curseId": "gluttons-gold-goblet",
+      "effects": [{ "kind": "GOLD_DRAIN", "gpPerMinute": 5, "resaleBonusPerMeal": 10 }],
+      "cleanseCost": { "dogTags": 2, "hpTithe": 15 },
+      "barnabyMultiplier": 1.75,
+      "hexWeaverPurifiedMultiplier": 1.40
+    },
+    "071": {
+      "curseId": "parasitic-iron-gauntlet",
+      "effects": [{ "kind": "GRID_LOCK" }],
+      "cleanseCost": { "dogTags": 2, "hpTithe": 15 },
+      "barnabyMultiplier": 1.75,
+      "hexWeaverPurifiedMultiplier": 1.40
+    },
+    "072": {
+      "curseId": "banshee-string-lute",
+      "effects": [{ "kind": "SPECIAL", "hook": "curse:noise-on-action", "params": { "radiusM": 10, "actions": ["SPRINT", "JUMP"] } }],
+      "cleanseCost": { "dogTags": 2, "hpTithe": 15 },
+      "barnabyMultiplier": 1.75,
+      "hexWeaverPurifiedMultiplier": 1.40
+    },
+    "073": {
+      "curseId": "taxmans-cursed-abacus",
+      "effects": [{ "kind": "REVEAL_TO_FACTION", "factionId": "SKELETON_CREW" }],
+      "cleanseCost": { "dogTags": 2, "hpTithe": 15 },
+      "barnabyMultiplier": 1.75,
+      "hexWeaverPurifiedMultiplier": 1.40
+    },
+    "074": {
+      "curseId": "doom-sayers-grimoire",
+      "effects": [{ "kind": "TORCH_SNUB", "radiusM": 3 }],
+      "cleanseCost": { "dogTags": 2, "hpTithe": 15 },
+      "barnabyMultiplier": 1.75,
+      "hexWeaverPurifiedMultiplier": 1.40
+    },
+    "075": {
+      "curseId": "phantom-shackle-ball",
+      "effects": [{ "kind": "VENT_LOCK" }],
+      "cleanseCost": { "dogTags": 2, "hpTithe": 15 },
+      "barnabyMultiplier": 1.75,
+      "hexWeaverPurifiedMultiplier": 1.40
+    },
+    "076": {
+      "curseId": "crown-of-bleeding-thorns",
+      "effects": [
+        { "kind": "HP_DRAIN", "damage": 1, "everySeconds": 15 }
+      ],
+      "cleanseCost": { "dogTags": 2, "hpTithe": 15 },
+      "barnabyMultiplier": 1.75,
+      "hexWeaverPurifiedMultiplier": 1.40
+    }
+  }
+}

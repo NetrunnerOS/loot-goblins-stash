@@ -14,6 +14,11 @@ public sealed record VentilationProfile(bool OneTileVents, bool TwoTileCulverts)
 
 public sealed record GoblinUnlock(GoblinUnlockKind Kind, string Description);
 
+/// <summary>
+/// Canonical owner of a variant's base stats. Innate perk effects are declarative
+/// mirrors: SET operations are idempotent and variant-owned multipliers must not be
+/// applied twice. Non-innate perks may modify these values normally.
+/// </summary>
 public sealed record GoblinVariantDef(
     GoblinVariantId Id,
     string DisplayName,

@@ -26,7 +26,17 @@ public sealed class Tuning
 
 public static class TuningLoader
 {
-    public static Tuning LoadFromFile(string path) => Load(File.ReadAllText(path));
+    public static Tuning LoadFromFile(string path)
+    {
+        try
+        {
+            return Load(File.ReadAllText(path));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new DataValidationException("Tuning data could not be read.", [$"{path}: {ex.Message}"]);
+        }
+    }
 
     public static Tuning Load(string json)
     {

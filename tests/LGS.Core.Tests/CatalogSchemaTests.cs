@@ -65,7 +65,12 @@ public sealed class CatalogSchemaTests
         Assert.Equal(0.70, hob.Stance.CrouchNoiseMult);
         Assert.Equal(0.75, hob.Stance.VisibilityCrouch);
         Assert.Equal(1.35, hob.Stance.VisibilityStand);
+        Assert.Equal(1.60, hob.Stance.VisibilityLimp);
+        Assert.Equal(new GridFootprint(2, 1), hob.SecretPocket);
+        Assert.Equal(0, hob.ReagentSlots);
+        Assert.Equal(1.0, hob.StaminaRegenMult);
         Assert.Equal(0.65, hob.BribeCostMultiplier);
+        Assert.Equal(GoblinUnlockKind.RAID_SURVIVAL, hob.Unlock.Kind);
         Assert.Empty(GoblinVariantDefValidator.Validate(hob));
     }
 
@@ -104,6 +109,76 @@ public sealed class CatalogSchemaTests
         var errors = FloorDefValidator.ValidateSet([floor, second]);
 
         Assert.Contains(errors, error => error.Contains("indices", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void PerkOutsideItsTreeRange_IsRejected()
+    {
+        Assert.Contains(
+            PerkDefValidator.Validate(Perk(1, PerkTree.HOARDER)),
+            error => error.Contains("range", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void CoreTierWithoutInnateUnlock_IsRejected()
+    {
+        var perk = new PerkDef(1, "Bad Core", PerkTree.SNEAK, PerkTier.CORE, [], new PerkUnlock(PerkUnlockKind.XP));
+
+        Assert.Contains(
+            PerkDefValidator.Validate(perk),
+            error => error.Contains("CORE", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void NonPositivePerkMultiplier_IsRejected()
+    {
+        var perk = new PerkDef(1, "Bad Multiplier", PerkTree.SNEAK, PerkTier.T1,
+            [new StripTimeMultiplierEffect(0)], new PerkUnlock(PerkUnlockKind.XP));
+
+        Assert.Contains(
+            PerkDefValidator.Validate(perk),
+            error => error.Contains("STRIP_TIME_MULT", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void InnateMirror_MustMatchVariantStats()
+    {
+        var hob = Deserialize<GoblinVariantDef>(TestData.Hobgoblin);
+        var mirror = Perk(29, PerkTree.HOBGOBLIN, PerkTier.CORE);
+
+        Assert.Empty(PerkDefValidator.ValidateInnateMirror(hob, mirror));
+
+        var bad = mirror with { Effects = [new SetSafeLoadEffect(99)] };
+        Assert.Contains(
+            PerkDefValidator.ValidateInnateMirror(hob, bad),
+            error => error.Contains("mirror", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void PerkLoadout_AllowsExactlyFiveEquipped()
+    {
+        var hob = Deserialize<GoblinVariantDef>(TestData.Hobgoblin);
+        var perks = PerkCatalog();
+        var loadout = new PerkLoadout(hob.Id, hob.InnatePerkId, [23, 24, 25, 26, 27], [29, 23, 24, 25, 26, 27]);
+
+        Assert.Empty(PerkLoadoutValidator.Validate(loadout, hob, perks));
+    }
+
+    [Fact]
+    public void PerkLoadout_RejectsCrossTreePerk()
+    {
+        var sneak = Deserialize<GoblinVariantDef>(TestData.Hobgoblin) with
+        {
+            Id = GoblinVariantId.SNEAK,
+            InnatePerkId = 1,
+        };
+        var perks = PerkCatalog();
+        perks[1] = Perk(1, PerkTree.SNEAK, PerkTier.CORE);
+        var loadout = new PerkLoadout(sneak.Id, sneak.InnatePerkId, [30], [1, 30]);
+
+        Assert.Contains(
+            PerkLoadoutValidator.Validate(loadout, sneak, perks),
+            error => error.Contains("HOBGOBLIN", StringComparison.Ordinal));
     }
 
     [Fact]

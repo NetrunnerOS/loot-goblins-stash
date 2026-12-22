@@ -1,0 +1,376 @@
+[
+    {
+        "id":  "ORC_BRUISER",
+        "displayName":  "Orc Bruisers",
+        "role":  "CORE_FACTION",
+        "habitats":  [
+                         "F1_SUNKEN_CISTERN",
+                         "F2_CLOCKWORK_RELIQUARY",
+                         "F3_ASHFALL_OSSUARY"
+                     ],
+        "roomArchetypes":  [
+                               "HERO_SPINE_HUB",
+                               "SKIRMISH"
+                           ],
+        "senses":  {
+                       "sight":  true,
+                       "hearing":  true
+                   },
+        "aggroTriggers":  [
+                              "Unpaid toll",
+                              "hero LOS"
+                          ],
+        "bribe":  {
+                      "accepts":  [
+                                      "093",
+                                      "094"
+                                  ],
+                      "guardSeconds":  40,
+                      "guardSecondsBoosted":  80
+                  },
+        "signatureExploit":  "Holds choke points 40–80 s or ambushes hero patrols",
+        "spawn":  {
+                      "baseChance":  1
+                  },
+        "relations":  {
+                          "HERO_PARTY":  "HOSTILE",
+                          "GOBLIN_PLAYER":  "NEUTRAL"
+                      }
+    },
+    {
+        "id":  "SKELETON_CREW",
+        "displayName":  "Skeleton Crews",
+        "role":  "CORE_FACTION",
+        "habitats":  [
+                         "F3_ASHFALL_OSSUARY"
+                     ],
+        "roomArchetypes":  [
+                               "SKIRMISH",
+                               "HIGH_SECURITY_VAULT"
+                           ],
+        "senses":  {
+                       "sight":  true,
+                       "hearing":  true
+                   },
+        "aggroTriggers":  [
+                              "Living intruders",
+                              "#009 Rapier"
+                          ],
+        "bribe":  {
+                      "accepts":  [
+                                      "095",
+                                      "096"
+                                  ]
+                  },
+        "signatureExploit":  "Ignores token-holders; marches into hero camps",
+        "spawn":  {
+                      "baseChance":  1
+                  },
+        "relations":  {
+                          "HERO_PARTY":  "HOSTILE",
+                          "GOBLIN_PLAYER":  "NEUTRAL"
+                      }
+    },
+    {
+        "id":  "TRAPSMITH",
+        "displayName":  "Trapsmiths",
+        "role":  "CORE_FACTION",
+        "habitats":  [
+                         "F1_SUNKEN_CISTERN",
+                         "F2_CLOCKWORK_RELIQUARY",
+                         "F3_ASHFALL_OSSUARY",
+                         "F4_SOVEREIGNS_VAULT"
+                     ],
+        "roomArchetypes":  [
+                               "SKIRMISH"
+                           ],
+        "senses":  {
+                       "sight":  true,
+                       "hearing":  true
+                   },
+        "aggroTriggers":  [
+                              "Unpaid trap tampering"
+                          ],
+        "bribe":  {
+                      "accepts":  [
+                                      "097",
+                                      "098"
+                                  ]
+                  },
+        "signatureExploit":  "Arms dormant room hazards, snares \u0026 ceiling drops",
+        "spawn":  {
+                      "baseChance":  1
+                  },
+        "relations":  {
+                          "HERO_PARTY":  "HOSTILE",
+                          "GOBLIN_PLAYER":  "NEUTRAL"
+                      }
+    },
+    {
+        "id":  "BARNABY",
+        "displayName":  "Barnaby the Mimic",
+        "role":  "NPC_BROKER",
+        "habitats":  [
+                         "F1_SUNKEN_CISTERN",
+                         "F2_CLOCKWORK_RELIQUARY",
+                         "F3_ASHFALL_OSSUARY",
+                         "F4_SOVEREIGNS_VAULT"
+                     ],
+        "roomArchetypes":  [
+                               "HERO_SPINE_HUB"
+                           ],
+        "senses":  {
+                       "sight":  true,
+                       "hearing":  true
+                   },
+        "aggroTriggers":  [
+                              "Friendly (unless starved)"
+                          ],
+        "bribe":  {
+                      "accepts":  [
+                                      "063",
+                                      "064",
+                                      "065",
+                                      "066",
+                                      "067",
+                                      "068",
+                                      "069",
+                                      "070",
+                                      "071",
+                                      "072",
+                                      "073",
+                                      "074",
+                                      "075",
+                                      "076"
+                                  ]
+                  },
+        "signatureExploit":  "Pays 1.75× on curses; appraises affixes \u0026 stitches sacks",
+        "spawn":  {
+                      "baseChance":  1
+                  },
+        "relations":  {
+                          "HERO_PARTY":  "HOSTILE",
+                          "GOBLIN_PLAYER":  "FRIENDLY"
+                      }
+    },
+    {
+        "id":  "CRUCIBLE_OOZE",
+        "displayName":  "Crucible Ooze",
+        "role":  "ANOMALY",
+        "habitats":  [
+                         "F1_SUNKEN_CISTERN",
+                         "F2_CLOCKWORK_RELIQUARY",
+                         "F3_ASHFALL_OSSUARY"
+                     ],
+        "roomArchetypes":  [
+                               "SKIRMISH"
+                           ],
+        "senses":  {
+                       "sight":  false,
+                       "hearing":  true,
+                       "scent":  true,
+                       "metallicClinkMin":  3
+                   },
+        "aggroTriggers":  [
+                              "Metallic Clink (C_i ≥ 3) \u0026 scent"
+                          ],
+        "bribe":  {
+                      "accepts":  [
+                                      "093",
+                                      "021"
+                                  ]
+                  },
+        "signatureExploit":  "Dissolves rust to upgrade gear Condition up to 1.35×",
+        "spawn":  {
+                      "baseChance":  0.15
+                  },
+        "relations":  {
+                          "HERO_PARTY":  "HOSTILE",
+                          "GOBLIN_PLAYER":  "NEUTRAL"
+                      }
+    },
+    {
+        "id":  "HEX_WEAVER",
+        "displayName":  "Weeping Hex-Weaver",
+        "role":  "SPECIALIST_MONSTER",
+        "habitats":  [
+                         "F3_ASHFALL_OSSUARY"
+                     ],
+        "roomArchetypes":  [
+                               "HEX_WEAVER_SHRINE"
+                           ],
+        "senses":  {
+                       "sight":  true,
+                       "hearing":  true
+                   },
+        "aggroTriggers":  [
+                              "Unwrapped Holy items (#006, #084)"
+                          ],
+        "bribe":  {
+                      "accepts":  [
+                                      "063",
+                                      "064",
+                                      "065",
+                                      "066",
+                                      "067",
+                                      "068",
+                                      "069",
+                                      "070",
+                                      "071",
+                                      "072",
+                                      "073",
+                                      "074",
+                                      "075",
+                                      "076",
+                                      "043"
+                                  ]
+                  },
+        "signatureExploit":  "Strips curses off loot \u0026 casts remote hexes on hero squads",
+        "spawn":  {
+                      "baseChance":  1,
+                      "guaranteedFloors":  [
+                                               "F3_ASHFALL_OSSUARY"
+                                           ]
+                  },
+        "relations":  {
+                          "HERO_PARTY":  "HOSTILE",
+                          "GOBLIN_PLAYER":  "NEUTRAL"
+                      }
+    },
+    {
+        "id":  "SKITTER_QUEEN_VESPERA",
+        "displayName":  "Skitter-Queen Vespera",
+        "role":  "SPECIALIST_MONSTER",
+        "habitats":  [
+                         "F1_SUNKEN_CISTERN",
+                         "F2_CLOCKWORK_RELIQUARY",
+                         "F3_ASHFALL_OSSUARY"
+                     ],
+        "roomArchetypes":  [
+                               "SILK_VAULT_CAVERN"
+                           ],
+        "senses":  {
+                       "sight":  false,
+                       "hearing":  true,
+                       "webTremor":  true
+                   },
+        "aggroTriggers":  [
+                              "Web-strand tremor (L \u0026 Clink)"
+                          ],
+        "bribe":  {
+                      "accepts":  [
+                                      "093"
+                                  ]
+                  },
+        "signatureExploit":  "Preserved cocoon loot + excretes Zero-Clink Gossamer Silk-Wrap",
+        "spawn":  {
+                      "baseChance":  1
+                  },
+        "relations":  {
+                          "HERO_PARTY":  "HOSTILE",
+                          "GOBLIN_PLAYER":  "NEUTRAL"
+                      }
+    },
+    {
+        "id":  "CLOCKWORK_TAX_CUSTODIAN",
+        "displayName":  "Clockwork Tax-Custodian",
+        "role":  "AUTOMATON",
+        "habitats":  [
+                         "F2_CLOCKWORK_RELIQUARY",
+                         "F4_SOVEREIGNS_VAULT"
+                     ],
+        "roomArchetypes":  [
+                               "GRAND_HALL"
+                           ],
+        "senses":  {
+                       "sight":  true,
+                       "hearing":  true
+                   },
+        "aggroTriggers":  [
+                              "Royal Tag contraband or R_noise \u003e 9 m"
+                          ],
+        "bribe":  {
+                      "accepts":  [
+                                      "097",
+                                      "052"
+                                  ]
+                  },
+        "signatureExploit":  "Frame heroes with planted Royal loot to trigger beatdowns",
+        "spawn":  {
+                      "baseChance":  1
+                  },
+        "relations":  {
+                          "HERO_PARTY":  "HOSTILE",
+                          "GOBLIN_PLAYER":  "NEUTRAL"
+                      }
+    },
+    {
+        "id":  "CARRION_ROOKS",
+        "displayName":  "Gristle-Beak Carrion Rooks",
+        "role":  "RIVAL_SCAVENGER",
+        "habitats":  [
+                         "F2_CLOCKWORK_RELIQUARY",
+                         "F3_ASHFALL_OSSUARY"
+                     ],
+        "roomArchetypes":  [
+                               "CARRION_RAFTERS"
+                           ],
+        "senses":  {
+                       "sight":  true,
+                       "hearing":  true
+                   },
+        "aggroTriggers":  [
+                              "Fresh corpses left unguarded"
+                          ],
+        "bribe":  {
+                      "accepts":  [
+                                      "044"
+                                  ]
+                  },
+        "signatureExploit":  "Trades hoarded T3/T4 1×1 gems for noisy junk; blinds Mages",
+        "spawn":  {
+                      "baseChance":  1
+                  },
+        "relations":  {
+                          "HERO_PARTY":  "HOSTILE",
+                          "GOBLIN_PLAYER":  "NEUTRAL"
+                      }
+    },
+    {
+        "id":  "SUMP_WARDEN_MURK",
+        "displayName":  "Sump-Warden Murk",
+        "role":  "SPECIALIST_MONSTER",
+        "habitats":  [
+                         "F1_SUNKEN_CISTERN"
+                     ],
+        "roomArchetypes":  [
+                               "MURK_CANAL",
+                               "SUMP_SLUICE_BASIN"
+                           ],
+        "senses":  {
+                       "sight":  false,
+                       "hearing":  true,
+                       "waterSplash":  true
+                   },
+        "aggroTriggers":  [
+                              "Heavy water splashes (L \u003e 1.0)"
+                          ],
+        "bribe":  {
+                      "accepts":  [
+                                      "087"
+                                  ],
+                      "altCurrency":  "LEECHES"
+                  },
+        "signatureExploit":  "Ferries 12 cells of dry loot to extraction; drowns Vanguards",
+        "spawn":  {
+                      "baseChance":  1,
+                      "guaranteedFloors":  [
+                                               "F1_SUNKEN_CISTERN"
+                                           ]
+                  },
+        "relations":  {
+                          "HERO_PARTY":  "HOSTILE",
+                          "GOBLIN_PLAYER":  "NEUTRAL"
+                      }
+    }
+]

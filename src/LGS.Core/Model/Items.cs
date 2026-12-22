@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace LGS.Core.Model;
@@ -35,8 +36,16 @@ public static class ItemIdRules
     public const int Min = 1;
     public const int Max = 108;
 
-    public static bool IsValid(string id) =>
-        id.Length == 3 && int.TryParse(id, out var value) && value is >= Min and <= Max;
+    public static bool IsValid(string id)
+    {
+        if (id.Length != 3 || id.Any(character => character is < '0' or > '9'))
+        {
+            return false;
+        }
+
+        var value = int.Parse(id, System.Globalization.CultureInfo.InvariantCulture);
+        return value is >= Min and <= Max;
+    }
 
     public static string Display(string id) => $"#{id}";
 }
@@ -71,6 +80,7 @@ public sealed record ConditionProfile(
 [JsonDerivedType(typeof(RoyalTagCurseEffect), "ROYAL_TAG")]
 [JsonDerivedType(typeof(TorchSnubCurseEffect), "TORCH_SNUB")]
 [JsonDerivedType(typeof(RevealToFactionCurseEffect), "REVEAL_TO_FACTION")]
+[JsonDerivedType(typeof(SpecialCurseEffect), "SPECIAL")]
 public abstract record CurseEffect;
 
 public sealed record WeightGrowthCurseEffect(double KgPerMinute, double MaxKg) : CurseEffect;
@@ -85,8 +95,13 @@ public sealed record GoldDrainCurseEffect(int GpPerMinute, int ResaleBonusPerMea
 public sealed record RoyalTagCurseEffect(int HeatPerExtraction) : CurseEffect;
 public sealed record TorchSnubCurseEffect(double RadiusM) : CurseEffect;
 public sealed record RevealToFactionCurseEffect(string FactionId) : CurseEffect;
+public sealed record SpecialCurseEffect(string Hook, JsonElement? Params) : CurseEffect;
 
-public sealed record CleanseCost(int? DogTags, int? HpTithe);
+/// <summary>Both values set means the player may pay either cost, never both.</summary>
+public sealed record CleanseCost(int? DogTags, int? HpTithe)
+{
+    public bool HasChoice => DogTags.HasValue && HpTithe.HasValue;
+}
 
 public sealed record CurseDef(
     string CurseId,
@@ -97,6 +112,10 @@ public sealed record CurseDef(
     public double HexWeaverPurifiedMultiplier { get; init; } = 1.40;
 }
 
+/// <summary>
+/// WeightPerUnitKg is additional weight per unit beyond the first; null keeps the
+/// item at its base weight regardless of stack size.
+/// </summary>
 public sealed record StackProfile(int MaxUnits, StackUnit Unit)
 {
     public int? GoldPerCell { get; init; }
@@ -126,14 +145,24 @@ public sealed record ItemDef(
     public IReadOnlyList<string>? SpecialRefs { get; init; }
 }
 
-public sealed record CurseState(bool Active, double ElapsedSeconds, double NextTickAt);
+public sealed record CurseChannelState(double ElapsedSeconds, double NextTickAt);
 
-public sealed record Placement(GridPoint Origin, int Rotation, bool Locked);
+/// <summary>Each curse effect owns a channel key such as "REQUIRE_UI_FLIP:0".</summary>
+public sealed record CurseState(bool Active, Dictionary<string, CurseChannelState> Channels)
+{
+    public CurseChannelState? ForChannel(string channelId) =>
+        Channels.TryGetValue(channelId, out var state) ? state : null;
+}
 
+public sealed record Placement(GridPoint Origin, int Rotation, bool Locked)
+{
+    public bool HasValidRotation => Rotation is 0 or 90 or 180 or 270;
+}
+
+/// <summary>StackUnits is a count for COUNT stacks and a gold amount for GOLD stacks.</summary>
 public sealed record ItemInstance(string InstanceId, string DefId, ConditionTier Condition = ConditionTier.INTACT)
 {
     public int StackUnits { get; init; } = 1;
-    public int StoredGold { get; init; }
     public bool Identified { get; init; }
     public int? AffixTier { get; init; }
     public ItemWrap? Wrap { get; init; }
@@ -169,9 +198,9 @@ public static class ItemDefValidator
             errors.Add("clink must be in [0, 5].");
         }
 
-        if (item.Tags.Contains(ItemTag.PAD) != (item.Clink == 0))
+        if (item.Tags.Contains(ItemTag.PAD) && item.Clink != 0)
         {
-            errors.Add("PAD tag and clink == 0 must agree.");
+            errors.Add("PAD items must have clink == 0.");
         }
 
         if (item.Tags.Contains(ItemTag.ROYAL) && item.RoyalHeat != 12)
@@ -194,9 +223,30 @@ public static class ItemDefValidator
             errors.Add("condition multipliers must be 0.45/0.75/1.00/1.35.");
         }
 
-        if (!item.ArtKey.StartsWith("item.icon.", StringComparison.Ordinal))
+        if (item.Tags.Distinct().Count() != item.Tags.Count)
         {
-            errors.Add("artKey must use the item.icon.* namespace.");
+            errors.Add("tags must be unique.");
+        }
+
+        var specialRefs = item.SpecialRefs ?? [];
+        foreach (var reference in specialRefs)
+        {
+            if (reference.IndexOf(':') <= 0 || reference.Any(char.IsWhiteSpace))
+            {
+                errors.Add($"specialRef '{reference}' must use '<system>:<detail>' without whitespace.");
+            }
+        }
+
+        if (specialRefs.Distinct(StringComparer.Ordinal).Count() != specialRefs.Count)
+        {
+            errors.Add("specialRefs must be unique.");
+        }
+
+        if (item.ArtKey.Length != "item.icon.000".Length ||
+            !item.ArtKey.StartsWith("item.icon.", StringComparison.Ordinal) ||
+            !item.ArtKey[10..].All(character => character is >= '0' and <= '9'))
+        {
+            errors.Add("artKey must match item.icon.NNN.");
         }
 
         return errors;

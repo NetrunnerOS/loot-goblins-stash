@@ -1,0 +1,90 @@
+[
+    {
+        "id":  "F1_SUNKEN_CISTERN",
+        "index":  1,
+        "name":  "The Sunken Cistern",
+        "theme":  "Flooded catacombs, collapsed bridges",
+        "lootBudgetGP":  1200,
+        "hazards":  [
+                        "Deep water (slows/wets fuses)",
+                        "leech grates",
+                        "Sump-Warden Murk’s canals",
+                        "Silk-Vault Caverns"
+                    ],
+        "specialistLairs":  [
+                                "SILK_VAULT_CAVERN",
+                                "MURK_CANAL"
+                            ],
+        "lootBias":  [
+                         "Potions",
+                         "coin purses",
+                         "starter iron"
+                     ]
+    },
+    {
+        "id":  "F2_CLOCKWORK_RELIQUARY",
+        "index":  2,
+        "name":  "Clockwork Reliquary",
+        "theme":  "Brass gears, swinging pendulums, pressure tiles",
+        "lootBudgetGP":  2967,
+        "hazards":  [
+                        "Resetting dart walls",
+                        "steam vents",
+                        "Brass Tax-Custodians",
+                        "Carrion Rook rafters"
+                    ],
+        "specialistLairs":  [
+                                "CARRION_RAFTERS",
+                                "GRAND_HALL"
+                            ],
+        "lootBias":  [
+                         "Enchanted trinkets",
+                         "schematics",
+                         "gems"
+                     ]
+    },
+    {
+        "id":  "F3_ASHFALL_OSSUARY",
+        "index":  3,
+        "name":  "Ashfall Ossuary",
+        "theme":  "Bone piles, necromancer altars, collapsing ribs",
+        "lootBudgetGP":  4733,
+        "hazards":  [
+                        "Cursed mist",
+                        "bone-shatter mines",
+                        "Weeping Hex-Weaver shrines",
+                        "Silk-Vault Caverns"
+                    ],
+        "specialistLairs":  [
+                                "SILK_VAULT_CAVERN",
+                                "HEX_WEAVER_SHRINE"
+                            ],
+        "lootBias":  [
+                         "Relics",
+                         "tomes",
+                         "cursed weapons"
+                     ]
+    },
+    {
+        "id":  "F4_SOVEREIGNS_VAULT",
+        "index":  4,
+        "name":  "Sovereign’s Vault",
+        "theme":  "Gilded halls, magic wards, elite guard patrols",
+        "lootBudgetGP":  6500,
+        "hazards":  [
+                        "Alarm sigils",
+                        "laser/rune grids",
+                        "elite Clockwork Tax-Custodians",
+                        "Inquisitor hounds"
+                    ],
+        "specialistLairs":  [
+                                "GRAND_HALL",
+                                "HIGH_SECURITY_VAULT"
+                            ],
+        "lootBias":  [
+                         "Mythic gear",
+                         "royal seals",
+                         "art objects"
+                     ]
+    }
+]
