@@ -1,0 +1,256 @@
+using LGS.Core.Model;
+
+namespace LGS.Core.Rules;
+
+public enum SackArea { MAIN, SECRET_POCKET }
+
+/// <summary>Why a player's action worked or was refused. A refusal changes nothing.</summary>
+public enum SackResult
+{
+    OK, OUT_OF_BOUNDS, OVERLAP, CANNOT_TURN, NOT_FOR_POCKET, LOCKED, CANNOT_STACK, STACK_FULL,
+}
+
+public sealed record SackItem(ItemDef Def, ItemInstance Instance, SackArea Area)
+{
+    public Placement Placement => Instance.Placement!;
+}
+
+/// <summary>
+/// What one goblin carries: the main sack and the secret pocket, each its own grid with
+/// (0, 0) at the top left. The pocket takes only SECRET_POCKET_OK items. An item with an
+/// active GRID_LOCK curse can be put in, but not moved or taken out until it is cleansed.
+/// </summary>
+public sealed class Sack
+{
+    private readonly IReadOnlyDictionary<string, ItemDef> _catalog;
+    private readonly List<SackItem> _items = [];
+
+    public Sack(GoblinVariantDef goblin, IReadOnlyDictionary<string, ItemDef> catalog)
+        : this(goblin.SackGrid, goblin.SecretPocket, catalog)
+    {
+    }
+
+    /// <summary>For sizes that differ from the goblin data, such as after a perk.</summary>
+    public Sack(GridFootprint mainGrid, GridFootprint pocketGrid, IReadOnlyDictionary<string, ItemDef> catalog)
+    {
+        if (!mainGrid.IsValid || !pocketGrid.IsValid)
+        {
+            throw new ArgumentException("Sack and secret-pocket grids must be positive.");
+        }
+
+        MainGrid = mainGrid;
+        PocketGrid = pocketGrid;
+        _catalog = catalog;
+    }
+
+    public GridFootprint MainGrid { get; }
+
+    public GridFootprint PocketGrid { get; }
+
+    public IReadOnlyList<SackItem> Items => _items.AsReadOnly();
+
+    /// <summary>Weight of everything carried, pocket included. Curses that add weight are not counted yet.</summary>
+    public double CarriedKg => _items.Sum(item =>
+        item.Def.WeightKg + ((item.Instance.StackUnits - 1) * (item.Def.Stack?.WeightPerUnitKg ?? 0)));
+
+    public IEnumerable<SackItem> ItemsIn(SackArea area) => _items.Where(item => item.Area == area);
+
+    public SackResult Place(ItemInstance item, SackArea area, GridPoint origin, int rotation)
+    {
+        var def = RequireValid(item);
+        if (_items.Any(other => other.Instance.InstanceId == item.InstanceId))
+        {
+            throw new ArgumentException($"Instance '{item.InstanceId}' is already in the sack.", nameof(item));
+        }
+
+        var placed = At(def, item, area, origin, rotation);
+        var result = CheckFit(placed);
+        if (result == SackResult.OK)
+        {
+            _items.Add(placed);
+        }
+
+        return result;
+    }
+
+    /// <summary>Moves and turns an item in one step. To only turn it, pass its current origin.</summary>
+    public SackResult Move(string instanceId, SackArea area, GridPoint origin, int rotation)
+    {
+        var index = IndexOf(instanceId);
+        var current = _items[index];
+        var moved = At(current.Def, current.Instance, area, origin, rotation);
+        var result = current.Placement.Locked ? SackResult.LOCKED : CheckFit(moved);
+        if (result == SackResult.OK)
+        {
+            _items[index] = moved;
+        }
+
+        return result;
+    }
+
+    public SackResult Remove(string instanceId, out ItemInstance? removed)
+    {
+        var index = IndexOf(instanceId);
+        if (_items[index].Placement.Locked)
+        {
+            removed = null;
+            return SackResult.LOCKED;
+        }
+
+        removed = _items[index].Instance with { Placement = null };
+        _items.RemoveAt(index);
+        return SackResult.OK;
+    }
+
+    /// <summary>Moves units between two stacks in the sack. What does not fit stays where it was.</summary>
+    public SackResult Merge(string fromId, string intoId)
+    {
+        var from = IndexOf(fromId);
+        if (from == IndexOf(intoId))
+        {
+            return SackResult.CANNOT_STACK;
+        }
+
+        var result = TopUp(_items[from].Instance, intoId, out var leftover);
+        if (leftover is null)
+        {
+            _items.RemoveAt(from);
+        }
+        else
+        {
+            _items[from] = _items[from] with { Instance = leftover };
+        }
+
+        return result;
+    }
+
+    /// <summary>Adds loose units to a stack in the sack. The leftover is null when everything fits.</summary>
+    public SackResult TopUp(ItemInstance loose, string intoId, out ItemInstance? leftover)
+    {
+        var def = RequireValid(loose);
+        var index = IndexOf(intoId);
+        var target = _items[index].Instance;
+        leftover = loose;
+
+        // Only identical units combine, so merging can never raise the condition of worn ones.
+        var sameKind = target == loose with
+        {
+            InstanceId = target.InstanceId, StackUnits = target.StackUnits, Placement = target.Placement,
+        };
+        if (def.Stack is null || !sameKind)
+        {
+            return SackResult.CANNOT_STACK;
+        }
+
+        var added = Math.Min(loose.StackUnits, def.Stack.MaxUnits - target.StackUnits);
+        if (added == 0)
+        {
+            return SackResult.STACK_FULL;
+        }
+
+        _items[index] = _items[index] with { Instance = target with { StackUnits = target.StackUnits + added } };
+        leftover = added == loose.StackUnits ? null : loose with { StackUnits = loose.StackUnits - added };
+        return SackResult.OK;
+    }
+
+    /// <summary>Ends an item's curse and unlocks it. Paying the cost is the caller's job.</summary>
+    /// <returns>False when the item has no active curse.</returns>
+    public bool Cleanse(string instanceId)
+    {
+        var index = IndexOf(instanceId);
+        var item = _items[index];
+        if (!HasActiveCurse(item.Def, item.Instance))
+        {
+            return false;
+        }
+
+        _items[index] = item with
+        {
+            Instance = item.Instance with
+            {
+                CurseState = new CurseState(false, []),
+                Placement = item.Placement with { Locked = false },
+            },
+        };
+        return true;
+    }
+
+    private static SackItem At(ItemDef def, ItemInstance item, SackArea area, GridPoint origin, int rotation)
+    {
+        var placement = new Placement(origin, rotation, IsGridLocked(def, item));
+        if (!placement.HasValidRotation)
+        {
+            throw new ArgumentException($"Rotation {rotation} is not a quarter turn.", nameof(rotation));
+        }
+
+        return new SackItem(def, item with { Placement = placement }, area);
+    }
+
+    private SackResult CheckFit(SackItem item)
+    {
+        if (item.Placement.Rotation != 0 && !item.Def.Rotatable)
+        {
+            return SackResult.CANNOT_TURN;
+        }
+
+        if (item.Area == SackArea.SECRET_POCKET && !item.Def.Tags.Contains(ItemTag.SECRET_POCKET_OK))
+        {
+            return SackResult.NOT_FOR_POCKET;
+        }
+
+        var grid = item.Area == SackArea.MAIN ? MainGrid : PocketGrid;
+        var (origin, size) = Cells(item);
+        if (origin.X < 0 || origin.Y < 0 || origin.X > grid.Width - size.Width || origin.Y > grid.Height - size.Height)
+        {
+            return SackResult.OUT_OF_BOUNDS;
+        }
+
+        return ItemsIn(item.Area).Any(other => other.Instance.InstanceId != item.Instance.InstanceId && Overlaps(other))
+            ? SackResult.OVERLAP
+            : SackResult.OK;
+
+        bool Overlaps(SackItem other)
+        {
+            var (otherOrigin, otherSize) = Cells(other);
+            return origin.X < otherOrigin.X + otherSize.Width && otherOrigin.X < origin.X + size.Width &&
+                   origin.Y < otherOrigin.Y + otherSize.Height && otherOrigin.Y < origin.Y + size.Height;
+        }
+    }
+
+    private static (GridPoint Origin, GridFootprint Size) Cells(SackItem item)
+    {
+        var packed = PackedItem.From(item.Def, item.Instance);
+        return (packed.Origin, packed.Footprint);
+    }
+
+    // A cursed item with no recorded state has not been cleansed.
+    private static bool HasActiveCurse(ItemDef def, ItemInstance item) =>
+        def.Curse is not null && (item.CurseState?.Active ?? true);
+
+    private static bool IsGridLocked(ItemDef def, ItemInstance item) =>
+        HasActiveCurse(def, item) && def.Curse!.Effects.OfType<GridLockCurseEffect>().Any();
+
+    private int IndexOf(string instanceId)
+    {
+        var index = _items.FindIndex(item => item.Instance.InstanceId == instanceId);
+        return index >= 0
+            ? index
+            : throw new ArgumentException($"Instance '{instanceId}' is not in the sack.", nameof(instanceId));
+    }
+
+    private ItemDef RequireValid(ItemInstance item)
+    {
+        if (!_catalog.TryGetValue(item.DefId, out var def))
+        {
+            throw new ArgumentException($"Item {item.DefId} is not in the catalog.", nameof(item));
+        }
+
+        if (item.StackUnits < 1 || item.StackUnits > (def.Stack?.MaxUnits ?? 1))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(item), item.StackUnits, $"Invalid stack size for item {def.Id}.");
+        }
+
+        return def;
+    }
+}

@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\LGS.Core\LGS.Core.csproj" />
+    <ProjectReference Include="..\..\src\LGS.Cli\LGS.Cli.csproj" />
   </ItemGroup>
 
 </Project>

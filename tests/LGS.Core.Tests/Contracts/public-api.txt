@@ -338,6 +338,21 @@ RoomArchetypeId enum HERO_SPINE_HUB=0, SKIRMISH=1, HIGH_SECURITY_VAULT=2, CAMP_A
 RoyalTagCurseEffect new(Int32 HeatPerExtraction)
 RoyalTagCurseEffect type
 RoyalTagCurseEffect.HeatPerExtraction get set Int32
+Sack new(GoblinVariantDef goblin, IReadOnlyDictionary<String, ItemDef> catalog)
+Sack new(GridFootprint mainGrid, GridFootprint pocketGrid, IReadOnlyDictionary<String, ItemDef> catalog)
+Sack type
+Sack.CarriedKg get Double
+Sack.Cleanse(String instanceId) Boolean
+Sack.Items get IReadOnlyList<SackItem>
+Sack.ItemsIn(SackArea area) IEnumerable<SackItem>
+Sack.MainGrid get GridFootprint
+Sack.Merge(String fromId, String intoId) SackResult
+Sack.Move(String instanceId, SackArea area, GridPoint origin, Int32 rotation) SackResult
+Sack.Place(ItemInstance item, SackArea area, GridPoint origin, Int32 rotation) SackResult
+Sack.PocketGrid get GridFootprint
+Sack.Remove(String instanceId, ItemInstance& removed) SackResult
+Sack.TopUp(ItemInstance loose, String intoId, ItemInstance& leftover) SackResult
+SackArea enum MAIN=0, SECRET_POCKET=1
 SackContactReport new(Int32 TotalClink, IReadOnlyList<HardContact> UnpaddedContacts)
 SackContactReport type
 SackContactReport.TotalClink get set Int32
@@ -345,6 +360,13 @@ SackContactReport.UnpaddedContacts get set IReadOnlyList<HardContact>
 SackContactResolver new(Tuning tuning)
 SackContactResolver type
 SackContactResolver.Resolve(IReadOnlyList<PackedItem> items) SackContactReport
+SackItem new(ItemDef Def, ItemInstance Instance, SackArea Area)
+SackItem type
+SackItem.Area get set SackArea
+SackItem.Def get set ItemDef
+SackItem.Instance get set ItemInstance
+SackItem.Placement get Placement
+SackResult enum OK=0, OUT_OF_BOUNDS=1, OVERLAP=2, CANNOT_TURN=3, NOT_FOR_POCKET=4, LOCKED=5, CANNOT_STACK=6, STACK_FULL=7
 SeamTearChecks new(Int32 Count, Double CarryM)
 SeamTearChecks type
 SeamTearChecks.CarryM get set Double

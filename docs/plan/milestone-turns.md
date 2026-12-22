@@ -31,7 +31,7 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 
 | Turn | Scope | Status |
 |---|---|---|
-| M1.1 | Grid inventory runtime (place/rotate/stack/lock) + CLI printer | ☐ |
+| M1.1 | Grid inventory runtime (place/rotate/stack/lock) + CLI printer | ✅ |
 | M1.2 | ProcGen stages 1–2: seed/budget + macro Hero Spine | ☐ |
 | M1.3 | ProcGen stage 3: capillary sub-grid | ☐ |
 | M1.4 | ProcGen stages 4–5: aftermath simulation + socket weighting | ☐ |
@@ -65,5 +65,7 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 
 M0.4 to M0.8 are complete: load, seam tears, noise, loot value, Heat and hero
 detection are in `LGS.Core.Rules`. The public API and tuning keys are frozen by
-`ContractFreezeTests`; tuning values can still change. The next turn is the
-**M0 exit review**, then **M1.1: grid inventory runtime**.
+`ContractFreezeTests`; tuning values can still change. M1.1 adds the
+sack itself (`Sack`) and a command that packs and prints one (`src/LGS.Cli`). The next
+turn is **M1.2: seed, budget and macro Hero Spine**. The M0 exit review is still open
+because its five exit criteria are not written down.
