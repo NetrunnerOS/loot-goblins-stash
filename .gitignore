@@ -1,0 +1,19 @@
+# .NET
+bin/
+obj/
+artifacts/
+TestResults/
+*.user
+*.suo
+.vs/
+
+# Godot
+game/.godot/
+game/export/
+game/.import/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
