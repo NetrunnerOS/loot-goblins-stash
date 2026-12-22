@@ -3,8 +3,8 @@
 Reverse dungeon crawler / stealth-scavenger extraction RPG. This repository is the
 implementation workspace for the v2.0 Game Design Document.
 
-**Status:** M1.1 complete (data catalogs, game math and the sack). M1.2, the first
-dungeon generation turn, is next. See [docs/plan/milestone-turns.md](docs/plan/milestone-turns.md)
+**Status:** M1.2 complete (data catalogs, game math, the sack and the dungeon's main
+route). M1.3, the side passages, is next. See [docs/plan/milestone-turns.md](docs/plan/milestone-turns.md)
 for the execution roadmap.
 
 ## Requirements
@@ -25,13 +25,15 @@ Pack a sack and print it (run it with no arguments for the format):
 
 ```powershell
 dotnet run --project src/LGS.Cli -- SNEAK 001@0,0 041x150@1,0 071@2,0r90 pocket:046@0,0
+dotnet run --project src/LGS.Cli -- dungeon 1
 ```
 
 ## Layout
 
 ```text
 src/LGS.Core/                  Pure simulation + math (no engine references)
-src/LGS.Cli/                   Debug command line: packs and prints a sack
+src/LGS.ProcGen/               Dungeon generation (depends only on LGS.Core)
+src/LGS.Cli/                   Debug command line: prints a sack or a dungeon
 tests/LGS.Architecture.Tests/  Boundary tests enforcing the Core isolation rule
 tests/LGS.Core.Tests/          Schema, loader, and generated-catalog tests
 data/items|perks|denizens|    Generated catalogs (validated by LGS.Core)

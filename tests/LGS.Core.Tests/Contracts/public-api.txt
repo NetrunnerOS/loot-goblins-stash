@@ -323,6 +323,12 @@ Placement.Origin get set GridPoint
 Placement.Rotation get set Int32
 Posture enum CROUCH=0, STAND=1, LIMP=2
 RaidOutcome enum TOTAL_REPEL=0, SUCCESSFUL_CON=1, SANCTUM_BREACH=2
+RandomStream new(Int64 seed, String name)
+RandomStream type
+RandomStream.FreshSeed() Int64
+RandomStream.Next(Int32 min, Int32 max) Int32
+RandomStream.NextDouble() Double
+RandomStream.Shuffle(RandomStream.T[] values) Void
 ReagentSlotsEffect new(Int32 Count, Boolean ZeroClink)
 ReagentSlotsEffect type
 ReagentSlotsEffect.Count get set Int32

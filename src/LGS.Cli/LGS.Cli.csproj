@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\LGS.Core\LGS.Core.csproj" />
+    <ProjectReference Include="..\LGS.ProcGen\LGS.ProcGen.csproj" />
   </ItemGroup>
 
 </Project>

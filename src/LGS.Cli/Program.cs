@@ -14,4 +14,7 @@ if (root is null)
     return 2;
 }
 
-return SackCommand.Run(args, Path.Combine(root.FullName, "data"), Console.Out);
+var dataRoot = Path.Combine(root.FullName, "data");
+return args is ["dungeon", ..]
+    ? DungeonCommand.Run(args[1..], dataRoot, Console.Out)
+    : SackCommand.Run(args, dataRoot, Console.Out);
