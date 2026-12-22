@@ -63,7 +63,7 @@
     "valuation.tax.debtLedgerReduction": { "value": 0.05, "gddRef": "GDD §7 Item #058 Guildmaster’s Debt Ledger" },
     "valuation.tax.rateDuringRebate": { "value": 0.0, "gddRef": "GDD §10 Total Repel reward (0% Tax Rebate)" },
 
-    "heat.gpPerPoint": { "value": 250, "gddRef": "GDD §10 Notoriety / Heat Accumulation (ΔH)" },
+    "heat.gpPerPoint": { "value": 100, "gddRef": "GDD §10 Notoriety / Heat Accumulation (ΔH); lowered from 250 so greed matters more" },
     "heat.royalTagPerItem": { "value": 12, "gddRef": "GDD §10 Notoriety / Heat Accumulation (ΔH)" },
     "heat.spottedEscape": { "value": 15, "gddRef": "GDD §10 Notoriety / Heat Accumulation (ΔH)" },
     "heat.max": { "value": 100, "gddRef": "GDD §10 Heat Meter H ∈ [0, 100]" },

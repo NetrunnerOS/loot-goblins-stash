@@ -81,7 +81,7 @@ public sealed class ValueAndHeatTests
     }
 
     [Fact]
-    public void WorkedExample_RoyalLootCostsMoreHeatThanItsGold()
+    public void WorkedExample_GreedRoyalLootAndBeingSeenAllAddHeat()
     {
         LootItem[] plain = [Loot("047"), Loot("052"), Loot("058")];
         LootItem[] royal = [Loot("020")];
@@ -91,9 +91,9 @@ public sealed class ValueAndHeatTests
 
         Assert.Equal(new ExtractionValue(715, 0.15, 607), plainValue);
         Assert.Equal(new ExtractionValue(750, 0.15, 637), royalValue);
-        Assert.Equal(2.428, Heat.Gain(plainValue.NetGP, HeatRules.CountRoyal(plain), spotted: false), 9);
-        Assert.Equal(14.548, Heat.Gain(royalValue.NetGP, HeatRules.CountRoyal(royal), spotted: false), 9);
-        Assert.Equal(29.548, Heat.Gain(royalValue.NetGP, HeatRules.CountRoyal(royal), spotted: true), 9);
+        Assert.Equal(6.07, Heat.Gain(plainValue.NetGP, HeatRules.CountRoyal(plain), spotted: false), 9);
+        Assert.Equal(18.37, Heat.Gain(royalValue.NetGP, HeatRules.CountRoyal(royal), spotted: false), 9);
+        Assert.Equal(33.37, Heat.Gain(royalValue.NetGP, HeatRules.CountRoyal(royal), spotted: true), 9);
     }
 
     [Fact]
