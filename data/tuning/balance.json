@@ -33,6 +33,8 @@
     "seamTear.crashRadiusM": { "value": 15.0, "gddRef": "GDD §6 Seam-Tear Probability (15.0 m metallic crash)" },
     "seamTear.probabilityMin": { "value": 0.05, "gddRef": "GDD §6 Seam-Tear Probability clamp" },
     "seamTear.probabilityMax": { "value": 0.85, "gddRef": "GDD §6 Seam-Tear Probability clamp" },
+    "seamTear.checkEveryM": { "value": 10.0, "gddRef": "GDD §6 PROPOSED, not in the GDD yet: metres moved while overloaded per tear check" },
+    "seamTear.wearWeight": { "value": 1.0, "gddRef": "GDD §6 PROPOSED, not in the GDD yet: extra tear chance per point of missing durability" },
 
     "noise.clinkCoefficient": { "value": 0.30, "gddRef": "GDD §6 Acoustic Detection Radius (R_noise)" },
     "noise.unpaddedContactCoefficient": { "value": 0.65, "gddRef": "GDD §6 Acoustic Detection Radius (R_noise)" },
