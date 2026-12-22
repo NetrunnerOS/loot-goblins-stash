@@ -17,3 +17,6 @@ game/.import/
 Thumbs.db
 .idea/
 .vscode/
+
+# Coverage output
+coverage.json

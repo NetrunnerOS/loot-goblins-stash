@@ -1,0 +1,447 @@
+AddSackRowsEffect new(Int32 Rows)
+AddSackRowsEffect type
+AddSackRowsEffect.Rows get set Int32
+AlertLevel enum CALM=0, SUSPICIOUS=1, HUNTING=2
+AudioParanoiaCurseEffect new()
+AudioParanoiaCurseEffect type
+BribeCostMultiplierEffect new(IReadOnlyList<DenizenId> Factions, Double Value)
+BribeCostMultiplierEffect type
+BribeCostMultiplierEffect.Factions get set IReadOnlyList<DenizenId>
+BribeCostMultiplierEffect.Value get set Double
+BribeCurrency enum HP_TITHE=0, DOG_TAGS=1, LEECHES=2
+CatalogBundle new(IReadOnlyDictionary<String, ItemDef> Items, IReadOnlyDictionary<Int32, PerkDef> Perks, IReadOnlyDictionary<DenizenId, DenizenDef> Denizens, IReadOnlyDictionary<GoblinVariantId, GoblinVariantDef> GoblinVariants, IReadOnlyDictionary<FloorId, FloorDef> Floors)
+CatalogBundle type
+CatalogBundle.Denizens get set IReadOnlyDictionary<DenizenId, DenizenDef>
+CatalogBundle.Floors get set IReadOnlyDictionary<FloorId, FloorDef>
+CatalogBundle.GoblinVariants get set IReadOnlyDictionary<GoblinVariantId, GoblinVariantDef>
+CatalogBundle.Items get set IReadOnlyDictionary<String, ItemDef>
+CatalogBundle.Perks get set IReadOnlyDictionary<Int32, PerkDef>
+CatalogLoader type
+CatalogLoader.Load(CatalogSources sources, Boolean requireComplete?) CatalogBundle
+CatalogLoader.LoadFromDirectory(String dataRoot) CatalogBundle
+CatalogSchemas type
+CatalogSchemas.Denizen get JsonSchemaValidator
+CatalogSchemas.Floor get JsonSchemaValidator
+CatalogSchemas.GoblinVariant get JsonSchemaValidator
+CatalogSchemas.Item get JsonSchemaValidator
+CatalogSchemas.Perk get JsonSchemaValidator
+CatalogSchemas.Tuning get JsonSchemaValidator
+CatalogSources new(String Items, String Perks, String Denizens, String GoblinVariants, String Floors)
+CatalogSources type
+CatalogSources.Denizens get set String
+CatalogSources.Floors get set String
+CatalogSources.GoblinVariants get set String
+CatalogSources.Items get set String
+CatalogSources.Perks get set String
+CleanseCost new(Nullable<Int32> DogTags, Nullable<Int32> HpTithe)
+CleanseCost type
+CleanseCost.DogTags get set Nullable<Int32>
+CleanseCost.HasChoice get Boolean
+CleanseCost.HpTithe get set Nullable<Int32>
+ConditionProfile new(ConditionTier Default, Double Shattered, Double BattleWorn, Double Intact, Double Masterwork)
+ConditionProfile type
+ConditionProfile.BattleWorn get set Double
+ConditionProfile.Default get set ConditionTier
+ConditionProfile.For(ConditionTier tier) Double
+ConditionProfile.Intact get set Double
+ConditionProfile.Masterwork get set Double
+ConditionProfile.Shattered get set Double
+ConditionTier enum SHATTERED=0, BATTLE_WORN=1, INTACT=2, MASTERWORK=3
+CoreModule type
+CoreModule.Name field String
+CurseChannelState new(Double ElapsedSeconds, Double NextTickAt)
+CurseChannelState type
+CurseChannelState.ElapsedSeconds get set Double
+CurseChannelState.NextTickAt get set Double
+CurseDef new(String CurseId, IReadOnlyList<CurseEffect> Effects, CleanseCost CleanseCost)
+CurseDef type
+CurseDef.BarnabyMultiplier get set Double
+CurseDef.CleanseCost get set CleanseCost
+CurseDef.CurseId get set String
+CurseDef.Effects get set IReadOnlyList<CurseEffect>
+CurseDef.HexWeaverPurifiedMultiplier get set Double
+CurseEffect type
+CurseState new(Boolean Active, Dictionary<String, CurseChannelState> Channels)
+CurseState type
+CurseState.Active get set Boolean
+CurseState.Channels get set Dictionary<String, CurseChannelState>
+CurseState.ForChannel(String channelId) CurseChannelState
+DataValidationException new(String message, IReadOnlyList<String> errors)
+DataValidationException type
+DataValidationException.Errors get IReadOnlyList<String>
+DenizenBribe new(IReadOnlyList<String> Accepts)
+DenizenBribe type
+DenizenBribe.Accepts get set IReadOnlyList<String>
+DenizenBribe.AltCurrency get set Nullable<BribeCurrency>
+DenizenBribe.GuardSeconds get set Nullable<Int32>
+DenizenBribe.GuardSecondsBoosted get set Nullable<Int32>
+DenizenDef new(DenizenId Id, String DisplayName, DenizenRole Role, IReadOnlyList<FloorId> Habitats, IReadOnlyList<RoomArchetypeId> RoomArchetypes, DenizenSenses Senses, IReadOnlyList<String> AggroTriggers, DenizenBribe Bribe, String SignatureExploit, DenizenSpawn Spawn)
+DenizenDef type
+DenizenDef.AggroTriggers get set IReadOnlyList<String>
+DenizenDef.Bribe get set DenizenBribe
+DenizenDef.DisplayName get set String
+DenizenDef.Habitats get set IReadOnlyList<FloorId>
+DenizenDef.Id get set DenizenId
+DenizenDef.Relations get set Dictionary<String, DenizenRelation>
+DenizenDef.Role get set DenizenRole
+DenizenDef.RoomArchetypes get set IReadOnlyList<RoomArchetypeId>
+DenizenDef.Senses get set DenizenSenses
+DenizenDef.SignatureExploit get set String
+DenizenDef.Spawn get set DenizenSpawn
+DenizenDefValidator type
+DenizenDefValidator.Validate(DenizenDef denizen) IReadOnlyList<String>
+DenizenId enum ORC_BRUISER=0, SKELETON_CREW=1, TRAPSMITH=2, BARNABY=3, CRUCIBLE_OOZE=4, HEX_WEAVER=5, SKITTER_QUEEN_VESPERA=6, CLOCKWORK_TAX_CUSTODIAN=7, CARRION_ROOKS=8, SUMP_WARDEN_MURK=9
+DenizenRelation enum HOSTILE=0, NEUTRAL=1, FRIENDLY=2
+DenizenRole enum CORE_FACTION=0, NPC_BROKER=1, SPECIALIST_MONSTER=2, ANOMALY=3, AUTOMATON=4, RIVAL_SCAVENGER=5
+DenizenSenses new(Boolean Sight, Boolean Hearing)
+DenizenSenses type
+DenizenSenses.Hearing get set Boolean
+DenizenSenses.MetallicClinkMin get set Nullable<Int32>
+DenizenSenses.Scent get set Boolean
+DenizenSenses.Sight get set Boolean
+DenizenSenses.WaterSplash get set Boolean
+DenizenSenses.WebTremor get set Boolean
+DenizenSpawn new(Double BaseChance)
+DenizenSpawn type
+DenizenSpawn.BaseChance get set Double
+DenizenSpawn.GuaranteedFloors get set IReadOnlyList<FloorId>
+DetectionRules new(Tuning tuning)
+DetectionRules type
+DetectionRules.AfterHearing(Double meter) Double
+DetectionRules.Alert(Double meter) AlertLevel
+DetectionRules.Hears(Int32 heroLevel, Double noiseRadiusM, Double distanceM, Boolean blocked) Boolean
+DetectionRules.SightPerSecond(Int32 heroLevel, ViewZone zone, TileLight light, Double visibility, Double distanceM) Double
+DetectionRules.Step(Double meter, Double sightPerSecond, Double seconds) Double
+DetectionRules.Visibility(GoblinVariantDef variant, Posture posture) Double
+ExtractionValue new(Double GrossGP, Double TaxRate, Int32 NetGP)
+ExtractionValue type
+ExtractionValue.GrossGP get set Double
+ExtractionValue.NetGP get set Int32
+ExtractionValue.TaxRate get set Double
+FloorDef new(FloorId Id, Int32 Index, String Name, String Theme, Int32 LootBudgetGP, IReadOnlyList<String> Hazards, IReadOnlyList<RoomArchetypeId> SpecialistLairs, IReadOnlyList<String> LootBias)
+FloorDef type
+FloorDef.Hazards get set IReadOnlyList<String>
+FloorDef.Id get set FloorId
+FloorDef.Index get set Int32
+FloorDef.LootBias get set IReadOnlyList<String>
+FloorDef.LootBudgetGP get set Int32
+FloorDef.Name get set String
+FloorDef.SpecialistLairs get set IReadOnlyList<RoomArchetypeId>
+FloorDef.Theme get set String
+FloorDefValidator type
+FloorDefValidator.Validate(FloorDef floor) IReadOnlyList<String>
+FloorDefValidator.ValidateSet(IEnumerable<FloorDef> floors) IReadOnlyList<String>
+FloorId enum F1_SUNKEN_CISTERN=0, F2_CLOCKWORK_RELIQUARY=1, F3_ASHFALL_OSSUARY=2, F4_SOVEREIGNS_VAULT=3
+GoblinStanceProfile new(Double CrouchNoiseMult, Double VisibilityCrouch, Double VisibilityStand, Double VisibilityLimp)
+GoblinStanceProfile type
+GoblinStanceProfile.CrouchNoiseMult get set Double
+GoblinStanceProfile.VisibilityCrouch get set Double
+GoblinStanceProfile.VisibilityLimp get set Double
+GoblinStanceProfile.VisibilityStand get set Double
+GoblinUnlock new(GoblinUnlockKind Kind, String Description)
+GoblinUnlock type
+GoblinUnlock.Description get set String
+GoblinUnlock.Kind get set GoblinUnlockKind
+GoblinUnlockKind enum START=0, MILESTONE=1, RAID_SURVIVAL=2
+GoblinVariantDef new(GoblinVariantId Id, String DisplayName, Int32 HpMax, Double SafeLoadKg, GridFootprint SackGrid, GridFootprint SecretPocket, Int32 ReagentSlots, GoblinStanceProfile Stance, Double BaseNoiseBonusM, VentilationProfile Ventilation, Double BribeCostMultiplier, Double StaminaRegenMult, Int32 InnatePerkId, GoblinUnlock Unlock)
+GoblinVariantDef type
+GoblinVariantDef.BaseNoiseBonusM get set Double
+GoblinVariantDef.BribeCostMultiplier get set Double
+GoblinVariantDef.DisplayName get set String
+GoblinVariantDef.HpMax get set Int32
+GoblinVariantDef.Id get set GoblinVariantId
+GoblinVariantDef.InnatePerkId get set Int32
+GoblinVariantDef.ReagentSlots get set Int32
+GoblinVariantDef.SackGrid get set GridFootprint
+GoblinVariantDef.SafeLoadKg get set Double
+GoblinVariantDef.SecretPocket get set GridFootprint
+GoblinVariantDef.StaminaRegenMult get set Double
+GoblinVariantDef.Stance get set GoblinStanceProfile
+GoblinVariantDef.Unlock get set GoblinUnlock
+GoblinVariantDef.Ventilation get set VentilationProfile
+GoblinVariantDefValidator type
+GoblinVariantDefValidator.Validate(GoblinVariantDef variant) IReadOnlyList<String>
+GoblinVariantId enum SNEAK=0, HOARDER=1, ALCHEMIST=2, PRY_RAT=3, HOBGOBLIN=4
+GoldDrainCurseEffect new(Int32 GpPerMinute, Int32 ResaleBonusPerMeal)
+GoldDrainCurseEffect type
+GoldDrainCurseEffect.GpPerMinute get set Int32
+GoldDrainCurseEffect.ResaleBonusPerMeal get set Int32
+GridFootprint new(Int32 Width, Int32 Height)
+GridFootprint type
+GridFootprint.Cells get Int32
+GridFootprint.Height get set Int32
+GridFootprint.IsValid get Boolean
+GridFootprint.Width get set Int32
+GridLockCurseEffect new()
+GridLockCurseEffect type
+GridPoint new(Int32 X, Int32 Y)
+GridPoint type
+GridPoint.X get set Int32
+GridPoint.Y get set Int32
+HardContact new(String FirstId, String SecondId)
+HardContact type
+HardContact.FirstId get set String
+HardContact.SecondId get set String
+HeatRules new(Tuning tuning)
+HeatRules type
+HeatRules.AfterExtraction(Double currentHeat, Int32 netGP, Int32 royalItems, Boolean spotted) Double
+HeatRules.AfterRaid(RaidOutcome outcome) Double
+HeatRules.CountRoyal(IEnumerable<LootItem> loot) Int32
+HeatRules.Gain(Int32 netGP, Int32 royalItems, Boolean spotted) Double
+HpDrainCurseEffect new(Int32 Damage, Double EverySeconds)
+HpDrainCurseEffect type
+HpDrainCurseEffect.Damage get set Int32
+HpDrainCurseEffect.EverySeconds get set Double
+HpOnGridMoveCurseEffect new(Int32 Damage)
+HpOnGridMoveCurseEffect type
+HpOnGridMoveCurseEffect.Damage get set Int32
+ItemCategory enum A=0, B=1, C=2, D=3, E=4, F=5
+ItemDef new(String Id, String DisplayId, String Name, ItemCategory Category, ItemTier Tier, GridFootprint Footprint, Double WeightKg, Int32 BaseGP, Int32 Clink, IReadOnlyList<ItemTag> Tags, ConditionProfile Condition, String ArtKey)
+ItemDef type
+ItemDef.ArtKey get set String
+ItemDef.BaseGP get set Int32
+ItemDef.Category get set ItemCategory
+ItemDef.Clink get set Int32
+ItemDef.Condition get set ConditionProfile
+ItemDef.Curse get set CurseDef
+ItemDef.DisplayId get set String
+ItemDef.Footprint get set GridFootprint
+ItemDef.Id get set String
+ItemDef.Name get set String
+ItemDef.Rotatable get set Boolean
+ItemDef.RoyalHeat get set Nullable<Int32>
+ItemDef.SharpBorderPenalty get set Nullable<Double>
+ItemDef.SpecialRefs get set IReadOnlyList<String>
+ItemDef.Stack get set StackProfile
+ItemDef.StripSeconds get set Nullable<Double>
+ItemDef.Tags get set IReadOnlyList<ItemTag>
+ItemDef.Tier get set ItemTier
+ItemDef.WeightKg get set Double
+ItemDefValidator type
+ItemDefValidator.Validate(ItemDef item) IReadOnlyList<String>
+ItemIdRules type
+ItemIdRules.Display(String id) String
+ItemIdRules.IsValid(String id) Boolean
+ItemIdRules.Max field Int32
+ItemIdRules.Min field Int32
+ItemInstance new(String InstanceId, String DefId, ConditionTier Condition?)
+ItemInstance type
+ItemInstance.AffixTier get set Nullable<Int32>
+ItemInstance.Condition get set ConditionTier
+ItemInstance.CurseState get set CurseState
+ItemInstance.DefId get set String
+ItemInstance.Identified get set Boolean
+ItemInstance.InstanceId get set String
+ItemInstance.Placement get set Placement
+ItemInstance.StackUnits get set Int32
+ItemInstance.Wrap get set Nullable<ItemWrap>
+ItemTag enum PAD=0, ROYAL=1, SHARP=2, CURSED=3, HOLY=4, FRAGILE=5, MAGIC=6, STACKABLE=7, SECRET_POCKET_OK=8, VENT_LOCK=9, WEAPON_1H=10, SHIELD=11, HOBGOBLIN_COMBAT=12, POCKET=13, FLAMMABLE=14, WATER_RUIN=15, COIN_STORAGE=16, CURSE_GRID_LOCK=17
+ItemTier enum T1=0, T2=1, T3=2, T4=3, CURSED=4, UTIL=5
+ItemWrap enum GOSSAMER_SILK=0, MUFFLE_WAX=1, CLOTH=2
+JsonSchemaValidator type
+JsonSchemaValidator.FromEmbeddedResource(String resourceName) JsonSchemaValidator
+JsonSchemaValidator.IsValid(JsonElement instance) Boolean
+JsonSchemaValidator.IsValid(String json) Boolean
+LgsJson type
+LgsJson.Options get JsonSerializerOptions
+LoadProfile new(Double Ratio, LoadTier Tier, Double SpeedPct, Double StaminaDrainMult, Double BaseNoiseM, Boolean CanSprint)
+LoadProfile type
+LoadProfile.BaseNoiseM get set Double
+LoadProfile.CanSprint get set Boolean
+LoadProfile.Ratio get set Double
+LoadProfile.SpeedPct get set Double
+LoadProfile.StaminaDrainMult get set Double
+LoadProfile.Tier get set LoadTier
+LoadRules new(Tuning tuning)
+LoadRules type
+LoadRules.Evaluate(Double carriedKg, Double safeLoadKg) LoadProfile
+LoadRules.Ratio(Double carriedKg, Double safeLoadKg) Double
+LoadTier enum NIMBLE=0, STANDARD=1, HEAVY=2, SEAM_STRAIN=3, PINNED=4
+LootItem new(ItemDef Def, ItemInstance Instance)
+LootItem type
+LootItem.Def get set ItemDef
+LootItem.Instance get set ItemInstance
+MoveMode enum CROUCH=0, ALL=1, SPRINT_RECOVERY=2
+MoveSpeedMultiplierEffect new(MoveMode Mode, Double Value)
+MoveSpeedMultiplierEffect type
+MoveSpeedMultiplierEffect.Mode get set MoveMode
+MoveSpeedMultiplierEffect.Value get set Double
+NoiseMultiplierEffect new(NoiseScope Scope, Double Value)
+NoiseMultiplierEffect type
+NoiseMultiplierEffect.Scope get set NoiseScope
+NoiseMultiplierEffect.Value get set Double
+NoisePulseCurseEffect new(Double RadiusM, Double EverySeconds)
+NoisePulseCurseEffect type
+NoisePulseCurseEffect.EverySeconds get set Double
+NoisePulseCurseEffect.RadiusM get set Double
+NoiseRules new(Tuning tuning)
+NoiseRules type
+NoiseRules.RadiusM(LoadProfile load, SackContactReport sack, GoblinVariantDef variant, Stance stance) Double
+NoiseScope enum FOOTSTEP=0, ALL=1
+PackedItem new(String InstanceId, GridPoint Origin, GridFootprint Footprint, Int32 Clink, Boolean IsPad)
+PackedItem type
+PackedItem.Clink get set Int32
+PackedItem.Footprint get set GridFootprint
+PackedItem.From(ItemDef def, ItemInstance instance) PackedItem
+PackedItem.InstanceId get set String
+PackedItem.IsPad get set Boolean
+PackedItem.Origin get set GridPoint
+PerkDef new(Int32 Id, String Name, PerkTree Tree, PerkTier Tier, IReadOnlyList<PerkEffect> Effects, PerkUnlock Unlock)
+PerkDef type
+PerkDef.Effects get set IReadOnlyList<PerkEffect>
+PerkDef.Id get set Int32
+PerkDef.Name get set String
+PerkDef.PrerequisiteIds get set IReadOnlyList<Int32>
+PerkDef.Tier get set PerkTier
+PerkDef.Tree get set PerkTree
+PerkDef.Unlock get set PerkUnlock
+PerkDefValidator type
+PerkDefValidator.Validate(PerkDef perk) IReadOnlyList<String>
+PerkDefValidator.ValidateInnateMirror(GoblinVariantDef variant, PerkDef innate) IReadOnlyList<String>
+PerkEffect type
+PerkLoadout new(GoblinVariantId Variant, Int32 InnatePerkId, IReadOnlyList<Int32> EquippedPerkIds, IReadOnlyList<Int32> UnlockedPerkIds)
+PerkLoadout type
+PerkLoadout.EquippedPerkIds get set IReadOnlyList<Int32>
+PerkLoadout.InnatePerkId get set Int32
+PerkLoadout.UnlockedPerkIds get set IReadOnlyList<Int32>
+PerkLoadout.Variant get set GoblinVariantId
+PerkLoadoutValidator type
+PerkLoadoutValidator.MaxEquippedSlots field Int32
+PerkLoadoutValidator.Validate(PerkLoadout loadout, GoblinVariantDef variant, IReadOnlyDictionary<Int32, PerkDef> perks) IReadOnlyList<String>
+PerkTier enum CORE=0, T1=1, T2=2, T3=3
+PerkTree enum SNEAK=0, HOARDER=1, ALCHEMIST=2, PRY_RAT=3, HOBGOBLIN=4, UNIVERSAL=5
+PerkUnlock new(PerkUnlockKind Kind, String Description?)
+PerkUnlock type
+PerkUnlock.Description get set String
+PerkUnlock.Kind get set PerkUnlockKind
+PerkUnlockKind enum INNATE=0, XP=1, STASH_MILESTONE=2, RAID_SURVIVAL=3
+Placement new(GridPoint Origin, Int32 Rotation, Boolean Locked)
+Placement type
+Placement.HasValidRotation get Boolean
+Placement.Locked get set Boolean
+Placement.Origin get set GridPoint
+Placement.Rotation get set Int32
+Posture enum CROUCH=0, STAND=1, LIMP=2
+RaidOutcome enum TOTAL_REPEL=0, SUCCESSFUL_CON=1, SANCTUM_BREACH=2
+ReagentSlotsEffect new(Int32 Count, Boolean ZeroClink)
+ReagentSlotsEffect type
+ReagentSlotsEffect.Count get set Int32
+ReagentSlotsEffect.ZeroClink get set Boolean
+RequireUiFlipCurseEffect new(Double EverySeconds, Int32 FailDamage)
+RequireUiFlipCurseEffect type
+RequireUiFlipCurseEffect.EverySeconds get set Double
+RequireUiFlipCurseEffect.FailDamage get set Int32
+RevealToFactionCurseEffect new(String FactionId)
+RevealToFactionCurseEffect type
+RevealToFactionCurseEffect.FactionId get set String
+RoomArchetypeId enum HERO_SPINE_HUB=0, SKIRMISH=1, HIGH_SECURITY_VAULT=2, CAMP_ALCOVE=3, SILK_VAULT_CAVERN=4, HEX_WEAVER_SHRINE=5, MURK_CANAL=6, SUMP_SLUICE_BASIN=7, GRAND_HALL=8, CARRION_RAFTERS=9, EXTRACTION=10
+RoyalTagCurseEffect new(Int32 HeatPerExtraction)
+RoyalTagCurseEffect type
+RoyalTagCurseEffect.HeatPerExtraction get set Int32
+SackContactReport new(Int32 TotalClink, IReadOnlyList<HardContact> UnpaddedContacts)
+SackContactReport type
+SackContactReport.TotalClink get set Int32
+SackContactReport.UnpaddedContacts get set IReadOnlyList<HardContact>
+SackContactResolver new(Tuning tuning)
+SackContactResolver type
+SackContactResolver.Resolve(IReadOnlyList<PackedItem> items) SackContactReport
+SeamTearChecks new(Int32 Count, Double CarryM)
+SeamTearChecks type
+SeamTearChecks.CarryM get set Double
+SeamTearChecks.Count get set Int32
+SeamTearOutcome new(Boolean Torn, Double DurabilityAfter, Int32 SpillCount, Double CrashRadiusM)
+SeamTearOutcome type
+SeamTearOutcome.CrashRadiusM get set Double
+SeamTearOutcome.DurabilityAfter get set Double
+SeamTearOutcome.SpillCount get set Int32
+SeamTearOutcome.Torn get set Boolean
+SeamTearRules new(Tuning tuning)
+SeamTearRules type
+SeamTearRules.Advance(Double carryM, Double movedM) SeamTearChecks
+SeamTearRules.Probability(Double ratio, Double durability, Double sharpPenalty?, Nullable<Double> thresholdL?) Double
+SeamTearRules.Resolve(Double probability, Double durability, Double tearRoll, Double spillRoll) SeamTearOutcome
+SecretPocketGridEffect new(Int32 Cols, Int32 Rows)
+SecretPocketGridEffect type
+SecretPocketGridEffect.Cols get set Int32
+SecretPocketGridEffect.Rows get set Int32
+SetMaxSackDurabilityEffect new(Double Value)
+SetMaxSackDurabilityEffect type
+SetMaxSackDurabilityEffect.Value get set Double
+SetSackGridEffect new(Int32 Cols, Int32 Rows)
+SetSackGridEffect type
+SetSackGridEffect.Cols get set Int32
+SetSackGridEffect.Rows get set Int32
+SetSafeLoadEffect new(Double Kg)
+SetSafeLoadEffect type
+SetSafeLoadEffect.Kg get set Double
+ShiftTearThresholdEffect new(Double ToL)
+ShiftTearThresholdEffect type
+ShiftTearThresholdEffect.ToL get set Double
+SpecialCurseEffect new(String Hook, Nullable<JsonElement> Params)
+SpecialCurseEffect type
+SpecialCurseEffect.Hook get set String
+SpecialCurseEffect.Params get set Nullable<JsonElement>
+SpecialPerkEffect new(String Hook, Nullable<JsonElement> Params)
+SpecialPerkEffect type
+SpecialPerkEffect.Hook get set String
+SpecialPerkEffect.Params get set Nullable<JsonElement>
+StackProfile new(Int32 MaxUnits, StackUnit Unit)
+StackProfile type
+StackProfile.GoldPerCell get set Nullable<Int32>
+StackProfile.MaxUnits get set Int32
+StackProfile.Unit get set StackUnit
+StackProfile.WeightPerUnitKg get set Nullable<Double>
+StackUnit enum COUNT=0, GOLD=1
+Stance enum STILL=0, CROUCH=1, WALK=2, SPRINT=3
+StripTimeMultiplierEffect new(Double Value)
+StripTimeMultiplierEffect type
+StripTimeMultiplierEffect.Value get set Double
+TaxRateSetEffect new(Double Value)
+TaxRateSetEffect type
+TaxRateSetEffect.Value get set Double
+TaxStatus new(Boolean HasTaxDodger?, Boolean HasDebtLedger?, Boolean RebateActive?)
+TaxStatus type
+TaxStatus.HasDebtLedger get set Boolean
+TaxStatus.HasTaxDodger get set Boolean
+TaxStatus.RebateActive get set Boolean
+TearConditionFloorEffect new(ConditionTier Condition)
+TearConditionFloorEffect type
+TearConditionFloorEffect.Condition get set ConditionTier
+TileLight enum DARK=0, DIM=1, TORCHLIT=2
+TorchSnubCurseEffect new(Double RadiusM)
+TorchSnubCurseEffect type
+TorchSnubCurseEffect.RadiusM get set Double
+Tuning type
+Tuning.Count get Int32
+Tuning.Item get TuningConstant
+Tuning.Keys get IEnumerable<String>
+Tuning.TryGet(String key, TuningConstant& constant) Boolean
+Tuning.Value(String key) Double
+TuningConstant new(Double Value, String GddRef)
+TuningConstant type
+TuningConstant.GddRef get set String
+TuningConstant.Value get set Double
+TuningLoader type
+TuningLoader.Load(String json) Tuning
+TuningLoader.LoadFromFile(String path) Tuning
+ValuationRules new(Tuning tuning)
+ValuationRules type
+ValuationRules.BarnabyCreditGP(LootItem item) Double
+ValuationRules.Extract(IEnumerable<LootItem> loot, TaxStatus status) ExtractionValue
+ValuationRules.GrossGP(LootItem item) Double
+ValuationRules.TaxRate(TaxStatus status) Double
+VentLockCurseEffect new()
+VentLockCurseEffect type
+VentilationProfile new(Boolean OneTileVents, Boolean TwoTileCulverts)
+VentilationProfile type
+VentilationProfile.OneTileVents get set Boolean
+VentilationProfile.TwoTileCulverts get set Boolean
+ViewZone enum NONE=0, PERIPHERAL=1, CENTER=2
+VisionDetectionMultiplierEffect new(Double Value, String Requires)
+VisionDetectionMultiplierEffect type
+VisionDetectionMultiplierEffect.Requires get set String
+VisionDetectionMultiplierEffect.Value get set Double
+WeightGrowthCurseEffect new(Double KgPerMinute, Double MaxKg)
+WeightGrowthCurseEffect type
+WeightGrowthCurseEffect.KgPerMinute get set Double
+WeightGrowthCurseEffect.MaxKg get set Double

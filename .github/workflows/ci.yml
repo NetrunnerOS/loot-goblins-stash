@@ -28,4 +28,7 @@ jobs:
       - name: Build
         run: dotnet build --no-restore -c Release
       - name: Test
-        run: dotnet test --no-build -c Release --logger "console;verbosity=normal"
+        # Fails if the game math in LGS.Core.Rules drops below 90% line, branch or method coverage.
+        run: >-
+          dotnet test --no-build -c Release --logger "console;verbosity=normal"
+          -p:CollectCoverage=true "-p:Include=[LGS.Core]LGS.Core.Rules.*" -p:Threshold=90

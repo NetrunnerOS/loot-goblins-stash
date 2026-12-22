@@ -20,12 +20,12 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | M0.3d | Review Categories E–F | ✅ |
 | M0.3e | Perks, denizens, goblin variants, floors | ✅ |
 | Audit | Contract hardening from the M0.1/M0.2 audit (architecture guard, completeness, perk/variant validators, schema fixes) | ✅ |
-| M0.4 | Load Ratio + Seam-Tear math | ⏳ |
-| M0.5 | Grid/Pad contact resolver + `R_noise` | ☐ |
-| M0.6 | `V_net` + Heat `ΔH` | ☐ |
-| M0.7 | Hero detection `dD/dt` | ☐ |
-| M0.8 | Property sweep, coverage gate, contract freeze | ☐ |
-| M0 exit | Exit review against the five exit criteria | ☐ |
+| M0.4 | Load Ratio + Seam-Tear math | ✅ |
+| M0.5 | Grid/Pad contact resolver + `R_noise` | ✅ |
+| M0.6 | `V_net` + Heat `ΔH` | ✅ |
+| M0.7 | Hero detection `dD/dt` | ✅ |
+| M0.8 | Property sweep, coverage gate, contract freeze | ✅ |
+| M0 exit | Exit review against the five exit criteria | ⏳ |
 
 ## Milestone 1 — Headless / debug vertical slice
 
@@ -63,6 +63,7 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 
 ## Current position
 
-M0.3 is complete and the audit hardening batch is merged. The next turn is
-**M0.4: Load Ratio + Seam-Tear math**, which starts the numeric simulation layer
-against the GDD tables already encoded in `data/tuning/balance.json`.
+M0.4 to M0.8 are complete: load, seam tears, noise, loot value, Heat and hero
+detection are in `LGS.Core.Rules`. The public API and tuning keys are frozen by
+`ContractFreezeTests`; tuning values can still change. The next turn is the
+**M0 exit review**, then **M1.1: grid inventory runtime**.
