@@ -1,0 +1,68 @@
+# Milestone / Turn Plan
+
+Execution roadmap for Loot Goblin's Stash v2.0. Each turn is one OpenCode work
+package: one module plus its tests, targeting a small diff (hand-authored code
+≤ 400 LOC unless the work is generated data).
+
+**Legend:** ✅ complete · ⏳ next · ☐ planned
+
+## Milestone 0 — Contracts, data, and math
+
+| Turn | Scope | Status |
+|---|---|---|
+| M0.1 | Repo scaffold, solution, CI, `balance.json` v0.1, architecture guard | ✅ |
+| M0.2a | Item model + item JSON schema + polymorphic curse union | ✅ |
+| M0.2b | Perk, denizen, goblin-variant, floor models + schemas | ✅ |
+| M0.2c | Tuning loader + catalog loader + aggregated validation errors | ✅ |
+| M0.3a | GDD → JSON converter (reads the `.docx` directly) | ✅ |
+| M0.3b | Review Categories A–B | ✅ |
+| M0.3c | Review Categories C–D + 14 structured curses | ✅ |
+| M0.3d | Review Categories E–F | ✅ |
+| M0.3e | Perks, denizens, goblin variants, floors | ✅ |
+| Audit | Contract hardening from the M0.1/M0.2 audit (architecture guard, completeness, perk/variant validators, schema fixes) | ✅ |
+| M0.4 | Load Ratio + Seam-Tear math | ⏳ |
+| M0.5 | Grid/Pad contact resolver + `R_noise` | ☐ |
+| M0.6 | `V_net` + Heat `ΔH` | ☐ |
+| M0.7 | Hero detection `dD/dt` | ☐ |
+| M0.8 | Property sweep, coverage gate, contract freeze | ☐ |
+| M0 exit | Exit review against the five exit criteria | ☐ |
+
+## Milestone 1 — Headless / debug vertical slice
+
+| Turn | Scope | Status |
+|---|---|---|
+| M1.1 | Grid inventory runtime (place/rotate/stack/lock) + CLI printer | ☐ |
+| M1.2 | ProcGen stages 1–2: seed/budget + macro Hero Spine | ☐ |
+| M1.3 | ProcGen stage 3: capillary sub-grid | ☐ |
+| M1.4 | ProcGen stages 4–5: aftermath simulation + socket weighting | ☐ |
+| M1.5 | ProcGen stage 6: extraction/broker placement + lair injection | ☐ |
+| M1.6 | Hero squad model, detection meter, HFSM skeleton | ☐ |
+| M1.7a | HFSM states 1–4 (Delve, Combat, Loot, Camp) | ☐ |
+| M1.7b | HFSM states 5–8 (Investigate, Hunt, Panic, Extract) | ☐ |
+| M1.7c | 15-minute Encounter Director + overtime | ☐ |
+| M1.8 | Extraction, valuation, Heat, save/load | ☐ |
+| M1.9 | Headless simulation harness + deterministic replay hash | ☐ |
+| M1.10 | Godot greybox debug slice | ☐ |
+
+## Milestone 2 — Art swap + first raid / Hobgoblin unlock
+
+| Turn | Scope | Status |
+|---|---|---|
+| M2.1 | Art manifest, registry, validator, placeholder atlas | ☐ |
+| M2.2a | UI 9-slice art swap | ☐ |
+| M2.2b | 108 item icon swap | ☐ |
+| M2.3a | Floor 1 tileset swap | ☐ |
+| M2.3b | Floor 2 tileset swap | ☐ |
+| M2.3c | Sneak animation set | ☐ |
+| M2.4 | Stash Raid simulation: 3 zones, traps, morale/greed | ☐ |
+| M2.5 | Raid debug play + four upgrade tiers | ☐ |
+| M2.6 | Hobgoblin rules: vents, stance, bribe, combat hand, parry/sap | ☐ |
+| M2.7 | Unlock persistence + save migration | ☐ |
+| M2.8 | Art batch 3: denizens, F3/F4, Hobgoblin animations | ☐ |
+| M2.9 | End-to-end acceptance + performance capture | ☐ |
+
+## Current position
+
+M0.3 is complete and the audit hardening batch is merged. The next turn is
+**M0.4: Load Ratio + Seam-Tear math**, which starts the numeric simulation layer
+against the GDD tables already encoded in `data/tuning/balance.json`.

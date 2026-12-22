@@ -4,7 +4,8 @@ Reverse dungeon crawler / stealth-scavenger extraction RPG. This repository is t
 implementation workspace for the v2.0 Game Design Document.
 
 **Status:** M0.3 complete (data models, schemas, loaders, generated catalogs). Math
-modules M0.4–M0.8 are next.
+modules M0.4–M0.8 are next. See [docs/plan/milestone-turns.md](docs/plan/milestone-turns.md)
+for the execution roadmap.
 
 ## Requirements
 
