@@ -131,7 +131,7 @@
     "hidden.acid.seconds": { "value": 2, "gddRef": "GDD §6 PROPOSED, not in the GDD yet: time Lock-Melting Acid needs for a bolted shortcut" },
     "hidden.acid.noiseM": { "value": 0, "gddRef": "GDD §6 PROPOSED, not in the GDD yet: noise radius of Lock-Melting Acid" },
     "sack.kit.seconds": { "value": 5, "gddRef": "GDD §6 PROPOSED, not in the GDD yet: time to mend the sack with a Sinew-and-Needle Kit" },
-    "sack.kit.mend": { "value": 0.45, "gddRef": "GDD §8 item #100 (repairs 0.45 sack durability)" },
+    "sack.kit.mend": { "value": 0.45, "gddRef": "GDD §7 Item #100 Sinew-and-Needle Kit (repairs 0.45 sack durability)" },
     "loot.pickUpSeconds": { "value": 1, "gddRef": "GDD §6 PROPOSED, not in the GDD yet: time to pick up one item" },
     "exit.callSeconds": { "value": 8, "gddRef": "GDD §6 PROPOSED, not in the GDD yet: time the dumbwaiter takes to arrive; perk #22 names it" },
     "exit.bellM": { "value": 20, "gddRef": "GDD §6 PROPOSED, not in the GDD yet: noise radius of the dumbwaiter's bell" },

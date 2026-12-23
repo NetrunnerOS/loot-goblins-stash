@@ -59,6 +59,18 @@ public sealed class TuningLoaderTests
         Assert.Contains(error.Errors, entry => entry.Contains("gddRef", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData("GDD §12 test")]
+    [InlineData("GDD test")]
+    [InlineData("§6 test")]
+    public void GddRefOutsideTheDesignDocument_IsRejected(string gddRef)
+    {
+        var invalid = Minimal.Replace("GDD §6 test", gddRef, StringComparison.Ordinal);
+
+        TuningLoader.Load(Minimal);
+        Assert.Throws<DataValidationException>(() => TuningLoader.Load(invalid));
+    }
+
     [Fact]
     public void DuplicateConstantKey_IsRejected()
     {

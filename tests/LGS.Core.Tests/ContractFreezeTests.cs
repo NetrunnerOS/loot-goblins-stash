@@ -1,13 +1,14 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using LGS.Core.Data;
+using LGS.Core.Determinism;
 
 namespace LGS.Core.Tests;
 
 /// <summary>
 /// Locks what later milestones build on: the public surface of LGS.Core and the tuning keys.
 /// Tuning values stay free to change. To accept a deliberate change, run the tests once with
-/// LGS_UPDATE_CONTRACTS=1 and commit the updated files in Contracts/.
+/// LGS_UPDATE_CONTRACTS=1 and commit the updated files in docs/contracts/. The golden seeds must never change.
 /// </summary>
 public sealed class ContractFreezeTests
 {
@@ -21,9 +22,26 @@ public sealed class ContractFreezeTests
         "tuning-keys.txt",
         TuningLoader.LoadFromFile(Path.Combine(RepoPaths.Root(), "data", "tuning", "balance.json")).Keys);
 
+    [Fact]
+    public void RandomStream_MatchesGoldenSeeds()
+    {
+        var lines = File.ReadAllLines(ContractPath("rng-golden-seeds.txt"));
+
+        Assert.NotEmpty(lines);
+        Assert.All(lines, line =>
+        {
+            var parts = line.Split(' ');
+            var stream = new RandomStream(long.Parse(parts[0]), parts[1]);
+            Assert.Equal(parts[2..].Select(int.Parse), Enumerable.Range(0, 8).Select(_ => stream.Next(1, 1_000_000)));
+        });
+    }
+
+    private static string ContractPath(string fileName) =>
+        Path.Combine(RepoPaths.Root(), "docs", "contracts", fileName);
+
     private static void AssertFrozen(string fileName, IEnumerable<string> lines)
     {
-        var path = Path.Combine(RepoPaths.Root(), "tests", "LGS.Core.Tests", "Contracts", fileName);
+        var path = ContractPath(fileName);
         var actual = lines.Order(StringComparer.Ordinal).ToArray();
 
         if (Environment.GetEnvironmentVariable("LGS_UPDATE_CONTRACTS") == "1")
