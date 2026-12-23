@@ -69,7 +69,7 @@ public sealed class StaminaRulesTests
     public void Crouching_IsHalfAsFastAsWalking()
     {
         var movement = new MovementRules(Balance);
-        Assert.Equal(1.5, movement.Crouch(Load(1)), 9);
+        Assert.Equal(2, movement.Crouch(Load(1)), 9);
         Assert.Equal(movement.Walk(Load(1.2)) / 2, movement.Crouch(Load(1.2)), 9);
     }
 

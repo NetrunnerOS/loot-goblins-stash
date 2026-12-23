@@ -12,8 +12,9 @@ public sealed class ReplayTests
     [Fact]
     public void ASmallChange_IsNoticed_AndPlaced()
     {
-        // One move goes on for a tick longer.
-        var at = Enumerable.Range(0, Recorded.Actions.Count).First(i => i > 100 && Recorded.Actions[i] is Go);
+        // One move goes on for a tick longer. It is one before a stop, because a longer step on the way makes no difference.
+        var at = Enumerable.Range(0, Recorded.Actions.Count)
+            .First(i => i > 100 && Recorded.Actions[i] is Go && Recorded.Actions[i + 1] is PickUp);
         var actions = Recorded.Actions.ToArray();
         actions[at] = (Go)actions[at] with { Ticks = ((Go)actions[at]).Ticks + 1 };
         var ticks = Recorded.Actions.Take(at).OfType<Go>().Sum(go => go.Ticks);

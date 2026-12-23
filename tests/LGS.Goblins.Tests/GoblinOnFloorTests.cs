@@ -11,9 +11,9 @@ public sealed class GoblinOnFloorTests
     private static readonly GoblinInput Right = new(1, 0, Stance.WALK);
 
     [Theory]
-    [InlineData(Stance.CROUCH, 1.8)] // 1.5 for other goblins
-    [InlineData(Stance.WALK, 3.0)]
-    [InlineData(Stance.SPRINT, 4.8)]
+    [InlineData(Stance.CROUCH, 2.4)] // 2 for other goblins
+    [InlineData(Stance.WALK, 4.0)]
+    [InlineData(Stance.SPRINT, 6.4)]
     public void Speeds_MatchTheRules(Stance stance, double metresPerSecond)
     {
         // A load between Nimble and Standard: 4.5 to 9 kg for the Sneak.
@@ -52,7 +52,7 @@ public sealed class GoblinOnFloorTests
         goblin.Run(2, new GoblinInput(-1, -1, Stance.WALK));
 
         Assert.Equal(0.6, goblin.Position.X, 6);
-        Assert.Equal(6, start.Y - goblin.Position.Y, 6);
+        Assert.Equal(8, start.Y - goblin.Position.Y, 6);
     }
 
     [Theory]
@@ -135,8 +135,8 @@ public sealed class GoblinOnFloorTests
         var start = sneak.Position.X;
         sneak.Run(5, new GoblinInput(1, 0, Stance.SPRINT));
 
-        // A nimble Sneak crawls at 105% of 1.8 m/s, apart from the last step out of the room.
-        Assert.InRange(sneak.Position.X - start, 9.4, 11);
+        // A nimble Sneak crawls at 105% of 2.4 m/s, apart from the last step out of the room.
+        Assert.InRange(sneak.Position.X - start, 12.5, 14);
         Assert.Equal(Stance.CROUCH, sneak.Stance);
         Assert.Equal(100, sneak.Stamina.Value, 0);
         Assert.Equal(0.4, sneak.Presence.Visibility);
@@ -154,8 +154,8 @@ public sealed class GoblinOnFloorTests
     }
 
     [Theory]
-    [InlineData(HiddenPassageKind.CANAL, 1.575, Stance.WALK)]
-    [InlineData(HiddenPassageKind.RAFTERS, 1.89, Stance.CROUCH)]
+    [InlineData(HiddenPassageKind.CANAL, 2.1, Stance.WALK)]
+    [InlineData(HiddenPassageKind.RAFTERS, 2.52, Stance.CROUCH)]
     public void CanalsAndRafters_AreOpen_ButSlow(HiddenPassageKind kind, double metresPerSecond, Stance stance)
     {
         var (_, goblin) = Samples.Start(Samples.Floor(kind));

@@ -1,6 +1,6 @@
 # The game
 
-A first playable version in plain shapes (M1.10). It has no sound, animation or final art yet.
+A first playable version in plain shapes (M1.10). It has no sound or final art yet.
 
 ## Play it
 
