@@ -119,12 +119,14 @@ ExtractionValue type
 ExtractionValue.GrossGP get set Double
 ExtractionValue.NetGP get set Int32
 ExtractionValue.TaxRate get set Double
-FloorDef new(FloorId Id, Int32 Index, String Name, String Theme, Int32 LootBudgetGP, Int32 MinRooms, Int32 MaxRooms, IReadOnlyList<Int32> HeroLevels, IReadOnlyDictionary<RoomShape, Int32> RoomShapes, IReadOnlyList<String> Hazards, IReadOnlyList<RoomArchetypeId> SpecialistLairs, IReadOnlyList<String> LootBias)
+FloorDef new(FloorId Id, Int32 Index, String Name, String Theme, Int32 LootBudgetGP, Int32 MinRooms, Int32 MaxRooms, IReadOnlyList<Int32> HeroLevels, IReadOnlyDictionary<RoomShape, Int32> RoomShapes, IReadOnlyList<String> Hazards, IReadOnlyList<RoomArchetypeId> SpecialistLairs, IReadOnlyList<String> LootBias, IReadOnlyList<String> FavouredItems)
 FloorDef type
 FloorDef.Covers(Int32 floorNumber) Boolean
+FloorDef.FavouredItems get set IReadOnlyList<String>
 FloorDef.FirstFloor get Int32
 FloorDef.FloorCount field Int32
 FloorDef.FloorsPerTheme field Int32
+FloorDef.HasVault(Int32 floorNumber) Boolean
 FloorDef.Hazards get set IReadOnlyList<String>
 FloorDef.HeroLevelOn(Int32 floorNumber) Int32
 FloorDef.HeroLevels get set IReadOnlyList<Int32>

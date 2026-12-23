@@ -37,7 +37,9 @@ public static class DungeonSamples
     public static Dungeon[] Many(int number) => Generated.GetOrAdd(number, floor => new Lazy<Dungeon[]>(() =>
         [.. Enumerable.Range(0, Seeds).Select(seed => Generator.Generate(Theme(floor), floor, seed))])).Value;
 
-    public static DungeonGenerator WithTuning(params (string Key, double Value)[] changes)
+    public static DungeonGenerator WithTuning(params (string Key, double Value)[] changes) => new(ChangedTuning(changes));
+
+    public static Tuning ChangedTuning(params (string Key, double Value)[] changes)
     {
         var json = JsonNode.Parse(File.ReadAllText(Path.Combine(DataRoot, "tuning", "balance.json")))!;
         foreach (var (key, value) in changes)
@@ -45,7 +47,7 @@ public static class DungeonSamples
             json["constants"]![key]!["value"] = value;
         }
 
-        return new DungeonGenerator(TuningLoader.Load(json.ToJsonString()));
+        return TuningLoader.Load(json.ToJsonString());
     }
 
     public static DungeonRoom[] AllRooms(Dungeon dungeon) => [.. dungeon.AllRooms];

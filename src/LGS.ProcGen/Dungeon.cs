@@ -98,10 +98,11 @@ public sealed record Passage(PassageKind Kind, int FromRoom, int ToRoom, IReadOn
 }
 
 /// <summary>
-/// <paramref name="Rooms"/> runs in walking order: the entrance is first and the vault is last.
+/// <paramref name="Rooms"/> runs in walking order: the entrance is first. The last one is the vault on
+/// a theme's third floor, and an ordinary hall on its other floors.
 /// Room indexes carry on into <paramref name="Branches"/>, the side rooms off that route, and then
 /// into <paramref name="Dens"/>, which only tunnels reach. <paramref name="Corridors"/> lists the
-/// main route first, then one per side room, then those that close a loop. The vault only ever has
+/// main route first, then one per side room, then those that close a loop. A vault only ever has
 /// one. Most floors have no hidden passage.
 /// </summary>
 public sealed record Dungeon(

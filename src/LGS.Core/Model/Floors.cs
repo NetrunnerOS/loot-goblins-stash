@@ -5,6 +5,7 @@ public enum RoomShape { RECTANGLE, L_SHAPE, ROUND, COLLAPSED, PILLARS }
 /// <summary>
 /// One theme, which covers <see cref="FloorsPerTheme"/> floors in a row: theme 1 is Floors 1 to 3
 /// and theme 4 is Floors 10 to 12. The loot budget and room counts apply to each of its floors.
+/// <c>FavouredItems</c> are the ids that match the <c>LootBias</c> text.
 /// </summary>
 public sealed record FloorDef(
     FloorId Id,
@@ -18,7 +19,8 @@ public sealed record FloorDef(
     IReadOnlyDictionary<RoomShape, int> RoomShapes,
     IReadOnlyList<string> Hazards,
     IReadOnlyList<RoomArchetypeId> SpecialistLairs,
-    IReadOnlyList<string> LootBias)
+    IReadOnlyList<string> LootBias,
+    IReadOnlyList<string> FavouredItems)
 {
     public const int FloorsPerTheme = 3;
     public const int ThemeCount = 4;
@@ -29,6 +31,9 @@ public sealed record FloorDef(
     public int LastFloor => Index * FloorsPerTheme;
 
     public bool Covers(int floorNumber) => floorNumber >= FirstFloor && floorNumber <= LastFloor;
+
+    /// <summary>Only a theme's last floor, which ends a run, has a vault.</summary>
+    public bool HasVault(int floorNumber) => floorNumber == LastFloor;
 
     public int HeroLevelOn(int floorNumber) => Covers(floorNumber)
         ? HeroLevels[floorNumber - FirstFloor]
@@ -60,7 +65,7 @@ public static class FloorDefValidator
             errors.Add("lootBudgetGP must be positive.");
         }
 
-        // A main route needs an entrance, a fight, a camp and a vault.
+        // A main route needs an entrance, a fight, a camp and a last room.
         if (floor.MinRooms < 4 || floor.MaxRooms < floor.MinRooms)
         {
             errors.Add("minRooms must be at least 4, and maxRooms at least minRooms.");
@@ -79,6 +84,11 @@ public static class FloorDefValidator
         if (floor.Hazards.Count == 0 || floor.LootBias.Count == 0)
         {
             errors.Add("each floor needs at least one hazard and one loot bias.");
+        }
+
+        if (floor.FavouredItems.Count == 0 || floor.FavouredItems.Any(id => !ItemIdRules.IsValid(id)))
+        {
+            errors.Add("favouredItems needs at least one valid item id.");
         }
 
         if (floor.SpecialistLairs.Count == 0)

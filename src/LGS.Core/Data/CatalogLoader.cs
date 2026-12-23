@@ -281,6 +281,11 @@ public static class CatalogLoader
         }
 
         errors.AddRange(FloorDefValidator.ValidateSet(floors.Values));
+        foreach (var floor in floors.Values)
+        {
+            errors.AddRange(floor.FavouredItems.Where(id => !items.ContainsKey(id))
+                .Select(id => $"floors.{floor.Id}: favoured item {id} is not in the item catalog."));
+        }
     }
 
     private static IEnumerable<(JsonElement Element, string Path)> ReadArray(

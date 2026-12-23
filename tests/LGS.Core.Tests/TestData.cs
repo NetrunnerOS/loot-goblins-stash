@@ -108,7 +108,8 @@ internal static class TestData
           "roomShapes": { "RECTANGLE": 1, "ROUND": 2 },
           "hazards": ["Deep water", "Leech grates"],
           "specialistLairs": ["MURK_CANAL", "SILK_VAULT_CAVERN"],
-          "lootBias": ["Potions", "Coin purses", "Starter iron"]
+          "lootBias": ["Potions", "Coin purses", "Starter iron"],
+          "favouredItems": ["001", "077"]
         }
         """;
 }

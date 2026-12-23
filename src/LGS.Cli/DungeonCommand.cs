@@ -2,11 +2,12 @@ using System.Globalization;
 using LGS.Core.Data;
 using LGS.Core.Determinism;
 using LGS.Core.Model;
+using LGS.Core.Rules;
 using LGS.ProcGen;
 
 namespace LGS.Cli;
 
-/// <summary>Generates a dungeon and prints it as a map.</summary>
+/// <summary>Generates a dungeon and prints it as a map with its loot.</summary>
 public static class DungeonCommand
 {
     private const string Usage = """
@@ -18,9 +19,8 @@ public static class DungeonCommand
     public static int Run(string[] args, string dataRoot, TextWriter output)
     {
         var number = 0;
-        var theme = args.Length is 1 or 2 && int.TryParse(args[0], out number)
-            ? CatalogLoader.LoadFromDirectory(dataRoot).ThemeOf(number)
-            : null;
+        var catalog = CatalogLoader.LoadFromDirectory(dataRoot);
+        var theme = args.Length is 1 or 2 && int.TryParse(args[0], out number) ? catalog.ThemeOf(number) : null;
         var seed = RandomStream.FreshSeed();
         if (theme is null ||
             (args.Length == 2 && !long.TryParse(args[1], NumberStyles.None, CultureInfo.InvariantCulture, out seed)))
@@ -30,12 +30,18 @@ public static class DungeonCommand
         }
 
         var tuning = TuningLoader.LoadFromFile(Path.Combine(dataRoot, "tuning", "balance.json"));
-        Print(new DungeonGenerator(tuning).Generate(theme, number, seed), theme.Name, output);
+
+        // The whole run is built, because loot depends on what earlier floors held.
+        var floor = new RunGenerator(catalog, tuning).Generate(theme, seed)
+            .Single(candidate => candidate.Dungeon.FloorNumber == number);
+        Print(floor, theme.Name, output);
+        PrintLoot(floor, catalog, new ValuationRules(tuning), output);
         return 0;
     }
 
-    private static void Print(Dungeon dungeon, string themeName, TextWriter output)
+    private static void Print(RunFloor floor, string themeName, TextWriter output)
     {
+        var dungeon = floor.Dungeon;
         var map = Enumerable.Range(0, dungeon.Size.Height)
             .Select(_ => Enumerable.Repeat(' ', dungeon.Size.Width).ToArray())
             .ToArray();
@@ -68,13 +74,23 @@ public static class DungeonCommand
             map[room.Center.Y][room.Center.X] = room == secret?.Room ? 'S' : Symbol(room);
         }
 
+        foreach (var mess in floor.Contents.Mess)
+        {
+            map[mess.Tile.Y][mess.Tile.X] = 'x';
+        }
+
+        foreach (var loot in floor.Contents.Loot)
+        {
+            map[loot.Tile.Y][loot.Tile.X] = '$';
+        }
+
         output.WriteLine($"Floor {dungeon.FloorNumber}, {themeName}, seed {dungeon.Seed}, {dungeon.Rooms.Count} rooms, {dungeon.Branches.Count} side rooms, {dungeon.Dens.Count} dens");
         foreach (var row in map.Select(row => new string(row).TrimEnd()).SkipWhile(row => row.Length == 0))
         {
             output.WriteLine(row);
         }
 
-        output.WriteLine("E entrance, F fight, H hall, C camp, V vault, B storeroom, D den, + corridor, = culvert, - vent, ? hidden");
+        output.WriteLine("E entrance, F fight, H hall, C camp, V vault, B storeroom, D den, + corridor, = culvert, - vent, ? hidden, $ loot, x signs of a fight");
         if (dungeon.HiddenPassage is not null)
         {
             output.WriteLine($"Hidden passage: {dungeon.HiddenPassage.Kind}");
@@ -85,7 +101,30 @@ public static class DungeonCommand
             output.WriteLine($"Super secret room (S): {secret.Boon}");
         }
 
-        output.WriteLine(string.Join(", ", dungeon.AllRooms.Select(room => $"{Symbol(room)} {room.LootBudgetGP}")) + " GP");
+    }
+
+    private static void PrintLoot(RunFloor floor, CatalogBundle catalog, ValuationRules valuation, TextWriter output)
+    {
+        foreach (var room in floor.Dungeon.AllRooms)
+        {
+            var loot = floor.Contents.Loot.Where(placed => placed.RoomIndex == room.Index).Select(Describe);
+            output.WriteLine($"{Symbol(room)} {room.LootBudgetGP} GP: {string.Join(", ", loot)}");
+        }
+
+        var bonus = floor.Contents.Loot.Where(placed => placed.Bonus).Select(Describe).ToArray();
+        if (bonus.Length > 0)
+        {
+            output.WriteLine($"S on top: {string.Join(", ", bonus)}");
+        }
+
+        string Describe(PlacedLoot placed)
+        {
+            var item = catalog.Items[placed.Item.DefId];
+            var condition = placed.Item.Condition == ConditionTier.INTACT
+                ? ""
+                : placed.Item.Condition.ToString().ToLowerInvariant().Replace('_', '-') + " ";
+            return $"{condition}{item.Name} ({valuation.GrossGP(new LootItem(item, placed.Item)):0.#})";
+        }
     }
 
     private static char Symbol(DungeonRoom room) => room switch

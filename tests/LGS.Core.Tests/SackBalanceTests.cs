@@ -7,7 +7,7 @@ namespace LGS.Core.Tests;
 /// <summary>
 /// Fills sacks with real items to check that greed is risky: a goblin that takes the best
 /// loot it can fit should usually be slowed down, and should sometimes risk a seam tear.
-/// Assumes every item is equally common, so revisit the limits once loot placement exists.
+/// Every item is equally common here. <c>LootTests</c> checks the same with loot from real floors.
 /// </summary>
 public sealed class SackBalanceTests
 {

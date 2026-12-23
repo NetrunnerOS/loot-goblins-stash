@@ -10,6 +10,7 @@ public sealed class DungeonLayoutTests
     public void EverySeed_GivesAValidRoute(int number)
     {
         var floor = Theme(number);
+        var hasVault = number % 3 == 0;
         var counts = new HashSet<int>();
 
         foreach (var dungeon in Many(number))
@@ -20,18 +21,35 @@ public sealed class DungeonLayoutTests
 
             Assert.Equal(RoomArchetypeId.HERO_SPINE_HUB, rooms[0].Archetype);
             Assert.Equal(RoomArchetypeId.SKIRMISH, rooms[1].Archetype);
-            Assert.Equal(RoomArchetypeId.HIGH_SECURITY_VAULT, rooms[last].Archetype);
-            Assert.Single(rooms, room => room.Archetype == RoomArchetypeId.HIGH_SECURITY_VAULT);
+            Assert.Equal(
+                hasVault ? RoomArchetypeId.HIGH_SECURITY_VAULT : RoomArchetypeId.HERO_SPINE_HUB, rooms[last].Archetype);
+            Assert.DoesNotContain(
+                dungeon.AllRooms, room => room.Archetype == RoomArchetypeId.HIGH_SECURITY_VAULT && room.Index != last);
             var camp = Assert.Single(rooms, room => room.Archetype == RoomArchetypeId.CAMP_ALCOVE);
             Assert.InRange(camp.Index / (double)last, 0.5, 0.8);
 
             Assert.Equal(floor.LootBudgetGP, dungeon.AllRooms.Sum(room => room.LootBudgetGP));
             Assert.Equal(0, rooms[0].LootBudgetGP);
             Assert.All(dungeon.AllRooms.Skip(1), room => Assert.True(room.LootBudgetGP > 0));
-            Assert.InRange(rooms[last].LootBudgetGP / (double)floor.LootBudgetGP, 0.249, 0.351);
+            if (hasVault)
+            {
+                Assert.InRange(rooms[last].LootBudgetGP / (double)floor.LootBudgetGP, 0.249, 0.351);
+            }
         }
 
         Assert.Equal(Enumerable.Range(floor.MinRooms, floor.MaxRooms - floor.MinRooms + 1), counts.Order());
+    }
+
+    [Theory]
+    [MemberData(nameof(DungeonSamples.AllFloors), MemberType = typeof(DungeonSamples))]
+    public void WithoutAVault_SideRoomsHoldMoreThanMainRooms(int number)
+    {
+        var main = Many(number).SelectMany(dungeon => dungeon.Rooms.Skip(1))
+            .Where(room => room.Archetype != RoomArchetypeId.HIGH_SECURITY_VAULT)
+            .Average(room => room.LootBudgetGP);
+        var side = Many(number).SelectMany(dungeon => dungeon.Branches).Average(room => room.LootBudgetGP);
+
+        Assert.InRange(side / main, number % 3 == 0 ? 0.9 : 1.8, number % 3 == 0 ? 1.1 : 2.2);
     }
 
     [Theory]
@@ -99,7 +117,10 @@ public sealed class DungeonLayoutTests
             Assert.All(dungeon.Rooms.Concat(dungeon.Branches), room => Assert.Contains(room.Center, reached));
 
             var vault = dungeon.Rooms.Count - 1;
-            Assert.Single(pairs, pair => pair.FromRoom == vault || pair.ToRoom == vault);
+            if (number % 3 == 0)
+            {
+                Assert.Single(pairs, pair => pair.FromRoom == vault || pair.ToRoom == vault);
+            }
         }
 
         Assert.Equal([1, 2, 3], branchCounts.Order());

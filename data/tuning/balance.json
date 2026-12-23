@@ -90,6 +90,7 @@
     "procgen.room.maxTiles": { "value": 10, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: longest room side, in tiles" },
     "procgen.camp.positionMin": { "value": 0.5, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: earliest camp, as a share of the route" },
     "procgen.camp.positionMax": { "value": 0.8, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: latest camp, as a share of the route" },
+    "procgen.branch.lootWeight": { "value": 2, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: loot in a side room compared with a main room, on floors without a vault" },
     "procgen.vault.lootShareMin": { "value": 0.25, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: smallest vault share of the loot budget" },
     "procgen.vault.lootShareMax": { "value": 0.35, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: largest vault share of the loot budget" },
     "procgen.branch.countMin": { "value": 1, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: fewest side rooms per floor" },
@@ -105,6 +106,29 @@
     "procgen.tunnel.shortcutsMax": { "value": 3, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: most tunnels between main rooms, before procgen.tunnel.keepShare" },
     "procgen.tunnel.keepShare": { "value": 0.85, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: share of a floor's tunnels kept, rounded down; shortcuts go first" },
     "procgen.hidden.chance": { "value": 0.08, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: chance that a floor has one hidden passage" },
-    "procgen.secretRoom.chance": { "value": 0.01, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: chance that a hidden passage leads to a super secret room" }
+    "procgen.secretRoom.chance": { "value": 0.01, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: chance that a hidden passage leads to a super secret room" },
+
+    "aftermath.messBase": { "value": 2, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: signs of a past fight in each fight room on Floors 1 to 3; one more per theme" },
+    "aftermath.messExtraMax": { "value": 2, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: most extra signs of a past fight a room can roll" },
+    "loot.maxItemsPerRoom": { "value": 5, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: most items in a room, not counting loose coins" },
+    "loot.minCoins": { "value": 5, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: smallest pile of loose coins worth placing" },
+    "loot.themeChance": { "value": 0.75, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: chance that an item is picked from the theme's favoured items when one fits" },
+    "loot.repeatWeight": { "value": 0.3, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: how likely an item is again after each time it turns up in a run" },
+    "loot.maxCopiesPerRun": { "value": 3, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: most times one item can turn up in a run, not counting coins and secret rooms" },
+    "loot.valuePull.vault": { "value": 3, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: how strongly vaults and storerooms lean to dearer items; 0 means not at all" },
+    "loot.valuePull.other": { "value": 0.7, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: how strongly other rooms lean to dearer items" },
+    "loot.secret.hoardShare": { "value": 0.5, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: gold hoard in a super secret room, as a share of the floor's loot budget" },
+    "loot.condition.fight.shattered": { "value": 0.3, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: chance of this condition in fight rooms" },
+    "loot.condition.fight.battleWorn": { "value": 0.5, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: chance of this condition in fight rooms" },
+    "loot.condition.fight.intact": { "value": 0.2, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: chance of this condition in fight rooms" },
+    "loot.condition.fight.masterwork": { "value": 0, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: chance of this condition in fight rooms" },
+    "loot.condition.vault.shattered": { "value": 0, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: chance of this condition in the vault" },
+    "loot.condition.vault.battleWorn": { "value": 0.05, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: chance of this condition in the vault" },
+    "loot.condition.vault.intact": { "value": 0.75, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: chance of this condition in the vault" },
+    "loot.condition.vault.masterwork": { "value": 0.2, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: chance of this condition in the vault" },
+    "loot.condition.other.shattered": { "value": 0.05, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: chance of this condition in all other rooms" },
+    "loot.condition.other.battleWorn": { "value": 0.35, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: chance of this condition in all other rooms" },
+    "loot.condition.other.intact": { "value": 0.58, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: chance of this condition in all other rooms" },
+    "loot.condition.other.masterwork": { "value": 0.02, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: chance of this condition in all other rooms" }
   }
 }

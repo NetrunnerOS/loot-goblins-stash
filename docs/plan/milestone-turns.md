@@ -34,7 +34,7 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | M1.1 | Grid inventory runtime (place/rotate/stack/lock) + CLI printer | ✅ |
 | M1.2 | ProcGen stages 1–2: seed/budget + macro Hero Spine | ✅ |
 | M1.3 | ProcGen stage 3: capillary sub-grid | ✅ |
-| M1.4 | ProcGen stages 4–5: aftermath simulation + socket weighting | ☐ |
+| M1.4 | ProcGen stages 4–5: aftermath simulation + socket weighting | ✅ |
 | M1.5 | ProcGen stage 6: extraction/broker placement + lair injection | ☐ |
 | M1.5b | *Proposed:* goblin movement, stances, finding and opening hidden passages | ☐ |
 | M1.6 | Hero squad model, detection meter, HFSM skeleton | ☐ |
@@ -72,30 +72,32 @@ sack itself (`Sack`) and a command that packs and prints one (`src/LGS.Cli`). M1
 adds `LGS.ProcGen`: a fresh seed gives each run its own main route, and the same seed
 replays it. M1.3 adds vents, culverts and hidden dens that only goblins can
 use, and an 8% chance per floor of one hidden passage. One hidden passage in 100 leads to a
-super secret room with a boon, which is filled in with the other loot in M1.4. Opening hidden passages, and the
+super secret room with a boon. Opening hidden passages, and the
 monsters in them, still need rules in M1.5 and M1.6. There are 12 floors: each of
 the four themes covers three floors in a row. A run covers
 three floors and loot is banked at home after it. The player can also leave for home early,
 and can never go back into a floor they have left, so M1.5 gives every floor a way home and a
 way down.
 Side rooms, loops and
-odd-shaped rooms were added after M1.3.
-The next turn is **M1.4: aftermath simulation and socket weighting**. The M0 exit review is still open
+odd-shaped rooms were added after M1.3. M1.4 fills a whole run at a time (`RunGenerator`): fight rooms
+get bodies, broken gear and scorch marks, each kind of room has its own loot, and about half of the gold suits
+the theme. Only Floors 3, 6, 9 and 12 have a vault. On the others the main route ends in an ordinary hall, and
+side rooms hold about twice as much as main rooms.
+The next turn is **M1.5: exits, Barnaby and the lairs**. The M0 exit review is still open
 because its five exit criteria are not written down.
 
 ## What the dungeon layouts need from later turns
 
 Every floor has a main route, 1 to 3 side rooms, 1 or 2 loops, and rooms that can be
-rectangular, L-shaped, round, collapsed or pillared. The vault has a single corridor.
+rectangular, L-shaped, round, collapsed or pillared. A vault, on Floors 3, 6, 9 and 12, has a single corridor.
 
 | Turn | What it has to handle |
 |---|---|
-| M1.4 | Place loot and fight mess only on a room's floor tiles, and never on a pillar or in a doorway. Side rooms get loot worth the detour. |
-| M1.5 | Every floor needs a way home and a way down. Lairs suit side rooms, since they are off the heroes' route. **Decide:** where each exit goes, and which floor of a theme gets which lair. |
+| M1.5 | Every floor needs a way home and a way down. Lairs suit side rooms, since they are off the heroes' route. Skeleton crews live in fights and vaults, so on Floors 7 and 8 they only have fights. **Decide:** where each exit goes, and which floor of a theme gets which lair. |
 | M1.5b | No existing turn covers the goblin moving about. **Decide:** how close a goblin must be to spot a hidden passage, and how long and how loud opening each kind is. |
 | M1.6 | Heroes find paths over floor tiles two tiles wide, not only along the route. Walls and pillars block sight. |
 | M1.7a | A squad follows the main route. **Decide:** whether heroes ever search side rooms. |
 | M1.7b | Loops allow chases. **Decide:** whether a squad splits up to cut a goblin off. |
-| M1.8 | Leaving a floor closes it for good. A save must record the seed, the floor and what was taken. |
+| M1.8 | Leaving a floor closes it for good. A save must record the seed, the floor and what was taken. The same seed gives every item the same id, so ids are enough. |
 | M2.3 | Tiles need inner and outer wall corners, pillars, rubble, vent and culvert mouths, cracked walls and bolted doors, all on the 64 x 32 grid. |
 | M2.3, M2.8 | Tilesets for Floors 7 to 9 and 10 to 12 are only listed in M2.8. |

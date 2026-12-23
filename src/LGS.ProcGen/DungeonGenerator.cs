@@ -23,6 +23,7 @@ public sealed class DungeonGenerator
     private readonly double _campMax;
     private readonly double _vaultMin;
     private readonly double _vaultMax;
+    private readonly int _branchLoot;
     private readonly int _minBranches;
     private readonly int _maxBranches;
     private readonly int _maxLoops;
@@ -48,6 +49,7 @@ public sealed class DungeonGenerator
         _vaultMin = tuning.Value("procgen.vault.lootShareMin");
         _vaultMax = tuning.Value("procgen.vault.lootShareMax");
 
+        _branchLoot = (int)tuning.Value("procgen.branch.lootWeight");
         _minBranches = (int)tuning.Value("procgen.branch.countMin");
         _maxBranches = (int)tuning.Value("procgen.branch.countMax");
         _maxLoops = (int)tuning.Value("procgen.loop.countMax");
@@ -68,7 +70,7 @@ public sealed class DungeonGenerator
         // always overlap by the two tiles a straight corridor needs.
         var space = _plot - 4;
         if (_minRoom < 5 || _maxRoom < _minRoom || _maxRoom > space || (2 * _minRoom) - space < 2 ||
-            _minBranches < 1 || _maxBranches < _minBranches || _maxLoops < 1 ||
+            _branchLoot < 1 || _minBranches < 1 || _maxBranches < _minBranches || _maxLoops < 1 ||
             _minDens < 1 || _maxDens < _minDens || _maxDens > 4 || _minDen < 3 || _maxDen < _minDen ||
             _maxDen > _plot - 4 || _vaultMax + _denLoot >= 1 ||
             _minShortcuts < 0 || _maxShortcuts < _minShortcuts || _culvertShare is < 0 or > 0.5 ||
@@ -100,6 +102,7 @@ public sealed class DungeonGenerator
             streams.Layout.Next(1, _maxLoops),
             streams.Dens.Next(_minDens, _maxDens),
             hiddenKind,
+            HasVault: theme.HasVault(floorNumber),
             HasSecretRoom: streams.Secret.NextDouble() < _secretRoomChance && hiddenKind is not null);
 
         // A walk that never turns has no room for a loop, and now and then a loop walls off a den.
@@ -132,6 +135,7 @@ public sealed class DungeonGenerator
         int LoopCount,
         int DenCount,
         HiddenPassageKind? HiddenKind,
+        bool HasVault,
         bool HasSecretRoom);
 
     private Dungeon? TryGenerate(Plan plan, int floorNumber, long seed, Streams streams)
@@ -151,7 +155,7 @@ public sealed class DungeonGenerator
             .. Enumerable.Range(0, count - 1).Select(index => (index, index + 1)),
             .. branches.Select((branch, index) => (branch.Parent, count + index)),
         ];
-        var loops = Loops(plots, joined, vault: count - 1, plan.LoopCount, layout);
+        var loops = Loops(plots, joined, vault: plan.HasVault ? count - 1 : null, plan.LoopCount, layout);
         if (loops.Length == 0)
         {
             return null;
@@ -170,9 +174,9 @@ public sealed class DungeonGenerator
         var (left, top) = (plots.Min(plot => plot.X), plots.Min(plot => plot.Y));
         plots = [.. plots.Select(plot => new GridPoint(plot.X - left, plot.Y - top))];
 
-        var archetypes = Archetypes(count, plan.BranchCount, layout);
+        var archetypes = Archetypes(count, plan.BranchCount, plan.HasVault, layout);
         var denLoot = Split((int)Math.Round(theme.LootBudgetGP * _denLoot), plan.DenCount, streams.Loot);
-        var roomLoot = RoomLoot(count, plan.BranchCount, theme.LootBudgetGP, denLoot.Sum(), streams.Loot);
+        var roomLoot = RoomLoot(plan, theme.LootBudgetGP - denLoot.Sum(), streams.Loot);
         var rooms = Enumerable.Range(0, firstDen)
             .Select(index => Place(
                 index, plots[index], _minRoom, _maxRoom, Shape(theme, layout), roomLoot[index], layout) with
@@ -270,7 +274,7 @@ public sealed class DungeonGenerator
         return free;
     }
 
-    /// <summary>Side rooms, each off a random main room that is not the vault.</summary>
+    /// <summary>Side rooms, each off a random main room that is not the last one.</summary>
     private static (GridPoint Plot, int Parent)[]? Branch(GridPoint[] route, int count, RandomStream random)
     {
         var free = FreePlots(route[..^1], random).Except(route).Take(count).ToArray();
@@ -287,10 +291,10 @@ public sealed class DungeonGenerator
 
     /// <summary>
     /// Up to <paramref name="count"/> extra pairs of side-by-side rooms to join. The rooms are
-    /// already connected another way, so each pair closes a loop. The vault keeps its one door.
+    /// already connected another way, so each pair closes a loop. A vault keeps its one door.
     /// </summary>
     private static (int From, int To)[] Loops(
-        GridPoint[] plots, (int From, int To)[] joined, int vault, int count, RandomStream random)
+        GridPoint[] plots, (int From, int To)[] joined, int? vault, int count, RandomStream random)
     {
         var pairs = (
             from a in Enumerable.Range(0, plots.Length)
@@ -329,7 +333,7 @@ public sealed class DungeonGenerator
 
     /// <summary>
     /// One tunnel per den, to a room beside it, and up to a few shortcuts that skip at least one
-    /// main room but never run from the entrance to the vault. Null when a den cannot be reached.
+    /// main room but never run from the entrance to the last room. Null when a den cannot be reached.
     /// </summary>
     private Passage[]? Tunnels(
         TunnelDigger digger,
@@ -416,7 +420,7 @@ public sealed class DungeonGenerator
         }
     }
 
-    private RoomArchetypeId[] Archetypes(int count, int branchCount, RandomStream random)
+    private RoomArchetypeId[] Archetypes(int count, int branchCount, bool hasVault, RandomStream random)
     {
         var last = count - 1;
         var campFrom = Math.Clamp((int)Math.Ceiling(last * _campMin), 2, last - 1);
@@ -425,7 +429,7 @@ public sealed class DungeonGenerator
 
         // Room 1 is always a fight, so heroes have a reason to need the camp.
         var route = Enumerable.Range(0, count).Select(index =>
-            index == last ? RoomArchetypeId.HIGH_SECURITY_VAULT
+            index == last ? (hasVault ? RoomArchetypeId.HIGH_SECURITY_VAULT : RoomArchetypeId.HERO_SPINE_HUB)
             : index == camp ? RoomArchetypeId.CAMP_ALCOVE
             : index == 0 ? RoomArchetypeId.HERO_SPINE_HUB
             : index == 1 || random.Next(0, 1) == 0 ? RoomArchetypeId.SKIRMISH
@@ -435,19 +439,31 @@ public sealed class DungeonGenerator
         return [.. route, .. branches];
     }
 
-    /// <summary>Shares what the dens leave: none at the entrance, a big share in the vault.</summary>
-    private int[] RoomLoot(int count, int branchCount, int budget, int denLoot, RandomStream random)
+    /// <summary>
+    /// Shares what the dens leave, with none at the entrance. A vault takes a big share. Without
+    /// one, the side rooms get larger parts instead, so that leaving the main route still pays.
+    /// </summary>
+    private int[] RoomLoot(Plan plan, int amount, RandomStream random)
     {
+        var (count, branches) = (plan.RoomCount, plan.BranchCount);
+        if (!plan.HasVault)
+        {
+            return [0, .. Split(
+                amount, count - 1 + branches, random, part => part < count - 1 ? 1 : _branchLoot)];
+        }
+
         var vaultShare = _vaultMin + (random.NextDouble() * (_vaultMax - _vaultMin));
-        var vault = (int)Math.Round(budget * vaultShare);
-        var others = Split(budget - denLoot - vault, count - 2 + branchCount, random);
+        var vault = (int)Math.Round(plan.Theme.LootBudgetGP * vaultShare);
+        var others = Split(amount - vault, count - 2 + branches, random);
         return [0, .. others[..(count - 2)], vault, .. others[(count - 2)..]];
     }
 
     /// <summary>Splits an amount into uneven parts that add up to it exactly.</summary>
-    private static int[] Split(int amount, int parts, RandomStream random)
+    private static int[] Split(int amount, int parts, RandomStream random, Func<int, int>? size = null)
     {
-        var weights = Enumerable.Range(0, parts).Select(_ => random.Next(50, 150)).ToArray();
+        var weights = Enumerable.Range(0, parts)
+            .Select(part => random.Next(50, 150) * (size?.Invoke(part) ?? 1))
+            .ToArray();
         var weightLeft = weights.Sum();
         var split = new int[parts];
         for (var i = 0; i < parts; i++)
