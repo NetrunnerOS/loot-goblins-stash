@@ -104,7 +104,7 @@ ambiguity register are not in this repo.
 | **Engine-agnostic core:** no engine, rendering, audio or input references in `LGS.Core` | **Met.** Enforced by `LGS.Architecture.Tests`. |
 | **Ambiguity sign-off:** at least D1–D5, D13 and D18 | **Open.** The register is not in the repo. Only D10, D12 and D13 are mentioned, in `balance.json`. |
 | **Frozen contracts:** `docs/contracts/*` frozen at v0.1, with golden random seeds passing | **Met for what exists:** the public API, tuning keys and golden seeds. Any other contract the GDD names is missing. |
-| **Tuning traceability:** every constant in `balance.json` has a `gddRef`, verified by gdd-anchor-check | **Partly met.** All 138 have one, and loading fails without it or if it names no section from §1 to §11. 65 of them are marked "PROPOSED, not in the GDD yet". No tool named gdd-anchor-check exists, so nothing compares the references with the GDD itself. |
+| **Tuning traceability:** every constant in `balance.json` has a `gddRef`, verified by gdd-anchor-check | **Partly met.** All 139 have one, and loading fails without it or if it names no section from §1 to §11. 66 of them are marked "PROPOSED, not in the GDD yet". No tool named gdd-anchor-check exists, so nothing compares the references with the GDD itself. |
 
 ## What the dungeon layouts need from later turns
 
