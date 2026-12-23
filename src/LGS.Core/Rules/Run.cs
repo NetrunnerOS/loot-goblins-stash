@@ -140,6 +140,28 @@ public sealed class Run
     public SackResult Rearrange(string instanceId, SackArea area, GridPoint origin, int rotation) =>
         ChangeSack(() => Sack.Move(instanceId, area, origin, rotation));
 
+    /// <summary>Turns an item upside down where it lies, which always fits. An hourglass then starts over.</summary>
+    public SackResult Flip(string instanceId) => ChangeSack(() =>
+    {
+        var item = Sack.Items.First(item => item.Instance.InstanceId == instanceId);
+        var result = Sack.Move(instanceId, item.Area, item.Placement.Origin, (item.Placement.Rotation + 180) % 360);
+        if (result == SackResult.OK)
+        {
+            Sack.Improve(instanceId, old => CurseRules.Flipped(item.Def, old));
+        }
+
+        return result;
+    });
+
+    /// <summary>
+    /// Moves the clocks of carried curses forward. It does not hurt the goblin itself, and does not save.
+    /// </summary>
+    public IReadOnlyList<CurseEvent> StepCurses(double seconds)
+    {
+        RequireActive();
+        return CurseRules.Step(Sack, seconds);
+    }
+
     /// <summary>Joins two stacks inside the sack. What does not fit stays where it was.</summary>
     public SackResult Merge(string fromId, string intoId) => ChangeSack(() => Sack.Merge(fromId, intoId));
 

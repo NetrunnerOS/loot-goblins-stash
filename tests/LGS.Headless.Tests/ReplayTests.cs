@@ -83,6 +83,34 @@ public sealed class ReplayTests
     }
 
     [Fact]
+    public void ACurseThatBitesInTheSack_CanEndTheRun_AndIsRecorded()
+    {
+        var campaign = new Campaign(
+            new CampaignState(0, 0, 0, 10, [new ItemInstance("kris", "065"), new ItemInstance("glass", "068")], null),
+            Samples.Catalog,
+            Samples.Balance);
+        campaign.StartRun(
+            GoblinVariantId.SNEAK,
+            1,
+            1,
+            [
+                new PackedLoot("kris", SackArea.MAIN, new GridPoint(0, 0), 0),
+                new PackedLoot("glass", SackArea.MAIN, new GridPoint(4, 0), 0),
+            ]);
+        var run = new HeadlessRun(Samples.Catalog, Samples.Balance, campaign);
+        var ids = campaign.Run!.Sack.Items.ToDictionary(item => item.Def.Id, item => item.Instance.InstanceId);
+        Assert.True(run.Do(new Flip(ids["068"])));
+        for (var i = 0; run.Result is null; i++)
+        {
+            Assert.True(i < 100 && run.Do(new Rearrange(ids["065"], SackArea.MAIN, i % 2, 1, 0)));
+        }
+
+        Assert.Equal(RunEnd.CAUGHT, run.Result.End);
+        var replay = Replay.FromJson(run.ToReplay().ToJson());
+        Assert.True(replay.Check(Samples.Catalog, Samples.Balance).Matches);
+    }
+
+    [Fact]
     public void Commands_RecordReplayAndCheck()
     {
         var file = Path.GetTempFileName();

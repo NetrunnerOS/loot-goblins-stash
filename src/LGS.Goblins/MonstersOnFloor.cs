@@ -252,8 +252,10 @@ internal sealed class MonstersOnFloor
         var provoked = monster.Def.Id switch
         {
             DenizenId.ORC_BRUISER => WaitsTooLong(monster, goblin, seconds),
-            DenizenId.SKELETON_CREW => near &&
-                !_run.Sack.Items.Any(item => Accepts(monster, MonsterDeal.IGNORE).Contains(item.Def.Id)),
+            // A chase never goes further than the leash, so they do not start one from beyond it.
+            DenizenId.SKELETON_CREW => (near &&
+                !_run.Sack.Items.Any(item => Accepts(monster, MonsterDeal.IGNORE).Contains(item.Def.Id))) ||
+                (IsRevealedTo(monster) && IsNear(monster, goblin.Position, _tuning.Value("monsters.leashM"))),
             DenizenId.TRAPSMITH => goblin.JustTook is { } taken && RoomOf(monster).Contains(taken.Tile),
             DenizenId.CRUCIBLE_OOZE => near && _run.Sack.Items.Any(item =>
                 item.Instance.Wrap is null && item.Def.Clink >= _tuning.Value("monsters.ooze.clink")),
@@ -272,6 +274,9 @@ internal sealed class MonstersOnFloor
         // The Rooks fly to the body, so they do not mind how far it is from home.
         return !provoked ? null : monster.Def.Id == DenizenId.CARRION_ROOKS ? goblin.Position : monster.Position;
     }
+
+    private bool IsRevealedTo(Monster monster) => CurseRules.Carried<RevealToFactionCurseEffect>(_run.Sack)
+        .Any(curse => curse.FactionId == monster.Def.Id.ToString());
 
     private bool WaitsTooLong(Monster orcs, GoblinOnFloor goblin, double seconds)
     {

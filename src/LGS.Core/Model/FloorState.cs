@@ -34,6 +34,9 @@ public sealed record HeroSnapshot(
 
     public bool Blinded { get; init; }
 
+    /// <summary>Until a hero lights their torch again.</summary>
+    public double LightOutSeconds { get; init; }
+
     public double SearchedSeconds { get; init; }
 
     /// <summary>Metres along the route, or null when away from it.</summary>

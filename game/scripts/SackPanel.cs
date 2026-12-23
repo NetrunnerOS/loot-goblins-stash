@@ -61,16 +61,11 @@ public partial class SackPanel : Control
     /// <summary>Turns the item being dragged, or else the one under the mouse.</summary>
     public void Turn()
     {
-        if (!Visible)
-        {
-            return;
-        }
-
-        if (Dragged() is { } dragged)
+        if (Visible && Dragged() is { } dragged)
         {
             if (dragged.Def.Rotatable)
             {
-                _rotation = _rotation == 0 ? 90 : 0;
+                _rotation = _rotation % 180 == 0 ? 90 : 0;
                 _grab = new Vector2(_grab.Y, _grab.X);
                 QueueRedraw();
             }
@@ -78,10 +73,20 @@ public partial class SackPanel : Control
             return;
         }
 
-        if (Under(GetLocalMousePosition()) is { } item)
+        var under = Visible ? Under(GetLocalMousePosition()) : null;
+
+        // Flipping an hourglass is urgent, so it also works without pointing at it.
+        if ((under ?? Sack.Items.FirstOrDefault(NeedsFlips)) is { } glass && NeedsFlips(glass))
+        {
+            _do(new Flip(glass.Instance.InstanceId));
+            _say($"You flip the {glass.Def.Name}.");
+            return;
+        }
+
+        if (under is { } item)
         {
             var place = item.Placement;
-            TryPut(item, item.Area, place.Origin, place.Rotation == 0 ? 90 : 0);
+            TryPut(item, item.Area, place.Origin, place.Rotation % 180 == 0 ? 90 : 0);
         }
     }
 
@@ -165,6 +170,8 @@ public partial class SackPanel : Control
         DrawMultilineString(
             ThemeDB.FallbackFont, new Vector2(Pad, Size.Y - TextHeight + 8), text, HorizontalAlignment.Left, Size.X - (Pad * 2), 14, modulate: Look.Ivory);
     }
+
+    private static bool NeedsFlips(SackItem item) => CurseRules.SecondsToFlip(item.Def, item.Instance) is not null;
 
     private SackItem? Dragged() => Sack.Items.FirstOrDefault(item => item.Instance.InstanceId == _dragged);
 
@@ -278,7 +285,7 @@ public partial class SackPanel : Control
             return;
         }
 
-        var size = _rotation == 0 ? item.Def.Footprint : new GridFootprint(item.Def.Footprint.Height, item.Def.Footprint.Width);
+        var size = _rotation % 180 == 0 ? item.Def.Footprint : new GridFootprint(item.Def.Footprint.Height, item.Def.Footprint.Width);
         var fits = Fits(item, target.Area, target.Origin, _rotation) == SackResult.OK;
         DrawRect(
             new Rect2(

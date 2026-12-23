@@ -18,6 +18,7 @@ You need Godot 4.8 or later, .NET edition, and the .NET 10 SDK.
 | E | Pick up, open, call the dumbwaiter, leave. Leaving a floor asks for a second press. |
 | Q | Choose something else in reach |
 | Tab | The sack: drag items to move them, R turns them, drag them out to drop them, right-click to eat or drink |
+| R | Flip a cursed hourglass, also with the sack closed |
 | Space | Stab |
 | M | Mend the sack with a Sinew-and-Needle Kit |
 | B | Bribe a monster, or trade with Barnaby |

@@ -105,6 +105,19 @@ CurseDef.CurseId get set String
 CurseDef.Effects get set IReadOnlyList<CurseEffect>
 CurseDef.HexWeaverPurifiedMultiplier get set Double
 CurseEffect type
+CurseEvent new(ItemInstance Item, CurseHappening What, Double Amount)
+CurseEvent type
+CurseEvent.Amount get set Double
+CurseEvent.Item get set ItemInstance
+CurseEvent.What get set CurseHappening
+CurseHappening enum NOISE=0, DAMAGE=1, MEAL=2
+CurseRules type
+CurseRules.Carried(Sack sack) IEnumerable<CurseRules.T>
+CurseRules.Effect(ItemDef def, ItemInstance item) CurseRules.T
+CurseRules.IsActive(ItemDef def, ItemInstance item) Boolean
+CurseRules.SecondsToFlip(ItemDef def, ItemInstance item) Nullable<Double>
+CurseRules.SprintNoiseM(Sack sack) Double
+CurseRules.WeightKg(ItemDef def, ItemInstance item) Double
 CurseState new(Boolean Active, Dictionary<String, CurseChannelState> Channels)
 CurseState type
 CurseState.Active get set Boolean
@@ -293,6 +306,7 @@ HeroSnapshot.FacingDegrees get set Double
 HeroSnapshot.Gone get set Boolean
 HeroSnapshot.Health get set Int32
 HeroSnapshot.LastKnown get set Nullable<WorldPoint>
+HeroSnapshot.LightOutSeconds get set Double
 HeroSnapshot.Meter get set Double
 HeroSnapshot.NextHitSeconds get set Double
 HeroSnapshot.OnRoute get set Nullable<Double>
@@ -345,6 +359,7 @@ ItemIdRules.Min field Int32
 ItemInstance new(String InstanceId, String DefId, ConditionTier Condition?)
 ItemInstance type
 ItemInstance.AffixTier get set Nullable<Int32>
+ItemInstance.BonusGP get set Int32
 ItemInstance.Condition get set ConditionTier
 ItemInstance.CurseState get set CurseState
 ItemInstance.DefId get set String
@@ -494,6 +509,7 @@ Run.CheckSeam(SeamTearRules rules, Double loadRatio, GridPoint tile) SeamTear
 Run.CurePoison(String cureId) Void
 Run.Drop(String instanceId, GridPoint tile) SackResult
 Run.Dropped get IReadOnlyList<DroppedItem>
+Run.Flip(String instanceId) SackResult
 Run.Floor get Int32
 Run.FloorNow get FloorState
 Run.Give(String instanceId) Boolean
@@ -524,6 +540,7 @@ Run.SendHome(IEnumerable<String> instanceIds) Void
 Run.SentHome get IReadOnlyList<ItemInstance>
 Run.Spotted get Boolean
 Run.StartHeat get Double
+Run.StepCurses(Double seconds) IReadOnlyList<CurseEvent>
 Run.StepPoison(Double seconds) Int32
 Run.Take(ItemInstance loot, SackArea area, GridPoint origin, Int32 rotation) SackResult
 Run.TakeOnto(ItemInstance loot, GridPoint tile, String intoId) SackResult

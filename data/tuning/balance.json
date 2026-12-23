@@ -95,6 +95,7 @@
     "hero.routeSpeedPct": { "value": 70, "gddRef": "GDD §11 PROPOSED, not in the GDD yet: squad pace along the route; a goblin's normal walk is 100" },
     "hero.spacingM": { "value": 2, "gddRef": "GDD §11 PROPOSED, not in the GDD yet: gap between heroes walking in line" },
     "hero.light.brightM": { "value": 10, "gddRef": "GDD §11 PROPOSED, not in the GDD yet: torchlit radius around a hero who carries the light" },
+    "curse.lightOutSeconds": { "value": 10, "gddRef": "GDD §11 PROPOSED, not in the GDD yet: time until a hero relights a torch that a cursed grimoire put out, once the goblin is out of its reach" },
     "hero.light.dimM": { "value": 16, "gddRef": "GDD §11 PROPOSED, not in the GDD yet: dim radius around a hero who carries the light; dark beyond it" },
     "hero.shout.radiusM": { "value": 15, "gddRef": "GDD §11 PROPOSED, not in the GDD yet: how far a hunting hero's shout carries in the open" },
     "hero.shout.minD": { "value": 70, "gddRef": "GDD §11 PROPOSED, not in the GDD yet: suspicion of a hero who hears the shout" },

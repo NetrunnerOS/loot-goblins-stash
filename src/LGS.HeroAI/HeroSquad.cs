@@ -11,7 +11,11 @@ namespace LGS.HeroAI;
 /// <param name="NoiseRadiusM">From <see cref="NoiseRules"/>.</param>
 /// <param name="PlayingDead">Lying still as a "dead goblin", which fools most heroes who are not hunting.</param>
 public sealed record GoblinPresence(
-    WorldPoint Position, double Visibility, double NoiseRadiusM, bool PlayingDead = false);
+    WorldPoint Position, double Visibility, double NoiseRadiusM, bool PlayingDead = false)
+{
+    /// <summary>Heroes this close lose their light for a while. 0 for a goblin that carries no such curse.</summary>
+    public double PutsOutLightM { get; init; }
+}
 
 /// <summary>A hero struck the goblin.</summary>
 public sealed record HeroHit(HeroClassId By, int Damage);
@@ -158,6 +162,8 @@ public sealed class HeroSquad
         {
             throw new ArgumentOutOfRangeException(nameof(seconds), seconds, "Must be finite and positive.");
         }
+
+        PutOutLights(goblin, seconds);
 
         // Everyone looks before anyone moves or shouts, so walking order gives no advantage.
         var light = goblin is null ? TileLight.DARK : LightAt(goblin.Position);
@@ -316,15 +322,26 @@ public sealed class HeroSquad
         }
     }
 
-    /// <summary>Only a standing hero who carries a light and is not blinded lights the floor.</summary>
+    /// <summary>Only a standing hero who carries a burning light and is not blinded lights the floor.</summary>
     public TileLight LightAt(WorldPoint point)
     {
         var nearest = Heroes
-            .Where(hero => hero.Def.CarriesLight && hero.Active && !hero.Blinded && _map.CanSee(hero.Position, point))
+            .Where(hero => hero.Def.CarriesLight && hero.Active && !hero.Blinded && !hero.LightOut && _map.CanSee(hero.Position, point))
             .Select(hero => hero.Position.DistanceTo(point))
             .DefaultIfEmpty(double.PositiveInfinity)
             .Min();
         return nearest <= _brightM ? TileLight.TORCHLIT : nearest <= _dimM ? TileLight.DIM : TileLight.DARK;
+    }
+
+    private void PutOutLights(GoblinPresence? goblin, double seconds)
+    {
+        foreach (var hero in Heroes.Where(hero => hero.Def.CarriesLight && hero.Active))
+        {
+            hero.LightOutSeconds = goblin is { PutsOutLightM: > 0 } &&
+                hero.Position.DistanceTo(goblin.Position) <= goblin.PutsOutLightM && _map.CanSee(hero.Position, goblin.Position)
+                ? _tuning.Value("curse.lightOutSeconds")
+                : Math.Max(0, hero.LightOutSeconds - seconds);
+        }
     }
 
     /// <returns>True when the hero noticed the goblin during this step.</returns>

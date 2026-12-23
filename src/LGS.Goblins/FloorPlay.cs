@@ -80,6 +80,9 @@ public sealed class FloorPlay
     /// <summary>Heroes always know where the goblin is.</summary>
     public bool Known => Seconds >= _tuning.Value("floor.knownSeconds");
 
+    /// <summary>What carried curses did during the last step, or when an item was last moved in the sack.</summary>
+    public IReadOnlyList<CurseEvent> Curses { get; private set; } = [];
+
     /// <summary>What came home when the goblin was caught, or null while it is free.</summary>
     public RunResult? Caught { get; private set; }
 
@@ -109,6 +112,12 @@ public sealed class FloorPlay
             Hear(crash);
         }
 
+        Curses = _run.StepCurses(seconds);
+        foreach (var noise in Curses.Where(curse => curse.What == CurseHappening.NOISE))
+        {
+            Hear(new FloorNoise(Goblin.Position, noise.Amount));
+        }
+
         var presence = Goblin.Presence;
         var hits = _squads.SelectMany(squad => squad.Step(seconds, presence, Known)).ToArray();
         var poison = _run.StepPoison(seconds) * (int)_tuning.Value("monsters.poison.damagePerSecond");
@@ -118,9 +127,18 @@ public sealed class FloorPlay
             Hear(noise);
         }
 
-        AfterStep(before, seconds, hits.Sum(hit => hit.Damage) + damage + poison);
+        AfterStep(before, seconds, hits.Sum(hit => hit.Damage) + damage + DamageOf(Curses) + poison);
         return hits;
     }
+
+    /// <summary>
+    /// Moves or turns an item inside the sack. Some curses bite when their item moves, so check <see cref="Caught"/>.
+    /// </summary>
+    public SackResult Rearrange(string instanceId, SackArea area, GridPoint origin, int rotation) =>
+        MoveInSack(instanceId, () => _run.Rearrange(instanceId, area, origin, rotation));
+
+    /// <summary>Turns an item upside down where it lies. See <see cref="Run.Flip"/>.</summary>
+    public SackResult Flip(string instanceId) => MoveInSack(instanceId, () => _run.Flip(instanceId));
 
     /// <summary>Stabs the nearest hero in reach, which counts as being spotted.</summary>
     /// <returns>The hero it struck, or null.</returns>
@@ -171,6 +189,33 @@ public sealed class FloorPlay
         return bell is not null;
     }
 
+    private SackResult MoveInSack(string instanceId, Func<SackResult> move)
+    {
+        if (Caught is not null)
+        {
+            throw new InvalidOperationException("The goblin has been caught.");
+        }
+
+        var item = _run.Sack.Items.FirstOrDefault(item => item.Instance.InstanceId == instanceId)
+            ?? throw new ArgumentException($"Instance '{instanceId}' is not in the sack.", nameof(instanceId));
+        var result = move();
+        var moved = result == SackResult.OK &&
+            _run.Sack.Items.First(other => other.Instance.InstanceId == instanceId) is var now &&
+            (now.Area, now.Placement) != (item.Area, item.Placement);
+        Curses = moved && CurseRules.Effect<HpOnGridMoveCurseEffect>(item.Def, item.Instance) is { } bite
+            ? [new CurseEvent(item.Instance, CurseHappening.DAMAGE, bite.Damage)]
+            : [];
+        if (Curses.Count > 0)
+        {
+            Caught = _campaign.Hurt(DamageOf(Curses), _tax);
+        }
+
+        return result;
+    }
+
+    private static int DamageOf(IEnumerable<CurseEvent> curses) =>
+        (int)curses.Where(curse => curse.What == CurseHappening.DAMAGE).Sum(curse => curse.Amount);
+
     private int HeroLevel => new HeroRules(_tuning).Level(
         _catalog.ThemeOf(_run.Floor)!.HeroLevelOn(_run.Floor), _run.StartHeat);
 
@@ -191,7 +236,7 @@ public sealed class FloorPlay
             Spotted();
         }
 
-        if (Milestones != before || damage > 0 || _sinceKept >= KeepEverySeconds)
+        if (Milestones != before || damage > 0 || Curses.Count > 0 || _sinceKept >= KeepEverySeconds)
         {
             Keep();
         }

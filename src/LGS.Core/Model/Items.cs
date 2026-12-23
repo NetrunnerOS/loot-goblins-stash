@@ -168,6 +168,9 @@ public sealed record ItemInstance(string InstanceId, string DefId, ConditionTier
     public ItemWrap? Wrap { get; init; }
     public CurseState? CurseState { get; init; }
     public Placement? Placement { get; init; }
+
+    /// <summary>Gold that a curse has added to what it sells for.</summary>
+    public int BonusGP { get; init; }
 }
 
 public static class ItemDefValidator
