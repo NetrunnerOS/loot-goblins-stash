@@ -1,0 +1,168 @@
+using System.Text.Json;
+using LGS.Cli;
+using LGS.Core.Data;
+using LGS.Core.Model;
+using LGS.Core.Rules;
+using LGS.ProcGen;
+using LGS.Save;
+
+namespace LGS.Core.Tests;
+
+public sealed class SaveFileTests : IDisposable
+{
+    private static readonly string DataRoot = Path.Combine(RepoPaths.Root(), "data");
+    private static readonly CatalogBundle Catalog = CatalogLoader.LoadFromDirectory(DataRoot);
+    private static readonly Tuning Balance =
+        TuningLoader.LoadFromFile(Path.Combine(DataRoot, "tuning", "balance.json"));
+
+    private readonly string _folder = Directory.CreateTempSubdirectory("lgs-save-").FullName;
+
+    private string SavePath => Path.Combine(_folder, "saves", "game.json");
+
+    public void Dispose() => Directory.Delete(_folder, recursive: true);
+
+    private Campaign Open() => new SaveFile(SavePath, Catalog, Balance).Open();
+
+    private static string Text(Campaign campaign) => JsonSerializer.Serialize(campaign.ToState(), LgsJson.Options);
+
+    private (int ExitCode, string Output) Play(params string[] steps)
+    {
+        var output = new StringWriter { NewLine = "\n" };
+        return (GameCommand.Run([SavePath, .. steps], DataRoot, output), output.ToString());
+    }
+
+    [Fact]
+    public void EveryChange_IsOnDiskAtOnce_AndComesBackTheSame()
+    {
+        var campaign = Open();
+        campaign.StartRun(GoblinVariantId.SNEAK, 1, 987654321012);
+        Check();
+        var run = campaign.Run!;
+        run.Take(
+            new ItemInstance("a", "071", ConditionTier.BATTLE_WORN)
+            {
+                CurseState = new CurseState(true, new() { ["GRID_LOCK:0"] = new CurseChannelState(1.5, 2.25) }),
+            },
+            SackArea.MAIN,
+            new GridPoint(0, 0),
+            90);
+        Check();
+        run.Take(
+            new ItemInstance("b", "046") { AffixTier = 2, Identified = true, Wrap = ItemWrap.CLOTH },
+            SackArea.SECRET_POCKET,
+            new GridPoint(1, 0),
+            0);
+        run.Drop("b", new GridPoint(3, 4));
+        Check();
+        campaign.Hurt(7, new TaxStatus());
+        run.MarkSpotted();
+        Check();
+        campaign.Leave(FloorExit.DOWN, new TaxStatus());
+        Check();
+        campaign.Leave(FloorExit.HOME, new TaxStatus());
+        Check();
+
+        void Check() => Assert.Equal(Text(campaign), Text(Open()));
+    }
+
+    [Fact]
+    public void LoadedRun_RebuildsTheSameFloors_WithTakenLootKnown()
+    {
+        var file = new SaveFile(SavePath, Catalog, Balance);
+        file.Save(new Campaign(new CampaignState(0, 80, 0, 1, [], null), Catalog, Balance));
+        var campaign = file.Open();
+        campaign.StartRun(GoblinVariantId.HOARDER, 1, 5);
+        var floors = Floors(campaign.Run!);
+        Assert.NotEqual(Ids(floors), Ids(new RunGenerator(Catalog, Balance).Generate(Catalog.ThemeOf(1)!, 5)));
+
+        var loot = floors[0].Contents.Loot[0].Item;
+        Assert.Equal(SackResult.OK, campaign.Run!.Take(loot, SackArea.MAIN, new GridPoint(0, 0), 0));
+
+        var loaded = file.Open().Run!;
+        Assert.Equal(Ids(floors), Ids(Floors(loaded)));
+        Assert.Contains(loot.InstanceId, loaded.Taken);
+        Assert.Equal(1, Ids(floors).Count(id => id.StartsWith(loot.InstanceId + ":", StringComparison.Ordinal)));
+
+        static IReadOnlyList<RunFloor> Floors(Run run) =>
+            new RunGenerator(Catalog, Balance).Generate(Catalog.ThemeOf(run.Floor)!, run.Seed, run.StartHeat);
+
+        static string[] Ids(IEnumerable<RunFloor> floors) =>
+            [.. floors.SelectMany(floor => floor.Contents.Loot).Select(loot => $"{loot.Item.InstanceId}:{loot.Item.DefId}")];
+    }
+
+    [Fact]
+    public void DamagedSave_FallsBackToTheBackup()
+    {
+        var campaign = Open();
+        campaign.StartRun(GoblinVariantId.SNEAK, 1, 5);
+        var before = Text(campaign);
+        campaign.Run!.MarkSpotted();
+
+        var whole = File.ReadAllText(SavePath);
+        File.WriteAllText(SavePath, whole[..(whole.Length / 2)]);
+        Assert.Equal(before, Text(Open()));
+
+        File.Delete(SavePath);
+        Assert.Equal(before, Text(Open()));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("null")]
+    [InlineData("{}")]
+    [InlineData("""{"version":1}""")]
+    [InlineData("""{"version":1,"campaign":{}}""")]
+    public void UnreadableSave_IsReported_AndNeverOverwritten(string text)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(SavePath)!);
+        File.WriteAllText(SavePath, text);
+        Assert.Throws<SaveException>(Open);
+
+        File.WriteAllText(SavePath + ".bak", text);
+        Assert.Throws<SaveException>(Open);
+        Assert.Equal(text, File.ReadAllText(SavePath));
+    }
+
+    [Fact]
+    public void NewerSave_IsRefused_EvenWithABackup()
+    {
+        Open().StartRun(GoblinVariantId.SNEAK, 1, 5);
+        File.Copy(SavePath, SavePath + ".bak");
+        File.WriteAllText(SavePath, """{"version":2}""");
+
+        Assert.Contains("newer version", Assert.Throws<SaveException>(Open).Message);
+    }
+
+    [Fact]
+    public void GameCommand_CarriesOnBetweenCalls()
+    {
+        Assert.Equal(0, Play("start:SNEAK:1", "take:041x100@0,0", "take:pocket:046@0,0", "down").ExitCode);
+
+        var (exitCode, output) = Play("home", "sell");
+        Assert.Equal(0, exitCode);
+        Assert.Contains("WENT_HOME: kept 1 items, lost 0, +85 GP in coins, +1.87 Heat", output);
+        Assert.Contains("Sold for 102 GP after 15% tax", output);
+        Assert.EndsWith(
+            "Purse 187 GP, stash 0 items, Heat 1.87 of 100, themes unlocked 1 of 4\nThe goblin is at home.\n", output);
+
+        Assert.Equal(1, Play("home").ExitCode);
+        Assert.Equal(1, Play("start:SNEAK:1", "take:003@0,0", "take:001@1,1").ExitCode);
+        Assert.Contains("1 items in the sack", Play().Output);
+        Assert.Contains("CAUGHT: kept 0 items, lost 1", Play("spotted", "hurt:1", "caught").Output);
+    }
+
+    [Theory]
+    [InlineData("dance")]
+    [InlineData("start:DRAGON:1")]
+    [InlineData("start:99:1")]
+    [InlineData("start:SNEAK:2")]
+    [InlineData("start:SNEAK:x")]
+    public void GameCommand_ExplainsBadInput(string step)
+    {
+        var (exitCode, output) = Play(step);
+
+        Assert.Equal(2, exitCode);
+        Assert.Contains("Usage:", output);
+        Assert.Equal(2, GameCommand.Run([], DataRoot, new StringWriter()));
+    }
+}

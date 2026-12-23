@@ -64,6 +64,12 @@ public static partial class SackCommand
 
     private static SackResult Place(Sack sack, string instanceId, string text)
     {
+        var (item, area, origin, rotation) = ParseItem(instanceId, text);
+        return sack.Place(item, area, origin, rotation);
+    }
+
+    internal static (ItemInstance Item, SackArea Area, GridPoint Origin, int Rotation) ParseItem(string instanceId, string text)
+    {
         var match = ItemPattern().Match(text);
         if (!match.Success)
         {
@@ -72,7 +78,7 @@ public static partial class SackCommand
 
         var item = new ItemInstance(instanceId, match.Groups["id"].Value) { StackUnits = Number("units", 1) };
         var area = match.Groups["pocket"].Success ? SackArea.SECRET_POCKET : SackArea.MAIN;
-        return sack.Place(item, area, new GridPoint(Number("x", 0), Number("y", 0)), Number("turn", 0));
+        return (item, area, new GridPoint(Number("x", 0), Number("y", 0)), Number("turn", 0));
 
         int Number(string group, int fallback) => match.Groups[group].Success
             ? int.Parse(match.Groups[group].Value, CultureInfo.InvariantCulture)

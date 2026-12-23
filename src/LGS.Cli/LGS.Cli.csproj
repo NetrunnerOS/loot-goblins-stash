@@ -11,6 +11,7 @@
     <ProjectReference Include="..\LGS.Core\LGS.Core.csproj" />
     <ProjectReference Include="..\LGS.HeroAI\LGS.HeroAI.csproj" />
     <ProjectReference Include="..\LGS.ProcGen\LGS.ProcGen.csproj" />
+    <ProjectReference Include="..\LGS.Save\LGS.Save.csproj" />
   </ItemGroup>
 
 </Project>

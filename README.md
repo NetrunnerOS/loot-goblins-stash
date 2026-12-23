@@ -29,13 +29,20 @@ dotnet run --project src/LGS.Cli -- dungeon 1
 dotnet run --project src/LGS.Cli -- squad 1
 ```
 
+Play a saved game by typed steps (run `game` with no arguments for the list):
+
+```powershell
+dotnet run --project src/LGS.Cli -- game my.save start:SNEAK:1 take:046@0,0 down home sell
+```
+
 ## Layout
 
 ```text
 src/LGS.Core/                  Pure simulation + math (no engine references)
 src/LGS.ProcGen/               Dungeon generation (depends only on LGS.Core)
 src/LGS.HeroAI/                Hero squads: sight, suspicion and movement (Core and ProcGen only)
-src/LGS.Cli/                   Debug command line: prints a sack or a dungeon
+src/LGS.Save/                  Saved games on disk (depends only on LGS.Core)
+src/LGS.Cli/                   Debug command line: a sack, a dungeon, or a saved game
 tests/LGS.Architecture.Tests/  Boundary tests enforcing the Core isolation rule
 tests/LGS.Core.Tests/          Schema, loader, and generated-catalog tests
 data/items|perks|denizens|    Generated catalogs (validated by LGS.Core)

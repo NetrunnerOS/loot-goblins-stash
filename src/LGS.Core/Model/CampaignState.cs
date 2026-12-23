@@ -1,0 +1,34 @@
+namespace LGS.Core.Model;
+
+/// <summary>An item lying on the floor that was not there when the floor was generated.</summary>
+public sealed record DroppedItem(ItemInstance Item, GridPoint Tile);
+
+/// <summary>An item in the sack or secret pocket. Its position is in the instance's placement.</summary>
+public sealed record CarriedItem(ItemInstance Item, bool InPocket);
+
+/// <summary>
+/// Everything needed to carry on with a run. The seed and starting Heat rebuild its floors and loot;
+/// <paramref name="Taken"/> and <paramref name="Dropped"/> say how the floor has changed since.
+/// </summary>
+/// <param name="Taken">Instance ids of generated loot that is no longer where it was placed.</param>
+public sealed record RunState(
+    long Seed,
+    double StartHeat,
+    int Floor,
+    GoblinVariantId Goblin,
+    int Hp,
+    bool Spotted,
+    IReadOnlyList<CarriedItem> Carried,
+    IReadOnlyList<string> Taken,
+    IReadOnlyList<DroppedItem> Dropped);
+
+/// <summary>All of a player's progress, as plain data for a save.</summary>
+/// <param name="NextItemNumber">Keeps stash ids unique, because item ids can repeat between runs.</param>
+/// <param name="Run">Null while the goblin is at home.</param>
+public sealed record CampaignState(
+    int GoldGP,
+    double Heat,
+    int FinishedThemes,
+    int NextItemNumber,
+    IReadOnlyList<ItemInstance> Stash,
+    RunState? Run);

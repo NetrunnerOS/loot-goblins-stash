@@ -41,7 +41,7 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | M1.7a | HFSM states 1–4 (Delve, Combat, Loot, Camp) | ☐ |
 | M1.7b | HFSM states 5–8 (Investigate, Hunt, Panic, Extract) | ☐ |
 | M1.7c | 15-minute Encounter Director + overtime | ☐ |
-| M1.8 | Extraction, valuation, Heat, save/load | ☐ |
+| M1.8 | Extraction, valuation, Heat, save/load | ✅ |
 | M1.9 | Headless simulation harness + deterministic replay hash | ☐ |
 | M1.10 | Godot greybox debug slice | ☐ |
 | M1.11 | *Proposed:* remaining perk, curse and special item effects | ☐ |
@@ -100,6 +100,30 @@ rectangular, L-shaped, round, collapsed or pillared. A vault, on Floors 3, 6, 9 
 | M1.5b | No existing turn covers the goblin moving about. **Decide:** how close a goblin must be to spot a hidden passage, and how long and how loud opening each kind is. |
 | M1.7a | A squad follows the main route, and `HeroSquad.Activity` never leaves `DELVE` yet. The Cleric's healing and the Vanguard's footing are only data so far. **Decide:** whether heroes ever search side rooms. |
 | M1.7b | Loops allow chases. Heroes chase and search already, but nothing happens when they reach the goblin. **Decide:** whether a squad splits up to cut a goblin off. |
-| M1.8 | Leaving a floor closes it for good. A save must record the seed, the floor and what was taken. The same seed gives every item the same id, so ids are enough. |
 | M2.3 | Tiles need inner and outer wall corners, pillars, rubble, vent and culvert mouths, cracked walls and bolted doors, all on the 64 x 32 grid. |
 | M2.3, M2.8 | Tilesets for Floors 7 to 9 and 10 to 12 are only listed in M2.8. |
+
+## Going home, the stash and saving (M1.8)
+
+Built ahead of M1.5, so nothing in a dungeon calls it yet. `Campaign` is the whole game: the
+stash, Heat, unlocked themes and the current `Run`. `LGS.Save` writes it to disk.
+
+- A run is the three floors of one theme. Leaving by the way home ends it early with the loot.
+  Only the way down from the third floor finishes the theme and unlocks the next. There is no way back up.
+- Loot goes on the stash shelves as items, with no size limit yet, and is taxed when sold. Coins
+  are taxed on arrival and go into the purse.
+- Heat rises on arrival by the after-tax value, plus royal items, plus being spotted once per run.
+- Being caught, or running out of health, loses the sack but not the secret pocket. Then only the
+  pocket's contents add Heat.
+- Health carries over between floors and is full at the start of each run.
+- Every change is saved at once. Loading puts the goblin at the floor's entrance; taken loot stays
+  taken and dropped items stay on their tiles.
+
+| Turn | What it has to connect |
+|---|---|
+| All | Rebuild a loaded run with `RunGenerator.Generate(theme, Run.Seed, Run.StartHeat)`, leave out the ids in `Run.Taken` and add `Run.Dropped`. |
+| M1.5 | The way home calls `Campaign.Leave(FloorExit.HOME)` and the way down `Leave(FloorExit.DOWN)`. |
+| M1.7 | Call `Run.MarkSpotted`, `Campaign.Hurt` and `Campaign.GetCaught`. Heroes are not in the save yet, so quitting would shake off a chase; add their state to `RunState`. |
+| M1.11 | Perks that change the tax pass a `TaxStatus`. The Royal curse's extra Heat is not counted yet. |
+| M2.4 | Raids change the stash and Heat, and need methods on `Campaign`. |
+| Open | **Decide:** whether a goblin can bring items from the stash into a run. Runs start with an empty sack for now. |

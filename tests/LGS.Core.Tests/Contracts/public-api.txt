@@ -9,6 +9,33 @@ BribeCostMultiplierEffect type
 BribeCostMultiplierEffect.Factions get set IReadOnlyList<DenizenId>
 BribeCostMultiplierEffect.Value get set Double
 BribeCurrency enum HP_TITHE=0, DOG_TAGS=1, LEECHES=2
+Campaign new(CampaignState state, CatalogBundle catalog, Tuning tuning)
+Campaign new(CatalogBundle catalog, Tuning tuning)
+Campaign type
+Campaign.DeepestTheme get Int32
+Campaign.FinishedThemes get Int32
+Campaign.GetCaught(TaxStatus tax) RunResult
+Campaign.GoldGP get Int32
+Campaign.Heat get Double
+Campaign.Hurt(Int32 damage, TaxStatus tax) RunResult
+Campaign.Leave(FloorExit exit, TaxStatus tax) RunResult
+Campaign.Run get Run
+Campaign.Sell(IEnumerable<String> instanceIds, TaxStatus tax) ExtractionValue
+Campaign.StartRun(GoblinVariantId goblin, Int32 theme, Int64 seed) Run
+Campaign.Stash get IReadOnlyList<ItemInstance>
+Campaign.ToState() CampaignState
+CampaignState new(Int32 GoldGP, Double Heat, Int32 FinishedThemes, Int32 NextItemNumber, IReadOnlyList<ItemInstance> Stash, RunState Run)
+CampaignState type
+CampaignState.FinishedThemes get set Int32
+CampaignState.GoldGP get set Int32
+CampaignState.Heat get set Double
+CampaignState.NextItemNumber get set Int32
+CampaignState.Run get set RunState
+CampaignState.Stash get set IReadOnlyList<ItemInstance>
+CarriedItem new(ItemInstance Item, Boolean InPocket)
+CarriedItem type
+CarriedItem.InPocket get set Boolean
+CarriedItem.Item get set ItemInstance
 CatalogBundle new(IReadOnlyDictionary<String, ItemDef> Items, IReadOnlyDictionary<Int32, PerkDef> Perks, IReadOnlyDictionary<DenizenId, DenizenDef> Denizens, IReadOnlyDictionary<GoblinVariantId, GoblinVariantDef> GoblinVariants, IReadOnlyDictionary<FloorId, FloorDef> Floors, IReadOnlyDictionary<HeroClassId, HeroClassDef> Heroes)
 CatalogBundle type
 CatalogBundle.Denizens get set IReadOnlyDictionary<DenizenId, DenizenDef>
@@ -118,6 +145,10 @@ DetectionRules.SightPerSecond(Int32 heroLevel, ViewZone zone, TileLight light, D
 DetectionRules.Step(Double meter, Double sightPerSecond, Double seconds) Double
 DetectionRules.Visibility(GoblinVariantDef variant, Posture posture) Double
 DetectionRules.Zone(Double degreesOffFacing) ViewZone
+DroppedItem new(ItemInstance Item, GridPoint Tile)
+DroppedItem type
+DroppedItem.Item get set ItemInstance
+DroppedItem.Tile get set GridPoint
 ExtractionValue new(Double GrossGP, Double TaxRate, Int32 NetGP)
 ExtractionValue type
 ExtractionValue.GrossGP get set Double
@@ -149,6 +180,7 @@ FloorDef.ThemeCount field Int32
 FloorDefValidator type
 FloorDefValidator.Validate(FloorDef floor) IReadOnlyList<String>
 FloorDefValidator.ValidateSet(IEnumerable<FloorDef> floors) IReadOnlyList<String>
+FloorExit enum HOME=0, DOWN=1
 FloorId enum F1_SUNKEN_CISTERN=0, F2_CLOCKWORK_RELIQUARY=1, F3_ASHFALL_OSSUARY=2, F4_SOVEREIGNS_VAULT=3
 GoblinStanceProfile new(Double CrouchNoiseMult, Double VisibilityCrouch, Double VisibilityStand, Double VisibilityLimp)
 GoblinStanceProfile type
@@ -386,6 +418,43 @@ RoomShape enum RECTANGLE=0, L_SHAPE=1, ROUND=2, COLLAPSED=3, PILLARS=4
 RoyalTagCurseEffect new(Int32 HeatPerExtraction)
 RoyalTagCurseEffect type
 RoyalTagCurseEffect.HeatPerExtraction get set Int32
+Run type
+Run.Drop(String instanceId, GridPoint tile) SackResult
+Run.Dropped get IReadOnlyList<DroppedItem>
+Run.Floor get Int32
+Run.Goblin get GoblinVariantId
+Run.Heal(Int32 hp) Void
+Run.Hp get Int32
+Run.MarkSpotted() Void
+Run.OnLastFloor get Boolean
+Run.Sack get Sack
+Run.Seed get Int64
+Run.Spotted get Boolean
+Run.StartHeat get Double
+Run.Take(ItemInstance loot, SackArea area, GridPoint origin, Int32 rotation) SackResult
+Run.TakeOnto(ItemInstance loot, GridPoint tile, String intoId) SackResult
+Run.Taken get IReadOnlySet<String>
+Run.Theme get Int32
+RunEnd enum WENT_HOME=0, FINISHED=1, CAUGHT=2
+RunResult new(RunEnd End, Int32 CoinsGP, Int32 NetGP, Double HeatGained, IReadOnlyList<ItemInstance> Kept, IReadOnlyList<ItemInstance> Lost)
+RunResult type
+RunResult.CoinsGP get set Int32
+RunResult.End get set RunEnd
+RunResult.HeatGained get set Double
+RunResult.Kept get set IReadOnlyList<ItemInstance>
+RunResult.Lost get set IReadOnlyList<ItemInstance>
+RunResult.NetGP get set Int32
+RunState new(Int64 Seed, Double StartHeat, Int32 Floor, GoblinVariantId Goblin, Int32 Hp, Boolean Spotted, IReadOnlyList<CarriedItem> Carried, IReadOnlyList<String> Taken, IReadOnlyList<DroppedItem> Dropped)
+RunState type
+RunState.Carried get set IReadOnlyList<CarriedItem>
+RunState.Dropped get set IReadOnlyList<DroppedItem>
+RunState.Floor get set Int32
+RunState.Goblin get set GoblinVariantId
+RunState.Hp get set Int32
+RunState.Seed get set Int64
+RunState.Spotted get set Boolean
+RunState.StartHeat get set Double
+RunState.Taken get set IReadOnlyList<String>
 Sack new(GoblinVariantDef goblin, IReadOnlyDictionary<String, ItemDef> catalog)
 Sack new(GridFootprint mainGrid, GridFootprint pocketGrid, IReadOnlyDictionary<String, ItemDef> catalog)
 Sack type

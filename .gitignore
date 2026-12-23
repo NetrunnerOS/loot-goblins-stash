@@ -20,3 +20,8 @@ Thumbs.db
 
 # Coverage output
 coverage.json
+
+# Saved games
+*.save
+*.save.bak
+*.save.tmp

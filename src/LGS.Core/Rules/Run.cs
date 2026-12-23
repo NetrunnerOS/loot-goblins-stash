@@ -1,0 +1,181 @@
+using LGS.Core.Model;
+
+namespace LGS.Core.Rules;
+
+/// <summary>
+/// One trip through the three floors of a theme. It only ever moves down, so a floor that was
+/// left cannot be entered again. Take and drop loot here rather than on <see cref="Sack"/>, so
+/// that the floor remembers it. <see cref="Campaign"/> starts and ends runs.
+/// </summary>
+public sealed class Run
+{
+    private readonly GoblinVariantDef _goblin;
+    private readonly Action _changed;
+    private readonly HashSet<string> _taken;
+    private readonly List<DroppedItem> _dropped;
+    private bool _ended;
+
+    internal Run(RunState state, GoblinVariantDef goblin, Sack sack, Action changed)
+    {
+        _goblin = goblin;
+        _changed = changed;
+        _taken = [.. state.Taken];
+        _dropped = [.. state.Dropped];
+        Sack = sack;
+        Seed = state.Seed;
+        StartHeat = state.StartHeat;
+        Floor = state.Floor;
+        Hp = state.Hp;
+        Spotted = state.Spotted;
+    }
+
+    public GoblinVariantId Goblin => _goblin.Id;
+
+    public Sack Sack { get; }
+
+    /// <summary>With <see cref="StartHeat"/>, generates all three floors.</summary>
+    public long Seed { get; }
+
+    /// <summary>The player's Heat when the run began, which sets the vault's gold and the heroes' level.</summary>
+    public double StartHeat { get; }
+
+    /// <summary>1 to 12.</summary>
+    public int Floor { get; private set; }
+
+    public int Theme => ((Floor - 1) / FloorDef.FloorsPerTheme) + 1;
+
+    public bool OnLastFloor => Floor % FloorDef.FloorsPerTheme == 0;
+
+    public int Hp { get; private set; }
+
+    /// <summary>True once a hero has spotted the goblin, on any floor of this run.</summary>
+    public bool Spotted { get; private set; }
+
+    /// <summary>Generated loot to leave out when this floor is rebuilt from the seed.</summary>
+    public IReadOnlySet<string> Taken => _taken;
+
+    /// <summary>Items to lay out on this floor on top of its generated loot.</summary>
+    public IReadOnlyList<DroppedItem> Dropped => _dropped.AsReadOnly();
+
+    /// <summary>Picks an item up from the floor. Its id must be unique within the run.</summary>
+    public SackResult Take(ItemInstance loot, SackArea area, GridPoint origin, int rotation)
+    {
+        var (item, dropped) = OnFloor(loot);
+        var result = Sack.Place(item, area, origin, rotation);
+        if (result == SackResult.OK)
+        {
+            PickedUp(item, dropped);
+            _changed();
+        }
+
+        return result;
+    }
+
+    /// <summary>Adds a stack on the floor to one in the sack. What does not fit stays on its tile.</summary>
+    public SackResult TakeOnto(ItemInstance loot, GridPoint tile, string intoId)
+    {
+        var (item, dropped) = OnFloor(loot);
+        var result = Sack.TopUp(item, intoId, out var leftover);
+        if (result == SackResult.OK)
+        {
+            PickedUp(item, dropped);
+            if (leftover is not null)
+            {
+                _dropped.Add(new DroppedItem(leftover, dropped?.Tile ?? tile));
+            }
+
+            _changed();
+        }
+
+        return result;
+    }
+
+    public SackResult Drop(string instanceId, GridPoint tile)
+    {
+        RequireActive();
+        var result = Sack.Remove(instanceId, out var item);
+        if (result == SackResult.OK)
+        {
+            _dropped.Add(new DroppedItem(item!, tile));
+            _changed();
+        }
+
+        return result;
+    }
+
+    public void MarkSpotted()
+    {
+        RequireActive();
+        Spotted = true;
+        _changed();
+    }
+
+    public void Heal(int hp)
+    {
+        RequireActive();
+        ArgumentOutOfRangeException.ThrowIfNegative(hp);
+        Hp = (int)Math.Min((long)Hp + hp, _goblin.HpMax);
+        _changed();
+    }
+
+    internal void Hurt(int damage)
+    {
+        RequireActive();
+        ArgumentOutOfRangeException.ThrowIfNegative(damage);
+        Hp = Math.Max(0, Hp - damage);
+    }
+
+    internal void GoDown()
+    {
+        RequireActive();
+        Floor++;
+        _taken.Clear();
+        _dropped.Clear();
+    }
+
+    internal void End() => _ended = true;
+
+    internal RunState ToState() => new(
+        Seed,
+        StartHeat,
+        Floor,
+        Goblin,
+        Hp,
+        Spotted,
+        [.. Sack.Items.Select(item => new CarriedItem(item.Instance, item.Area == SackArea.SECRET_POCKET))],
+        [.. _taken.Order(StringComparer.Ordinal)],
+        [.. _dropped]);
+
+    // A dropped item is used as it was dropped, because it can differ from the generated one.
+    private (ItemInstance Item, DroppedItem? Dropped) OnFloor(ItemInstance loot)
+    {
+        RequireActive();
+        var dropped = _dropped.Find(entry => entry.Item.InstanceId == loot.InstanceId);
+        if (dropped is null && _taken.Contains(loot.InstanceId))
+        {
+            throw new ArgumentException($"Instance '{loot.InstanceId}' was already taken.", nameof(loot));
+        }
+
+        return (dropped?.Item ?? loot, dropped);
+    }
+
+    private void PickedUp(ItemInstance item, DroppedItem? dropped)
+    {
+        if (dropped is null)
+        {
+            _taken.Add(item.InstanceId);
+        }
+        else
+        {
+            _dropped.Remove(dropped);
+        }
+    }
+
+    private void RequireActive()
+    {
+        if (_ended)
+        {
+            throw new InvalidOperationException("This run is over.");
+        }
+    }
+}
