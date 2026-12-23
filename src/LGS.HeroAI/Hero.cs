@@ -76,6 +76,16 @@ public sealed class Hero
 
     internal double StuckSeconds { get; set; }
 
+    /// <summary>Picking up gold teeth: they stay where they are and don't hit, but still look up now and then.</summary>
+    public bool Baited => BaitedSeconds > 0;
+
+    internal double BaitedSeconds { get; set; }
+
+    /// <summary>A hex makes them hit whoever of their squad is nearest. They notice nothing else.</summary>
+    public bool Raging => RageSeconds > 0;
+
+    internal double RageSeconds { get; set; }
+
     /// <summary>The goblin has picked their pocket, which works once.</summary>
     public bool Robbed { get; internal set; }
 
@@ -110,6 +120,8 @@ public sealed class Hero
         SteadySeconds = SteadySeconds,
         SlowSeconds = SlowSeconds,
         StuckSeconds = StuckSeconds,
+        BaitedSeconds = BaitedSeconds,
+        RageSeconds = RageSeconds,
         Robbed = Robbed,
         Gone = Gone,
         Carried = [.. Loot],
@@ -133,6 +145,8 @@ public sealed class Hero
         SteadySeconds = saved.SteadySeconds;
         SlowSeconds = saved.SlowSeconds;
         StuckSeconds = saved.StuckSeconds;
+        BaitedSeconds = saved.BaitedSeconds;
+        RageSeconds = saved.RageSeconds;
         Robbed = saved.Robbed;
         Gone = saved.Gone;
         Loot.AddRange(saved.Carried);

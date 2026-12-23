@@ -195,7 +195,9 @@ public partial class Hud : Control
             run.Floor, run.Hp, run.Spotted, run.PassageOpen, goblin.PassageSpotted, goblin.DumbwaiterHere, goblin.DumbwaiterCalled,
             goblin.LastTear, goblin.Task, run.Sack.Items.Count, _run.Play.Squads.Count, _run.Play.Known, _run.Play.Curses, _run.Play.Seconds,
             run.PoisonSeconds, goblin.ChargeSeconds, goblin.FrenzySeconds, _run.Play.Tricks.Stolen, _run.Play.Tricks.Dust.Count, run.Food,
-            _run.Play.Supplies.Hazards.Count(hazard => hazard.Kind == HazardKind.WIRE));
+            _run.Play.Supplies.Hazards.Count(hazard => hazard.Kind == HazardKind.WIRE),
+            _run.Play.Monsters.Count(monster => monster.Prey is not null),
+            _run.Play.Monsters.Count(monster => monster.Mood == MonsterMood.ASLEEP));
     }
 
     public void After(Snapshot before)
@@ -222,6 +224,8 @@ public partial class Hud : Control
         TellFood(before.Food, after.Food);
         Tell(before.Food.HealthLeft == 0 && after.Food.HealthLeft == 0 && after.Hp > before.Hp, $"+{after.Hp - before.Hp} health");
         Tell(after.Wires < before.Wires, "Someone trips over your wire.");
+        Tell(after.Framed > before.Framed, "The Tax-Custodian is coming for them!");
+        Tell(after.Asleep > before.Asleep, "The Ooze falls asleep.");
         foreach (var curse in curses)
         {
             var name = _data.Def(curse.Item).Name;
@@ -454,5 +458,7 @@ public partial class Hud : Control
         ItemInstance? Stolen,
         int Dust,
         FoodEffects Food,
-        int Wires);
+        int Wires,
+        int Framed,
+        int Asleep);
 }

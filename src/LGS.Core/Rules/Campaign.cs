@@ -83,6 +83,8 @@ public sealed class Campaign
         _stash = [.. state.Stash];
         Xp = state.Xp;
         DodgesTax = state.DodgesTax;
+        LedgerSold = state.LedgerSold;
+        LedgerCounts = state.LedgerCounts;
         _perks = [.. state.Perks];
         foreach (var (goblin, perks) in state.Equipped)
         {
@@ -115,8 +117,42 @@ public sealed class Campaign
     /// <summary>True when the last goblin to come home had the Tax-Dodger perk, so that sales at home are taxed less too.</summary>
     public bool DodgesTax { get; private set; }
 
+    /// <summary>True once a Debt Ledger has been sold, until the next trip starts. A second one adds nothing.</summary>
+    public bool LedgerSold { get; private set; }
+
+    /// <summary>True on the trip after a Debt Ledger was sold and until the goblin leaves again. Tax is lower then.</summary>
+    public bool LedgerCounts { get; private set; }
+
     /// <summary>Unsold loot at home.</summary>
     public IReadOnlyList<ItemInstance> Stash => _stash.AsReadOnly();
+
+    /// <summary>
+    /// The treasures that help while they stand on the shelf, and how much each adds: whole serpents to gold,
+    /// dog-tags to XP. A second serpent adds nothing, and neither do dog-tags past their most.
+    /// </summary>
+    /// <param name="leaving">Items that go along on the next run.</param>
+    public IReadOnlyDictionary<string, double> ShelfHelp(IReadOnlySet<string> leaving)
+    {
+        var help = new Dictionary<string, double>();
+        var staying = _stash.Where(item => !leaving.Contains(item.InstanceId)).ToArray();
+        if (Array.Find(staying, IsWholeSerpent) is { } serpent)
+        {
+            help[serpent.InstanceId] = _tuning.Value("valuation.serpentIncome");
+        }
+
+        var left = _tuning.Value("xp.dogTags.most");
+        foreach (var tags in staying.Where(item => item.DefId == TreasureIds.DogTags))
+        {
+            var share = Math.Min(left, tags.StackUnits * _tuning.Value("xp.dogTags.share"));
+            left -= share;
+            if (share > 1e-9)
+            {
+                help[tags.InstanceId] = share;
+            }
+        }
+
+        return help;
+    }
 
     /// <summary>Null while the goblin is at home.</summary>
     public Run? Run { get; private set; }
@@ -200,6 +236,7 @@ public sealed class Campaign
         string[] packed = [.. sack.Items.Select(item => item.Instance.InstanceId)];
         _stash.RemoveAll(item => packed.Contains(item.InstanceId));
         var firstFloor = ((theme - 1) * FloorDef.FloorsPerTheme) + 1;
+        (LedgerCounts, LedgerSold) = (LedgerSold, false);
         Run = new Run(
             new RunState(seed, Heat, firstFloor, goblin, def.HpMax, false, [], packed, [], []) { SackDurability = perks.NewSack },
             def,
@@ -258,15 +295,19 @@ public sealed class Campaign
         return null;
     }
 
-    /// <summary>Sells stash items to the Syndicate. Tax is taken once, on the total.</summary>
+    /// <summary>
+    /// Sells stash items to the Syndicate. Tax is taken once, on the total. A Jade Serpent only helps when it stays on
+    /// the shelf itself.
+    /// </summary>
     public ExtractionValue Sell(IEnumerable<string> instanceIds, TaxStatus tax)
     {
         var sold = instanceIds.Distinct().Select(id => _stash.Find(item => item.InstanceId == id)
             ?? throw new ArgumentException($"Instance '{id}' is not in the stash.", nameof(instanceIds))).ToArray();
-        var value = _valuation.Extract(sold.Select(ToLoot), Dodged(tax, DodgesTax));
+        _stash.RemoveAll(sold.Contains);
+        var value = _valuation.Extract(sold.Select(ToLoot), AtHome(tax));
 
         GoldGP = checked(GoldGP + value.NetGP);
-        _stash.RemoveAll(sold.Contains);
+        LedgerSold |= sold.Any(item => item.DefId == TreasureIds.DebtLedger);
         OnChanged();
         return value;
     }
@@ -279,6 +320,8 @@ public sealed class Campaign
             Perks = [.. _perks],
             Equipped = [.. _equipped.Where(entry => entry.Value.Count > 0).Select(entry => new EquippedPerks(entry.Key, entry.Value))],
             DodgesTax = DodgesTax,
+            LedgerSold = LedgerSold,
+            LedgerCounts = LedgerCounts,
         };
 
     /// <summary>Pays from the purse, which the goblin can use during a run too.</summary>
@@ -292,6 +335,24 @@ public sealed class Campaign
         }
 
         GoldGP -= gold;
+        OnChanged();
+        return true;
+    }
+
+    /// <summary>
+    /// Sells something the goblin carries to a monster. The gold goes straight into the purse, untaxed, where getting
+    /// caught cannot lose it.
+    /// </summary>
+    /// <returns>False when a curse keeps the item in the sack.</returns>
+    public bool SellCarried(string instanceId, int gold)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(gold);
+        if (RequireRun().Sack.RemoveOne(instanceId, out _) != SackResult.OK)
+        {
+            return false;
+        }
+
+        GoldGP = checked(GoldGP + gold);
         OnChanged();
         return true;
     }
@@ -310,7 +371,7 @@ public sealed class Campaign
         var caught = end == RunEnd.CAUGHT;
         var load = LoadRules.Ratio(run.Sack.CarriedKg, _catalog.GoblinVariants[run.Goblin].SafeLoadKg);
         DodgesTax = run.Perks.Has(PerkIds.TaxDodger);
-        tax = Dodged(tax, DodgesTax);
+        tax = AtHome(tax);
         var home = run.Sack.Items.Where(item => !caught || item.Area == SackArea.SECRET_POCKET).ToArray();
         var lost = run.Sack.Items.Except(home).Select(item => item.Instance with { Placement = null }).ToArray();
 
@@ -318,13 +379,16 @@ public sealed class Campaign
             .Concat(run.SentHome.Select(ToLoot)).ToArray();
         var coins = _valuation.Extract(loot.Where(IsCoins), tax).NetGP;
         var newLoot = loot.Where(item => !run.Packed.Contains(item.Instance.InstanceId)).ToArray();
-        var net = _valuation.Extract(newLoot, tax).NetGP;
+
+        // A Jade Serpent brings in more gold, but the loot is not worth more, so it adds no Heat and no XP.
+        var net = _valuation.Extract(newLoot, tax with { HasJadeSerpent = false }).NetGP;
         var before = Heat;
         Heat = _heat.AfterExtraction(before, net, HeatRules.CountRoyal(newLoot), run.Spotted && !caught);
         GoldGP = checked(GoldGP + coins);
+        var dogTags = _stash.Where(item => item.DefId == TreasureIds.DogTags).Sum(item => item.StackUnits);
         var xp = caught
-            ? _xp.Earn(net, 0, 0)
-            : _xp.Earn(net, Math.Min(load, loadWhenCalled), run.UnseenFloors + (run.SpottedHere ? 0 : 1));
+            ? _xp.Earn(net, 0, 0, dogTags)
+            : _xp.Earn(net, Math.Min(load, loadWhenCalled), run.UnseenFloors + (run.SpottedHere ? 0 : 1), dogTags);
         Xp = checked(Xp + xp.Total);
 
         var kept = loot.Where(item => !IsCoins(item)).Select(item => item.Instance with
@@ -340,8 +404,16 @@ public sealed class Campaign
         return new RunResult(end, coins, net, Heat - before, kept, lost, xp);
     }
 
-    private static TaxStatus Dodged(TaxStatus tax, bool dodges) =>
-        tax with { HasTaxDodger = tax.HasTaxDodger || dodges };
+    /// <summary>What perks, a sold ledger and the shelf change about tax and income right now.</summary>
+    private TaxStatus AtHome(TaxStatus tax) => tax with
+    {
+        HasTaxDodger = tax.HasTaxDodger || DodgesTax,
+        HasDebtLedger = tax.HasDebtLedger || LedgerCounts,
+        HasJadeSerpent = tax.HasJadeSerpent || _stash.Exists(IsWholeSerpent),
+    };
+
+    private static bool IsWholeSerpent(ItemInstance item) =>
+        item.DefId == TreasureIds.JadeSerpent && item.Condition != ConditionTier.SHATTERED;
 
     private GoblinPerks PerksOf(GoblinVariantId goblin, IReadOnlyList<int> perkIds) =>
         new(_catalog.GoblinVariants[goblin], perkIds, _catalog.Perks, _tuning);
@@ -410,6 +482,7 @@ public sealed class Campaign
                 run.FloorNow?.Squads?.SelectMany(squad => squad?.Heroes ?? []).SelectMany(hero => hero?.Carried ?? []) ?? [],
                 "run.floorNow");
             Require(run.Handed >= 0 && run.Sold is not null, "run.handed or run.sold is invalid.");
+            Require(run.Restocks >= 0, "run.restocks cannot be negative.");
             Require(IsLoadout(run.Goblin, run.Perks), "run.perks is invalid.");
             Require(run.UnseenFloors is >= 0 and < FloorDef.FloorsPerTheme, "run.unseenFloors is out of range.");
             CheckItems(run.SentHome, "run.sentHome");
@@ -451,6 +524,7 @@ public sealed class Campaign
 
                 Require(ids.Add(item.InstanceId), $"{path}: duplicate instance '{item.InstanceId}'.");
                 Require(item.CurseState is null || IsTime(item.CurseState.AsleepSeconds), $"{path}: asleepSeconds is invalid.");
+                Require(item.Used >= 0, $"{path}: used cannot be negative.");
                 try
                 {
                     // Checks the stack size, condition and affix.
@@ -471,7 +545,7 @@ public sealed class Campaign
         return floor.Seconds >= 0 && double.IsFinite(floor.Seconds) && floor.Monsters is not null &&
             floor.Monsters.All(IsMonster) && floor.Traps is not null && floor.Traps.All(IsSpot) &&
             floor.Dust is not null && floor.Dust.All(patch => patch is not null && IsSpot(patch.At) && IsTime(patch.SecondsLeft)) &&
-            floor.Hazards is not null && floor.Hazards.All(IsHazard) &&
+            floor.Hazards is not null && floor.Hazards.All(IsHazard) && floor.Marks is not null && floor.Marks.All(IsSpot) &&
             floor.Squads is { Count: > 0 } && floor.Squads.All(IsSquad) &&
             (floor.Hunted is null || (floor.Hunted.Stamina is { Value: >= 0 and <= 1000, RestedSeconds: >= 0 } &&
                 IsSpot(floor.Hunted.Position)));
@@ -488,7 +562,7 @@ public sealed class Campaign
             new[]
             {
                 hero.OnRoute ?? 0, hero.RejoinAt, hero.SearchedSeconds, hero.NextHitSeconds, hero.StaggeredSeconds, hero.SteadySeconds,
-                hero.BlindSeconds, hero.StuckSeconds,
+                hero.BlindSeconds, hero.StuckSeconds, hero.BaitedSeconds, hero.RageSeconds,
             }.All(IsTime);
 
         static bool IsMonster(MonsterSnapshot? monster) =>

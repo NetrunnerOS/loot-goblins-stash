@@ -109,7 +109,8 @@ all five goblins can be picked for now.
 After Vinny's first playtest on 2026-12-23 everyone moves 33% faster (`movement.walkMetresPerSecond`). `HeadlessRun` takes
 30 steps a second instead of 10, goblins keep their speed along walls and slip into openings beside them, and `Walker`
 draws bodies that step and lean.
-Next come the treasures and gifts that do nothing yet, such as the compass and the trophy helm, once their rules are approved.
+M1.11 makes curses, perks and [items](../contracts/items.md) work. Of the treasures and gifts, 20 do something, and 12 wait for
+later turns.
 Milestone 0 is closed.
 Its follow-ups are below.
 
@@ -124,7 +125,7 @@ document (GDD) is not in this repo. [Vinny's summary of it](../design/design-sum
 | **Engine-agnostic core:** no engine, rendering, audio or input references in `LGS.Core` | **Met.** Enforced by `LGS.Architecture.Tests`. |
 | **Ambiguity sign-off:** at least D1–D5, D13 and D18 | **Met.** Vinny signed off all 18 on 2026-12-23, as the game works today. See the [register](ambiguity-register.md). |
 | **Frozen contracts:** `docs/contracts/*` frozen at v0.1, with golden random seeds passing | **Met for what is built.** Public API, tuning keys, golden seeds and golden runs are locked by tests. The data, math and dungeon contracts are frozen at v0.1. **Follow-up:** the hero contract came with M1.7c, art comes with M2.3c and raids with M2.4. |
-| **Tuning traceability:** every constant in `balance.json` has a `gddRef`, verified by gdd-anchor-check | **Met as far as the repo can show.** `GddAnchorCheckTests` checks all 286 against `docs/contracts/gdd-anchors.txt`. 173 are marked as proposals. **Follow-up:** compare the anchor list with the GDD. |
+| **Tuning traceability:** every constant in `balance.json` has a `gddRef`, verified by gdd-anchor-check | **Met as far as the repo can show.** `GddAnchorCheckTests` checks all 308 against `docs/contracts/gdd-anchors.txt`. 193 are marked as proposals. **Follow-up:** compare the anchor list with the GDD. |
 
 ## What the dungeon layouts need from later turns
 
@@ -135,7 +136,7 @@ rectangular, L-shaped, round, collapsed or pillared. A vault, on Floors 3, 6, 9 
 |---|---|
 | M1.7d | An overloaded sack now tears while the goblin moves: `GoblinOnFloor.Step` returns the crash for `HeroSquad.Hear`, and `Run` keeps the wear. 1 or 2 items at the sack's edge fall at the goblin's feet, and `GoblinOnFloor.MendSack` uses up a Sinew-and-Needle Kit. Every run starts with a mended sack. Barnaby mends the sack fully for 1 GP per 1% of wear. |
 | M1.10 | Done: it plays through `HeadlessRun.Do`, so that every run in the debug slice can be recorded and replayed. It gives `FloorPlay.Step` the player's input, and calls its `Stab`, `Bribe` and `CallDumbwaiter`. See the [hero contract](../contracts/hfsm_contracts.md). |
-| M1.11 | The Pry-Bar's 5 uses are not counted yet. The perk for barging through cracked walls is only data. The acid's data says 1.5 s; the approved rule is 2 s. |
+| M1.11 | The perk for barging through cracked walls is only data. The acid's data says 1.5 s; the approved rule is 2 s. |
 | M1.7d | Done: see [monsters, bribes and the shop](../contracts/monsters.md). No generated loot has a hidden bonus yet, so Barnaby has nothing to reveal. |
 | M2.3 | Tiles need inner and outer wall corners, pillars, rubble, vent and culvert mouths, cracked walls and bolted doors, all on the 64 x 32 grid. |
 | M2.3, M2.8 | Tilesets for Floors 7 to 9 and 10 to 12 are only listed in M2.8. |

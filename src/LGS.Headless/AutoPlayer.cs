@@ -161,10 +161,13 @@ public sealed class AutoPlayer(
 
     private double Missing => _goblin.HpMax - Trip.Hp - Trip.Food.HealthLeft;
 
-    /// <summary>Throws something at the nearest hunter in range, but only once the last thing has worn off.</summary>
+    /// <summary>
+    /// Slams its hammer, breaks a hex or throws something at the nearest hunter in range, but only once the last thing
+    /// has worn off.
+    /// </summary>
     private bool Defend()
     {
-        if (run.Play.Supplies.Hazards.Count > 0 || Heroes.Any(hero => hero.Blinded))
+        if (run.Play.Supplies.Hazards.Count > 0 || Heroes.Any(hero => hero.Blinded || hero.Baited || hero.Raging))
         {
             return false;
         }
@@ -178,8 +181,22 @@ public sealed class AutoPlayer(
             return false;
         }
 
+        if (hunter.Def.CanBeKnockedOver && Goblin.SlamSeconds == 0 &&
+            hunter.Position.DistanceTo(Goblin.Position) <= tuning.Value("use.slam.radiusM") &&
+            Trip.Sack.Items.FirstOrDefault(item => item.Def.Id == TreasureIds.Runehammer) is { } hammer &&
+            run.Do(new Use(hammer.Instance.InstanceId, hunter.Position.X, hunter.Position.Y)))
+        {
+            return true;
+        }
+
+        if (Trip.Sack.Items.FirstOrDefault(item => item.Def.Id == SupplyIds.EffigyHex) is { } hex &&
+            run.Do(new CastHex(hex.Instance.InstanceId, HexKind.RED_MIST)))
+        {
+            return true;
+        }
+
         return Trip.Sack.Items.FirstOrDefault(item => item.Def.Id is SupplyIds.SmokeBomb or SupplyIds.TarBladder or
-                SupplyIds.BatGrease or SupplyIds.FlashEgg or SupplyIds.PianoWire) is { } bomb &&
+                SupplyIds.BatGrease or SupplyIds.FlashEgg or SupplyIds.PianoWire or TreasureIds.GoldTeeth) is { } bomb &&
             run.Do(new Use(bomb.Instance.InstanceId, hunter.Position.X, hunter.Position.Y));
     }
 

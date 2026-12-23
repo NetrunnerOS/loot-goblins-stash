@@ -11,6 +11,9 @@ public sealed record PackedItem(
     int Clink,
     bool IsPad)
 {
+    /// <summary>It makes no noise at all while it touches a PAD item.</summary>
+    public bool SilentInCloth { get; init; }
+
     /// <summary>Combines a catalog item with its placed instance. Any wrap silences the item.</summary>
     public static PackedItem From(ItemDef def, ItemInstance instance)
     {
@@ -35,13 +38,16 @@ public sealed record PackedItem(
             placement.Origin,
             footprint,
             instance.Wrap is null ? def.Clink : 0,
-            def.Tags.Contains(ItemTag.PAD));
+            def.Tags.Contains(ItemTag.PAD))
+        {
+            SilentInCloth = def.Id == TreasureIds.PairedStilettos,
+        };
     }
 }
 
 public sealed record HardContact(string FirstId, string SecondId);
 
-/// <param name="TotalClink">Sum of clink over every item.</param>
+/// <param name="TotalClink">Sum of clink over every item, without those that cloth silences.</param>
 /// <param name="UnpaddedContacts">Hard pairs that knock together, each counted once.</param>
 public sealed record SackContactReport(int TotalClink, IReadOnlyList<HardContact> UnpaddedContacts);
 
@@ -81,7 +87,8 @@ public sealed class SackContactResolver
             .Select(pair => new HardContact(items[pair.First].InstanceId, items[pair.Second].InstanceId))
             .ToArray();
 
-        return new SackContactReport(items.Sum(item => item.Clink), contacts);
+        var clink = items.Where((item, index) => !(item.SilentInCloth && padded[index])).Sum(item => item.Clink);
+        return new SackContactReport(clink, contacts);
 
         bool IsLoud(int index) => items[index].Clink >= _hardClinkMin && !padded[index];
     }

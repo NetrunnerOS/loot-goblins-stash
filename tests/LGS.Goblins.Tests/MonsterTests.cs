@@ -264,7 +264,7 @@ public sealed class MonsterTests
         campaign.StartRun(GoblinVariantId.SNEAK, 1, 1);
         var play = new FloorPlay(campaign, floor, Samples.Catalog, Samples.Balance, new TaxStatus());
 
-        Assert.False(FloorPlay.TakesGold(Only(play)));
+        Assert.False(FloorPlay.TakesGold(Only(play), MonsterDeal.GEM));
         Assert.Equal(BribeResult.NOT_ACCEPTED, play.Bribe(Only(play), MonsterDeal.GEM, BribePayment.Gold));
         Assert.Equal(1000, campaign.GoldGP);
         Assert.Empty(play.Goblin.LootInReach);

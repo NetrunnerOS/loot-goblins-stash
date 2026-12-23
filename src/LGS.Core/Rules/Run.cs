@@ -45,6 +45,7 @@ public sealed class Run
         FloorNow = state.FloorNow;
         _sentHome = [.. state.SentHome];
         _sold = [.. state.Sold];
+        Restocks = state.Restocks;
         _handed = state.Handed;
     }
 
@@ -188,7 +189,7 @@ public sealed class Run
 
     /// <summary>
     /// Makes one tear check on the sack as it is packed now. The rolls depend only on the run's seed
-    /// and how many checks it has had. Spilled items join <see cref="Dropped"/>.
+    /// and how many checks it has had. Spilled items join <see cref="Dropped"/>, and fragile ones shatter.
     /// </summary>
     /// <param name="loadRatio">From <see cref="LoadRules.Ratio"/>.</param>
     /// <param name="tile">Where spilled items land.</param>
@@ -205,9 +206,11 @@ public sealed class Run
         var spilled = new List<ItemInstance>();
         foreach (var id in loose.Take(outcome.SpillCount))
         {
+            var fragile = Sack.Items.First(item => item.Instance.InstanceId == id).Def.Tags.Contains(ItemTag.FRAGILE);
             Sack.Remove(id, out var item);
-            spilled.Add(item!);
-            _dropped.Add(new DroppedItem(item!, tile));
+            var fallen = fragile ? item! with { Condition = ConditionTier.SHATTERED } : item!;
+            spilled.Add(fallen);
+            _dropped.Add(new DroppedItem(fallen, tile));
         }
 
         _changed();
@@ -356,13 +359,23 @@ public sealed class Run
     }
 
     /// <summary>Opens this floor's hidden passage for good.</summary>
-    /// <param name="usedUpId">A carried item that is used up by opening it, if any.</param>
-    public void OpenPassage(string? usedUpId = null)
+    /// <param name="toolId">A carried item that opening it wears out, if any.</param>
+    /// <param name="uses">How often that tool can be used before it is gone.</param>
+    public void OpenPassage(string? toolId = null, int uses = 1)
     {
         RequireActive();
-        if (usedUpId is not null)
+        ArgumentOutOfRangeException.ThrowIfLessThan(uses, 1);
+        if (toolId is not null)
         {
-            UseUp(usedUpId);
+            var used = Sack.Items.First(item => item.Instance.InstanceId == toolId).Instance.Used + 1;
+            if (used >= uses)
+            {
+                UseUp(toolId);
+            }
+            else
+            {
+                Sack.Improve(toolId, old => old with { Used = used });
+            }
         }
 
         PassageOpen = true;
@@ -455,6 +468,18 @@ public sealed class Run
     }
 
     internal IReadOnlySet<int> Sold => _sold;
+
+    /// <summary>How often Barnaby has put out new things for sale.</summary>
+    internal int Restocks { get; private set; }
+
+    internal void Restock(string jerkyId)
+    {
+        RequireActive();
+        UseUp(jerkyId);
+        Restocks++;
+        _sold.Clear();
+        _changed();
+    }
 
     /// <summary>Puts a bought item straight in the sack. Like packed items, it adds no Heat.</summary>
     internal SackResult Buy(int slot, string defId, SackArea area, GridPoint origin, int rotation)
@@ -571,6 +596,7 @@ public sealed class Run
         SentHome = [.. _sentHome],
         Handed = _handed,
         Sold = [.. _sold],
+        Restocks = Restocks,
         Perks = Perks.Equipped,
         SpottedHere = SpottedHere,
         UnseenFloors = UnseenFloors,

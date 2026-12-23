@@ -44,7 +44,8 @@ Lair owners and Barnaby do not fight heroes, unless the goblin bribes the Tax-Cu
 up: a held hero stands still, cannot hit and notices half as fast, and the rest of the line waits. What monsters do to the
 goblin is in [monsters.md](monsters.md).
 
-What the goblin throws can blind a hero (`Blind`), trip them (`Trip`) or hold them (`Hold`). None of it tells them where the goblin is.
+What the goblin throws can blind a hero (`Blind`), trip them (`Trip`), hold them (`Hold`) or make them stop for gold (`Bait`). A hex can make a
+squad look at a body (`Lure`), slow it, or make its heroes hit each other (`Enrage`). None of it tells them where the goblin is.
 `GoblinPresence.IsHiddenFrom` says from where smoke hides the goblin, which stops sight but not hearing. While `CampStinks` is set, a resting
 squad waits in the corridor outside its camp, with everyone looking around, and rests on afterwards. The items are in [items.md](items.md).
 

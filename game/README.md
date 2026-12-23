@@ -20,11 +20,11 @@ You need Godot 4.8 or later, .NET edition, and the .NET 10 SDK.
 | E | Pick up, open, call the dumbwaiter, leave. Leaving a floor asks for a second press. |
 | Q | Choose something else in reach |
 | Tab | The sack: drag items to move them, R turns them, drag them out to drop them, right-click to eat or drink. Drag wax, silk or Holy Water onto an item to use it there. |
-| 1 to 5 | Use the item on that key: eat it, drink it, lay it, or throw it at the mouse. In the sack, point at an item and press a number to put it on that key. |
+| 1 to 5 | Use the item on that key: eat it, drink it, lay it, throw it at the mouse, or slam with it. In the sack, point at an item and press a number to put it on that key. |
 | R | Flip a cursed hourglass, also with the sack closed |
 | Space | Stab |
 | M | Mend the sack with a Sinew-and-Needle Kit |
-| B | Bribe a monster, or trade with Barnaby |
+| B | Bribe a monster, sell it something, or trade with Barnaby |
 | E | With Velvet Fingers: steal from a hero who is resting or fighting |
 | F | With Snuff-Dart: put out the Mage's light |
 | X | With Play Possum: play dead, for as long as you lie still |
@@ -39,7 +39,8 @@ the pause menu shows them all again. Rest the mouse on a perk, a goblin or somet
 The ring around the goblin is how far it can be heard. The bar over a hero is their suspicion: "?" means they are
 suspicious and "!" means they are after you. The load bar is full at the safe load, orange above it, and striped once
 the sack can tear, which red stitches around the open sack show too. The small ring at the mouse is where something you
-throw lands. The game goes on while the sack is open.
+throw lands. Arrows at the edge
+of the screen point to the dumbwaiter, if you carry the compass, and to your newest chalk mark. The game goes on while the sack is open.
 
 ## Perks
 
@@ -68,7 +69,7 @@ All rules stay in the `LGS.*` projects under `src/`. This folder only reads keys
 - `Belt` holds the keys 1 to 5. What the player puts on them is in `keys.json` next to the saves.
 - `Skin` turns the `ui.*` pictures into a Godot theme, which every button, panel and scroll bar follows. `Look` has the
   colours and ready-made controls.
-- `FloorDrawing`, `Hud`, `SackPanel` and `DealPanel` show the state. `Reach` lists what E can do.
+- `FloorDrawing`, `EdgeArrows`, `Hud`, `SackPanel` and `DealPanel` show the state, and `HexPanel` asks which hex to cast. `Reach` lists what E can do.
 - `ItemText` says what items do, with numbers from `data/`.
 - The game reads `data/` and `manifests/` from the folder above, or from next to an exported game.
 

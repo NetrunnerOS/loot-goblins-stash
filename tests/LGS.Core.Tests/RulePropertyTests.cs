@@ -89,7 +89,10 @@ public sealed class RulePropertyTests
             var sack = RandomSack(random);
             var without = sack.Where(item => !item.IsPad).ToArray();
 
-            Assert.Equal(resolver.Resolve(without).TotalClink, resolver.Resolve(sack).TotalClink);
+            // Only what cloth silences completely may clink less.
+            var most = resolver.Resolve(without).TotalClink;
+            var least = most - without.Where(item => item.SilentInCloth).Sum(item => item.Clink);
+            Assert.InRange(resolver.Resolve(sack).TotalClink, least, most);
             Assert.True(
                 resolver.Resolve(sack).UnpaddedContacts.Count <= resolver.Resolve(without).UnpaddedContacts.Count);
         }

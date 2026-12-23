@@ -174,6 +174,9 @@ public sealed record ItemInstance(string InstanceId, string DefId, ConditionTier
 
     /// <summary>Gold that a curse has added to what it sells for.</summary>
     public int BonusGP { get; init; }
+
+    /// <summary>How often a tool that breaks after some uses has been used.</summary>
+    public int Used { get; init; }
 }
 
 public static class ItemDefValidator

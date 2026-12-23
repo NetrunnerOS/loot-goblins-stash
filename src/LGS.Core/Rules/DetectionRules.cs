@@ -49,10 +49,13 @@ public sealed class DetectionRules
     }
 
     /// <summary>Meter gained per second from sight, before decay.</summary>
-    public double SightPerSecond(int heroLevel, ViewZone zone, TileLight light, double visibility, double distanceM)
+    /// <param name="glow">Light the goblin gives off itself, on the scale of B_tile. It only shows where it is darker.</param>
+    public double SightPerSecond(
+        int heroLevel, ViewZone zone, TileLight light, double visibility, double distanceM, double glow = 0)
     {
         RequireNotNegative(visibility, nameof(visibility));
         RequireNotNegative(distanceM, nameof(distanceM));
+        RequireNotNegative(glow, nameof(glow));
         var levelFactor = LevelFactor(heroLevel, "detection.heroLevel.sightBonus");
 
         var angle = zone switch
@@ -62,13 +65,13 @@ public sealed class DetectionRules
             ViewZone.CENTER => _tuning.Value("detection.kAngle.center"),
             _ => throw new ArgumentOutOfRangeException(nameof(zone), zone, null),
         };
-        var brightness = _tuning.Value(light switch
+        var brightness = Math.Max(glow, _tuning.Value(light switch
         {
             TileLight.DARK => "detection.tileIllumination.dark",
             TileLight.DIM => "detection.tileIllumination.dim",
             TileLight.TORCHLIT => "detection.tileIllumination.torchlit",
             _ => throw new ArgumentOutOfRangeException(nameof(light), light, null),
-        });
+        }));
         var distance = Math.Max(distanceM, _tuning.Value("detection.minDistanceM"));
 
         return _tuning.Value("detection.kVis") * levelFactor * angle * brightness * visibility

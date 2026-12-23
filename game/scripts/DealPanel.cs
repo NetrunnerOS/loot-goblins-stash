@@ -10,8 +10,6 @@ namespace LGS.Game;
 public partial class DealPanel : PanelContainer
 {
     private const float MostHeight = 420;
-    private const string RibsId = "093";
-    private const string ShroomId = "088";
 
     private readonly GameData _data = null!;
     private readonly HeadlessRun _run = null!;
@@ -89,7 +87,7 @@ public partial class DealPanel : PanelContainer
 
         _chosen.IntersectWith(Run.Sack.Items.Select(item => item.Instance.InstanceId));
         var sack = string.Join(',', Run.Sack.Items.Select(item => $"{item.Instance.InstanceId}{item.Instance}"));
-        var state = $"{shop is not null}|{dealer}|{sack}|{string.Join(',', _chosen)}|{_run.Campaign.GoldGP}|" +
+        var state = $"{shop is not null}|{dealer}|{(dealer is { } index ? _run.Play.Monsters[index].Mood : null)}|{sack}|{string.Join(',', _chosen)}|{_run.Campaign.GoldGP}|" +
             $"{_run.Campaign.BarnabyCredit}|{Run.Hp}|{Run.SackDurability}|{shop?.Stock.Count}";
         if (state == _shown)
         {
@@ -137,7 +135,7 @@ public partial class DealPanel : PanelContainer
             .Where(index =>
             {
                 var monster = _run.Play.Monsters[index];
-                return FloorPlay.DealsWith(monster).Count > 0 &&
+                return (FloorPlay.DealsWith(monster).Count > 0 || OffersOf(monster).Any()) &&
                     goblin.Position.DistanceTo(monster.Position) <= _talkM &&
                     goblin.Map.CanSee(goblin.Position, monster.Position.Tile);
             })
@@ -146,10 +144,21 @@ public partial class DealPanel : PanelContainer
             .FirstOrDefault();
     }
 
+    /// <summary>What this monster would buy, which is not its deal for the floor.</summary>
+    private IEnumerable<(ItemInstance Item, int Gold)> OffersOf(Monster monster) => Run.Sack.Items
+        .Select(item => (item.Instance, Gold: _run.Play.OfferFor(monster, item.Instance.InstanceId)))
+        .Where(offer => offer.Gold is not null)
+        .Select(offer => (offer.Instance, offer.Gold!.Value));
+
     private void ShowDeals(int index)
     {
         var monster = _run.Play.Monsters[index];
         Title(monster.Def.DisplayName);
+        foreach (var (item, gold) in OffersOf(monster))
+        {
+            _list.AddChild(Look.Button($"Sell {_data.Name(item)}: +{gold} gold", () => _do(new SellTo(index, item.InstanceId))));
+        }
+
         foreach (var deal in FloorPlay.DealsWith(monster))
         {
             _list.AddChild(new HSeparator());
@@ -165,8 +174,8 @@ public partial class DealPanel : PanelContainer
             foreach (var item in Run.Sack.Items.Where(item => wants.Contains(item.Def.Id) && !item.Placement.Locked && !_chosen.Contains(item.Instance.InstanceId)))
             {
                 Pay($"Give {item.Def.Name}", BribeKind.ITEM, item.Instance.InstanceId);
-                if (deal == MonsterDeal.GUARD && item.Def.Id == RibsId && Run.Perks.Has(PerkIds.BribeStew) &&
-                    Run.Sack.Items.FirstOrDefault(other => other.Def.Id == ShroomId && !other.Placement.Locked) is { } shroom)
+                if (deal == MonsterDeal.GUARD && item.Def.Id == SupplyIds.BoarRibs && Run.Perks.Has(PerkIds.BribeStew) &&
+                    Run.Sack.Items.FirstOrDefault(other => other.Def.Id == SupplyIds.CaveShroom && !other.Placement.Locked) is { } shroom)
                 {
                     _list.AddChild(Look.Button(
                         $"Give {item.Def.Name} and {shroom.Def.Name}, for {monster.Def.Bribe.GuardSecondsBoosted:0} s",
@@ -174,7 +183,12 @@ public partial class DealPanel : PanelContainer
                 }
             }
 
-            if (FloorPlay.TakesGold(monster))
+            if (deal == MonsterDeal.ATTACK_HEROES && monster.Def.Id == DenizenId.SKELETON_CREW && _run.Play.WandReady)
+            {
+                Pay($"Wave the {_data.Catalog.Items[TreasureIds.RibWand].Name}", BribeKind.WAND, null);
+            }
+
+            if (FloorPlay.TakesGold(monster, deal))
             {
                 Pay($"Pay {_run.Play.BribeGold} gold", BribeKind.GOLD, null, _run.Campaign.GoldGP >= _run.Play.BribeGold);
             }
@@ -278,6 +292,17 @@ public partial class DealPanel : PanelContainer
             {
                 services.Add(Look.Button($"Sell {_data.Name(item.Instance)}: +{credit} credit", () => _do(new SellCursed(item.Instance.InstanceId))));
             }
+        }
+
+        if (Run.Sack.Items.FirstOrDefault(item => item.Def.Id == SupplyIds.TongueJerky) is { } jerky)
+        {
+            services.Add(Look.Button($"Give him {jerky.Def.Name}: new things to buy", () =>
+            {
+                if (_do(new GiveJerky(jerky.Instance.InstanceId)))
+                {
+                    _say("Barnaby grins and unpacks new things.");
+                }
+            }));
         }
 
         if (shop.MendPriceGP > 0)

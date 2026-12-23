@@ -47,8 +47,6 @@ public sealed class GoblinOnFloor
     // Keeps many small steps from ending just short of a limit.
     private const double Tolerance = 1e-9;
 
-    private const string PryBarId = "099";
-    private const string AcidId = "081";
     private const string RepairKitId = "100";
     private const string HookKnifeId = "101";
 
@@ -142,6 +140,15 @@ public sealed class GoblinOnFloor
     /// <summary>Until it can throw, lay or wrap something again.</summary>
     public double UseSeconds { get; private set; }
 
+    /// <summary>Until it can slam its Runehammer again.</summary>
+    public double SlamSeconds { get; private set; }
+
+    /// <summary>
+    /// A Wisp-Lantern in the sack gives off a little light, unless it touches something soft. Heroes notice the goblin
+    /// sooner in the dark, and it sees further along corridors and tunnels.
+    /// </summary>
+    public bool Glows => _run.Sack.Items.Any(item => item.Def.Id == TreasureIds.WispLantern && !_run.Sack.TouchesCloth(item));
+
     /// <summary>In a stench it cannot catch its breath. A tonic still helps.</summary>
     public bool InStench { get; internal set; }
 
@@ -206,6 +213,13 @@ public sealed class GoblinOnFloor
                 moving = Math.Max(moving, CurseRules.SprintNoiseM(_run.Sack));
             }
 
+            // The chakram hums even while the goblin stands still.
+            if (_run.Sack.Items.Any(item =>
+                item.Def.Id == TreasureIds.ClockworkChakram && item.Instance.Wrap is null && !_run.Sack.TouchesCloth(item)))
+            {
+                moving += _tuning.Value("carry.chakram.humM");
+            }
+
             var posture = _crouched ? Posture.CROUCH : Posture.STAND;
             return new GoblinPresence(
                 Position, DetectionRules.Visibility(_goblin, posture), Math.Max(moving, _work?.NoiseM ?? 0), PlayingDead)
@@ -213,6 +227,7 @@ public sealed class GoblinOnFloor
                 PutsOutLightM = CurseRules.Carried<TorchSnubCurseEffect>(_run.Sack).Select(curse => curse.RadiusM).DefaultIfEmpty(0).Max(),
                 ShadowSightMult = _run.Food.ShadowSeconds > 0 ? 0
                     : _crouched && Stance == Stance.STILL ? _run.Perks.ShadowSightMult : 1,
+                Glow = Glows ? _tuning.Value("carry.lantern.glow") : 0,
                 IsHiddenFrom = IsHiddenFrom,
             };
         }
@@ -282,6 +297,7 @@ public sealed class GoblinOnFloor
         PossumSeconds = Math.Max(0, PossumSeconds - seconds);
         DartSeconds = Math.Max(0, DartSeconds - seconds);
         UseSeconds = Math.Max(0, UseSeconds - seconds);
+        SlamSeconds = Math.Max(0, SlamSeconds - seconds);
         ChargeSeconds = Math.Max(0, ChargeSeconds - seconds);
         FrenzySeconds = Math.Max(0, FrenzySeconds - seconds);
         LookForPassage();
@@ -348,12 +364,12 @@ public sealed class GoblinOnFloor
             ways.Add(OpeningMethod.BARE_HANDS);
         }
 
-        if (Carried(PryBarId) is not null)
+        if (Carried(SupplyIds.PryBar) is not null)
         {
             ways.Add(OpeningMethod.PRY_BAR);
         }
 
-        if (Carried(AcidId) is not null)
+        if (Carried(SupplyIds.LockAcid) is not null)
         {
             ways.Add(OpeningMethod.ACID);
         }
@@ -372,21 +388,29 @@ public sealed class GoblinOnFloor
 
         var (seconds, noise) = method switch
         {
-            OpeningMethod.SMASH => ("hidden.smash.seconds", "hidden.smash.noiseM"),
+            OpeningMethod.SMASH => (
+                Carried(TreasureIds.Runehammer) is null ? "hidden.smash.seconds" : "hidden.hammer.seconds", "hidden.smash.noiseM"),
             OpeningMethod.PRY_BAR => ("hidden.pryBar.seconds", "hidden.bolt.noiseM"),
             OpeningMethod.BARE_HANDS => ("hidden.bareHands.seconds", "hidden.bolt.noiseM"),
             _ => ("hidden.acid.seconds", "hidden.acid.noiseM"),
         };
         Start(GoblinTask.OPEN_PASSAGE, _tuning.Value(seconds) / WorkSpeedMult, () =>
         {
+            var tool = method switch
+            {
+                OpeningMethod.PRY_BAR => SupplyIds.PryBar,
+                OpeningMethod.ACID => SupplyIds.LockAcid,
+                _ => null,
+            };
+
             // The sack can change while the goblin works.
-            var acid = method == OpeningMethod.ACID ? Carried(AcidId) : null;
-            if (method == OpeningMethod.ACID && acid is null)
+            var carried = tool is null ? null : Carried(tool);
+            if (tool is not null && carried is null)
             {
                 return;
             }
 
-            _run.OpenPassage(acid);
+            _run.OpenPassage(carried, method == OpeningMethod.PRY_BAR ? (int)_tuning.Value("hidden.pryBar.uses") : 1);
             _map.OpenPassage();
         }, _tuning.Value(noise));
         return true;
@@ -497,6 +521,18 @@ public sealed class GoblinOnFloor
         return true;
     }
 
+    /// <returns>False when it is too soon to slam again.</returns>
+    internal bool StartSlam()
+    {
+        if (SlamSeconds > Tolerance || !StartUse())
+        {
+            return false;
+        }
+
+        SlamSeconds = _tuning.Value("use.slam.everySeconds");
+        return true;
+    }
+
     internal void RanOver() => ChargeSeconds = _tuning.Value("perk.charge.cooldownSeconds");
 
     /// <summary>A hero has fallen somewhere on the floor.</summary>
@@ -553,7 +589,7 @@ public sealed class GoblinOnFloor
     private double GreedSpeedMult() => _run.Perks.Has(PerkIds.GreedMomentum)
         ? _run.Perks.GreedSpeedMult(_valuation.Extract(
             _run.Sack.Items.Select(item => new LootItem(item.Def, item.Instance)),
-            new TaxStatus(HasTaxDodger: _run.Perks.Has(PerkIds.TaxDodger))).NetGP)
+            new TaxStatus(_run.Perks.Has(PerkIds.TaxDodger), _campaign.LedgerCounts)).NetGP)
         : 1;
 
     // Only distance covered while overloaded counts toward the next check.

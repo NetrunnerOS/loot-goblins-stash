@@ -29,10 +29,28 @@ public sealed class ItemText(GameData data)
         SupplyIds.HolyWater => ("Throw at skeletons, or calm a curse", $"Stuns skeletons for {N("use.holy.stunSeconds")} s. Or drag it onto a cursed item, and the curse sleeps for {N("use.holy.curseSleepSeconds")} s."),
         SupplyIds.MuffleWax => ("Wrap: silences an item", "The item makes no more noise until you are home."),
         SupplyIds.SilkWrap => ("Wrap: silent and safe", "The item makes no more noise until you are home, and it can't fall out of a torn sack."),
-        "081" => ("Melts a bolted door", null),
-        "099" => ("Opens bolted doors", null),
+        SupplyIds.LockAcid => ("Throw: the Ooze sleeps", "Puts the Ooze to sleep until you leave the floor. It also melts a bolted door."),
+        SupplyIds.PryBar => ("Opens bolted doors", $"Opens bolted doors, and breaks after {N("hidden.pryBar.uses")} of them."),
         "100" => ("Mends the sack", "Press *M* and stand still to mend the sack with it."),
         "101" => ("Strips armour faster", "Armour comes off bodies twice as fast while you carry it."),
+        SupplyIds.ChalkStub => ("Marks your spot", $"An arrow points back to your newest mark. A floor holds {N("use.chalk.marks")} marks."),
+        SupplyIds.EffigyHex => ("Hexes heroes", "It reaches the nearest heroes, however far away. You choose what it does to them."),
+        SupplyIds.TongueJerky => ("Barnaby loves it", "Give it to Barnaby, and he puts out new things to buy."),
+        SupplyIds.TrophyHelm => ("Orcs love it", $"Orcs who get it go and fight the heroes for {N("monsters.attack.seconds")} s. Stand near them and press *B*."),
+        TreasureIds.KettleHelm => ("Orcs like it", "Orcs who get it hold up heroes in their room. Stand near them and press *B*."),
+        TreasureIds.GoldTeeth => ("Throw: two heroes stop", $"The nearest {N("use.teeth.heroes")} heroes stop to pick them up for {N("use.teeth.seconds")} s, even while they chase you."),
+        TreasureIds.Runehammer => ("Slam: heroes fall", $"Heroes within {N("use.slam.radiusM")} m fall, except the Vanguard. It is very loud, and works every {N("use.slam.everySeconds")} s. It also breaks cracked walls faster."),
+        TreasureIds.RoyalWrit => ("Drop: frames a hero", $"Drop it within {N("use.writ.radiusM")} m of a hero, and the Tax-Custodian comes to fight them. But he also wants it back from you."),
+        TreasureIds.RibWand => ("Skeletons obey", "Skeletons leave you alone. Once on each floor you can send a group at the heroes: stand near them and press *B*."),
+        TreasureIds.SilveredRapier => ("Skeletons attack on sight", "Skeletons hate it, and come at you as soon as they see you. A bribe still calms them."),
+        TreasureIds.SnappedCrossbow => ("Trapsmiths pay well", $"Trapsmiths buy it for {N("monsters.trapsmith.crossbowMult")} times its worth, without tax. The gold is yours at once."),
+        TreasureIds.StarCompass => ("Shows the way home", "An arrow points to the dumbwaiter, even before you have found it."),
+        TreasureIds.WispLantern => ("Glows", $"You see {N("carry.lantern.viewMult")} times as far into tunnels and corridors, but heroes notice you sooner in the dark. Cloth beside it hides the glow."),
+        TreasureIds.ClockworkChakram => ("Hums", $"Heroes hear you {N("carry.chakram.humM")} m further away, even when you stand still. Cloth beside it, wax or silk stops that."),
+        TreasureIds.PairedStilettos => ("Silent beside cloth", "They make no noise with cloth beside them in the sack."),
+        TreasureIds.JadeSerpent => ($"At home: +{P("valuation.serpentIncome")} gold", $"On your shelf at home, you earn {P("valuation.serpentIncome")} more from sales and coins. It shatters if it falls out of a torn sack."),
+        TreasureIds.DogTags => ("At home: more XP", $"Each one on your shelf at home gives {P("xp.dogTags.share")} more XP, up to {P("xp.dogTags.most")}."),
+        TreasureIds.DebtLedger => ("Sell it: less tax", $"Once sold, you pay {P("valuation.tax.debtLedgerReduction")} less tax on your next trip, and on what you sell after it."),
         _ => null,
     };
 
@@ -56,6 +74,12 @@ public sealed class ItemText(GameData data)
         SupplyIds.ElixirOfHaste => "Haste",
         SupplyIds.PianoWire => "Wire",
         SupplyIds.SilkWrap => "Silk",
+        SupplyIds.LockAcid => "Acid",
+        SupplyIds.ChalkStub => "Chalk",
+        SupplyIds.EffigyHex => "Hex",
+        TreasureIds.GoldTeeth => "Teeth",
+        TreasureIds.Runehammer => "Slam",
+        TreasureIds.RoyalWrit => "Writ",
         _ => "",
     };
 
@@ -68,6 +92,11 @@ public sealed class ItemText(GameData data)
         if (Use(item.DefId) is { } use)
         {
             lines.Add(use.Does);
+        }
+
+        if (item.DefId == SupplyIds.PryBar)
+        {
+            lines.Add($"{data.Tuning.Value("hidden.pryBar.uses") - item.Used:0} uses left");
         }
 
         if (def.Clink > 0)
@@ -100,6 +129,8 @@ public sealed class ItemText(GameData data)
     public static bool HidesBonus(ItemInstance item) => item is { AffixTier: not null, Identified: false };
 
     private string N(string key) => $"{data.Tuning.Value(key):0.#}";
+
+    private string P(string key) => $"{data.Tuning.Value(key):0%}";
 
     private string Faster(string key) => $"{data.Tuning.Value(key) - 1:0%}";
 

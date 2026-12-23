@@ -55,6 +55,9 @@ public sealed record RunState(
     /// <summary>Which of Barnaby's items are sold, counted from 0.</summary>
     public IReadOnlyList<int> Sold { get; init; } = [];
 
+    /// <summary>How often Barnaby has been given jerky and put out new things. <see cref="Sold"/> starts over each time.</summary>
+    public int Restocks { get; init; }
+
     /// <summary>What the goblin had equipped when it left. It cannot swap perks before it is home.</summary>
     public IReadOnlyList<int> Perks { get; init; } = [];
 
@@ -93,4 +96,10 @@ public sealed record CampaignState(
 
     /// <summary>True when the last goblin to come home had the Tax-Dodger perk, which then counts for sales too.</summary>
     public bool DodgesTax { get; init; }
+
+    /// <summary>True once a Debt Ledger has been sold, until the next trip starts.</summary>
+    public bool LedgerSold { get; init; }
+
+    /// <summary>True on the trip after a Debt Ledger was sold, and for sales after that trip.</summary>
+    public bool LedgerCounts { get; init; }
 }

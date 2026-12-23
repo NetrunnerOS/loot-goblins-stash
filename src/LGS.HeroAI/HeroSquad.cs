@@ -21,6 +21,9 @@ public sealed record GoblinPresence(
     /// <summary>How fast it is noticed outside bright light, compared with other goblins.</summary>
     public double ShadowSightMult { get; init; } = 1;
 
+    /// <summary>Light it gives off itself, on the scale of B_tile. 0 for most goblins.</summary>
+    public double Glow { get; init; }
+
     /// <summary>True for a spot from which smoke hides the goblin. Whoever stands there can still hear it.</summary>
     public Predicate<WorldPoint> IsHiddenFrom { get; init; } = _ => false;
 }
@@ -205,14 +208,27 @@ public sealed class HeroSquad
             hero.SlowSeconds = Math.Max(0, hero.SlowSeconds - seconds);
             hero.BlindSeconds = Math.Max(0, hero.BlindSeconds - seconds);
             hero.StuckSeconds = Math.Max(0, hero.StuckSeconds - seconds);
+            hero.BaitedSeconds = Math.Max(0, hero.BaitedSeconds - seconds);
             if (!hero.Active)
             {
                 continue;
             }
 
+            CalmDown(hero, SlotM(i), seconds);
             if (hero.Staggered)
             {
                 hero.StaggeredSeconds = Math.Max(0, hero.StaggeredSeconds - seconds);
+                continue;
+            }
+
+            if (hero.Baited)
+            {
+                continue;
+            }
+
+            if (hero.Raging)
+            {
+                Brawl(hero, seconds);
                 continue;
             }
 
@@ -302,6 +318,18 @@ public sealed class HeroSquad
     /// <summary>Holds a hero where they are. They can still turn and hit.</summary>
     public void Hold(Hero hero, double seconds) => hero.StuckSeconds = Math.Max(hero.StuckSeconds, seconds);
 
+    /// <summary>A hero stops to pick up gold teeth. They neither move nor hit until they are done.</summary>
+    public void Bait(Hero hero, double seconds) => hero.BaitedSeconds = Math.Max(hero.BaitedSeconds, seconds);
+
+    /// <summary>Everyone hits whoever of the squad is nearest for a while. Nothing makes heroes who panic do that.</summary>
+    public void Enrage(double seconds)
+    {
+        foreach (var hero in Heroes.Where(hero => hero.Active && Activity != HeroState.PANIC))
+        {
+            hero.RageSeconds = Math.Max(hero.RageSeconds, seconds);
+        }
+    }
+
     /// <summary>A blinded hero sees nothing for a while, and one who carries the light loses it. They still hear.</summary>
     public void Blind(Hero hero, double seconds) => hero.BlindSeconds = Math.Max(hero.BlindSeconds, seconds);
 
@@ -370,20 +398,26 @@ public sealed class HeroSquad
     /// </summary>
     public void Hear(WorldPoint source, double radiusM)
     {
+        SendToLook(source, hero => _detection.Hears(
+            Level, radiusM, hero.Position.DistanceTo(source), blocked: !_map.CanSee(hero.Position, source)));
+    }
+
+    /// <summary>Something strange makes all of them go and look, unless they are already hunting.</summary>
+    public void Lure(WorldPoint spot) => SendToLook(spot, _ => true);
+
+    private void SendToLook(WorldPoint spot, Predicate<Hero> notices)
+    {
         if (Activity == HeroState.PANIC)
         {
             return;
         }
 
-        foreach (var hero in Heroes.Where(hero => hero.Active && hero.Alert != HeroState.GOBLIN_HUNT))
+        foreach (var hero in Heroes.Where(hero =>
+            hero.Active && !hero.Raging && hero.Alert != HeroState.GOBLIN_HUNT && notices(hero)))
         {
-            var blocked = !_map.CanSee(hero.Position, source);
-            if (_detection.Hears(Level, radiusM, hero.Position.DistanceTo(source), blocked))
-            {
-                hero.Meter = _detection.AfterHearing(hero.Meter);
-                hero.LastKnown = source;
-                StartSearch(hero);
-            }
+            hero.Meter = _detection.AfterHearing(hero.Meter);
+            hero.LastKnown = spot;
+            StartSearch(hero);
         }
     }
 
@@ -412,7 +446,7 @@ public sealed class HeroSquad
     /// <returns>True when the hero noticed the goblin during this step.</returns>
     private bool Notice(Hero hero, GoblinPresence? goblin, TileLight light, double seconds)
     {
-        if (goblin is null || Activity == HeroState.PANIC)
+        if (goblin is null || Activity == HeroState.PANIC || hero.Raging)
         {
             hero.Meter = _detection.Step(hero.Meter, 0, seconds);
             return false;
@@ -426,7 +460,7 @@ public sealed class HeroSquad
         var visibility = goblin.Visibility * (light == TileLight.TORCHLIT ? 1 : goblin.ShadowSightMult);
         var sight = clear && !hidden && !fooled && !hero.Blinded
             ? Attention(hero) * hero.Def.SightMult * _detection.SightPerSecond(
-                Level, _detection.Zone(DegreesOffFacing(hero, goblin.Position)), light, visibility, distance)
+                Level, _detection.Zone(DegreesOffFacing(hero, goblin.Position)), light, visibility, distance, goblin.Glow)
             : 0;
         var heard = _detection.Hears(Level, goblin.NoiseRadiusM, distance, blocked: !clear);
 
@@ -583,13 +617,61 @@ public sealed class HeroSquad
         }
     }
 
+    /// <summary>Once a rage is over, a hero who left the line for it goes back.</summary>
+    private void CalmDown(Hero hero, double slotM, double seconds)
+    {
+        if (!hero.Raging)
+        {
+            return;
+        }
+
+        hero.RageSeconds = Math.Max(0, hero.RageSeconds - seconds);
+        if (!hero.Raging && hero.Alert is null && hero.OnRoute is null)
+        {
+            StartReturn(hero, slotM);
+        }
+    }
+
+    private void Brawl(Hero hero, double seconds)
+    {
+        if (Heroes.Where(other => other != hero && other.Active).MinBy(other => other.Position.DistanceTo(hero.Position))
+            is not { } victim)
+        {
+            return;
+        }
+
+        if (!IsInReach(hero, victim.Position, hero.Def.HitReachM))
+        {
+            if (!hero.Stuck)
+            {
+                hero.OnRoute = null;
+                SetPath(hero, victim.Position);
+                Walk(hero, RunSpeed(hero) * seconds);
+            }
+
+            return;
+        }
+
+        if (victim.Position != hero.Position)
+        {
+            hero.FacingDegrees = hero.Position.DirectionTo(victim.Position);
+        }
+
+        if (hero.NextHitSeconds <= SlackM)
+        {
+            hero.NextHitSeconds = _tuning.Value("hero.hit.seconds");
+            Hurt(victim, (int)Math.Round(
+                _rules.HitDamage(hero.Def, Level) * _tuning.Value("use.hex.rageDamageMult"), MidpointRounding.AwayFromZero));
+        }
+    }
+
     /// <summary>Walks the line on, and works through what there is to do in each main room.</summary>
     private void Delve(double seconds)
     {
-        // The line waits when nobody is left in it, and for anyone in it whom monsters hold up.
+        // The line waits when nobody is left in it, for anyone in it whom monsters hold up, and for a brawl.
         var line = Heroes.Where((hero, index) =>
             hero.Active && hero.Alert is null && hero.OnRoute >= SlotM(index) - SlackM).ToArray();
-        if (line.Length == 0 || line.Any(IsHeld))
+        if (line.Length == 0 || line.Any(IsHeld) || Heroes.Any(hero => hero.Active && hero.Raging))
         {
             return;
         }
@@ -667,6 +749,13 @@ public sealed class HeroSquad
 
     private void Fight(double seconds)
     {
+        // The goblin can send them away or to sleep in the middle of a fight.
+        if (_world!.MonstersIn(_nextRoom) is null)
+        {
+            Start(HeroState.LOOT);
+            return;
+        }
+
         var every = _tuning.Value("hero.fight.hitSeconds");
         var before = (int)((_activitySeconds + SlackM) / every);
         _activitySeconds += seconds;
@@ -689,7 +778,7 @@ public sealed class HeroSquad
 
         if (Activity == HeroState.COMBAT_ENGAGED && _activitySeconds >= _tuning.Value("hero.fight.seconds") - SlackM)
         {
-            _world!.Beat(_nextRoom);
+            _world.Beat(_nextRoom);
             Start(HeroState.LOOT);
         }
     }
@@ -724,7 +813,7 @@ public sealed class HeroSquad
     /// <summary>Held up by monsters. Nothing stops a hero who panics.</summary>
     private bool IsHeld(Hero hero) => Activity != HeroState.PANIC && _world?.IsHeld(hero.Position) == true;
 
-    private double Attention(Hero hero) => IsHeld(hero) ? _tuning.Value("hero.fight.sightMult") : (hero.Alert, Activity) switch
+    private double Attention(Hero hero) => hero.Baited || IsHeld(hero) ? _tuning.Value("hero.fight.sightMult") : (hero.Alert, Activity) switch
     {
         (null, HeroState.COMBAT_ENGAGED) => _tuning.Value("hero.fight.sightMult"),
         (null, HeroState.CAMP_RECOVERY) when IsResting => hero == Watch ? 1 : 0,
@@ -735,6 +824,7 @@ public sealed class HeroSquad
     private void Fall(Hero fallen)
     {
         DropLoot(fallen);
+        (fallen.BaitedSeconds, fallen.RageSeconds) = (0, 0);
         if (Activity == HeroState.PANIC || Heroes.Count(hero => hero.Fallen) < _tuning.Value("hero.panicFallen"))
         {
             return;
@@ -749,6 +839,8 @@ public sealed class HeroSquad
             hero.CuttingOff = false;
             hero.Meter = 0;
             hero.PathGoal = null;
+            hero.BaitedSeconds = 0;
+            hero.RageSeconds = 0;
         }
     }
 
@@ -894,7 +986,7 @@ public sealed class HeroSquad
 
     private IReadOnlyList<WorldPoint>? WayAround(Hero hero, WorldPoint goal)
     {
-        if (!_canCutOff || !hero.Def.CutsOff || hero.Alert != HeroState.GOBLIN_HUNT)
+        if (!_canCutOff || !hero.Def.CutsOff || hero.Raging || hero.Alert != HeroState.GOBLIN_HUNT)
         {
             return null;
         }

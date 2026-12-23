@@ -127,6 +127,26 @@ worth the most gold. Averages count all runs, also those that got caught.
 With 120 runs, a difference of less than about 12 points can still be chance. The tables above were measured before items worked. One run
 never ended and is left out.
 
+## What treasures change
+
+120 runs each at the safe load, without perks, by the same test player. It uses the hammer's slam, the red mist and the gold teeth when
+heroes hunt it, and it picks up and carries the rest like any other loot. It makes no use of the compass, the chalk, the writ or the
+helms, and gives Barnaby and the trapsmiths nothing.
+
+| Goblin, theme | Caught before | Caught now | Gold before | Gold now |
+|---|---|---|---|---|
+| Sneak, 1 | 33% | 30% | 195 | 205 |
+| Sneak, 2 | 38% | 38% | 438 | 436 |
+| Sneak, 3 | 57% | 55% | 266 | 275 |
+| Sneak, 4 | 54% | 53% | 457 | 469 |
+| Hoarder, 1 | 35% | 32% | 316 | 324 |
+| Hoarder, 2 | 42% | 38% | 578 | 621 |
+| Hoarder, 3 | 58% | 54% | 378 | 418 |
+| Hoarder, 4 | 55% | 54% | 648 | 658 |
+
+Each difference on its own can be chance. Together they say that treasures help a little and upset nothing. A player who plans
+around them will get more out of them.
+
 ## Can every floor be finished?
 
 `check 10000` looked at 120,000 floors from 10,000 seeds with M1.9 (`5bf9f9d`) and found none that can't be finished. At the new

@@ -7,8 +7,8 @@ using LGS.ProcGen;
 namespace LGS.Goblins;
 
 /// <summary>
-/// PROPOSED: supplies that the goblin throws, lays or puts on another item, and what they leave on the floor. That
-/// takes no time, so it also works while running. Food and drinks go through <see cref="GoblinOnFloor.Consume"/>.
+/// PROPOSED: supplies and treasures that the goblin throws, lays, uses where it stands or puts on another item, and
+/// what they leave on the floor. That takes no time, so it also works while running. Food and drinks go through <see cref="GoblinOnFloor.Consume"/>.
 /// Each floor has its own.
 /// </summary>
 public sealed class Supplies
@@ -25,6 +25,7 @@ public sealed class Supplies
     private readonly Action<FloorNoise> _hear;
     private readonly Action _changed;
     private readonly List<FloorHazard> _hazards;
+    private readonly List<WorldPoint> _marks;
 
     /// <param name="squads">The floor's own list, so that a squad that comes later counts too.</param>
     /// <param name="hear">Passes a noise on to the heroes.</param>
@@ -48,6 +49,7 @@ public sealed class Supplies
         _hear = hear;
         _changed = changed;
         _hazards = [.. run.FloorNow?.Hazards ?? []];
+        _marks = [.. run.FloorNow?.Marks ?? []];
         _goblin.IsHiddenFrom = HidesFrom;
         SpreadStench();
     }
@@ -55,12 +57,18 @@ public sealed class Supplies
     /// <summary>What lies or hangs on the floor.</summary>
     public IReadOnlyList<FloorHazard> Hazards => _hazards.AsReadOnly();
 
+    /// <summary>Spots marked with chalk, the newest last.</summary>
+    public IReadOnlyList<WorldPoint> Marks => _marks.AsReadOnly();
+
     /// <summary>Goes up when something on the floor has caught someone.</summary>
     internal int Changes { get; private set; }
 
     /// <summary>True for supplies that <see cref="Use"/> throws or lays.</summary>
     public static bool IsThrown(string defId) => defId is SupplyIds.FlashEgg or SupplyIds.DecoyCracker or
-        SupplyIds.HolyWater || HazardFrom(defId) is not null;
+        SupplyIds.HolyWater or SupplyIds.LockAcid or TreasureIds.GoldTeeth || HazardFrom(defId) is not null;
+
+    /// <summary>True for things that <see cref="Use"/> uses where the goblin stands, and that are not used up.</summary>
+    public static bool IsUsedInPlace(string defId) => defId is SupplyIds.ChalkStub or TreasureIds.Runehammer;
 
     /// <summary>True for supplies that <see cref="UseOn"/> puts on another item in the sack.</summary>
     public static bool IsPutOn(string defId) =>
@@ -94,11 +102,15 @@ public sealed class Supplies
     public bool Covers(FloorHazard hazard, WorldPoint spot) =>
         hazard.At.DistanceTo(spot) <= RadiusM(hazard.Kind) && _goblin.Map.CanSee(hazard.At, spot);
 
+    /// <summary>The Ooze that acid thrown at a spot would put to sleep, or null.</summary>
+    public Monster? OozeAt(WorldPoint aim) => _monsters.OozeNear(LandingSpot(aim));
+
     /// <summary>
-    /// Throws a carried supply at a spot, or lays it at the goblin's feet. It is used up, whether it hits anyone or
-    /// not. Drops any task.
+    /// Throws a carried supply at a spot, lays it at the goblin's feet, or uses it where the goblin stands. What is
+    /// thrown or laid is used up, whether it hits anyone or not. Only acid stays in the sack when there is no Ooze to
+    /// hit, because it also opens doors. Drops any task.
     /// </summary>
-    /// <returns>False when the item cannot be thrown or laid, or it is too soon after the last one.</returns>
+    /// <returns>False when the item cannot be used like that, or it is too soon after the last one.</returns>
     public bool Use(string instanceId, WorldPoint aim)
     {
         if (!double.IsFinite(aim.X) || !double.IsFinite(aim.Y))
@@ -106,15 +118,33 @@ public sealed class Supplies
             throw new ArgumentOutOfRangeException(nameof(aim), aim, "Must be finite.");
         }
 
-        if (Carried(instanceId) is not { } id || !IsThrown(id) || !_goblin.StartUse())
+        var spot = LandingSpot(aim);
+        if (Carried(instanceId) is not { } id || !(IsThrown(id) || IsUsedInPlace(id)) ||
+            (id == SupplyIds.LockAcid && _monsters.OozeNear(spot) is null) ||
+            !(id == TreasureIds.Runehammer ? _goblin.StartSlam() : _goblin.StartUse()))
         {
             return false;
         }
 
-        _run.Use(instanceId);
-        var spot = LandingSpot(aim);
+        if (IsThrown(id))
+        {
+            _run.Use(instanceId);
+        }
+
         switch (id)
         {
+            case SupplyIds.ChalkStub:
+                Mark();
+                break;
+            case TreasureIds.Runehammer:
+                Slam();
+                break;
+            case TreasureIds.GoldTeeth:
+                Scatter(spot);
+                break;
+            case SupplyIds.LockAcid:
+                _monsters.PutToSleep(_monsters.OozeNear(spot)!);
+                break;
             case SupplyIds.FlashEgg:
                 Flash(_goblin.Position.DirectionTo(aim));
                 break;
@@ -132,6 +162,44 @@ public sealed class Supplies
         _changed();
         return true;
     }
+
+    /// <summary>
+    /// Breaks a carried Effigy Hex over the nearest squad, however far away it is. It is used up. Drops any task.
+    /// </summary>
+    /// <returns>False when it is no hex, it would do nothing, or it is too soon after the last supply.</returns>
+    public bool CastHex(string instanceId, HexKind kind)
+    {
+        if (Carried(instanceId) != SupplyIds.EffigyHex || !CanHex(kind) || !_goblin.StartUse())
+        {
+            return false;
+        }
+
+        var squad = Hexed!;
+        var body = BodyNear(squad);
+        _run.Use(instanceId);
+        switch (kind)
+        {
+            case HexKind.CORPSE_TWITCH:
+                squad.Lure(body!.Value);
+                break;
+            case HexKind.LEAD_MARROW:
+                foreach (var hero in squad.Heroes)
+                {
+                    squad.Slow(hero, _tuning.Value("use.hex.slowSeconds"));
+                }
+
+                break;
+            default:
+                squad.Enrage(_tuning.Value("use.hex.rageSeconds"));
+                break;
+        }
+
+        _changed();
+        return true;
+    }
+
+    /// <summary>True when there are heroes left to hex, and for a twitching body also a body.</summary>
+    public bool CanHex(HexKind kind) => Hexed is { } squad && (kind != HexKind.CORPSE_TWITCH || BodyNear(squad) is not null);
 
     /// <summary>True when a carried supply would do something to another carried item.</summary>
     public bool CanUseOn(string instanceId, string targetId) =>
@@ -208,6 +276,62 @@ public sealed class Supplies
         }
     }
 
+    /// <summary>The squad with the hero nearest to the goblin.</summary>
+    private HeroSquad? Hexed => HeroesUp.OrderBy(entry => entry.Hero.Position.DistanceTo(_goblin.Position))
+        .Select(entry => entry.Squad).FirstOrDefault();
+
+    /// <summary>The body closest to the first of a squad, fallen heroes included.</summary>
+    private WorldPoint? BodyNear(HeroSquad squad)
+    {
+        var first = squad.Heroes.First(hero => !hero.Fallen && !hero.Gone).Position;
+        return _floor.Contents.Mess.Where(mess => mess.Kind == FightMessKind.BODY).Select(mess => WorldPoint.MiddleOf(mess.Tile))
+            .Concat(_squads.SelectMany(other => other.Heroes).Where(hero => hero.Fallen).Select(hero => hero.Position))
+            .OrderBy(spot => spot.DistanceTo(first))
+            .Select(spot => (WorldPoint?)spot)
+            .FirstOrDefault();
+    }
+
+    /// <summary>The nearest heroes stop to pick up the teeth, even those who chase the goblin.</summary>
+    private void Scatter(WorldPoint spot)
+    {
+        foreach (var (squad, hero, _) in HeroesUp
+            .Where(entry => entry.Hero.Position.DistanceTo(spot) <= _tuning.Value("use.teeth.radiusM") &&
+                _goblin.Map.CanSee(spot, entry.Hero.Position))
+            .OrderBy(entry => entry.Hero.Position.DistanceTo(spot))
+            .Take((int)_tuning.Value("use.teeth.heroes")))
+        {
+            squad.Bait(hero, _tuning.Value("use.teeth.seconds"));
+        }
+    }
+
+    private void Mark()
+    {
+        _marks.Add(_goblin.Position);
+        if (_marks.Count > _tuning.Value("use.chalk.marks"))
+        {
+            _marks.RemoveAt(0);
+        }
+    }
+
+    /// <summary>Everyone near the goblin falls, except the Vanguard. It is loud.</summary>
+    private void Slam()
+    {
+        var (radius, seconds) = (_tuning.Value("use.slam.radiusM"), _tuning.Value("use.slam.fallSeconds"));
+        foreach (var (squad, hero, _) in HeroesUp.Where(entry =>
+            entry.Hero.Def.CanBeKnockedOver && _goblin.CanSee(entry.Hero.Position, radius)))
+        {
+            squad.Trip(hero, seconds);
+        }
+
+        foreach (var monster in _monsters.All.Where(monster =>
+            monster.Mood == MonsterMood.ANGRY && _goblin.CanSee(monster.Position, radius)))
+        {
+            _monsters.Stun(monster, seconds);
+        }
+
+        _hear(new FloorNoise(_goblin.Position, _tuning.Value("use.slam.noiseM")));
+    }
+
     private void Leave(HazardKind kind, WorldPoint spot) => _hazards.Add(kind switch
     {
         HazardKind.WIRE => new FloorHazard(kind, _goblin.Position, null),
@@ -279,9 +403,7 @@ public sealed class Supplies
         }
     }
 
-    private IEnumerable<(HeroSquad Squad, Hero Hero, string Name)> HeroesUp => _squads.SelectMany((squad, index) => squad.Heroes
-        .Where(hero => !hero.Fallen && !hero.Gone)
-        .Select(hero => (squad, hero, $"hero{index}.{hero.Def.Id}")));
+    private IEnumerable<(HeroSquad Squad, Hero Hero, string Name)> HeroesUp => MonstersOnFloor.HeroesUp(_squads);
 
     private string? Carried(string instanceId) =>
         _run.Sack.Items.FirstOrDefault(item => item.Instance.InstanceId == instanceId)?.Def.Id;

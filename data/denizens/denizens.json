@@ -23,6 +23,7 @@
         "bribe":  {
                       "accepts":  [
                                       "093",
+                                      "023",
                                       "094"
                                   ],
                       "guardSeconds":  40,

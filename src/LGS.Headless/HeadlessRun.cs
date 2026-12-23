@@ -98,7 +98,7 @@ public sealed class HeadlessRun
             case PickUpOnto pick:
                 return goblin.PickUpOnto(pick.Item, pick.Into);
             case Drop drop:
-                return Campaign.Run!.Drop(drop.Item, goblin.Position.Tile) == SackResult.OK;
+                return Play.Drop(drop.Item) == SackResult.OK;
             case Rearrange move:
                 return EndIfCaught(Play.Rearrange(
                     move.Item, move.Area, new GridPoint(move.X, move.Y), move.Rotation) == SackResult.OK);
@@ -116,6 +116,8 @@ public sealed class HeadlessRun
                 return Play.Supplies.Use(use.Item, new WorldPoint(use.X, use.Y));
             case UseOn use:
                 return Play.Supplies.UseOn(use.Item, use.Target);
+            case CastHex hex:
+                return Play.Supplies.CastHex(hex.Item, hex.Kind);
             case Stab:
                 return Play.Stab() is not null;
             case Steal:
@@ -133,10 +135,13 @@ public sealed class HeadlessRun
                 {
                     BribeKind.ITEM => BribePayment.With(bribe.Item!),
                     BribeKind.HEALTH => BribePayment.Health,
+                    BribeKind.WAND => BribePayment.Wand,
                     _ => BribePayment.Gold,
                 };
                 return Play.Bribe(
                     Play.Monsters[bribe.Monster], bribe.Deal, payment, [.. bribe.ForItems ?? []]) == BribeResult.OK;
+            case SellTo sell:
+                return Play.SellTo(Play.Monsters[sell.Monster], sell.Item);
             case SellCursed sell:
                 return Play.Shop?.Sell(sell.Item) == true;
             case Buy buy:
@@ -145,6 +150,8 @@ public sealed class HeadlessRun
                 return Play.Shop?.MendSack() == true;
             case Appraise appraise:
                 return Play.Shop?.Appraise(appraise.Item) == true;
+            case GiveJerky jerky:
+                return Play.Shop?.GiveJerky(jerky.Item) == true;
             case Leave leave:
                 return LeaveFloor(leave.Exit);
             default:

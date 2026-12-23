@@ -17,7 +17,6 @@ internal sealed class MonstersOnFloor
 
     /// <summary>Paths end on a corner of the tile, so a monster never stands exactly on its post again.</summary>
     private const double HomeM = 1.5;
-    private const string BoarRibsId = "093";
 
     private readonly Campaign _campaign;
     private readonly Run _run;
@@ -25,6 +24,7 @@ internal sealed class MonstersOnFloor
     private readonly CatalogBundle _catalog;
     private readonly Tuning _tuning;
     private readonly HeroRules _heroes;
+    private readonly ValuationRules _valuation;
     private readonly HeroMap _map;
     private readonly List<WorldPoint> _traps = [];
     private readonly double _speed;
@@ -37,6 +37,7 @@ internal sealed class MonstersOnFloor
         _catalog = catalog;
         _tuning = tuning;
         _heroes = new HeroRules(tuning);
+        _valuation = new ValuationRules(tuning);
         _map = new HeroMap(floor.Dungeon);
         _speed = tuning.Value("movement.walkMetresPerSecond");
         All =
@@ -55,6 +56,7 @@ internal sealed class MonstersOnFloor
             }
 
             _traps.AddRange(saved.Traps);
+            WandUsed = saved.WandUsed;
         }
     }
 
@@ -64,6 +66,12 @@ internal sealed class MonstersOnFloor
 
     /// <summary>Goes up when something happened that is worth saving at once.</summary>
     public int Changes { get; private set; }
+
+    /// <summary>True once the Rib-Wand has sent skeletons at the heroes on this floor.</summary>
+    public bool WandUsed { get; private set; }
+
+    /// <summary>True while the goblin carries a Rib-Wand that still works on this floor.</summary>
+    public bool WandReady => !WandUsed && _run.Sack.Items.Any(item => item.Def.Id == TreasureIds.RibWand);
 
     public bool AnyAngry => All.Any(monster => monster.Mood == MonsterMood.ANGRY);
 
@@ -163,7 +171,7 @@ internal sealed class MonstersOnFloor
     public static IReadOnlyList<MonsterDeal> DealsWith(Monster monster) =>
         monster.Bribed || monster.Mood is not (MonsterMood.CALM or MonsterMood.ANGRY) ? [] : monster.Def.Id switch
         {
-            DenizenId.ORC_BRUISER => [MonsterDeal.GUARD],
+            DenizenId.ORC_BRUISER => [MonsterDeal.GUARD, MonsterDeal.ATTACK_HEROES],
             DenizenId.SKELETON_CREW => [MonsterDeal.IGNORE, MonsterDeal.ATTACK_HEROES],
             DenizenId.TRAPSMITH => [MonsterDeal.TRAP],
             DenizenId.CRUCIBLE_OOZE => [MonsterDeal.IMPROVE],
@@ -181,11 +189,84 @@ internal sealed class MonstersOnFloor
         // Its list has the token first, then the polish.
         (DenizenId.SKELETON_CREW, MonsterDeal.IGNORE) => [.. monster.Def.Bribe.Accepts.Take(1)],
         (DenizenId.SKELETON_CREW, _) => [.. monster.Def.Bribe.Accepts.Skip(1)],
+
+        // The horned helm goes to the head of whoever wears it.
+        (DenizenId.ORC_BRUISER, MonsterDeal.GUARD) => [.. monster.Def.Bribe.Accepts.Where(id => id != SupplyIds.TrophyHelm)],
+        (DenizenId.ORC_BRUISER, _) => [SupplyIds.TrophyHelm],
         _ => monster.Def.Bribe.Accepts,
     };
 
-    /// <summary>The Rooks want gold teeth and nothing else, because their gem is worth far more than any gold price.</summary>
-    public static bool TakesGold(Monster monster) => monster.Def.Id != DenizenId.CARRION_ROOKS;
+    /// <summary>
+    /// The Rooks want gold teeth and nothing else, because their gem is worth far more than any gold price. Orcs only
+    /// leave their room for a horned helm.
+    /// </summary>
+    public static bool TakesGold(Monster monster, MonsterDeal deal) => (monster.Def.Id, deal) is not
+        ((DenizenId.CARRION_ROOKS, _) or (DenizenId.ORC_BRUISER, MonsterDeal.ATTACK_HEROES));
+
+    /// <summary>
+    /// What trapsmiths next to the goblin pay for a crossbow it carries, or null when they are not after it. It does not
+    /// count as their deal for this floor.
+    /// </summary>
+    public int? OfferFor(Monster monster, string instanceId, GoblinOnFloor goblin)
+    {
+        var item = _run.Sack.Items.FirstOrDefault(item => item.Instance.InstanceId == instanceId);
+        return monster.Def.Id == DenizenId.TRAPSMITH && monster.Mood == MonsterMood.CALM &&
+            item is { Def.Id: TreasureIds.SnappedCrossbow, Placement.Locked: false } &&
+            IsNear(monster, goblin.Position, _tuning.Value("monsters.talkM"))
+            ? (int)Math.Floor((_valuation.GrossGP(new LootItem(item.Def, item.Instance)) *
+                _tuning.Value("monsters.trapsmith.crossbowMult")) + Tolerance)
+            : null;
+    }
+
+    /// <summary>The Ooze that acid would put to sleep if it landed here, or null.</summary>
+    public Monster? OozeNear(WorldPoint spot) => All.FirstOrDefault(monster =>
+        monster.Def.Id == DenizenId.CRUCIBLE_OOZE && monster.Mood is MonsterMood.CALM or MonsterMood.ANGRY &&
+        IsNear(monster, spot, _tuning.Value("use.acid.radiusM")));
+
+    /// <summary>Puts a monster to sleep until the goblin has left the floor.</summary>
+    public void PutToSleep(Monster monster) => Turn(monster, MonsterMood.ASLEEP);
+
+    /// <summary>
+    /// Plants a carried Royal Writ on the nearest hero, if one is close. The Tax-Custodian then comes for them from
+    /// anywhere on the floor, and the writ is gone.
+    /// </summary>
+    /// <returns>False when it is no writ, or there is no hero or no Custodian to fall for it.</returns>
+    public bool Frame(string instanceId, WorldPoint spot, IReadOnlyList<HeroSquad> squads)
+    {
+        if (FallsFor(instanceId, spot, squads) is not ({ } custodian, { } framed) || !_run.Give(instanceId))
+        {
+            return false;
+        }
+
+        custodian.Bribed = true;
+        custodian.Prey = framed;
+        Turn(custodian, MonsterMood.ATTACKING);
+        return true;
+    }
+
+    /// <summary>The Custodian and the hero he would come for if this item were dropped here, or null.</summary>
+    public (Monster Custodian, string Framed)? FallsFor(string instanceId, WorldPoint spot, IReadOnlyList<HeroSquad> squads)
+    {
+        if (Carried(instanceId).Def.Id != TreasureIds.RoyalWrit ||
+            All.FirstOrDefault(monster => monster.Def.Id == DenizenId.CLOCKWORK_TAX_CUSTODIAN &&
+                monster.Mood is MonsterMood.CALM or MonsterMood.ANGRY) is not { } custodian)
+        {
+            return null;
+        }
+
+        var framed = HeroesUp(squads)
+            .Where(entry => entry.Hero.Position.DistanceTo(spot) <= _tuning.Value("use.writ.radiusM") && _map.CanSee(spot, entry.Hero.Position))
+            .OrderBy(entry => entry.Hero.Position.DistanceTo(spot))
+            .Select(entry => entry.Name)
+            .FirstOrDefault();
+        return framed is null ? null : (custodian, framed);
+    }
+
+    /// <summary>Everyone still on their feet, with a name that stays the same in a save.</summary>
+    public static IEnumerable<(HeroSquad Squad, Hero Hero, string Name)> HeroesUp(IReadOnlyList<HeroSquad> squads) =>
+        squads.SelectMany((squad, index) => squad.Heroes
+            .Where(hero => !hero.Fallen && !hero.Gone)
+            .Select(hero => (squad, hero, $"hero{index}.{hero.Def.Id}")));
 
     public int GoldPrice(GoblinOnFloor goblin) => (int)Math.Round(
         _tuning.Value("monsters.bribe.goldPerTheme") * _run.Theme * goblin.Variant.BribeCostMultiplier,
@@ -271,8 +352,8 @@ internal sealed class MonstersOnFloor
         {
             DenizenId.ORC_BRUISER => WaitsTooLong(monster, goblin, seconds),
             // A chase never goes further than the leash, so they do not start one from beyond it.
-            DenizenId.SKELETON_CREW => (near &&
-                !_run.Sack.Items.Any(item => Accepts(monster, MonsterDeal.IGNORE).Contains(item.Def.Id))) ||
+            DenizenId.SKELETON_CREW => (near && !_run.Sack.Items.Any(item =>
+                item.Def.Id == TreasureIds.RibWand || Accepts(monster, MonsterDeal.IGNORE).Contains(item.Def.Id))) ||
                 (IsRevealedTo(monster) && Sees(monster, goblin, _tuning.Value("monsters.leashM"))),
             DenizenId.TRAPSMITH => goblin.JustTook is { } taken && RoomOf(monster).Contains(taken.Tile),
             DenizenId.CRUCIBLE_OOZE => near && _run.Sack.Items.Any(item =>
@@ -293,8 +374,10 @@ internal sealed class MonstersOnFloor
         return !provoked ? null : monster.Def.Id == DenizenId.CARRION_ROOKS ? goblin.Position : monster.Position;
     }
 
-    private bool IsRevealedTo(Monster monster) => CurseRules.Carried<RevealToFactionCurseEffect>(_run.Sack)
-        .Any(curse => curse.FactionId == monster.Def.Id.ToString());
+    /// <summary>Skeletons hate the silvered rapier, and the abacus calls them.</summary>
+    private bool IsRevealedTo(Monster skeletons) =>
+        _run.Sack.Items.Any(item => item.Def.Id == TreasureIds.SilveredRapier) ||
+        CurseRules.Carried<RevealToFactionCurseEffect>(_run.Sack).Any(curse => curse.FactionId == skeletons.Def.Id.ToString());
 
     private bool WaitsTooLong(Monster orcs, GoblinOnFloor goblin, double seconds)
     {
@@ -335,12 +418,12 @@ internal sealed class MonstersOnFloor
         return true;
     }
 
-    /// <summary>They walk to the nearest hero and fight everyone around them, until heroes have beaten them.</summary>
+    /// <summary>They walk to their prey or else the nearest hero, and fight everyone around them, until heroes have beaten them.</summary>
     private void Attack(Monster monster, IReadOnlyList<HeroSquad> squads, double seconds)
     {
-        var target = squads.SelectMany(squad => squad.Heroes)
-            .Where(hero => !hero.Fallen && !hero.Gone)
-            .MinBy(hero => hero.Position.DistanceTo(monster.Position));
+        var up = HeroesUp(squads).ToArray();
+        var target = up.Where(entry => entry.Name == monster.Prey).Select(entry => entry.Hero).FirstOrDefault() ??
+            up.Select(entry => entry.Hero).MinBy(hero => hero.Position.DistanceTo(monster.Position));
         if (target is null)
         {
             Turn(monster, MonsterMood.CALM);
@@ -361,13 +444,10 @@ internal sealed class MonstersOnFloor
         {
             var random = new RandomStream(
                 _run.Seed, $"floor{_run.Floor}.attack{monster.Def.Id}{monster.Room}.{hit}");
-            var fighters = squads
-                .SelectMany(squad => squad.Heroes.Select(hero => (Squad: squad, Hero: hero)))
-                .Where(fighter => !fighter.Hero.Fallen && !fighter.Hero.Gone && IsNear(monster, fighter.Hero.Position, hold))
-                .ToArray();
+            var fighters = HeroesUp(squads).Where(fighter => IsNear(monster, fighter.Hero.Position, hold)).ToArray();
             if (fighters.Length > 0)
             {
-                var (squad, hero) = fighters[random.Next(0, fighters.Length - 1)];
+                var (squad, hero, _) = fighters[random.Next(0, fighters.Length - 1)];
                 squad.Hurt(hero, _heroes.MonsterDamage(squad.Level));
                 Changes++;
             }
@@ -407,7 +487,7 @@ internal sealed class MonstersOnFloor
         return deal switch
         {
             MonsterDeal.GUARD => chosen.Length == 0 || (_run.Perks.Has(PerkIds.BribeStew) &&
-                payment.ItemId is { } meal && Carried(meal).Def.Id == BoarRibsId && chosen is [{ Def.Id: SupplyIds.CaveShroom }]),
+                payment.ItemId is { } meal && Carried(meal).Def.Id == SupplyIds.BoarRibs && chosen is [{ Def.Id: SupplyIds.CaveShroom }]),
             MonsterDeal.IMPROVE => chosen is [var item] && Run.CanImprove(item),
             MonsterDeal.LIFT_CURSE => chosen is [{ Def.Curse: not null } item] && item.Instance.CurseState is not { Active: false },
             MonsterDeal.FERRY => chosen.Length > 0 && chosen.All(item => !item.Placement.Locked) &&
@@ -439,8 +519,16 @@ internal sealed class MonstersOnFloor
 
                 _campaign.Hurt(health, new TaxStatus());
                 return BribeResult.OK;
+            case BribeKind.WAND:
+                if (monster.Def.Id != DenizenId.SKELETON_CREW || deal != MonsterDeal.ATTACK_HEROES || !WandReady)
+                {
+                    return BribeResult.NOT_ACCEPTED;
+                }
+
+                WandUsed = true;
+                return BribeResult.OK;
             default:
-                if (!TakesGold(monster))
+                if (!TakesGold(monster, deal))
                 {
                     return BribeResult.NOT_ACCEPTED;
                 }

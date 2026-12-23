@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using LGS.Core.Model;
 using LGS.Core.Rules;
 using LGS.Goblins;
 
@@ -24,11 +25,14 @@ namespace LGS.Headless;
 [JsonDerivedType(typeof(PlayDead), "playDead")]
 [JsonDerivedType(typeof(Crush), "crush")]
 [JsonDerivedType(typeof(CallDumbwaiter), "call")]
+[JsonDerivedType(typeof(CastHex), "hex")]
 [JsonDerivedType(typeof(Bribe), "bribe")]
+[JsonDerivedType(typeof(SellTo), "sellTo")]
 [JsonDerivedType(typeof(SellCursed), "sell")]
 [JsonDerivedType(typeof(Buy), "buy")]
 [JsonDerivedType(typeof(MendAtBarnaby), "mendAtBarnaby")]
 [JsonDerivedType(typeof(Appraise), "appraise")]
+[JsonDerivedType(typeof(GiveJerky), "giveJerky")]
 [JsonDerivedType(typeof(Leave), "leave")]
 public abstract record PlayerAction;
 
@@ -60,11 +64,14 @@ public sealed record MendSack : PlayerAction;
 /// <summary>Eats or drinks something from the sack.</summary>
 public sealed record Consume(string Item) : PlayerAction;
 
-/// <summary>Throws something from the sack at a spot, or lays it at the goblin's feet.</summary>
+/// <summary>Throws something from the sack at a spot, lays it at the goblin's feet, or uses it where the goblin stands.</summary>
 public sealed record Use(string Item, double X, double Y) : PlayerAction;
 
 /// <summary>Uses a wrap or Holy Water on another item in the sack.</summary>
 public sealed record UseOn(string Item, string Target) : PlayerAction;
+
+/// <summary>Breaks an Effigy Hex over the nearest squad.</summary>
+public sealed record CastHex(string Item, HexKind Kind) : PlayerAction;
 
 public sealed record Stab : PlayerAction;
 
@@ -82,10 +89,14 @@ public sealed record Crush(string Item) : PlayerAction;
 public sealed record CallDumbwaiter : PlayerAction;
 
 /// <param name="Monster">Its place in <see cref="FloorPlay.Monsters"/>.</param>
-/// <param name="Item">What it is paid with, or null for gold or health.</param>
+/// <param name="Item">What it is paid with, or null for gold, health or the Rib-Wand.</param>
 /// <param name="ForItems">What the deal is for, or null when it needs no items.</param>
 public sealed record Bribe(
     int Monster, MonsterDeal Deal, BribeKind Pay, string? Item = null, IReadOnlyList<string>? ForItems = null) : PlayerAction;
+
+/// <summary>Sells something to a monster that wants it, which is not its deal for the floor.</summary>
+/// <param name="Monster">Its place in <see cref="FloorPlay.Monsters"/>.</param>
+public sealed record SellTo(int Monster, string Item) : PlayerAction;
 
 public sealed record SellCursed(string Item) : PlayerAction;
 
@@ -94,5 +105,8 @@ public sealed record Buy(int Slot, SackArea Area, int X, int Y, int Rotation) : 
 public sealed record MendAtBarnaby : PlayerAction;
 
 public sealed record Appraise(string Item) : PlayerAction;
+
+/// <summary>Gives Barnaby his jerky, for new things to buy.</summary>
+public sealed record GiveJerky(string Item) : PlayerAction;
 
 public sealed record Leave(FloorExit Exit) : PlayerAction;

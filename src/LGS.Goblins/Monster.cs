@@ -12,7 +12,7 @@ public enum MonsterDeal
     /// <summary>Skeletons leave the goblin alone.</summary>
     IGNORE,
 
-    /// <summary>Skeletons or the Tax-Custodian go and fight the heroes.</summary>
+    /// <summary>Skeletons, orcs or the Tax-Custodian go and fight the heroes.</summary>
     ATTACK_HEROES,
 
     /// <summary>A trapsmith lays a trap for a hero where the goblin stands.</summary>
@@ -89,6 +89,9 @@ public sealed class Monster
 
     internal double StunSeconds { get; set; }
 
+    /// <summary>The hero it goes for first, by the name that hazards use too, or null for whoever is nearest.</summary>
+    public string? Prey { get; internal set; }
+
     internal WorldPoint Anchor { get; private set; }
 
     internal double NextHitSeconds { get; set; }
@@ -126,12 +129,13 @@ public sealed class Monster
     internal MonsterSnapshot Snapshot() => new(Mood, Position, Bribed)
     {
         Anchor = Anchor, Seconds = Seconds, NextHitSeconds = NextHitSeconds, LongGuard = LongGuard, StunSeconds = StunSeconds,
+        Prey = Prey,
     };
 
     internal void Restore(MonsterSnapshot saved)
     {
         (Mood, Position, Bribed) = (saved.Mood, saved.Position, saved.Bribed);
         (Anchor, Seconds, NextHitSeconds) = (saved.Anchor, saved.Seconds, saved.NextHitSeconds);
-        (LongGuard, StunSeconds) = (saved.LongGuard, saved.StunSeconds);
+        (LongGuard, StunSeconds, Prey) = (saved.LongGuard, saved.StunSeconds, saved.Prey);
     }
 }
