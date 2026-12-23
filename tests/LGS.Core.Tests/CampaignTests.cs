@@ -381,20 +381,86 @@ public sealed class CampaignTests
         var tears = 0;
         for (var i = 0; i < 40; i++)
         {
-            var outcome = campaign.Run!.CheckSeam(rules, 1.5);
+            var outcome = campaign.Run!.CheckSeam(rules, 1.5, new GridPoint(1, 1)).Outcome;
             loaded = new Campaign(loaded.ToState(), Catalog, Balance);
-            Assert.Equal(outcome, loaded.Run!.CheckSeam(rules, 1.5));
+            Assert.Equal(outcome, loaded.Run!.CheckSeam(rules, 1.5, new GridPoint(1, 1)).Outcome);
             tears += outcome.Torn ? 1 : 0;
             Assert.Equal(Math.Max(0, 1 - (0.2 * tears)), campaign.Run.SackDurability, 9);
         }
 
         Assert.InRange(tears, 10, 35);
-        Assert.False(campaign.Run!.CheckSeam(rules, 1.35).Torn);
+        Assert.False(campaign.Run!.CheckSeam(rules, 1.35, new GridPoint(1, 1)).Outcome.Torn);
 
         campaign.Leave(FloorExit.DOWN, Tax);
         Assert.True(campaign.Run.SackDurability < 1);
         campaign.Leave(FloorExit.HOME, Tax);
         Assert.Equal(1, campaign.StartRun(GoblinVariantId.SNEAK, 1, seed: 6).SackDurability);
+    }
+
+    [Fact]
+    public void ATear_SpillsLooseItemsFromTheEdge_AndLoadingDoesNotChangeWhich()
+    {
+        var rules = new SeamTearRules(Balance);
+        var tile = new GridPoint(7, 3);
+        for (var seed = 1; seed <= 30; seed++)
+        {
+            // The Hoarder's sack is 7 x 6. Item 001 is 1 x 2, and the cursed gauntlet locks itself in.
+            var campaign = new Campaign(Catalog, Balance);
+            var run = campaign.StartRun(GoblinVariantId.HOARDER, 1, seed);
+            Assert.Equal(SackResult.OK, run.Take(Item("middle", "001"), SackArea.MAIN, new GridPoint(3, 2), 0));
+            Assert.Equal(SackResult.OK, run.Take(Item("stuck", "071"), SackArea.MAIN, new GridPoint(0, 5), 0));
+            Assert.Equal(SackResult.OK, run.Take(
+                Item("silk", "001") with { Wrap = ItemWrap.GOSSAMER_SILK }, SackArea.MAIN, new GridPoint(6, 0), 0));
+            foreach (var x in new[] { 0, 1, 2 })
+            {
+                Assert.Equal(SackResult.OK, run.Take(Item($"edge{x}", "001"), SackArea.MAIN, new GridPoint(x, 0), 0));
+            }
+
+            var loaded = new Campaign(campaign.ToState(), Catalog, Balance).Run!;
+            SeamTear tear;
+            do
+            {
+                tear = run.CheckSeam(rules, 1.6, tile);
+                var again = loaded.CheckSeam(rules, 1.6, tile);
+                Assert.Equal(tear.Outcome, again.Outcome);
+                Assert.Equal(tear.Spilled, again.Spilled);
+                Assert.Equal(tear.Outcome.SpillCount, tear.Spilled.Count);
+            }
+            while (!tear.Outcome.Torn);
+
+            Assert.InRange(tear.Spilled.Count, 1, 2);
+            Assert.All(tear.Spilled, item => Assert.StartsWith("edge", item.InstanceId));
+            Assert.Equal(tear.Spilled.Select(item => new DroppedItem(item, tile)), run.Dropped);
+            Assert.Equal(6 - tear.Spilled.Count, run.Sack.Items.Count);
+
+            // Once nothing loose is left at the edge, the rest stays in however often it tears.
+            for (var i = 0; i < 40; i++)
+            {
+                run.CheckSeam(rules, 1.6, tile);
+            }
+
+            Assert.Equal(["middle", "silk", "stuck"], run.Sack.Items.Select(item => item.Instance.InstanceId).Order());
+        }
+    }
+
+    [Fact]
+    public void ARepairKit_IsUsedUp_AndNeverMakesTheSackBetterThanNew()
+    {
+        var campaign = new Campaign(Catalog, Balance);
+        campaign.StartRun(GoblinVariantId.SNEAK, 1, seed: 5);
+        var state = campaign.ToState();
+        campaign = new Campaign(state with { Run = state.Run! with { SackDurability = 0.4 } }, Catalog, Balance);
+        var run = campaign.Run!;
+        run.Take(Item("k1", "100"), SackArea.MAIN, new GridPoint(0, 0), 0);
+        run.Take(Item("k2", "100"), SackArea.MAIN, new GridPoint(1, 0), 0);
+        Assert.Throws<ArgumentOutOfRangeException>(() => run.MendSack("k1", 0));
+
+        run.MendSack("k1", 0.45);
+        Assert.Equal(0.85, run.SackDurability, 9);
+        run.MendSack("k2", 0.45);
+        Assert.Equal(Run.NewSack, run.SackDurability);
+        Assert.Empty(run.Sack.Items);
+        Assert.Throws<ArgumentException>(() => run.MendSack("k2", 0.45));
     }
 
     [Fact]

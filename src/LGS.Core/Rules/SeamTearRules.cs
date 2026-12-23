@@ -1,10 +1,14 @@
 using LGS.Core.Data;
+using LGS.Core.Model;
 
 namespace LGS.Core.Rules;
 
 public sealed record SeamTearChecks(int Count, double CarryM);
 
 public sealed record SeamTearOutcome(bool Torn, double DurabilityAfter, int SpillCount, double CrashRadiusM);
+
+/// <summary>One finished tear check. The spilled items can be fewer than were rolled.</summary>
+public sealed record SeamTear(SeamTearOutcome Outcome, IReadOnlyList<ItemInstance> Spilled);
 
 /// <summary>
 /// PROPOSED Seam-Tear math. The GDD has no confirmed equation yet; this one is built

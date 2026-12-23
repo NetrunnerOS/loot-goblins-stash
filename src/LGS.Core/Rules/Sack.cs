@@ -56,6 +56,13 @@ public sealed class Sack
     /// <summary>Extra tear chance from sharp items that touch the edge of the main sack.</summary>
     public double SharpPenalty => ItemsIn(SackArea.MAIN).Where(TouchesEdge).Sum(item => item.Def.SharpBorderPenalty ?? 0);
 
+    /// <summary>
+    /// Items that a tear can spill: those at the edge of the main sack, unless they are locked in by a
+    /// curse or wrapped in gossamer silk.
+    /// </summary>
+    public IEnumerable<SackItem> CanSpill => ItemsIn(SackArea.MAIN).Where(item =>
+        TouchesEdge(item) && !item.Placement.Locked && item.Instance.Wrap != ItemWrap.GOSSAMER_SILK);
+
     public IEnumerable<SackItem> ItemsIn(SackArea area) => _items.Where(item => item.Area == area);
 
     public SackResult Place(ItemInstance item, SackArea area, GridPoint origin, int rotation)

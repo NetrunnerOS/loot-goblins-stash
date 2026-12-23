@@ -10,6 +10,9 @@ namespace LGS.Core.Rules;
 /// </summary>
 public sealed class Run
 {
+    /// <summary>The <see cref="SackDurability"/> of a sack with no wear.</summary>
+    public const double NewSack = 1;
+
     private readonly GoblinVariantDef _goblin;
     private readonly Action _changed;
     private readonly HashSet<string> _packed;
@@ -120,11 +123,12 @@ public sealed class Run
     }
 
     /// <summary>
-    /// Makes one tear check on the sack as it is packed now. The roll depends only on the run's seed
-    /// and how many checks it has had. Dropping the spilled items is up to the caller.
+    /// Makes one tear check on the sack as it is packed now. The rolls depend only on the run's seed
+    /// and how many checks it has had. Spilled items join <see cref="Dropped"/>.
     /// </summary>
     /// <param name="loadRatio">From <see cref="LoadRules.Ratio"/>.</param>
-    public SeamTearOutcome CheckSeam(SeamTearRules rules, double loadRatio)
+    /// <param name="tile">Where spilled items land.</param>
+    public SeamTear CheckSeam(SeamTearRules rules, double loadRatio, GridPoint tile)
     {
         RequireActive();
         var random = new RandomStream(Seed, $"run.tear{_tearChecks}");
@@ -132,8 +136,33 @@ public sealed class Run
         var outcome = rules.Resolve(chance, SackDurability, random.NextDouble(), random.NextDouble());
         _tearChecks++;
         SackDurability = outcome.DurabilityAfter;
+        var loose = Sack.CanSpill.Select(item => item.Instance.InstanceId).ToArray();
+        random.Shuffle(loose);
+        var spilled = new List<ItemInstance>();
+        foreach (var id in loose.Take(outcome.SpillCount))
+        {
+            Sack.Remove(id, out var item);
+            spilled.Add(item!);
+            _dropped.Add(new DroppedItem(item!, tile));
+        }
+
         _changed();
-        return outcome;
+        return new SeamTear(outcome, spilled);
+    }
+
+    /// <summary>Uses up a carried repair kit. A sack never gets better than new.</summary>
+    /// <param name="amount">Durability to give back.</param>
+    public void MendSack(string kitId, double amount)
+    {
+        RequireActive();
+        if (!double.IsFinite(amount) || amount <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(amount), amount, "Must be finite and positive.");
+        }
+
+        UseUp(kitId);
+        SackDurability = Math.Min(NewSack, SackDurability + amount);
+        _changed();
     }
 
     /// <summary>Opens this floor's hidden passage for good.</summary>
@@ -141,9 +170,9 @@ public sealed class Run
     public void OpenPassage(string? usedUpId = null)
     {
         RequireActive();
-        if (usedUpId is not null && Sack.Remove(usedUpId, out _) != SackResult.OK)
+        if (usedUpId is not null)
         {
-            throw new InvalidOperationException($"Instance '{usedUpId}' is locked in the sack.");
+            UseUp(usedUpId);
         }
 
         PassageOpen = true;
@@ -222,6 +251,14 @@ public sealed class Run
         else
         {
             _dropped.Remove(dropped);
+        }
+    }
+
+    private void UseUp(string instanceId)
+    {
+        if (Sack.Remove(instanceId, out _) != SackResult.OK)
+        {
+            throw new InvalidOperationException($"Instance '{instanceId}' is locked in the sack.");
         }
     }
 

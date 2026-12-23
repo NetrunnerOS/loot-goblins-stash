@@ -14,7 +14,7 @@ public readonly record struct GoblinInput(double X, double Y, Stance Stance)
     public static readonly GoblinInput Wait = new(0, 0, Stance.STILL);
 }
 
-public enum GoblinTask { PICK_UP, OPEN_PASSAGE }
+public enum GoblinTask { PICK_UP, OPEN_PASSAGE, MEND_SACK }
 
 public enum OpeningMethod
 {
@@ -38,8 +38,8 @@ public sealed record FloorNoise(WorldPoint At, double RadiusM);
 public sealed record LootOnFloor(ItemInstance Item, GridPoint Tile);
 
 /// <summary>
-/// PROPOSED: the player's goblin on one floor. It moves, tires, wears out its sack, picks loot up, finds and opens
-/// the hidden passage, and leaves by the dumbwaiter or the stairs. Changes to the sack and the
+/// PROPOSED: the player's goblin on one floor. It moves, tires, wears out and mends its sack, picks
+/// loot up, finds and opens the hidden passage, and leaves by the dumbwaiter or the stairs. Changes to the sack and the
 /// floor go through <see cref="Run"/>, so they are saved. Make a new one for each floor.
 /// </summary>
 public sealed class GoblinOnFloor
@@ -49,6 +49,7 @@ public sealed class GoblinOnFloor
 
     private const string PryBarId = "099";
     private const string AcidId = "081";
+    private const string RepairKitId = "100";
 
     private readonly Campaign _campaign;
     private readonly Run _run;
@@ -121,7 +122,7 @@ public sealed class GoblinOnFloor
     public SackResult? LastPickUp { get; private set; }
 
     /// <summary>The last time the sack tore on this floor, or null.</summary>
-    public SeamTearOutcome? LastTear { get; private set; }
+    public SeamTear? LastTear { get; private set; }
 
     /// <summary>True once the goblin has noticed this floor's hidden passage.</summary>
     public bool PassageSpotted { get; private set; }
@@ -190,7 +191,7 @@ public sealed class GoblinOnFloor
             };
             var before = Position;
             Position = _map.Move(before, input.X / length * metres, input.Y / length * metres);
-            crash = WearSack(load, before.DistanceTo(Position));
+            crash = WearSack(before.DistanceTo(Position));
         }
 
         Stamina = _staminaRules.Step(Stamina, seconds, Stance, load, _goblin.StaminaRegenMult);
@@ -283,6 +284,26 @@ public sealed class GoblinOnFloor
         return true;
     }
 
+    /// <summary>Starts to mend the sack with a carried repair kit. Stand still until it is done.</summary>
+    /// <returns>False when it has no kit or the sack has no wear.</returns>
+    public bool MendSack()
+    {
+        if (_run.SackDurability >= Run.NewSack || Carried(RepairKitId) is null)
+        {
+            return false;
+        }
+
+        _work = new Work(GoblinTask.MEND_SACK, _tuning.Value("sack.kit.seconds"), 0, () =>
+        {
+            // The sack can change while the goblin works.
+            if (Carried(RepairKitId) is { } kit)
+            {
+                _run.MendSack(kit, _tuning.Value("sack.kit.mend"));
+            }
+        });
+        return true;
+    }
+
     /// <summary>Calls the dumbwaiter. It comes on its own, so the goblin can wait elsewhere.</summary>
     /// <returns>The bell, or null when it is out of reach or already called.</returns>
     public FloorNoise? CallDumbwaiter()
@@ -308,9 +329,9 @@ public sealed class GoblinOnFloor
         : throw new InvalidOperationException("The goblin cannot leave that way from here.");
 
     // Only distance covered while overloaded counts toward the next check.
-    private FloorNoise? WearSack(LoadProfile load, double metres)
+    private FloorNoise? WearSack(double metres)
     {
-        if (!_seams.IsAtRisk(load.Ratio))
+        if (!_seams.IsAtRisk(Load.Ratio))
         {
             return null;
         }
@@ -320,11 +341,11 @@ public sealed class GoblinOnFloor
         FloorNoise? crash = null;
         for (var i = 0; i < due.Count; i++)
         {
-            var outcome = _run.CheckSeam(_seams, load.Ratio);
-            if (outcome.Torn)
+            var tear = _run.CheckSeam(_seams, Load.Ratio, Position.Tile);
+            if (tear.Outcome.Torn)
             {
-                LastTear = outcome;
-                crash = new FloorNoise(Position, outcome.CrashRadiusM);
+                LastTear = tear;
+                crash = new FloorNoise(Position, tear.Outcome.CrashRadiusM);
             }
         }
 
