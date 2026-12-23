@@ -9,6 +9,7 @@ detection.kAngle.center
 detection.kAngle.peripheral
 detection.kVis
 detection.minDistanceM
+detection.suspicionClimbPerSecond
 detection.suspicionThreshold
 detection.tileIllumination.dark
 detection.tileIllumination.dim

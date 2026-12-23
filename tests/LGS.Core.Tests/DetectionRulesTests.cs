@@ -32,6 +32,36 @@ public sealed class DetectionRulesTests
         Assert.Equal(AlertLevel.HUNTING, Rules.Alert(Rules.Step(0, sight, expectedSeconds + 0.1)));
     }
 
+    [Theory]
+    [InlineData(1, 3)]
+    [InlineData(3, 2)]
+    [InlineData(5, 1.5)]
+    public void ASuspiciousHero_GivesAWarning_EvenUpClose(int level, double expectedSeconds)
+    {
+        var sight = Sight(level, TileLight.TORCHLIT, Posture.STAND, 1);
+        var toSuspicion = 40 / (sight - 12);
+        var toHunt = toSuspicion + expectedSeconds;
+
+        Assert.Equal(AlertLevel.SUSPICIOUS, Rules.Alert(Rules.StepBeforeHunt(0, sight, level, toHunt - 0.01)));
+        Assert.Equal(AlertLevel.HUNTING, Rules.Alert(Rules.StepBeforeHunt(0, sight, level, toHunt + 0.01)));
+
+        // The same in small steps as in one go.
+        var meter = 0.0;
+        for (var i = 0; i < 10; i++)
+        {
+            meter = Rules.StepBeforeHunt(meter, sight, level, 0.1);
+        }
+
+        Assert.Equal(Rules.StepBeforeHunt(0, sight, level, 1), meter, 9);
+    }
+
+    [Fact]
+    public void TheWarning_LeavesFaintSightingsAlone()
+    {
+        Assert.Equal(Rules.Step(60, 25, 1), Rules.StepBeforeHunt(60, 25, 1, 1));
+        Assert.Equal(Rules.Step(60, 0, 1), Rules.StepBeforeHunt(60, 0, 1, 1));
+    }
+
     [Fact]
     public void CrouchingInTheDark_IsNeverNoticedByALevelOneHero()
     {

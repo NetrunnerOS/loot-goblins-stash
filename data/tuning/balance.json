@@ -85,6 +85,7 @@
     "detection.minDistanceM": { "value": 0.5, "gddRef": "GDD §11 + R1 resolution D13 (1/d² singularity clamp)" },
     "detection.audioInterruptMinD": { "value": 45, "gddRef": "GDD §11 Audio Interrupt" },
     "detection.kVis": { "value": 500, "gddRef": "GDD §11 + R1 resolution D13 (global pacing scale); raised from 1 so heroes can notice beyond 0.5 m" },
+    "detection.suspicionClimbPerSecond": { "value": 20, "gddRef": "GDD §11 PROPOSED, not in the GDD yet: fastest climb from suspicion to a hunt for a level 1 hero" },
     "detection.view.centerDegrees": { "value": 60, "gddRef": "GDD §11 PROPOSED, not in the GDD yet: width of the cone a hero sees clearly" },
     "detection.view.fullDegrees": { "value": 180, "gddRef": "GDD §11 PROPOSED, not in the GDD yet: full width of a hero's view, edges included" },
     "detection.heroLevel.sightBonus": { "value": 0.25, "gddRef": "GDD §11 PROPOSED, not in the GDD yet: extra sight per hero level above 1" },

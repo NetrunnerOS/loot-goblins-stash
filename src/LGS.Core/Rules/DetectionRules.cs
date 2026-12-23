@@ -86,6 +86,27 @@ public sealed class DetectionRules
         return Math.Clamp(meter + change, 0, _hunt);
     }
 
+    /// <summary>
+    /// <see cref="Step"/> for a hero who is not hunting yet. Once suspicious, the meter climbs no
+    /// faster than detection.suspicionClimbPerSecond, so that a goblin has time to react.
+    /// Higher levels climb faster, by the same bonus as their sight.
+    /// </summary>
+    public double StepBeforeHunt(double meter, double sightPerSecond, int heroLevel, double seconds)
+    {
+        var uncapped = Step(meter, sightPerSecond, seconds);
+        var climb = _tuning.Value("detection.suspicionClimbPerSecond")
+            * LevelFactor(heroLevel, "detection.heroLevel.sightBonus");
+        var gain = sightPerSecond - _tuning.Value("detection.decayPerSecond");
+        if (gain <= climb || uncapped <= _suspicion)
+        {
+            return uncapped;
+        }
+
+        var start = Math.Max(meter, _suspicion);
+        var secondsSuspicious = seconds - ((start - meter) / gain);
+        return Math.Min(start + (climb * secondsSuspicious), _hunt);
+    }
+
     /// <param name="noiseRadiusM">The goblin's R_noise from <see cref="NoiseRules"/>.</param>
     /// <param name="blocked">True when a closed door or wall is in the way.</param>
     public bool Hears(int heroLevel, double noiseRadiusM, double distanceM, bool blocked)
