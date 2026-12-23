@@ -105,6 +105,7 @@ internal static class TestData
           "minRooms": 4,
           "maxRooms": 5,
           "heroLevels": [1, 1, 2],
+          "roomShapes": { "RECTANGLE": 1, "ROUND": 2 },
           "hazards": ["Deep water", "Leech grates"],
           "specialistLairs": ["MURK_CANAL", "SILK_VAULT_CAVERN"],
           "lootBias": ["Potions", "Coin purses", "Starter iron"]

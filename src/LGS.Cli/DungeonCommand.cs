@@ -58,23 +58,23 @@ public static class DungeonCommand
 
         var secret = dungeon.HiddenPassage?.SecretRoom;
         DungeonRoom[] secretRooms = secret is null ? [] : [secret.Room];
-        foreach (var room in dungeon.Rooms.Concat(dungeon.Dens).Concat(secretRooms))
+        foreach (var room in dungeon.AllRooms.Concat(secretRooms))
         {
-            for (var y = 0; y < room.Size.Height; y++)
+            foreach (var tile in room.Floor)
             {
-                Array.Fill(map[room.Origin.Y + y], '.', room.Origin.X, room.Size.Width);
+                map[tile.Y][tile.X] = '.';
             }
 
             map[room.Center.Y][room.Center.X] = room == secret?.Room ? 'S' : Symbol(room);
         }
 
-        output.WriteLine($"Floor {dungeon.FloorNumber}, {themeName}, seed {dungeon.Seed}, {dungeon.Rooms.Count} rooms, {dungeon.Dens.Count} dens");
+        output.WriteLine($"Floor {dungeon.FloorNumber}, {themeName}, seed {dungeon.Seed}, {dungeon.Rooms.Count} rooms, {dungeon.Branches.Count} side rooms, {dungeon.Dens.Count} dens");
         foreach (var row in map.Select(row => new string(row).TrimEnd()).SkipWhile(row => row.Length == 0))
         {
             output.WriteLine(row);
         }
 
-        output.WriteLine("E entrance, F fight, H hall, C camp, V vault, D den, + corridor, = culvert, - vent, ? hidden");
+        output.WriteLine("E entrance, F fight, H hall, C camp, V vault, B storeroom, D den, + corridor, = culvert, - vent, ? hidden");
         if (dungeon.HiddenPassage is not null)
         {
             output.WriteLine($"Hidden passage: {dungeon.HiddenPassage.Kind}");
@@ -85,13 +85,14 @@ public static class DungeonCommand
             output.WriteLine($"Super secret room (S): {secret.Boon}");
         }
 
-        output.WriteLine(string.Join(", ", dungeon.Rooms.Concat(dungeon.Dens).Select(room => $"{Symbol(room)} {room.LootBudgetGP}")) + " GP");
+        output.WriteLine(string.Join(", ", dungeon.AllRooms.Select(room => $"{Symbol(room)} {room.LootBudgetGP}")) + " GP");
     }
 
     private static char Symbol(DungeonRoom room) => room switch
     {
         { Index: 0 } => 'E',
         { Archetype: null } => 'D',
+        { Archetype: RoomArchetypeId.STOREROOM } => 'B',
         { Archetype: RoomArchetypeId.SKIRMISH } => 'F',
         { Archetype: RoomArchetypeId.CAMP_ALCOVE } => 'C',
         { Archetype: RoomArchetypeId.HIGH_SECURITY_VAULT } => 'V',

@@ -356,6 +356,12 @@ foreach ($block in $floorBlocks) {
         minRooms        = @(5, 6, 7, 8)[$index - 1]
         maxRooms        = @(7, 8, 9, 10)[$index - 1]
         heroLevels      = @(@(1, 1, 1), @(2, 2, 2), @(3, 3, 3), @(4, 4, 5))[$index - 1]
+        roomShapes      = @(
+            [ordered]@{ RECTANGLE = 2; L_SHAPE = 1; ROUND = 3; COLLAPSED = 3; PILLARS = 1 },
+            [ordered]@{ RECTANGLE = 2; L_SHAPE = 2; ROUND = 3; COLLAPSED = 0; PILLARS = 3 },
+            [ordered]@{ RECTANGLE = 1; L_SHAPE = 3; ROUND = 1; COLLAPSED = 4; PILLARS = 1 },
+            [ordered]@{ RECTANGLE = 2; L_SHAPE = 2; ROUND = 2; COLLAPSED = 0; PILLARS = 4 }
+        )[$index - 1]
         hazards         = @(Split-CellList $block.Cells[1])
         specialistLairs = @($lairs | Select-Object -Unique)
         lootBias        = @(Split-CellList $block.Cells[2])

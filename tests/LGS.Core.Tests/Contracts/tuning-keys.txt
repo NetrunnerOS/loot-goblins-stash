@@ -50,6 +50,8 @@ noise.stance.sprint
 noise.stance.still
 noise.stance.walk
 noise.unpaddedContactCoefficient
+procgen.branch.countMax
+procgen.branch.countMin
 procgen.camp.positionMax
 procgen.camp.positionMin
 procgen.den.countMax
@@ -58,6 +60,7 @@ procgen.den.lootShare
 procgen.den.maxTiles
 procgen.den.minTiles
 procgen.hidden.chance
+procgen.loop.countMax
 procgen.room.cellTiles
 procgen.room.maxTiles
 procgen.room.minTiles

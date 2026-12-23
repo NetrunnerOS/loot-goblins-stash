@@ -5,9 +5,9 @@ namespace LGS.ProcGen;
 
 /// <summary>
 /// Digs tunnels along lanes: the two-tile strips of rock between the plots that hold rooms. Rooms
-/// and corridor bends stay clear of the lanes, so a lane is only ever blocked where a corridor
-/// crosses it. The corridors form one line with no loops, so they never cut the lanes in two and
-/// every room keeps a side that opens onto them.
+/// stay clear of the lanes, so a lane is only ever blocked where a corridor crosses it. Corridors
+/// that close a loop cut the lanes inside it off from those outside, so some pairs of rooms cannot
+/// be joined.
 /// </summary>
 internal sealed class TunnelDigger
 {
@@ -27,7 +27,8 @@ internal sealed class TunnelDigger
     {
         _size = size;
         _closed = new bool[size.Width, size.Height];
-        foreach (var tile in obstacles.SelectMany(passage => passage.Tiles))
+        var floor = rooms.SelectMany(room => room.Floor).ToHashSet();
+        foreach (var tile in obstacles.SelectMany(passage => passage.Tiles).Where(tile => !floor.Contains(tile)))
         {
             // One tile of rock on every side of an existing passage stays solid.
             foreach (var near in Passage.Brush(new GridPoint(tile.X - 1, tile.Y - 1), 3))
@@ -48,10 +49,6 @@ internal sealed class TunnelDigger
 
         _mouths = [.. rooms.Select(room => Mouths(room, plotTiles, random))];
     }
-
-    /// <summary>Always finds a way when corridors are the only obstacles.</summary>
-    public Passage Dig(PassageKind kind, int from, int to) => TryDig(kind, from, to)
-        ?? throw new InvalidOperationException($"No tunnel fits between rooms {from} and {to}.");
 
     public Passage? TryDig(PassageKind kind, int from, int to)
     {
@@ -102,22 +99,66 @@ internal sealed class TunnelDigger
         return [.. path];
     }
 
-    /// <summary>One straight opening per side, from the room's edge to the lane beyond it.</summary>
+    /// <summary>
+    /// Up to one straight opening per side, at a random spot, from the room's floor to the lane
+    /// beyond it. A two-tile body can always get from the opening to the middle of the room.
+    /// </summary>
     private GridPoint[][] Mouths(DungeonRoom room, int plotTiles, RandomStream random)
     {
-        var x = random.Next(room.Origin.X, room.Origin.X + room.Size.Width - 2);
-        var y = random.Next(room.Origin.Y, room.Origin.Y + room.Size.Height - 2);
-        var left = LaneBefore(room.Origin.X, plotTiles);
-        var top = LaneBefore(room.Origin.Y, plotTiles);
+        var (left, top) = (room.Origin.X, room.Origin.Y);
+        var (right, bottom) = (left + room.Size.Width - 1, top + room.Size.Height - 1);
+        var laneX = LaneBefore(left, plotTiles);
+        var laneY = LaneBefore(top, plotTiles);
+        var columns = Enumerable.Range(left, room.Size.Width - 1).ToArray();
+        var rows = Enumerable.Range(top, room.Size.Height - 1).ToArray();
+        random.Shuffle(columns);
+        random.Shuffle(rows);
 
-        GridPoint[][] sides =
+        var (rightward, down) = (new GridPoint(1, 0), new GridPoint(0, 1));
+        var wide = WideFloor(room);
+        GridPoint[]?[] sides =
         [
-            [.. Between(room.Origin.X - 1, left).Select(lane => new GridPoint(lane, y))],
-            [.. Between(room.Origin.X + room.Size.Width, left + plotTiles).Select(lane => new GridPoint(lane, y))],
-            [.. Between(room.Origin.Y - 1, top).Select(lane => new GridPoint(x, lane))],
-            [.. Between(room.Origin.Y + room.Size.Height, top + plotTiles).Select(lane => new GridPoint(x, lane))],
+            FirstOpen(rows, y => Opening(Between(left, right), laneX, down, x => new GridPoint(x, y))),
+            FirstOpen(rows, y => Opening(Between(right, left), laneX + plotTiles, down, x => new GridPoint(x, y))),
+            FirstOpen(columns, x => Opening(Between(top, bottom), laneY, rightward, y => new GridPoint(x, y))),
+            FirstOpen(columns, x => Opening(Between(bottom, top), laneY + plotTiles, rightward, y => new GridPoint(x, y))),
         ];
-        return [.. sides.Where(side => side.All(IsOpen))];
+        return [.. sides.OfType<GridPoint[]>()];
+
+        GridPoint[]? FirstOpen(int[] spots, Func<int, GridPoint[]?> opening) =>
+            spots.Select(opening).FirstOrDefault(tiles => tiles is not null && tiles.All(IsOpen));
+
+        // Looks inward for the first floor wide enough, then leads back out to the lane.
+        GridPoint[]? Opening(IEnumerable<int> inward, int lane, GridPoint across, Func<int, GridPoint> tileAt)
+        {
+            var steps = inward.ToArray();
+            var first = steps.First(step =>
+                room.Contains(tileAt(step)) &&
+                room.Contains(new GridPoint(tileAt(step).X + across.X, tileAt(step).Y + across.Y)));
+            var outside = first + Math.Sign(steps[0] - steps[^1]);
+            var bodyAt = tileAt(steps[0] < steps[^1] ? first : first - 1);
+            return wide.Contains(bodyAt) ? [.. Between(outside, lane).Select(tileAt)] : null;
+        }
+    }
+
+    /// <summary>Where a two-tile body can stand after walking from the middle of the room.</summary>
+    private static HashSet<GridPoint> WideFloor(DungeonRoom room)
+    {
+        var reached = new HashSet<GridPoint> { room.Center };
+        var queue = new Queue<GridPoint>([room.Center]);
+        while (queue.TryDequeue(out var tile))
+        {
+            foreach (var step in Directions)
+            {
+                var next = new GridPoint(tile.X + step.X, tile.Y + step.Y);
+                if (Passage.Brush(next, 2).All(room.Contains) && reached.Add(next))
+                {
+                    queue.Enqueue(next);
+                }
+            }
+        }
+
+        return reached;
     }
 
     private static int LaneBefore(int position, int plotTiles) =>

@@ -118,6 +118,7 @@ public sealed class CatalogSchemaTests
         Assert.NotEmpty(FloorDefValidator.Validate(theme with { MinRooms = 3 }));
         Assert.NotEmpty(FloorDefValidator.Validate(theme with { MaxRooms = 3 }));
         Assert.NotEmpty(FloorDefValidator.Validate(theme with { HeroLevels = [1, 1] }));
+        Assert.NotEmpty(FloorDefValidator.Validate(theme with { RoomShapes = new Dictionary<RoomShape, int>() }));
     }
 
     [Fact]

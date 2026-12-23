@@ -1,5 +1,7 @@
 namespace LGS.Core.Model;
 
+public enum RoomShape { RECTANGLE, L_SHAPE, ROUND, COLLAPSED, PILLARS }
+
 /// <summary>
 /// One theme, which covers <see cref="FloorsPerTheme"/> floors in a row: theme 1 is Floors 1 to 3
 /// and theme 4 is Floors 10 to 12. The loot budget and room counts apply to each of its floors.
@@ -13,6 +15,7 @@ public sealed record FloorDef(
     int MinRooms,
     int MaxRooms,
     IReadOnlyList<int> HeroLevels,
+    IReadOnlyDictionary<RoomShape, int> RoomShapes,
     IReadOnlyList<string> Hazards,
     IReadOnlyList<RoomArchetypeId> SpecialistLairs,
     IReadOnlyList<string> LootBias)
@@ -61,6 +64,11 @@ public static class FloorDefValidator
         if (floor.MinRooms < 4 || floor.MaxRooms < floor.MinRooms)
         {
             errors.Add("minRooms must be at least 4, and maxRooms at least minRooms.");
+        }
+
+        if (floor.RoomShapes.Values.Any(weight => weight < 0) || floor.RoomShapes.Values.Sum() == 0)
+        {
+            errors.Add("roomShapes needs weights of 0 or more, with at least one above 0.");
         }
 
         if (floor.HeroLevels.Count != FloorDef.FloorsPerTheme || floor.HeroLevels.Any(level => level < 1))

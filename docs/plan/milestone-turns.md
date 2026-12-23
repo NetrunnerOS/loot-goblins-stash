@@ -36,6 +36,7 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | M1.3 | ProcGen stage 3: capillary sub-grid | ✅ |
 | M1.4 | ProcGen stages 4–5: aftermath simulation + socket weighting | ☐ |
 | M1.5 | ProcGen stage 6: extraction/broker placement + lair injection | ☐ |
+| M1.5b | *Proposed:* goblin movement, stances, finding and opening hidden passages | ☐ |
 | M1.6 | Hero squad model, detection meter, HFSM skeleton | ☐ |
 | M1.7a | HFSM states 1–4 (Delve, Combat, Loot, Camp) | ☐ |
 | M1.7b | HFSM states 5–8 (Investigate, Hunt, Panic, Extract) | ☐ |
@@ -43,6 +44,7 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | M1.8 | Extraction, valuation, Heat, save/load | ☐ |
 | M1.9 | Headless simulation harness + deterministic replay hash | ☐ |
 | M1.10 | Godot greybox debug slice | ☐ |
+| M1.11 | *Proposed:* remaining perk, curse and special item effects | ☐ |
 
 ## Milestone 2 — Art swap + first raid / Hobgoblin unlock
 
@@ -76,5 +78,24 @@ the four themes covers three floors in a row. A run covers
 three floors and loot is banked at home after it. The player can also leave for home early,
 and can never go back into a floor they have left, so M1.5 gives every floor a way home and a
 way down.
+Side rooms, loops and
+odd-shaped rooms were added after M1.3.
 The next turn is **M1.4: aftermath simulation and socket weighting**. The M0 exit review is still open
 because its five exit criteria are not written down.
+
+## What the dungeon layouts need from later turns
+
+Every floor has a main route, 1 to 3 side rooms, 1 or 2 loops, and rooms that can be
+rectangular, L-shaped, round, collapsed or pillared. The vault has a single corridor.
+
+| Turn | What it has to handle |
+|---|---|
+| M1.4 | Place loot and fight mess only on a room's floor tiles, and never on a pillar or in a doorway. Side rooms get loot worth the detour. |
+| M1.5 | Every floor needs a way home and a way down. Lairs suit side rooms, since they are off the heroes' route. **Decide:** where each exit goes, and which floor of a theme gets which lair. |
+| M1.5b | No existing turn covers the goblin moving about. **Decide:** how close a goblin must be to spot a hidden passage, and how long and how loud opening each kind is. |
+| M1.6 | Heroes find paths over floor tiles two tiles wide, not only along the route. Walls and pillars block sight. |
+| M1.7a | A squad follows the main route. **Decide:** whether heroes ever search side rooms. |
+| M1.7b | Loops allow chases. **Decide:** whether a squad splits up to cut a goblin off. |
+| M1.8 | Leaving a floor closes it for good. A save must record the seed, the floor and what was taken. |
+| M2.3 | Tiles need inner and outer wall corners, pillars, rubble, vent and culvert mouths, cracked walls and bolted doors, all on the 64 x 32 grid. |
+| M2.3, M2.8 | Tilesets for Floors 7 to 9 and 10 to 12 are only listed in M2.8. |

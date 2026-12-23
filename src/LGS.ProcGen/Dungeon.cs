@@ -2,17 +2,24 @@ using LGS.Core.Model;
 
 namespace LGS.ProcGen;
 
-/// <summary>A main room or a den. Positions and sizes are in tiles (1 tile = 2 m).</summary>
+/// <summary>
+/// A main room, side room, den or secret room. Positions and sizes are in tiles (1 tile = 2 m).
+/// <paramref name="Origin"/> and <paramref name="Size"/> are the rectangle around it, which odd
+/// shapes do not fill.
+/// </summary>
 public sealed record DungeonRoom(int Index, GridPoint Origin, GridFootprint Size, int LootBudgetGP)
 {
-    /// <summary>What a main room is for. Null for a den.</summary>
+    public required RoomShape Shape { get; init; }
+
+    public required IReadOnlySet<GridPoint> Floor { get; init; }
+
+    /// <summary>What a main or side room is for. Null for a den or secret room.</summary>
     public RoomArchetypeId? Archetype { get; init; }
 
-    public GridPoint Center => new(Origin.X + (Size.Width / 2), Origin.Y + (Size.Height / 2));
+    /// <summary>Always floor, whatever the shape.</summary>
+    public GridPoint Center => new(Origin.X + ((Size.Width - 1) / 2), Origin.Y + ((Size.Height - 1) / 2));
 
-    public bool Contains(GridPoint tile) =>
-        tile.X >= Origin.X && tile.X < Origin.X + Size.Width &&
-        tile.Y >= Origin.Y && tile.Y < Origin.Y + Size.Height;
+    public bool Contains(GridPoint tile) => Floor.Contains(tile);
 }
 
 public enum PassageKind
@@ -92,8 +99,10 @@ public sealed record Passage(PassageKind Kind, int FromRoom, int ToRoom, IReadOn
 
 /// <summary>
 /// <paramref name="Rooms"/> runs in walking order: the entrance is first and the vault is last.
-/// Room indexes carry on into <paramref name="Dens"/>, which only tunnels reach. Most floors
-/// have no hidden passage.
+/// Room indexes carry on into <paramref name="Branches"/>, the side rooms off that route, and then
+/// into <paramref name="Dens"/>, which only tunnels reach. <paramref name="Corridors"/> lists the
+/// main route first, then one per side room, then those that close a loop. The vault only ever has
+/// one. Most floors have no hidden passage.
 /// </summary>
 public sealed record Dungeon(
     long Seed,
@@ -101,7 +110,12 @@ public sealed record Dungeon(
     FloorId Theme,
     GridFootprint Size,
     IReadOnlyList<DungeonRoom> Rooms,
+    IReadOnlyList<DungeonRoom> Branches,
     IReadOnlyList<DungeonRoom> Dens,
     IReadOnlyList<Passage> Corridors,
     IReadOnlyList<Passage> Tunnels,
-    HiddenPassage? HiddenPassage);
+    HiddenPassage? HiddenPassage)
+{
+    /// <summary>Main rooms, side rooms and dens, in index order. Leaves out a secret room.</summary>
+    public IEnumerable<DungeonRoom> AllRooms => Rooms.Concat(Branches).Concat(Dens);
+}

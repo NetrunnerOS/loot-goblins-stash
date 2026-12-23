@@ -12,6 +12,13 @@
                          1,
                          1
                         ],
+        "roomShapes":  {
+                           "RECTANGLE":  2,
+                           "L_SHAPE":  1,
+                           "ROUND":  3,
+                           "COLLAPSED":  3,
+                           "PILLARS":  1
+                       },
         "hazards":  [
                         "Deep water (slows/wets fuses)",
                         "leech grates",
@@ -41,6 +48,13 @@
                          2,
                          2
                         ],
+        "roomShapes":  {
+                           "RECTANGLE":  2,
+                           "L_SHAPE":  2,
+                           "ROUND":  3,
+                           "COLLAPSED":  0,
+                           "PILLARS":  3
+                       },
         "hazards":  [
                         "Resetting dart walls",
                         "steam vents",
@@ -71,6 +85,13 @@
                          3,
                          3
                         ],
+        "roomShapes":  {
+                           "RECTANGLE":  1,
+                           "L_SHAPE":  3,
+                           "ROUND":  1,
+                           "COLLAPSED":  4,
+                           "PILLARS":  1
+                       },
         "hazards":  [
                         "Cursed mist",
                         "bone-shatter mines",
@@ -101,6 +122,13 @@
                          4,
                          5
                         ],
+        "roomShapes":  {
+                           "RECTANGLE":  2,
+                           "L_SHAPE":  2,
+                           "ROUND":  2,
+                           "COLLAPSED":  0,
+                           "PILLARS":  4
+                       },
         "hazards":  [
                         "Alarm sigils",
                         "laser/rune grids",

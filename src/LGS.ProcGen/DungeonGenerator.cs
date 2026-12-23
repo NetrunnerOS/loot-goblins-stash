@@ -7,12 +7,14 @@ namespace LGS.ProcGen;
 /// <summary>
 /// PROPOSED stages 1 to 3 of dungeon generation: the seed and loot budget, the heroes' main
 /// route, then the goblins' tunnels and dens. The route is a random walk over a coarse grid of
-/// plots that never revisits one, with one room of random size and position in each. Dens fill
-/// empty plots beside the route.
+/// plots that never revisits one, with one room of random size, shape and position in each. Side
+/// rooms and dens fill empty plots beside it, and extra corridors close loops.
 /// </summary>
 public sealed class DungeonGenerator
 {
     private static readonly GridPoint[] Directions = [new(1, 0), new(-1, 0), new(0, 1), new(0, -1)];
+
+    private const int MaxAttempts = 500;
 
     private readonly int _plot;
     private readonly int _minRoom;
@@ -21,6 +23,9 @@ public sealed class DungeonGenerator
     private readonly double _campMax;
     private readonly double _vaultMin;
     private readonly double _vaultMax;
+    private readonly int _minBranches;
+    private readonly int _maxBranches;
+    private readonly int _maxLoops;
     private readonly int _minDens;
     private readonly int _maxDens;
     private readonly int _minDen;
@@ -43,6 +48,9 @@ public sealed class DungeonGenerator
         _vaultMin = tuning.Value("procgen.vault.lootShareMin");
         _vaultMax = tuning.Value("procgen.vault.lootShareMax");
 
+        _minBranches = (int)tuning.Value("procgen.branch.countMin");
+        _maxBranches = (int)tuning.Value("procgen.branch.countMax");
+        _maxLoops = (int)tuning.Value("procgen.loop.countMax");
         _minDens = (int)tuning.Value("procgen.den.countMin");
         _maxDens = (int)tuning.Value("procgen.den.countMax");
         _minDen = (int)tuning.Value("procgen.den.minTiles");
@@ -55,10 +63,12 @@ public sealed class DungeonGenerator
         _hiddenChance = tuning.Value("procgen.hidden.chance");
         _secretRoomChance = tuning.Value("procgen.secretRoom.chance");
 
-        // In its plot, a room keeps clear
-        // of the two-tile tunnel lane and of one tile of rock on each side. A route of four rooms
-        // or more always has four empty plots beside it for dens.
-        if (_minRoom < 5 || _maxRoom < _minRoom || _maxRoom > _plot - 4 ||
+        // In its plot, a room keeps clear of the two-tile tunnel lane and of one tile of rock on
+        // each side. Rooms need more than half of what is left, so that two rooms side by side
+        // always overlap by the two tiles a straight corridor needs.
+        var space = _plot - 4;
+        if (_minRoom < 5 || _maxRoom < _minRoom || _maxRoom > space || (2 * _minRoom) - space < 2 ||
+            _minBranches < 1 || _maxBranches < _minBranches || _maxLoops < 1 ||
             _minDens < 1 || _maxDens < _minDens || _maxDens > 4 || _minDen < 3 || _maxDen < _minDen ||
             _maxDen > _plot - 4 || _vaultMax + _denLoot >= 1 ||
             _minShortcuts < 0 || _maxShortcuts < _minShortcuts || _culvertShare is < 0 or > 0.5 ||
@@ -80,64 +90,127 @@ public sealed class DungeonGenerator
                 nameof(floorNumber), floorNumber, $"{theme.Id} does not cover this floor.");
         }
 
-        var layout = new RandomStream(seed, $"floor{floorNumber}.layout");
-        var count = layout.Next(theme.MinRooms, theme.MaxRooms);
+        var streams = new Streams(
+            Stream("layout"), Stream("dens"), Stream("loot"), Stream("tunnels"), Stream("hidden"), Stream("secret"));
+        var hiddenKind = RollHiddenPassage(theme, streams.Hidden);
+        var plan = new Plan(
+            theme,
+            streams.Layout.Next(theme.MinRooms, theme.MaxRooms),
+            streams.Layout.Next(_minBranches, _maxBranches),
+            streams.Layout.Next(1, _maxLoops),
+            streams.Dens.Next(_minDens, _maxDens),
+            hiddenKind,
+            HasSecretRoom: streams.Secret.NextDouble() < _secretRoomChance && hiddenKind is not null);
 
-        var route = Walk(count, layout);
-        var archetypes = Archetypes(count, layout);
-        var dens = new RandomStream(seed, $"floor{floorNumber}.dens");
-        var denPlots = DenPlots(route, dens);
-
-        var hiddenStream = new RandomStream(seed, $"floor{floorNumber}.hidden");
-        var hiddenKind = RollHiddenPassage(theme, hiddenStream);
-        var secretStream = new RandomStream(seed, $"floor{floorNumber}.secret");
-        var hasSecretRoom = secretStream.NextDouble() < _secretRoomChance && hiddenKind is not null;
-
-        // Moves every plot so that the map starts at (0, 0). A secret room's plot comes last.
-        GridPoint[] plots = [.. route, .. denPlots];
-        if (hasSecretRoom)
+        // A walk that never turns has no room for a loop, and now and then a loop walls off a den.
+        // The counts above stay as rolled, so trying again does not favour smaller floors.
+        for (var attempt = 0; attempt < MaxAttempts; attempt++)
         {
-            plots = [.. plots, SecretPlot(plots, secretStream)];
+            if (TryGenerate(plan, floorNumber, seed, streams) is { } dungeon)
+            {
+                return dungeon;
+            }
         }
 
+        throw new InvalidOperationException($"No layout found for floor {floorNumber}, seed {seed}.");
+
+        RandomStream Stream(string name) => new(seed, $"floor{floorNumber}.{name}");
+    }
+
+    private sealed record Streams(
+        RandomStream Layout,
+        RandomStream Dens,
+        RandomStream Loot,
+        RandomStream Tunnels,
+        RandomStream Hidden,
+        RandomStream Secret);
+
+    private sealed record Plan(
+        FloorDef Theme,
+        int RoomCount,
+        int BranchCount,
+        int LoopCount,
+        int DenCount,
+        HiddenPassageKind? HiddenKind,
+        bool HasSecretRoom);
+
+    private Dungeon? TryGenerate(Plan plan, int floorNumber, long seed, Streams streams)
+    {
+        var layout = streams.Layout;
+        var theme = plan.Theme;
+        var count = plan.RoomCount;
+        var route = Walk(count, layout);
+        if (Branch(route, plan.BranchCount, layout) is not { } branches)
+        {
+            return null;
+        }
+
+        GridPoint[] plots = [.. route, .. branches.Select(branch => branch.Plot)];
+        (int From, int To)[] joined =
+        [
+            .. Enumerable.Range(0, count - 1).Select(index => (index, index + 1)),
+            .. branches.Select((branch, index) => (branch.Parent, count + index)),
+        ];
+        var loops = Loops(plots, joined, vault: count - 1, plan.LoopCount, layout);
+        if (loops.Length == 0)
+        {
+            return null;
+        }
+
+        joined = [.. joined, .. loops];
+        var firstDen = plots.Length;
+        var free = FreePlots(plots, streams.Dens);
+        plots = [.. plots, .. free.Take(plan.DenCount)];
+        if (plan.HasSecretRoom)
+        {
+            plots = [.. plots, FreePlots(plots, streams.Secret)[0]];
+        }
+
+        // Moves every plot so that the map starts at (0, 0).
         var (left, top) = (plots.Min(plot => plot.X), plots.Min(plot => plot.Y));
         plots = [.. plots.Select(plot => new GridPoint(plot.X - left, plot.Y - top))];
 
-        var lootStream = new RandomStream(seed, $"floor{floorNumber}.loot");
-        var denLoot = Split((int)Math.Round(theme.LootBudgetGP * _denLoot), denPlots.Length, lootStream);
-        var roomLoot = RoomLoot(count, theme.LootBudgetGP, denLoot.Sum(), lootStream);
-        var rooms = Enumerable.Range(0, count)
-            .Select(index => Place(index, plots[index], _minRoom, _maxRoom, roomLoot[index], layout) with
+        var archetypes = Archetypes(count, plan.BranchCount, layout);
+        var denLoot = Split((int)Math.Round(theme.LootBudgetGP * _denLoot), plan.DenCount, streams.Loot);
+        var roomLoot = RoomLoot(count, plan.BranchCount, theme.LootBudgetGP, denLoot.Sum(), streams.Loot);
+        var rooms = Enumerable.Range(0, firstDen)
+            .Select(index => Place(
+                index, plots[index], _minRoom, _maxRoom, Shape(theme, layout), roomLoot[index], layout) with
             {
                 Archetype = archetypes[index],
             })
             .ToArray();
-        var denRooms = Enumerable.Range(count, denPlots.Length)
-            .Select(index => Place(index, plots[index], _minDen, _maxDen, denLoot[index - count], dens))
+        var dens = Enumerable.Range(firstDen, plan.DenCount)
+            .Select(index => Place(
+                index, plots[index], _minDen, _maxDen, RoomShape.RECTANGLE, denLoot[index - firstDen], streams.Dens))
             .ToArray();
-        var secretRoom = hasSecretRoom
+        var secretRoom = plan.HasSecretRoom
             ? new SecretRoom(
-                (SecretBoon)secretStream.Next(0, Enum.GetValues<SecretBoon>().Length - 1),
-                Place(plots.Length - 1, plots[^1], _minRoom, _minRoom, 0, secretStream))
+                (SecretBoon)streams.Secret.Next(0, Enum.GetValues<SecretBoon>().Length - 1),
+                Place(
+                    plots.Length - 1, plots[^1], _minRoom, _minRoom, Shape(theme, streams.Secret), 0, streams.Secret))
             : null;
-        var corridors = rooms.Zip(rooms.Skip(1), Connect).ToArray();
+        var corridors = joined.Select(pair => Connect(rooms[pair.From], rooms[pair.To], layout)).ToArray();
 
         // The last lane needs its two tiles and one of rock beyond them.
         var size = new GridFootprint(
             ((plots.Max(plot => plot.X) + 1) * _plot) + 4,
             ((plots.Max(plot => plot.Y) + 1) * _plot) + 4);
-        var tunnelStream = new RandomStream(seed, $"floor{floorNumber}.tunnels");
-        var digger = new TunnelDigger(size, _plot, [.. rooms, .. denRooms], corridors, tunnelStream);
-        var links = Links(plots[..(count + denPlots.Length)], count, tunnelStream);
-        var culverts = (int)Math.Round(links.Length * _culvertShare);
-        var tunnels = links
-            .Select((link, index) => digger.Dig(
-                index < culverts ? PassageKind.CULVERT : PassageKind.VENT, link.From, link.To))
-            .ToArray();
-        var hidden = hiddenKind is { } kind
-            ? DigHiddenPassage(kind, size, [.. rooms, .. denRooms], secretRoom, [.. corridors, .. tunnels], count, hiddenStream)
+        DungeonRoom[] roomsAndDens = [.. rooms, .. dens];
+        var tunnels = Tunnels(
+            new TunnelDigger(size, _plot, roomsAndDens, corridors, streams.Tunnels),
+            plots, count, firstDen, plan.DenCount, joined, streams.Tunnels);
+        if (tunnels is null)
+        {
+            return null;
+        }
+
+        var hidden = plan.HiddenKind is { } kind
+            ? DigHiddenPassage(
+                kind, size, roomsAndDens, secretRoom, [.. corridors, .. tunnels], count, joined, streams.Hidden)
             : null;
-        return new Dungeon(seed, floorNumber, theme.Id, size, rooms, denRooms, corridors, tunnels, hidden);
+        return new Dungeon(
+            seed, floorNumber, theme.Id, size, rooms[..count], rooms[count..], dens, corridors, tunnels, hidden);
     }
 
     /// <summary>One roll per floor. When it succeeds, the kind is random too.</summary>
@@ -173,11 +246,12 @@ public sealed class DungeonGenerator
         SecretRoom? secretRoom,
         Passage[] obstacles,
         int roomCount,
+        (int From, int To)[] joined,
         RandomStream random)
     {
         var mainRooms = Enumerable.Range(0, roomCount);
         (int From, int To)[] pairs = secretRoom is null
-            ? [.. from a in mainRooms from b in mainRooms where b > a + 1 select (a, b)]
+            ? [.. from a in mainRooms from b in mainRooms where b > a + 1 && !joined.Contains((a, b)) select (a, b)]
             : [.. mainRooms.Select(room => (room, secretRoom.Room.Index))];
         random.Shuffle(pairs);
 
@@ -188,57 +262,117 @@ public sealed class DungeonGenerator
         return route is null ? null : new HiddenPassage(kind, route, secretRoom);
     }
 
-    private static GridPoint SecretPlot(GridPoint[] taken, RandomStream random)
+    /// <summary>Empty plots beside the given ones, in random order.</summary>
+    private static GridPoint[] FreePlots(GridPoint[] taken, RandomStream random)
     {
         var free = taken.SelectMany(Neighbours).Distinct().Except(taken).ToArray();
-        return free[random.Next(0, free.Length - 1)];
+        random.Shuffle(free);
+        return free;
+    }
+
+    /// <summary>Side rooms, each off a random main room that is not the vault.</summary>
+    private static (GridPoint Plot, int Parent)[]? Branch(GridPoint[] route, int count, RandomStream random)
+    {
+        var free = FreePlots(route[..^1], random).Except(route).Take(count).ToArray();
+        return free.Length < count ? null : [.. free.Select(plot => (plot, Parent(plot)))];
+
+        int Parent(GridPoint plot)
+        {
+            var beside = Enumerable.Range(0, route.Length - 1)
+                .Where(room => Neighbours(route[room]).Contains(plot))
+                .ToArray();
+            return beside[random.Next(0, beside.Length - 1)];
+        }
+    }
+
+    /// <summary>
+    /// Up to <paramref name="count"/> extra pairs of side-by-side rooms to join. The rooms are
+    /// already connected another way, so each pair closes a loop. The vault keeps its one door.
+    /// </summary>
+    private static (int From, int To)[] Loops(
+        GridPoint[] plots, (int From, int To)[] joined, int vault, int count, RandomStream random)
+    {
+        var pairs = (
+            from a in Enumerable.Range(0, plots.Length)
+            from b in Enumerable.Range(0, plots.Length)
+            where a < b && a != vault && b != vault && Distance(plots[a], plots[b]) == 1 && !joined.Contains((a, b))
+            select (a, b)).ToArray();
+        random.Shuffle(pairs);
+        return pairs[..Math.Min(count, pairs.Length)];
+    }
+
+    private static int Distance(GridPoint a, GridPoint b) => Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);
+
+    private static RoomShape Shape(FloorDef theme, RandomStream random)
+    {
+        var shapes = Enum.GetValues<RoomShape>()
+            .SelectMany(shape => Enumerable.Repeat(shape, theme.RoomShapes.GetValueOrDefault(shape)))
+            .ToArray();
+        return shapes[random.Next(0, shapes.Length - 1)];
     }
 
     // Plot (0, 0) starts at tile (1, 1): its lane fills offsets 0 and 1, rock offset 2, and the
     // next lane starts at offset 14.
-    private DungeonRoom Place(int index, GridPoint plot, int min, int max, int loot, RandomStream random)
+    private DungeonRoom Place(
+        int index, GridPoint plot, int min, int max, RoomShape shape, int loot, RandomStream random)
     {
         var size = new GridFootprint(random.Next(min, max), random.Next(min, max));
         var origin = new GridPoint(
             (plot.X * _plot) + 1 + random.Next(3, _plot - size.Width - 1),
             (plot.Y * _plot) + 1 + random.Next(3, _plot - size.Height - 1));
-        return new DungeonRoom(index, origin, size, loot);
-    }
-
-    private GridPoint[] DenPlots(GridPoint[] route, RandomStream random)
-    {
-        var free = route.SelectMany(Neighbours).Distinct().Except(route).ToArray();
-        random.Shuffle(free);
-        return free[..random.Next(_minDens, _maxDens)];
+        return new DungeonRoom(index, origin, size, loot)
+        {
+            Shape = shape,
+            Floor = RoomShapes.Carve(shape, origin, size, random),
+        };
     }
 
     /// <summary>
-    /// Pairs of rooms to join: one tunnel per den, to a main room beside it, and up to a few
-    /// shortcuts that skip at least one main room but never run from the entrance to the vault. The order is random, except that a den comes last:
-    /// culverts are taken from the front, so the Hobgoblin can never reach every den.
+    /// One tunnel per den, to a room beside it, and up to a few shortcuts that skip at least one
+    /// main room but never run from the entrance to the vault. Null when a den cannot be reached.
     /// </summary>
-    private (int From, int To)[] Links(GridPoint[] plots, int roomCount, RandomStream random)
+    private Passage[]? Tunnels(
+        TunnelDigger digger,
+        GridPoint[] plots,
+        int roomCount,
+        int firstDen,
+        int denCount,
+        (int From, int To)[] joined,
+        RandomStream random)
     {
-        var dens = Enumerable.Range(roomCount, plots.Length - roomCount).Select(den =>
+        var dens = new List<(int From, int To)>();
+        for (var den = firstDen; den < firstDen + denCount; den++)
         {
-            var beside = Enumerable.Range(0, roomCount).Where(room => Distance(room, den) == 1).ToArray();
-            return (From: beside[random.Next(0, beside.Length - 1)], To: den);
-        }).ToArray();
+            var beside = Enumerable.Range(0, firstDen).Where(room => Distance(plots[room], plots[den]) == 1).ToArray();
+            random.Shuffle(beside);
+            var open = beside.Where(room => Fits((room, den))).Take(1).ToArray();
+            if (open.Length == 0)
+            {
+                return null;
+            }
 
-        var shortcuts = (
+            dens.Add((open[0], den));
+        }
+
+        var pairs = (
             from a in Enumerable.Range(0, roomCount)
             from b in Enumerable.Range(0, roomCount)
-            where b > a + 1 && b - a < roomCount - 1 && Distance(a, b) <= 3
+            where b > a + 1 && b - a < roomCount - 1 && Distance(plots[a], plots[b]) <= 3 && !joined.Contains((a, b))
             select (From: a, To: b)).ToArray();
-        random.Shuffle(shortcuts);
+        random.Shuffle(pairs);
+        var shortcuts = pairs.Where(Fits).Take(random.Next(_minShortcuts, _maxShortcuts)).ToArray();
+        var kept = Math.Max(denCount, (int)Math.Floor(((denCount + shortcuts.Length) * _tunnelsKept) + 1e-9));
 
-        var rolled = dens.Length + Math.Min(shortcuts.Length, random.Next(_minShortcuts, _maxShortcuts));
-        var kept = Math.Max(dens.Length, (int)Math.Floor((rolled * _tunnelsKept) + 1e-9));
-        (int, int)[] links = [.. dens[1..], .. shortcuts.Take(kept - dens.Length)];
+        // The order is random, except that a den comes last. Culverts are taken from the front, so
+        // the Hobgoblin can never reach every den.
+        (int From, int To)[] links = [.. dens.Skip(1), .. shortcuts.Take(kept - denCount)];
         random.Shuffle(links);
-        return [.. links, dens[0]];
+        links = [.. links, dens[0]];
+        var culverts = (int)Math.Round(links.Length * _culvertShare);
+        return [.. links.Select((link, index) =>
+            digger.TryDig(index < culverts ? PassageKind.CULVERT : PassageKind.VENT, link.From, link.To)!)];
 
-        int Distance(int a, int b) => Math.Abs(plots[a].X - plots[b].X) + Math.Abs(plots[a].Y - plots[b].Y);
+        bool Fits((int From, int To) link) => digger.TryDig(PassageKind.VENT, link.From, link.To) is not null;
     }
 
     private static IEnumerable<GridPoint> Neighbours(GridPoint plot) =>
@@ -282,7 +416,7 @@ public sealed class DungeonGenerator
         }
     }
 
-    private RoomArchetypeId[] Archetypes(int count, RandomStream random)
+    private RoomArchetypeId[] Archetypes(int count, int branchCount, RandomStream random)
     {
         var last = count - 1;
         var campFrom = Math.Clamp((int)Math.Ceiling(last * _campMin), 2, last - 1);
@@ -290,20 +424,24 @@ public sealed class DungeonGenerator
         var camp = random.Next(campFrom, campTo);
 
         // Room 1 is always a fight, so heroes have a reason to need the camp.
-        return [.. Enumerable.Range(0, count).Select(index =>
+        var route = Enumerable.Range(0, count).Select(index =>
             index == last ? RoomArchetypeId.HIGH_SECURITY_VAULT
             : index == camp ? RoomArchetypeId.CAMP_ALCOVE
             : index == 0 ? RoomArchetypeId.HERO_SPINE_HUB
             : index == 1 || random.Next(0, 1) == 0 ? RoomArchetypeId.SKIRMISH
-            : RoomArchetypeId.HERO_SPINE_HUB)];
+            : RoomArchetypeId.HERO_SPINE_HUB);
+        var branches = Enumerable.Range(0, branchCount).Select(_ =>
+            random.Next(0, 1) == 0 ? RoomArchetypeId.SKIRMISH : RoomArchetypeId.STOREROOM);
+        return [.. route, .. branches];
     }
 
     /// <summary>Shares what the dens leave: none at the entrance, a big share in the vault.</summary>
-    private int[] RoomLoot(int count, int budget, int denLoot, RandomStream random)
+    private int[] RoomLoot(int count, int branchCount, int budget, int denLoot, RandomStream random)
     {
         var vaultShare = _vaultMin + (random.NextDouble() * (_vaultMax - _vaultMin));
         var vault = (int)Math.Round(budget * vaultShare);
-        return [0, .. Split(budget - denLoot - vault, count - 2, random), vault];
+        var others = Split(budget - denLoot - vault, count - 2 + branchCount, random);
+        return [0, .. others[..(count - 2)], vault, .. others[(count - 2)..]];
     }
 
     /// <summary>Splits an amount into uneven parts that add up to it exactly.</summary>
@@ -322,15 +460,30 @@ public sealed class DungeonGenerator
         return split;
     }
 
-    // Leaves along the axis that joins the two plots and bends inside the second one, so it stays
-    // inside those plots and crosses the lane between them only once.
-    private Passage Connect(DungeonRoom from, DungeonRoom to)
+    /// <summary>
+    /// A straight corridor between two rooms in neighbouring plots, at a random spot where both
+    /// rooms are wide enough for it. It runs from the middle of one to the middle of the other, so
+    /// it reaches floor in rooms of any shape.
+    /// </summary>
+    private Passage Connect(DungeonRoom from, DungeonRoom to, RandomStream random)
     {
-        var (start, end) = (from.Center, to.Center);
-        var sideways = (start.X - 1) / _plot != (end.X - 1) / _plot;
-        var corner = sideways ? new GridPoint(end.X, start.Y) : new GridPoint(start.X, end.Y);
-        return new Passage(
-            PassageKind.CORRIDOR, from.Index, to.Index, [.. Line(start, corner), .. Line(corner, end).Skip(1)]);
+        var sideways = (from.Origin.X - 1) / _plot != (to.Origin.X - 1) / _plot;
+        GridPoint start, end;
+        if (sideways)
+        {
+            var y = Overlap(from.Origin.Y, from.Size.Height, to.Origin.Y, to.Size.Height);
+            (start, end) = (new GridPoint(from.Center.X, y), new GridPoint(to.Center.X, y));
+        }
+        else
+        {
+            var x = Overlap(from.Origin.X, from.Size.Width, to.Origin.X, to.Size.Width);
+            (start, end) = (new GridPoint(x, from.Center.Y), new GridPoint(x, to.Center.Y));
+        }
+
+        return new Passage(PassageKind.CORRIDOR, from.Index, to.Index, [.. Line(start, end)]);
+
+        int Overlap(int start1, int length1, int start2, int length2) =>
+            random.Next(Math.Max(start1, start2), Math.Min(start1 + length1, start2 + length2) - 2);
     }
 
     private static IEnumerable<GridPoint> Line(GridPoint from, GridPoint to)

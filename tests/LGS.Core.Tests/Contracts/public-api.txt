@@ -119,7 +119,7 @@ ExtractionValue type
 ExtractionValue.GrossGP get set Double
 ExtractionValue.NetGP get set Int32
 ExtractionValue.TaxRate get set Double
-FloorDef new(FloorId Id, Int32 Index, String Name, String Theme, Int32 LootBudgetGP, Int32 MinRooms, Int32 MaxRooms, IReadOnlyList<Int32> HeroLevels, IReadOnlyList<String> Hazards, IReadOnlyList<RoomArchetypeId> SpecialistLairs, IReadOnlyList<String> LootBias)
+FloorDef new(FloorId Id, Int32 Index, String Name, String Theme, Int32 LootBudgetGP, Int32 MinRooms, Int32 MaxRooms, IReadOnlyList<Int32> HeroLevels, IReadOnlyDictionary<RoomShape, Int32> RoomShapes, IReadOnlyList<String> Hazards, IReadOnlyList<RoomArchetypeId> SpecialistLairs, IReadOnlyList<String> LootBias)
 FloorDef type
 FloorDef.Covers(Int32 floorNumber) Boolean
 FloorDef.FirstFloor get Int32
@@ -136,6 +136,7 @@ FloorDef.LootBudgetGP get set Int32
 FloorDef.MaxRooms get set Int32
 FloorDef.MinRooms get set Int32
 FloorDef.Name get set String
+FloorDef.RoomShapes get set IReadOnlyDictionary<RoomShape, Int32>
 FloorDef.SpecialistLairs get set IReadOnlyList<RoomArchetypeId>
 FloorDef.Theme get set String
 FloorDef.ThemeCount field Int32
@@ -351,7 +352,8 @@ RequireUiFlipCurseEffect.FailDamage get set Int32
 RevealToFactionCurseEffect new(String FactionId)
 RevealToFactionCurseEffect type
 RevealToFactionCurseEffect.FactionId get set String
-RoomArchetypeId enum HERO_SPINE_HUB=0, SKIRMISH=1, HIGH_SECURITY_VAULT=2, CAMP_ALCOVE=3, SILK_VAULT_CAVERN=4, HEX_WEAVER_SHRINE=5, MURK_CANAL=6, SUMP_SLUICE_BASIN=7, GRAND_HALL=8, CARRION_RAFTERS=9, EXTRACTION=10
+RoomArchetypeId enum HERO_SPINE_HUB=0, SKIRMISH=1, HIGH_SECURITY_VAULT=2, CAMP_ALCOVE=3, SILK_VAULT_CAVERN=4, HEX_WEAVER_SHRINE=5, MURK_CANAL=6, SUMP_SLUICE_BASIN=7, GRAND_HALL=8, CARRION_RAFTERS=9, EXTRACTION=10, STOREROOM=11
+RoomShape enum RECTANGLE=0, L_SHAPE=1, ROUND=2, COLLAPSED=3, PILLARS=4
 RoyalTagCurseEffect new(Int32 HeatPerExtraction)
 RoyalTagCurseEffect type
 RoyalTagCurseEffect.HeatPerExtraction get set Int32
