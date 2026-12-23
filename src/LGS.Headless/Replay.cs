@@ -31,7 +31,7 @@ public sealed record Replay(
         try
         {
             var replay = JsonSerializer.Deserialize<Replay>(json, LgsJson.Options);
-            return replay is { Version: CurrentVersion, Start.Run: not null, Actions: not null, Fingerprints.Count: > 0 }
+            return replay is { Version: CurrentVersion, Start.Run: not null, Actions: not null, Fingerprints: not null }
                 ? replay
                 : throw new ReplayException("This is not a replay, or it is from another version of the game.");
         }

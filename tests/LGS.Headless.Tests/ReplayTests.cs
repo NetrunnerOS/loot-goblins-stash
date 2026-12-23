@@ -34,6 +34,20 @@ public sealed class ReplayTests
         Assert.False(shorter.Check(Samples.Catalog, Samples.Balance).Matches);
     }
 
+    [Fact]
+    public void ARunCutShortInItsFirstSeconds_CanBePlayedAgain()
+    {
+        var run = new HeadlessRun(Samples.Catalog, Samples.Balance, new RunSetup(GoblinVariantId.SNEAK, 1, 1));
+        run.Do(new Go(1, 0, Stance.WALK, 5));
+        Assert.Empty(run.Fingerprints);
+
+        var check = Replay.FromJson(run.ToReplay().ToJson()).Check(Samples.Catalog, Samples.Balance);
+
+        Assert.True(check.Matches);
+        Assert.Equal(5, check.Run.Ticks);
+        Assert.Equal(run.Play.Goblin.Position, check.Run.Play.Goblin.Position);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("{}")]
