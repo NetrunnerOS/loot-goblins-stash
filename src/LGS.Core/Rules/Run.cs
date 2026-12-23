@@ -10,9 +10,6 @@ namespace LGS.Core.Rules;
 /// </summary>
 public sealed class Run
 {
-    /// <summary>The <see cref="SackDurability"/> of a sack with no wear.</summary>
-    public const double NewSack = 1;
-
     private readonly GoblinVariantDef _goblin;
     private readonly Action _changed;
     private readonly HashSet<string> _packed;
@@ -24,9 +21,10 @@ public sealed class Run
     private int _tearChecks;
     private bool _ended;
 
-    internal Run(RunState state, GoblinVariantDef goblin, Sack sack, Action changed)
+    internal Run(RunState state, GoblinVariantDef goblin, Sack sack, GoblinPerks perks, Action changed)
     {
         _goblin = goblin;
+        Perks = perks;
         _changed = changed;
         _packed = [.. state.Packed];
         _taken = [.. state.Taken];
@@ -37,6 +35,8 @@ public sealed class Run
         Floor = state.Floor;
         Hp = state.Hp;
         Spotted = state.Spotted;
+        SpottedHere = state.SpottedHere;
+        UnseenFloors = state.UnseenFloors;
         PassageOpen = state.PassageOpen;
         SackDurability = state.SackDurability;
         _tearChecks = state.TearChecks;
@@ -50,6 +50,9 @@ public sealed class Run
     public GoblinVariantId Goblin => _goblin.Id;
 
     public Sack Sack { get; }
+
+    /// <summary>What the goblin's perks change. They stay the same for the whole run.</summary>
+    public GoblinPerks Perks { get; }
 
     /// <summary>With <see cref="StartHeat"/>, generates all three floors.</summary>
     public long Seed { get; }
@@ -69,10 +72,18 @@ public sealed class Run
     /// <summary>True once a hero has spotted the goblin, on any floor of this run.</summary>
     public bool Spotted { get; private set; }
 
+    /// <summary>True once a hero has hunted the goblin on this floor.</summary>
+    public bool SpottedHere { get; private set; }
+
+    /// <summary>Floors already left on which no hero hunted the goblin.</summary>
+    internal int UnseenFloors { get; private set; }
+
     /// <summary>True once the goblin has opened this floor's hidden passage.</summary>
     public bool PassageOpen { get; private set; }
 
-    /// <summary>1 is a new sack and 0 is in rags. It wears for the whole run.</summary>
+    /// <summary>
+    /// <see cref="GoblinPerks.NewSack"/>, usually 1, is a sack with no wear and 0 is in rags. It wears for the whole run.
+    /// </summary>
     public double SackDurability { get; private set; }
 
     /// <summary>Time until poison wears off, or 0. It lasts when the goblin leaves the floor.</summary>
@@ -159,7 +170,12 @@ public sealed class Run
     public IReadOnlyList<CurseEvent> StepCurses(double seconds)
     {
         RequireActive();
-        return CurseRules.Step(Sack, seconds);
+        return
+        [
+            .. CurseRules.Step(Sack, seconds * Perks.CursePace).Select(curse => curse.What == CurseHappening.DAMAGE
+                ? curse with { Amount = Perks.CurseDamage(curse.Amount) }
+                : curse),
+        ];
     }
 
     /// <summary>Joins two stacks inside the sack. What does not fit stays where it was.</summary>
@@ -175,7 +191,7 @@ public sealed class Run
     {
         RequireActive();
         var random = new RandomStream(Seed, $"run.tear{_tearChecks}");
-        var chance = rules.Probability(loadRatio, SackDurability, Sack.SharpPenalty);
+        var chance = rules.Probability(loadRatio, SackDurability, Sack.SharpPenalty, Perks.TearThresholdL);
         var outcome = rules.Resolve(chance, SackDurability, random.NextDouble(), random.NextDouble());
         _tearChecks++;
         SackDurability = outcome.DurabilityAfter;
@@ -204,7 +220,7 @@ public sealed class Run
         }
 
         UseUp(kitId);
-        SackDurability = Math.Min(NewSack, SackDurability + amount);
+        SackDurability = Math.Min(Perks.NewSack, SackDurability + amount);
         _changed();
     }
 
@@ -260,6 +276,7 @@ public sealed class Run
     {
         RequireActive();
         Spotted = true;
+        SpottedHere = true;
         _changed();
     }
 
@@ -360,7 +377,7 @@ public sealed class Run
 
     internal void Appraise(string instanceId) => Sack.Improve(instanceId, old => old with { Identified = true });
 
-    internal void MendFully() => SackDurability = Math.Max(SackDurability, NewSack);
+    internal void MendFully() => SackDurability = Math.Max(SackDurability, Perks.NewSack);
 
     private string NextHandedId() => $"handed{++_handed}";
 
@@ -406,6 +423,8 @@ public sealed class Run
     internal void GoDown()
     {
         RequireActive();
+        UnseenFloors += SpottedHere ? 0 : 1;
+        SpottedHere = false;
         Floor++;
         _taken.Clear();
         _dropped.Clear();
@@ -422,7 +441,12 @@ public sealed class Run
         Goblin,
         Hp,
         Spotted,
-        [.. Sack.Items.Select(item => new CarriedItem(item.Instance, item.Area == SackArea.SECRET_POCKET))],
+        [
+            .. Sack.Items.Select(item => new CarriedItem(item.Instance, item.Area == SackArea.SECRET_POCKET)
+            {
+                InPotionSlot = item.Area == SackArea.POTION_SLOTS,
+            }),
+        ],
         [.. _packed.Order(StringComparer.Ordinal)],
         [.. _taken.Order(StringComparer.Ordinal)],
         [.. _dropped])
@@ -435,6 +459,9 @@ public sealed class Run
         SentHome = [.. _sentHome],
         Handed = _handed,
         Sold = [.. _sold],
+        Perks = Perks.Equipped,
+        SpottedHere = SpottedHere,
+        UnseenFloors = UnseenFloors,
     };
 
     // A dropped item is used as it was dropped, because it can differ from the generated one.

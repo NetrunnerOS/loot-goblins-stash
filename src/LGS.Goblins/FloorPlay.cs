@@ -203,7 +203,7 @@ public sealed class FloorPlay
             _run.Sack.Items.First(other => other.Instance.InstanceId == instanceId) is var now &&
             (now.Area, now.Placement) != (item.Area, item.Placement);
         Curses = moved && CurseRules.Effect<HpOnGridMoveCurseEffect>(item.Def, item.Instance) is { } bite
-            ? [new CurseEvent(item.Instance, CurseHappening.DAMAGE, bite.Damage)]
+            ? [new CurseEvent(item.Instance, CurseHappening.DAMAGE, _run.Perks.CurseDamage(bite.Damage))]
             : [];
         if (Curses.Count > 0)
         {
@@ -249,7 +249,7 @@ public sealed class FloorPlay
 
     private void Spotted()
     {
-        if (!_run.Spotted)
+        if (!_run.SpottedHere)
         {
             _run.MarkSpotted();
         }

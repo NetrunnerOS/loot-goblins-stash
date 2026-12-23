@@ -70,6 +70,7 @@ public sealed class GoblinOnFloor
     private readonly double _callSeconds;
     private Work? _work;
     private double? _sinceCall;
+    private double _loadWhenCalled;
     private double _overloadedM;
     private double _nextStabSeconds;
     private bool _crouched;
@@ -343,7 +344,7 @@ public sealed class GoblinOnFloor
     /// <returns>False when it has no kit or the sack has no wear.</returns>
     public bool MendSack()
     {
-        if (_run.SackDurability >= Run.NewSack || Carried(RepairKitId) is null)
+        if (_run.SackDurability >= _run.Perks.NewSack || Carried(RepairKitId) is null)
         {
             return false;
         }
@@ -413,6 +414,7 @@ public sealed class GoblinOnFloor
         }
 
         _sinceCall = 0;
+        _loadWhenCalled = Load.Ratio;
         return new FloorNoise(WorldPoint.MiddleOf(tile), _tuning.Value("exit.bellM"));
     }
 
@@ -423,13 +425,13 @@ public sealed class GoblinOnFloor
     /// <summary>Leaves the floor for good. Check <see cref="CanLeave"/> first.</summary>
     /// <returns>What came home, or null when the run goes on.</returns>
     public RunResult? Leave(FloorExit exit, TaxStatus tax) => CanLeave(exit)
-        ? _campaign.Leave(exit, tax)
+        ? _campaign.Leave(exit, tax, _loadWhenCalled)
         : throw new InvalidOperationException("The goblin cannot leave that way from here.");
 
     // Only distance covered while overloaded counts toward the next check.
     private FloorNoise? WearSack(double metres)
     {
-        if (!_seams.IsAtRisk(Load.Ratio))
+        if (!_seams.IsAtRisk(Load.Ratio, _run.Perks.TearThresholdL))
         {
             return null;
         }

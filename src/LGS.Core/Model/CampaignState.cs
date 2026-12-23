@@ -4,7 +4,14 @@ namespace LGS.Core.Model;
 public sealed record DroppedItem(ItemInstance Item, GridPoint Tile);
 
 /// <summary>An item in the sack or secret pocket. Its position is in the instance's placement.</summary>
-public sealed record CarriedItem(ItemInstance Item, bool InPocket);
+public sealed record CarriedItem(ItemInstance Item, bool InPocket)
+{
+    /// <summary>True in one of the Alchemist's potion slots.</summary>
+    public bool InPotionSlot { get; init; }
+}
+
+/// <summary>The perks a goblin takes on its trips, without its starting perk.</summary>
+public sealed record EquippedPerks(GoblinVariantId Goblin, IReadOnlyList<int> PerkIds);
 
 /// <summary>
 /// Everything needed to carry on with a run. The seed and starting Heat rebuild its floors and loot;
@@ -45,6 +52,15 @@ public sealed record RunState(
     /// <summary>Which of Barnaby's items are sold, counted from 0.</summary>
     public IReadOnlyList<int> Sold { get; init; } = [];
 
+    /// <summary>What the goblin had equipped when it left. It cannot swap perks before it is home.</summary>
+    public IReadOnlyList<int> Perks { get; init; } = [];
+
+    /// <summary>True once a hero has hunted the goblin on the current floor.</summary>
+    public bool SpottedHere { get; init; }
+
+    /// <summary>Floors already left on which no hero hunted the goblin.</summary>
+    public int UnseenFloors { get; init; }
+
     /// <summary>Null on a floor nothing has happened on yet, and in older saves.</summary>
     public FloorState? FloorNow { get; init; }
 }
@@ -62,4 +78,16 @@ public sealed record CampaignState(
 {
     /// <summary>Trade credit that only Barnaby accepts. It lasts between runs.</summary>
     public int BarnabyCredit { get; init; }
+
+    /// <summary>Unspent XP, which all goblins share.</summary>
+    public int Xp { get; init; }
+
+    /// <summary>Perks that have been bought.</summary>
+    public IReadOnlyList<int> Perks { get; init; } = [];
+
+    /// <summary>Goblins that take nothing along can be left out.</summary>
+    public IReadOnlyList<EquippedPerks> Equipped { get; init; } = [];
+
+    /// <summary>True when the last goblin to come home had the Tax-Dodger perk, which then counts for sales too.</summary>
+    public bool DodgesTax { get; init; }
 }

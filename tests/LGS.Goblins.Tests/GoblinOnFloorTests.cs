@@ -349,7 +349,7 @@ public sealed class GoblinOnFloorTests
         Assert.False(goblin.MendSack());
 
         // The first tear also spills the only kit.
-        while (campaign.Run!.SackDurability == Run.NewSack)
+        while (campaign.Run!.SackDurability == campaign.Run.Perks.NewSack)
         {
             campaign.Run.CheckSeam(new SeamTearRules(Samples.Balance), 1.6, new GridPoint(0, 0));
         }
@@ -367,7 +367,7 @@ public sealed class GoblinOnFloorTests
         goblin.Run(4.9);
         Assert.Equal(0.8, campaign.Run.SackDurability, 9);
         goblin.Run(0.1);
-        Assert.Equal(Run.NewSack, campaign.Run.SackDurability);
+        Assert.Equal(campaign.Run.Perks.NewSack, campaign.Run.SackDurability);
         Assert.DoesNotContain(campaign.Run.Sack.Items, item => item.Def.Id == "100");
         Assert.False(goblin.MendSack());
     }

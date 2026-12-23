@@ -189,7 +189,7 @@ public partial class RunScreen : Node
             case Key.M:
                 if (!Do(new MendSack()))
                 {
-                    _hud.Say(_run.Campaign.Run!.SackDurability >= Run.NewSack
+                    _hud.Say(_run.Campaign.Run!.SackDurability >= _run.Campaign.Run.Perks.NewSack
                         ? "The sack has no tears."
                         : "Mending takes a Sinew-and-Needle Kit.");
                 }
