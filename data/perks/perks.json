@@ -239,7 +239,7 @@
                             "kind":  "SPECIAL",
                             "hook":  "gdd.perk.14",
                             "params":  {
-                                           "text":  "Immune to Floor 3 cursed mist, poison darts, Crucible Ooze fumes, and your own Stench-Gourds."
+                                           "text":  "Immune to Ashfall Ossuary cursed mist, poison darts, Crucible Ooze fumes, and your own Stench-Gourds."
                                        }
                         }
                     ],
@@ -365,7 +365,7 @@
                             "kind":  "SPECIAL",
                             "hook":  "gdd.perk.21",
                             "params":  {
-                                           "text":  "Disarming Floor 2–4 pressure traps converts them to target heroes only and refunds 1 Piano-Wire Spool."
+                                           "text":  "Disarming Floor 4–12 pressure traps converts them to target heroes only and refunds 1 Piano-Wire Spool."
                                        }
                         }
                     ],

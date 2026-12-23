@@ -62,9 +62,6 @@ procgen.room.cellTiles
 procgen.room.maxTiles
 procgen.room.minTiles
 procgen.secretRoom.chance
-procgen.spine.extraRoomsMax
-procgen.spine.firstFloorMinRooms
-procgen.spine.roomsPerFloor
 procgen.tunnel.culvertShare
 procgen.tunnel.keepShare
 procgen.tunnel.shortcutsMax

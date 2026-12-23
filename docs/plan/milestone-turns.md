@@ -51,8 +51,8 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | M2.1 | Art manifest, registry, validator, placeholder atlas | ☐ |
 | M2.2a | UI 9-slice art swap | ☐ |
 | M2.2b | 108 item icon swap | ☐ |
-| M2.3a | Floor 1 tileset swap | ☐ |
-| M2.3b | Floor 2 tileset swap | ☐ |
+| M2.3a | Floors 1–3 tileset swap (Sunken Cistern) | ☐ |
+| M2.3b | Floors 4–6 tileset swap (Clockwork Reliquary) | ☐ |
 | M2.3c | Sneak animation set | ☐ |
 | M2.4 | Stash Raid simulation: 3 zones, traps, morale/greed | ☐ |
 | M2.5 | Raid debug play + four upgrade tiers | ☐ |
@@ -71,5 +71,7 @@ adds `LGS.ProcGen`: a fresh seed gives each run its own main route, and the same
 replays it. M1.3 adds vents, culverts and hidden dens that only goblins can
 use, and an 8% chance per floor of one hidden passage. One hidden passage in 100 leads to a
 super secret room with a boon, which is filled in with the other loot in M1.4. Opening hidden passages, and the
-monsters in them, still need rules in M1.5 and M1.6. The next turn is **M1.4: aftermath simulation and socket weighting**. The M0 exit review is still open
+monsters in them, still need rules in M1.5 and M1.6. There are 12 floors: each of
+the four themes covers three floors in a row. Whether one run covers 3 or 12 is still open.
+The next turn is **M1.4: aftermath simulation and socket weighting**. The M0 exit review is still open
 because its five exit criteria are not written down.

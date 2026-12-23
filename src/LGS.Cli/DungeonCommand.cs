@@ -10,18 +10,19 @@ namespace LGS.Cli;
 public static class DungeonCommand
 {
     private const string Usage = """
-        Usage: dungeon <floor 1-4> [seed]
+        Usage: dungeon <floor 1-12> [seed]
           Leave the seed out for a new random dungeon.
         """;
 
     /// <returns>0 when a dungeon was printed, 2 for bad input.</returns>
     public static int Run(string[] args, string dataRoot, TextWriter output)
     {
-        var floor = args.Length is 1 or 2 && int.TryParse(args[0], out var index)
-            ? CatalogLoader.LoadFromDirectory(dataRoot).Floors.Values.FirstOrDefault(def => def.Index == index)
+        var number = 0;
+        var theme = args.Length is 1 or 2 && int.TryParse(args[0], out number)
+            ? CatalogLoader.LoadFromDirectory(dataRoot).ThemeOf(number)
             : null;
         var seed = RandomStream.FreshSeed();
-        if (floor is null ||
+        if (theme is null ||
             (args.Length == 2 && !long.TryParse(args[1], NumberStyles.None, CultureInfo.InvariantCulture, out seed)))
         {
             output.WriteLine(Usage);
@@ -29,11 +30,11 @@ public static class DungeonCommand
         }
 
         var tuning = TuningLoader.LoadFromFile(Path.Combine(dataRoot, "tuning", "balance.json"));
-        Print(new DungeonGenerator(tuning).Generate(floor, seed), floor.Name, output);
+        Print(new DungeonGenerator(tuning).Generate(theme, number, seed), theme.Name, output);
         return 0;
     }
 
-    private static void Print(Dungeon dungeon, string floorName, TextWriter output)
+    private static void Print(Dungeon dungeon, string themeName, TextWriter output)
     {
         var map = Enumerable.Range(0, dungeon.Size.Height)
             .Select(_ => Enumerable.Repeat(' ', dungeon.Size.Width).ToArray())
@@ -67,7 +68,7 @@ public static class DungeonCommand
             map[room.Center.Y][room.Center.X] = room == secret?.Room ? 'S' : Symbol(room);
         }
 
-        output.WriteLine($"{floorName}, seed {dungeon.Seed}, {dungeon.Rooms.Count} rooms, {dungeon.Dens.Count} dens");
+        output.WriteLine($"Floor {dungeon.FloorNumber}, {themeName}, seed {dungeon.Seed}, {dungeon.Rooms.Count} rooms, {dungeon.Dens.Count} dens");
         foreach (var row in map.Select(row => new string(row).TrimEnd()).SkipWhile(row => row.Length == 0))
         {
             output.WriteLine(row);

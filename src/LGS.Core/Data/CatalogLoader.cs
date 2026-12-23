@@ -15,7 +15,11 @@ public sealed record CatalogBundle(
     IReadOnlyDictionary<int, PerkDef> Perks,
     IReadOnlyDictionary<DenizenId, DenizenDef> Denizens,
     IReadOnlyDictionary<GoblinVariantId, GoblinVariantDef> GoblinVariants,
-    IReadOnlyDictionary<FloorId, FloorDef> Floors);
+    IReadOnlyDictionary<FloorId, FloorDef> Floors)
+{
+    /// <summary>The theme of a floor numbered 1 to 12, or null when there is no such floor.</summary>
+    public FloorDef? ThemeOf(int floorNumber) => Floors.Values.FirstOrDefault(theme => theme.Covers(floorNumber));
+}
 
 public static class CatalogLoader
 {

@@ -71,7 +71,7 @@ internal static class TestData
           "aggroTriggers": ["web-strand tremor", "live lured heroes"],
           "bribe": { "accepts": ["093"], "guardSeconds": 35 },
           "signatureExploit": "Preserved cocoon loot and Zero-Clink Gossamer Silk-Wrap.",
-          "spawn": { "baseChance": 1.0, "guaranteedFloors": ["F1_SUNKEN_CISTERN"] },
+          "spawn": { "baseChance": 1.0, "guaranteedFloors": [3] },
           "relations": { "GOBLIN_PLAYER": "NEUTRAL", "HERO_PARTY": "HOSTILE", "CARRION_ROOKS": "NEUTRAL" }
         }
         """;
@@ -101,7 +101,10 @@ internal static class TestData
           "index": 1,
           "name": "The Sunken Cistern",
           "theme": "Flooded catacombs, collapsed bridges",
-          "lootBudgetGP": 1200,
+          "lootBudgetGP": 532,
+          "minRooms": 4,
+          "maxRooms": 5,
+          "heroLevels": [1, 1, 2],
           "hazards": ["Deep water", "Leech grates"],
           "specialistLairs": ["MURK_CANAL", "SILK_VAULT_CAVERN"],
           "lootBias": ["Potions", "Coin purses", "Starter iron"]

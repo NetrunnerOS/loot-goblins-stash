@@ -229,7 +229,7 @@
         "spawn":  {
                       "baseChance":  1,
                       "guaranteedFloors":  [
-                                               "F3_ASHFALL_OSSUARY"
+                                               9
                                            ]
                   },
         "relations":  {
@@ -365,7 +365,7 @@
         "spawn":  {
                       "baseChance":  1,
                       "guaranteedFloors":  [
-                                               "F1_SUNKEN_CISTERN"
+                                               3
                                            ]
                   },
         "relations":  {

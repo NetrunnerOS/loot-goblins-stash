@@ -16,6 +16,7 @@ CatalogBundle.Floors get set IReadOnlyDictionary<FloorId, FloorDef>
 CatalogBundle.GoblinVariants get set IReadOnlyDictionary<GoblinVariantId, GoblinVariantDef>
 CatalogBundle.Items get set IReadOnlyDictionary<String, ItemDef>
 CatalogBundle.Perks get set IReadOnlyDictionary<Int32, PerkDef>
+CatalogBundle.ThemeOf(Int32 floorNumber) FloorDef
 CatalogLoader type
 CatalogLoader.Load(CatalogSources sources, Boolean requireComplete?) CatalogBundle
 CatalogLoader.LoadFromDirectory(String dataRoot) CatalogBundle
@@ -104,7 +105,7 @@ DenizenSenses.WebTremor get set Boolean
 DenizenSpawn new(Double BaseChance)
 DenizenSpawn type
 DenizenSpawn.BaseChance get set Double
-DenizenSpawn.GuaranteedFloors get set IReadOnlyList<FloorId>
+DenizenSpawn.GuaranteedFloors get set IReadOnlyList<Int32>
 DetectionRules new(Tuning tuning)
 DetectionRules type
 DetectionRules.AfterHearing(Double meter) Double
@@ -118,16 +119,26 @@ ExtractionValue type
 ExtractionValue.GrossGP get set Double
 ExtractionValue.NetGP get set Int32
 ExtractionValue.TaxRate get set Double
-FloorDef new(FloorId Id, Int32 Index, String Name, String Theme, Int32 LootBudgetGP, IReadOnlyList<String> Hazards, IReadOnlyList<RoomArchetypeId> SpecialistLairs, IReadOnlyList<String> LootBias)
+FloorDef new(FloorId Id, Int32 Index, String Name, String Theme, Int32 LootBudgetGP, Int32 MinRooms, Int32 MaxRooms, IReadOnlyList<Int32> HeroLevels, IReadOnlyList<String> Hazards, IReadOnlyList<RoomArchetypeId> SpecialistLairs, IReadOnlyList<String> LootBias)
 FloorDef type
+FloorDef.Covers(Int32 floorNumber) Boolean
+FloorDef.FirstFloor get Int32
+FloorDef.FloorCount field Int32
+FloorDef.FloorsPerTheme field Int32
 FloorDef.Hazards get set IReadOnlyList<String>
+FloorDef.HeroLevelOn(Int32 floorNumber) Int32
+FloorDef.HeroLevels get set IReadOnlyList<Int32>
 FloorDef.Id get set FloorId
 FloorDef.Index get set Int32
+FloorDef.LastFloor get Int32
 FloorDef.LootBias get set IReadOnlyList<String>
 FloorDef.LootBudgetGP get set Int32
+FloorDef.MaxRooms get set Int32
+FloorDef.MinRooms get set Int32
 FloorDef.Name get set String
 FloorDef.SpecialistLairs get set IReadOnlyList<RoomArchetypeId>
 FloorDef.Theme get set String
+FloorDef.ThemeCount field Int32
 FloorDefValidator type
 FloorDefValidator.Validate(FloorDef floor) IReadOnlyList<String>
 FloorDefValidator.ValidateSet(IEnumerable<FloorDef> floors) IReadOnlyList<String>

@@ -14,9 +14,6 @@ public sealed class DungeonGenerator
 {
     private static readonly GridPoint[] Directions = [new(1, 0), new(-1, 0), new(0, 1), new(0, -1)];
 
-    private readonly int _firstFloorMinRooms;
-    private readonly int _roomsPerFloor;
-    private readonly int _extraRooms;
     private readonly int _plot;
     private readonly int _minRoom;
     private readonly int _maxRoom;
@@ -38,9 +35,6 @@ public sealed class DungeonGenerator
 
     public DungeonGenerator(Tuning tuning)
     {
-        _firstFloorMinRooms = (int)tuning.Value("procgen.spine.firstFloorMinRooms");
-        _roomsPerFloor = (int)tuning.Value("procgen.spine.roomsPerFloor");
-        _extraRooms = (int)tuning.Value("procgen.spine.extraRoomsMax");
         _plot = (int)tuning.Value("procgen.room.cellTiles");
         _minRoom = (int)tuning.Value("procgen.room.minTiles");
         _maxRoom = (int)tuning.Value("procgen.room.maxTiles");
@@ -61,10 +55,10 @@ public sealed class DungeonGenerator
         _hiddenChance = tuning.Value("procgen.hidden.chance");
         _secretRoomChance = tuning.Value("procgen.secretRoom.chance");
 
-        // A route needs an entrance, a fight, a camp and a vault. In its plot, a room keeps clear
+        // In its plot, a room keeps clear
         // of the two-tile tunnel lane and of one tile of rock on each side. A route of four rooms
         // or more always has four empty plots beside it for dens.
-        if (_firstFloorMinRooms < 4 || _minRoom < 5 || _maxRoom < _minRoom || _maxRoom > _plot - 4 ||
+        if (_minRoom < 5 || _maxRoom < _minRoom || _maxRoom > _plot - 4 ||
             _minDens < 1 || _maxDens < _minDens || _maxDens > 4 || _minDen < 3 || _maxDen < _minDen ||
             _maxDen > _plot - 4 || _vaultMax + _denLoot >= 1 ||
             _minShortcuts < 0 || _maxShortcuts < _minShortcuts || _culvertShare is < 0 or > 0.5 ||
@@ -77,20 +71,26 @@ public sealed class DungeonGenerator
     }
 
     /// <summary>Use <see cref="RandomStream.FreshSeed"/> for a new run, or an old seed to replay one.</summary>
-    public Dungeon Generate(FloorDef floor, long seed)
+    /// <param name="floorNumber">1 to 12, and one of the theme's own floors.</param>
+    public Dungeon Generate(FloorDef theme, int floorNumber, long seed)
     {
-        var layout = new RandomStream(seed, $"{floor.Id}.layout");
-        var minRooms = _firstFloorMinRooms + (_roomsPerFloor * (floor.Index - 1));
-        var count = layout.Next(minRooms, minRooms + _extraRooms);
+        if (!theme.Covers(floorNumber))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(floorNumber), floorNumber, $"{theme.Id} does not cover this floor.");
+        }
+
+        var layout = new RandomStream(seed, $"floor{floorNumber}.layout");
+        var count = layout.Next(theme.MinRooms, theme.MaxRooms);
 
         var route = Walk(count, layout);
         var archetypes = Archetypes(count, layout);
-        var dens = new RandomStream(seed, $"{floor.Id}.dens");
+        var dens = new RandomStream(seed, $"floor{floorNumber}.dens");
         var denPlots = DenPlots(route, dens);
 
-        var hiddenStream = new RandomStream(seed, $"{floor.Id}.hidden");
-        var hiddenKind = RollHiddenPassage(floor, hiddenStream);
-        var secretStream = new RandomStream(seed, $"{floor.Id}.secret");
+        var hiddenStream = new RandomStream(seed, $"floor{floorNumber}.hidden");
+        var hiddenKind = RollHiddenPassage(theme, hiddenStream);
+        var secretStream = new RandomStream(seed, $"floor{floorNumber}.secret");
         var hasSecretRoom = secretStream.NextDouble() < _secretRoomChance && hiddenKind is not null;
 
         // Moves every plot so that the map starts at (0, 0). A secret room's plot comes last.
@@ -103,9 +103,9 @@ public sealed class DungeonGenerator
         var (left, top) = (plots.Min(plot => plot.X), plots.Min(plot => plot.Y));
         plots = [.. plots.Select(plot => new GridPoint(plot.X - left, plot.Y - top))];
 
-        var lootStream = new RandomStream(seed, $"{floor.Id}.loot");
-        var denLoot = Split((int)Math.Round(floor.LootBudgetGP * _denLoot), denPlots.Length, lootStream);
-        var roomLoot = RoomLoot(count, floor.LootBudgetGP, denLoot.Sum(), lootStream);
+        var lootStream = new RandomStream(seed, $"floor{floorNumber}.loot");
+        var denLoot = Split((int)Math.Round(theme.LootBudgetGP * _denLoot), denPlots.Length, lootStream);
+        var roomLoot = RoomLoot(count, theme.LootBudgetGP, denLoot.Sum(), lootStream);
         var rooms = Enumerable.Range(0, count)
             .Select(index => Place(index, plots[index], _minRoom, _maxRoom, roomLoot[index], layout) with
             {
@@ -126,7 +126,7 @@ public sealed class DungeonGenerator
         var size = new GridFootprint(
             ((plots.Max(plot => plot.X) + 1) * _plot) + 4,
             ((plots.Max(plot => plot.Y) + 1) * _plot) + 4);
-        var tunnelStream = new RandomStream(seed, $"{floor.Id}.tunnels");
+        var tunnelStream = new RandomStream(seed, $"floor{floorNumber}.tunnels");
         var digger = new TunnelDigger(size, _plot, [.. rooms, .. denRooms], corridors, tunnelStream);
         var links = Links(plots[..(count + denPlots.Length)], count, tunnelStream);
         var culverts = (int)Math.Round(links.Length * _culvertShare);
@@ -137,11 +137,11 @@ public sealed class DungeonGenerator
         var hidden = hiddenKind is { } kind
             ? DigHiddenPassage(kind, size, [.. rooms, .. denRooms], secretRoom, [.. corridors, .. tunnels], count, hiddenStream)
             : null;
-        return new Dungeon(seed, floor.Id, size, rooms, denRooms, corridors, tunnels, hidden);
+        return new Dungeon(seed, floorNumber, theme.Id, size, rooms, denRooms, corridors, tunnels, hidden);
     }
 
     /// <summary>One roll per floor. When it succeeds, the kind is random too.</summary>
-    private HiddenPassageKind? RollHiddenPassage(FloorDef floor, RandomStream random)
+    private HiddenPassageKind? RollHiddenPassage(FloorDef theme, RandomStream random)
     {
         if (random.NextDouble() >= _hiddenChance)
         {
@@ -149,12 +149,12 @@ public sealed class DungeonGenerator
         }
 
         List<HiddenPassageKind> kinds = [HiddenPassageKind.CRACKED_WALL, HiddenPassageKind.BOLTED_SHORTCUT];
-        if (floor.SpecialistLairs.Contains(RoomArchetypeId.MURK_CANAL))
+        if (theme.SpecialistLairs.Contains(RoomArchetypeId.MURK_CANAL))
         {
             kinds.Add(HiddenPassageKind.CANAL);
         }
 
-        if (floor.SpecialistLairs.Contains(RoomArchetypeId.CARRION_RAFTERS))
+        if (theme.SpecialistLairs.Contains(RoomArchetypeId.CARRION_RAFTERS))
         {
             kinds.Add(HiddenPassageKind.RAFTERS);
         }
@@ -214,7 +214,7 @@ public sealed class DungeonGenerator
 
     /// <summary>
     /// Pairs of rooms to join: one tunnel per den, to a main room beside it, and up to a few
-    /// shortcuts that skip at least one main room. The order is random, except that a den comes last:
+    /// shortcuts that skip at least one main room but never run from the entrance to the vault. The order is random, except that a den comes last:
     /// culverts are taken from the front, so the Hobgoblin can never reach every den.
     /// </summary>
     private (int From, int To)[] Links(GridPoint[] plots, int roomCount, RandomStream random)
@@ -228,7 +228,7 @@ public sealed class DungeonGenerator
         var shortcuts = (
             from a in Enumerable.Range(0, roomCount)
             from b in Enumerable.Range(0, roomCount)
-            where b > a + 1 && Distance(a, b) <= 3
+            where b > a + 1 && b - a < roomCount - 1 && Distance(a, b) <= 3
             select (From: a, To: b)).ToArray();
         random.Shuffle(shortcuts);
 

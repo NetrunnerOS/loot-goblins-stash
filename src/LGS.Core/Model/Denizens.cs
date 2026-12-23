@@ -40,7 +40,8 @@ public sealed record DenizenBribe(IReadOnlyList<string> Accepts)
 
 public sealed record DenizenSpawn(double BaseChance)
 {
-    public IReadOnlyList<FloorId>? GuaranteedFloors { get; init; }
+    /// <summary>Floor numbers, 1 to 12. The other floors of the theme use the base chance.</summary>
+    public IReadOnlyList<int>? GuaranteedFloors { get; init; }
 }
 
 public sealed record DenizenDef(
@@ -85,9 +86,9 @@ public static class DenizenDefValidator
 
         foreach (var floor in denizen.Spawn.GuaranteedFloors ?? [])
         {
-            if (!denizen.Habitats.Contains(floor))
+            if (!denizen.Habitats.Any(theme => (int)theme == (floor - 1) / FloorDef.FloorsPerTheme))
             {
-                errors.Add($"guaranteed floor {floor} must also be a habitat.");
+                errors.Add($"guaranteed floor {floor} must be in one of its habitats.");
             }
         }
 

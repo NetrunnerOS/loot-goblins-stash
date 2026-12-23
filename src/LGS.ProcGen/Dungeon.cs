@@ -97,7 +97,8 @@ public sealed record Passage(PassageKind Kind, int FromRoom, int ToRoom, IReadOn
 /// </summary>
 public sealed record Dungeon(
     long Seed,
-    FloorId Floor,
+    int FloorNumber,
+    FloorId Theme,
     GridFootprint Size,
     IReadOnlyList<DungeonRoom> Rooms,
     IReadOnlyList<DungeonRoom> Dens,

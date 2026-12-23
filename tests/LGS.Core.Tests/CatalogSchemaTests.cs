@@ -36,7 +36,7 @@ public sealed class CatalogSchemaTests
         Assert.Equal(DenizenId.SKITTER_QUEEN_VESPERA, denizen.Id);
         Assert.Equal(3, denizen.Habitats.Count);
         Assert.True(denizen.Senses.WebTremor);
-        Assert.Contains(FloorId.F1_SUNKEN_CISTERN, denizen.Spawn.GuaranteedFloors!);
+        Assert.Equal([3], denizen.Spawn.GuaranteedFloors!);
         Assert.Contains("093", denizen.Bribe.Accepts);
         Assert.Empty(DenizenDefValidator.Validate(denizen));
     }
@@ -95,9 +95,38 @@ public sealed class CatalogSchemaTests
         var floor = Deserialize<FloorDef>(TestData.Floor);
 
         Assert.Equal(FloorId.F1_SUNKEN_CISTERN, floor.Id);
-        Assert.Equal(1200, floor.LootBudgetGP);
+        Assert.Equal(532, floor.LootBudgetGP);
         Assert.Contains(RoomArchetypeId.MURK_CANAL, floor.SpecialistLairs);
         Assert.Empty(FloorDefValidator.Validate(floor));
+    }
+
+    [Fact]
+    public void Theme_KnowsItsFloorsAndHeroLevels()
+    {
+        var theme = Deserialize<FloorDef>(TestData.Floor);
+
+        Assert.Equal((1, 3), (theme.FirstFloor, theme.LastFloor));
+        Assert.Equal(2, theme.HeroLevelOn(3));
+        Assert.Throws<ArgumentOutOfRangeException>(() => theme.HeroLevelOn(4));
+    }
+
+    [Fact]
+    public void Theme_WithTooFewRoomsOrHeroLevels_IsRejected()
+    {
+        var theme = Deserialize<FloorDef>(TestData.Floor);
+
+        Assert.NotEmpty(FloorDefValidator.Validate(theme with { MinRooms = 3 }));
+        Assert.NotEmpty(FloorDefValidator.Validate(theme with { MaxRooms = 3 }));
+        Assert.NotEmpty(FloorDefValidator.Validate(theme with { HeroLevels = [1, 1] }));
+    }
+
+    [Fact]
+    public void Denizen_GuaranteedOutsideItsHabitats_IsRejected()
+    {
+        var denizen = Deserialize<DenizenDef>(TestData.Denizen);
+        var spawn = denizen.Spawn with { GuaranteedFloors = [10] };
+
+        Assert.NotEmpty(DenizenDefValidator.Validate(denizen with { Spawn = spawn }));
     }
 
     [Fact]

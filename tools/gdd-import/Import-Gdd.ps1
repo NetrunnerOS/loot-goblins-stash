@@ -352,7 +352,10 @@ foreach ($block in $floorBlocks) {
         index           = $index
         name            = $name
         theme           = $block.Cells[0]
-        lootBudgetGP    = [int][Math]::Round(1200 + (6500 - 1200) * ($index - 1) / 3)
+        lootBudgetGP    = @(532, 1315, 2098, 2882)[$index - 1]
+        minRooms        = @(4, 4, 5, 5)[$index - 1]
+        maxRooms        = @(5, 6, 6, 7)[$index - 1]
+        heroLevels      = @(@(1, 1, 1), @(2, 2, 2), @(3, 3, 3), @(4, 4, 5))[$index - 1]
         hazards         = @(Split-CellList $block.Cells[1])
         specialistLairs = @($lairs | Select-Object -Unique)
         lootBias        = @(Split-CellList $block.Cells[2])
@@ -454,7 +457,8 @@ foreach ($block in $perkBlocks) {
     elseif ($block.Cells[2] -match '^T([123])$') { $tier = "T$($Matches[1])" }
     if ($null -eq $tier) { $failures.Add("perk $id : unknown tier '$($block.Cells[2])'."); continue }
 
-    $effectText = $block.Cells[3]
+    # The GDD numbers four floors. Each is now a theme of three floors.
+    $effectText = $block.Cells[3] -replace 'Floor 3 cursed mist', 'Ashfall Ossuary cursed mist' -replace 'Floor 2.4 pressure', ('Floor 4' + [char]0x2013 + '12 pressure')
     $effectList = New-Object 'System.Collections.Generic.List[object]'
 
     if ($effectText -match 'W_max = (\d+(?:\.\d+)?) kg') {
@@ -564,11 +568,11 @@ $denizenMeta = @{
     'TRAPSMITH'               = @{ Name = 'Trapsmiths';                  Role = 'CORE_FACTION';       Floors = @('F1_SUNKEN_CISTERN','F2_CLOCKWORK_RELIQUARY','F3_ASHFALL_OSSUARY','F4_SOVEREIGNS_VAULT'); Rooms = @('SKIRMISH') }
     'BARNABY'                 = @{ Name = 'Barnaby the Mimic';           Role = 'NPC_BROKER';         Floors = @('F1_SUNKEN_CISTERN','F2_CLOCKWORK_RELIQUARY','F3_ASHFALL_OSSUARY','F4_SOVEREIGNS_VAULT'); Rooms = @('HERO_SPINE_HUB') }
     'CRUCIBLE_OOZE'           = @{ Name = 'Crucible Ooze';               Role = 'ANOMALY';            Floors = @('F1_SUNKEN_CISTERN','F2_CLOCKWORK_RELIQUARY','F3_ASHFALL_OSSUARY'); Rooms = @('SKIRMISH'); Chance = 0.15 }
-    'HEX_WEAVER'              = @{ Name = 'Weeping Hex-Weaver';          Role = 'SPECIALIST_MONSTER'; Floors = @('F3_ASHFALL_OSSUARY'); Rooms = @('HEX_WEAVER_SHRINE'); Guaranteed = @('F3_ASHFALL_OSSUARY') }
+    'HEX_WEAVER'              = @{ Name = 'Weeping Hex-Weaver';          Role = 'SPECIALIST_MONSTER'; Floors = @('F3_ASHFALL_OSSUARY'); Rooms = @('HEX_WEAVER_SHRINE'); Guaranteed = @(9) }
     'SKITTER_QUEEN_VESPERA'   = @{ Name = 'Skitter-Queen Vespera';       Role = 'SPECIALIST_MONSTER'; Floors = @('F1_SUNKEN_CISTERN','F2_CLOCKWORK_RELIQUARY','F3_ASHFALL_OSSUARY'); Rooms = @('SILK_VAULT_CAVERN') }
     'CLOCKWORK_TAX_CUSTODIAN' = @{ Name = 'Clockwork Tax-Custodian';     Role = 'AUTOMATON';          Floors = @('F2_CLOCKWORK_RELIQUARY','F4_SOVEREIGNS_VAULT'); Rooms = @('GRAND_HALL') }
     'CARRION_ROOKS'           = @{ Name = 'Gristle-Beak Carrion Rooks';  Role = 'RIVAL_SCAVENGER';    Floors = @('F2_CLOCKWORK_RELIQUARY','F3_ASHFALL_OSSUARY'); Rooms = @('CARRION_RAFTERS') }
-    'SUMP_WARDEN_MURK'        = @{ Name = 'Sump-Warden Murk';            Role = 'SPECIALIST_MONSTER'; Floors = @('F1_SUNKEN_CISTERN'); Rooms = @('MURK_CANAL','SUMP_SLUICE_BASIN'); Guaranteed = @('F1_SUNKEN_CISTERN') }
+    'SUMP_WARDEN_MURK'        = @{ Name = 'Sump-Warden Murk';            Role = 'SPECIALIST_MONSTER'; Floors = @('F1_SUNKEN_CISTERN'); Rooms = @('MURK_CANAL','SUMP_SLUICE_BASIN'); Guaranteed = @(3) }
 }
 
 foreach ($block in $denizenBlocks) {
@@ -632,7 +636,7 @@ $catalogsReport = New-Object System.Text.StringBuilder
 [void]$catalogsReport.AppendLine("- Goblin variants parsed: $($variants.Count) / 5")
 [void]$catalogsReport.AppendLine("- Perks parsed: $($perks.Count) / 33")
 [void]$catalogsReport.AppendLine("- Denizens parsed: $($denizens.Count) / 10")
-[void]$catalogsReport.AppendLine('- Provisional: Floor 2/3 loot budgets are linearly interpolated between the GDD anchors 1,200 GP (F1) and 6,500 GP (F4).')
+[void]$catalogsReport.AppendLine('- Each theme covers three floors. Loot per floor is the old theme budget x 1.33 / 3.')
 [void]$catalogsReport.AppendLine('- Review: 23 perk effects fell back to SPECIAL drafts; see perks-notes.md.')
 [System.IO.File]::WriteAllText((Join-Path $ReportDir 'catalogs-report.md'), $catalogsReport.ToString(), $utf8NoBom)
 

@@ -4,7 +4,14 @@
         "index":  1,
         "name":  "The Sunken Cistern",
         "theme":  "Flooded catacombs, collapsed bridges",
-        "lootBudgetGP":  1200,
+        "lootBudgetGP":  532,
+        "minRooms":  4,
+        "maxRooms":  5,
+        "heroLevels":  [
+                         1,
+                         1,
+                         1
+                        ],
         "hazards":  [
                         "Deep water (slows/wets fuses)",
                         "leech grates",
@@ -26,7 +33,14 @@
         "index":  2,
         "name":  "Clockwork Reliquary",
         "theme":  "Brass gears, swinging pendulums, pressure tiles",
-        "lootBudgetGP":  2967,
+        "lootBudgetGP":  1315,
+        "minRooms":  4,
+        "maxRooms":  6,
+        "heroLevels":  [
+                         2,
+                         2,
+                         2
+                        ],
         "hazards":  [
                         "Resetting dart walls",
                         "steam vents",
@@ -49,7 +63,14 @@
         "index":  3,
         "name":  "Ashfall Ossuary",
         "theme":  "Bone piles, necromancer altars, collapsing ribs",
-        "lootBudgetGP":  4733,
+        "lootBudgetGP":  2098,
+        "minRooms":  5,
+        "maxRooms":  6,
+        "heroLevels":  [
+                         3,
+                         3,
+                         3
+                        ],
         "hazards":  [
                         "Cursed mist",
                         "bone-shatter mines",
@@ -72,7 +93,14 @@
         "index":  4,
         "name":  "Sovereign’s Vault",
         "theme":  "Gilded halls, magic wards, elite guard patrols",
-        "lootBudgetGP":  6500,
+        "lootBudgetGP":  2882,
+        "minRooms":  5,
+        "maxRooms":  7,
+        "heroLevels":  [
+                         4,
+                         4,
+                         5
+                        ],
         "hazards":  [
                         "Alarm sigils",
                         "laser/rune grids",

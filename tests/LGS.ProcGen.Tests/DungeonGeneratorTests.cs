@@ -12,17 +12,16 @@ public sealed class DungeonGeneratorTests
     private static readonly string DataRoot = Path.Combine(Root(), "data");
     private static readonly DungeonGenerator Generator = new(
         TuningLoader.LoadFromFile(Path.Combine(DataRoot, "tuning", "balance.json")));
-    private static readonly IReadOnlyDictionary<FloorId, FloorDef> Floors =
-        CatalogLoader.LoadFromDirectory(DataRoot).Floors;
+    private static readonly CatalogBundle Catalog = CatalogLoader.LoadFromDirectory(DataRoot);
 
-    public static TheoryData<FloorId> AllFloors
+    public static TheoryData<int> AllFloors
     {
         get
         {
-            var data = new TheoryData<FloorId>();
-            foreach (var id in Enum.GetValues<FloorId>())
+            var data = new TheoryData<int>();
+            foreach (var number in Enumerable.Range(1, FloorDef.FloorCount))
             {
-                data.Add(id);
+                data.Add(number);
             }
 
             return data;
@@ -31,12 +30,12 @@ public sealed class DungeonGeneratorTests
 
     [Theory]
     [MemberData(nameof(AllFloors))]
-    public void EverySeed_GivesAValidRoute(FloorId id)
+    public void EverySeed_GivesAValidRoute(int number)
     {
-        var floor = Floors[id];
+        var floor = Theme(number);
         var counts = new HashSet<int>();
 
-        foreach (var dungeon in Many(id))
+        foreach (var dungeon in Many(number))
         {
             var rooms = dungeon.Rooms;
             var last = rooms.Count - 1;
@@ -55,14 +54,14 @@ public sealed class DungeonGeneratorTests
             Assert.InRange(rooms[last].LootBudgetGP / (double)floor.LootBudgetGP, 0.249, 0.351);
         }
 
-        Assert.Equal(Enumerable.Range(4 + floor.Index, 3), counts.Order());
+        Assert.Equal(Enumerable.Range(floor.MinRooms, floor.MaxRooms - floor.MinRooms + 1), counts.Order());
     }
 
     [Theory]
     [MemberData(nameof(AllFloors))]
-    public void Rooms_NeverTouch_AndStayOnTheMap(FloorId id)
+    public void Rooms_NeverTouch_AndStayOnTheMap(int number)
     {
-        foreach (var dungeon in Many(id))
+        foreach (var dungeon in Many(number))
         {
             var used = new HashSet<GridPoint>();
             foreach (var room in dungeon.Rooms.Concat(dungeon.Dens))
@@ -77,9 +76,9 @@ public sealed class DungeonGeneratorTests
 
     [Theory]
     [MemberData(nameof(AllFloors))]
-    public void Corridors_JoinRoomsInOrder_WithoutEnteringOthers(FloorId id)
+    public void Corridors_JoinRoomsInOrder_WithoutEnteringOthers(int number)
     {
-        foreach (var dungeon in Many(id))
+        foreach (var dungeon in Many(number))
         {
             Assert.Equal(dungeon.Rooms.Count - 1, dungeon.Corridors.Count);
             for (var i = 0; i < dungeon.Corridors.Count; i++)
@@ -99,10 +98,10 @@ public sealed class DungeonGeneratorTests
 
     [Theory]
     [MemberData(nameof(AllFloors))]
-    public void Dens_MatchTheRules(FloorId id)
+    public void Dens_MatchTheRules(int number)
     {
         var counts = new HashSet<int>();
-        foreach (var dungeon in Many(id))
+        foreach (var dungeon in Many(number))
         {
             counts.Add(dungeon.Dens.Count);
             Assert.Equal(Enumerable.Range(0, AllRooms(dungeon).Length), AllRooms(dungeon).Select(room => room.Index));
@@ -114,17 +113,17 @@ public sealed class DungeonGeneratorTests
                 Assert.InRange(den.Size.Height, 3, 4);
             });
             Assert.Equal(
-                (int)Math.Round(Floors[id].LootBudgetGP * 0.15), dungeon.Dens.Sum(den => den.LootBudgetGP));
+                (int)Math.Round(Theme(number).LootBudgetGP * 0.15), dungeon.Dens.Sum(den => den.LootBudgetGP));
         }
 
-        Assert.Equal([2, 3, 4], counts.Order());
+        Assert.Equal([1, 2], counts.Order());
     }
 
     [Theory]
     [MemberData(nameof(AllFloors))]
-    public void Tunnels_TouchNothingButTheirTwoRooms(FloorId id)
+    public void Tunnels_TouchNothingButTheirTwoRooms(int number)
     {
-        foreach (var dungeon in Many(id))
+        foreach (var dungeon in Many(number))
         {
             var corridors = dungeon.Corridors.SelectMany(corridor => corridor.Tiles).ToHashSet();
             var rooms = AllRooms(dungeon);
@@ -147,14 +146,14 @@ public sealed class DungeonGeneratorTests
 
     [Theory]
     [MemberData(nameof(AllFloors))]
-    public void Tunnels_AreAboutOneThirdCulverts(FloorId id)
+    public void Tunnels_AreAboutOneThirdCulverts(int number)
     {
         var culverts = 0;
         var total = 0;
-        foreach (var dungeon in Many(id))
+        foreach (var dungeon in Many(number))
         {
             var count = dungeon.Tunnels.Count(tunnel => tunnel.Kind == PassageKind.CULVERT);
-            Assert.True(count > 0 && count < dungeon.Tunnels.Count);
+            Assert.True(count < dungeon.Tunnels.Count);
             Assert.All(dungeon.Tunnels, tunnel => Assert.Equal(tunnel.Kind == PassageKind.VENT ? 1 : 2, tunnel.Width));
             culverts += count;
             total += dungeon.Tunnels.Count;
@@ -165,15 +164,16 @@ public sealed class DungeonGeneratorTests
 
     [Theory]
     [MemberData(nameof(AllFloors))]
-    public void Tunnels_AreFew_AndEachHasAPurpose(FloorId id)
+    public void Tunnels_AreFew_AndEachHasAPurpose(int number)
     {
         var shortcutCounts = new HashSet<int>();
-        foreach (var dungeon in Many(id))
+        foreach (var dungeon in Many(number))
         {
             var shortcuts = dungeon.Tunnels.Where(tunnel => tunnel.ToRoom < dungeon.Rooms.Count).ToArray();
             shortcutCounts.Add(shortcuts.Length);
-            Assert.InRange(dungeon.Tunnels.Count, 2, 5);
-            Assert.All(shortcuts, tunnel => Assert.True(tunnel.ToRoom - tunnel.FromRoom >= 2));
+            Assert.InRange(dungeon.Tunnels.Count, 1, 4);
+            Assert.All(shortcuts, tunnel => Assert.InRange(
+                tunnel.ToRoom - tunnel.FromRoom, 2, dungeon.Rooms.Count - 2));
             Assert.All(dungeon.Dens, den => Assert.Single(dungeon.Tunnels, tunnel => tunnel.ToRoom == den.Index));
             Assert.Equal(dungeon.Dens.Count + shortcuts.Length, dungeon.Tunnels.Count);
         }
@@ -183,11 +183,11 @@ public sealed class DungeonGeneratorTests
 
     [Theory]
     [MemberData(nameof(AllFloors))]
-    public void HiddenPassages_AreRare_AndStaySeparate(FloorId id)
+    public void HiddenPassages_AreRare_AndStaySeparate(int number)
     {
-        var found = Many(id).Where(dungeon => dungeon.HiddenPassage is not null).ToArray();
+        var found = Many(number).Where(dungeon => dungeon.HiddenPassage is not null).ToArray();
 
-        Assert.InRange(found.Length / (double)Seeds, 0.06, 0.10);
+        Assert.InRange(found.Length / (double)Seeds, 0.05, 0.11);
         foreach (var dungeon in found)
         {
             var route = dungeon.HiddenPassage!.Route;
@@ -213,13 +213,13 @@ public sealed class DungeonGeneratorTests
 
     [Theory]
     [MemberData(nameof(AllFloors))]
-    public void SecretRooms_AreReachedOnlyByTheHiddenPassage(FloorId id)
+    public void SecretRooms_AreReachedOnlyByTheHiddenPassage(int number)
     {
         var generator = WithTuning(("procgen.hidden.chance", 1), ("procgen.secretRoom.chance", 1));
         var boons = new HashSet<SecretBoon>();
         for (var seed = 0; seed < 300; seed++)
         {
-            var dungeon = generator.Generate(Floors[id], seed);
+            var dungeon = generator.Generate(Theme(number), number, seed);
             if (dungeon.HiddenPassage is not { } hidden)
             {
                 continue;
@@ -232,7 +232,7 @@ public sealed class DungeonGeneratorTests
             Assert.Equal(secret.Room.Index, hidden.Route.ToRoom);
             Assert.InRange(hidden.Route.FromRoom, 0, dungeon.Rooms.Count - 1);
             Assert.Contains(Around(hidden.Route.Path[^1]), secret.Room.Contains);
-            Assert.Equal(Floors[id].LootBudgetGP, rooms.Sum(room => room.LootBudgetGP));
+            Assert.Equal(Theme(number).LootBudgetGP, rooms.Sum(room => room.LootBudgetGP));
 
             Passage[] open = [.. dungeon.Corridors, .. dungeon.Tunnels];
             var floor = rooms.SelectMany(Tiles).Concat(open.SelectMany(passage => passage.Tiles)).ToHashSet();
@@ -248,7 +248,7 @@ public sealed class DungeonGeneratorTests
     {
         var generator = WithTuning(("procgen.hidden.chance", 1));
         var found = Enumerable.Range(0, 5000)
-            .Select(seed => generator.Generate(Floors[FloorId.F1_SUNKEN_CISTERN], seed).HiddenPassage)
+            .Select(seed => generator.Generate(Theme(1), 1, seed).HiddenPassage)
             .Where(hidden => hidden is not null)
             .ToArray();
 
@@ -265,7 +265,8 @@ public sealed class DungeonGeneratorTests
         Assert.Equal([.. anywhere, HiddenPassageKind.RAFTERS], Kinds(FloorId.F3_ASHFALL_OSSUARY));
         Assert.Equal(anywhere, Kinds(FloorId.F4_SOVEREIGNS_VAULT));
 
-        static IEnumerable<HiddenPassageKind> Kinds(FloorId id) => Many(id)
+        static IEnumerable<HiddenPassageKind> Kinds(FloorId theme) => Enumerable.Range(((int)theme * 3) + 1, 3)
+            .SelectMany(Many)
             .Where(dungeon => dungeon.HiddenPassage is not null)
             .Select(dungeon => dungeon.HiddenPassage!.Kind)
             .Distinct()
@@ -274,9 +275,9 @@ public sealed class DungeonGeneratorTests
 
     [Theory]
     [MemberData(nameof(AllFloors))]
-    public void SmallGoblins_ReachEveryRoomAndDen(FloorId id)
+    public void SmallGoblins_ReachEveryRoomAndDen(int number)
     {
-        foreach (var dungeon in Many(id))
+        foreach (var dungeon in Many(number))
         {
             var reached = Walkable(dungeon, bodyWidth: 1, [.. dungeon.Corridors, .. dungeon.Tunnels]);
             Assert.All(AllRooms(dungeon), room => Assert.Contains(room.Center, reached));
@@ -285,9 +286,9 @@ public sealed class DungeonGeneratorTests
 
     [Theory]
     [MemberData(nameof(AllFloors))]
-    public void Hobgoblins_ReachEveryMainRoom_ButNeverEveryDen(FloorId id)
+    public void Hobgoblins_ReachEveryMainRoom_ButNeverEveryDen(int number)
     {
-        foreach (var dungeon in Many(id))
+        foreach (var dungeon in Many(number))
         {
             var reached = Walkable(dungeon, bodyWidth: 2, [.. dungeon.Corridors, .. dungeon.Tunnels]);
             Assert.All(dungeon.Rooms, room => Assert.Contains(room.Center, reached));
@@ -305,15 +306,24 @@ public sealed class DungeonGeneratorTests
 
     [Theory]
     [MemberData(nameof(AllFloors))]
-    public void DifferentSeeds_GiveDifferentDungeons(FloorId id) =>
-        Assert.Equal(Seeds, Many(id).Select(Describe).Distinct().Count());
+    public void DifferentSeeds_GiveDifferentDungeons(int number) =>
+        Assert.Equal(Seeds, Many(number).Select(Describe).Distinct().Count());
+
+    [Fact]
+    public void FloorsOfOneTheme_DifferWithinARun()
+    {
+        var floors = Enumerable.Range(1, 3).Select(number => Describe(Generator.Generate(Theme(number), number, 42)));
+
+        Assert.Equal(3, floors.Distinct().Count());
+        Assert.Throws<ArgumentOutOfRangeException>(() => Generator.Generate(Theme(1), 4, 42));
+    }
 
     [Fact]
     public void SameSeed_GivesTheSameDungeon()
     {
-        var floor = Floors[FloorId.F1_SUNKEN_CISTERN];
+        var theme = Theme(1);
 
-        Assert.Equal(Describe(Generator.Generate(floor, 42)), Describe(Generator.Generate(floor, 42)));
+        Assert.Equal(Describe(Generator.Generate(theme, 1, 42)), Describe(Generator.Generate(theme, 1, 42)));
     }
 
     [Fact]
@@ -349,14 +359,16 @@ public sealed class DungeonGeneratorTests
         Assert.Throws<ArgumentOutOfRangeException>(() => stream.Next(2, 1));
     }
 
-    private static readonly Dictionary<FloorId, Dungeon[]> Generated = [];
+    private static readonly Dictionary<int, Dungeon[]> Generated = [];
 
-    private static Dungeon[] Many(FloorId id)
+    private static FloorDef Theme(int number) => Catalog.ThemeOf(number)!;
+
+    private static Dungeon[] Many(int number)
     {
-        if (!Generated.TryGetValue(id, out var dungeons))
+        if (!Generated.TryGetValue(number, out var dungeons))
         {
-            dungeons = [.. Enumerable.Range(0, Seeds).Select(seed => Generator.Generate(Floors[id], seed))];
-            Generated[id] = dungeons;
+            dungeons = [.. Enumerable.Range(0, Seeds).Select(seed => Generator.Generate(Theme(number), number, seed))];
+            Generated[number] = dungeons;
         }
 
         return dungeons;

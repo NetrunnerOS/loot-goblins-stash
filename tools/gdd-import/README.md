@@ -11,7 +11,7 @@ The script reads the `.docx` itself (`word/document.xml`, UTF-8), so there is no
 Outputs:
 
 - `data/items/items.json` — 108 items
-- `data/floors/floors.json` — 4 floors
+- `data/floors/floors.json` — 4 themes of three floors each
 - `data/variants/goblins.json` — 5 playable variants
 - `data/perks/perks.json` — 33 perks
 - `data/denizens/denizens.json` — 10 denizens
@@ -22,5 +22,5 @@ Outputs:
 
 Known drafts to review:
 
-- Floor 2/3 loot budgets are linearly interpolated between the GDD anchors 1,200 GP (F1) and 6,500 GP (F4).
+- Each theme covers three floors. Loot per floor is a third of 1.33 times the old theme budgets (1,200 / 2,967 / 4,733 / 6,500 GP). Room counts, hero levels and the floors where Murk and the Hex-Weaver are guaranteed are set in the script.
 - 23 perk effects currently fall back to `SPECIAL` drafts; `perks-notes.md` lists the original GDD text for each.

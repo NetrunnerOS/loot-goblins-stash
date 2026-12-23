@@ -1,14 +1,36 @@
 namespace LGS.Core.Model;
 
+/// <summary>
+/// One theme, which covers <see cref="FloorsPerTheme"/> floors in a row: theme 1 is Floors 1 to 3
+/// and theme 4 is Floors 10 to 12. The loot budget and room counts apply to each of its floors.
+/// </summary>
 public sealed record FloorDef(
     FloorId Id,
     int Index,
     string Name,
     string Theme,
     int LootBudgetGP,
+    int MinRooms,
+    int MaxRooms,
+    IReadOnlyList<int> HeroLevels,
     IReadOnlyList<string> Hazards,
     IReadOnlyList<RoomArchetypeId> SpecialistLairs,
-    IReadOnlyList<string> LootBias);
+    IReadOnlyList<string> LootBias)
+{
+    public const int FloorsPerTheme = 3;
+    public const int ThemeCount = 4;
+    public const int FloorCount = ThemeCount * FloorsPerTheme;
+
+    public int FirstFloor => ((Index - 1) * FloorsPerTheme) + 1;
+
+    public int LastFloor => Index * FloorsPerTheme;
+
+    public bool Covers(int floorNumber) => floorNumber >= FirstFloor && floorNumber <= LastFloor;
+
+    public int HeroLevelOn(int floorNumber) => Covers(floorNumber)
+        ? HeroLevels[floorNumber - FirstFloor]
+        : throw new ArgumentOutOfRangeException(nameof(floorNumber), floorNumber, $"{Id} does not cover this floor.");
+}
 
 public static class FloorDefValidator
 {
@@ -16,7 +38,7 @@ public static class FloorDefValidator
     {
         var errors = new List<string>();
 
-        if (floor.Index is < 1 or > 4)
+        if (floor.Index is < 1 or > FloorDef.ThemeCount)
         {
             errors.Add("floor index must be in [1, 4].");
         }
@@ -33,6 +55,17 @@ public static class FloorDefValidator
         if (floor.LootBudgetGP <= 0)
         {
             errors.Add("lootBudgetGP must be positive.");
+        }
+
+        // A main route needs an entrance, a fight, a camp and a vault.
+        if (floor.MinRooms < 4 || floor.MaxRooms < floor.MinRooms)
+        {
+            errors.Add("minRooms must be at least 4, and maxRooms at least minRooms.");
+        }
+
+        if (floor.HeroLevels.Count != FloorDef.FloorsPerTheme || floor.HeroLevels.Any(level => level < 1))
+        {
+            errors.Add($"heroLevels needs {FloorDef.FloorsPerTheme} levels of 1 or more, one per floor.");
         }
 
         if (floor.Hazards.Count == 0 || floor.LootBias.Count == 0)
@@ -53,7 +86,7 @@ public static class FloorDefValidator
         var list = floors.ToList();
         var errors = new List<string>();
 
-        if (list.Count != 4)
+        if (list.Count != FloorDef.ThemeCount)
         {
             errors.Add("exactly four floors are required.");
         }

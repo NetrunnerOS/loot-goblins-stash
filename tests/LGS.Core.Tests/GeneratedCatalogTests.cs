@@ -77,6 +77,22 @@ public sealed class GeneratedCatalogTests
     }
 
     [Fact]
+    public void TwelveFloors_ChangeThemeEveryThree()
+    {
+        var bundle = CatalogLoader.LoadFromDirectory(Path.Combine(RepoPaths.Root(), "data"));
+        var floors = Enumerable.Range(1, FloorDef.FloorCount).ToArray();
+        var themes = floors.Select(floor => bundle.ThemeOf(floor)!).ToArray();
+
+        Assert.Equal(floors.Select(floor => (FloorId)((floor - 1) / 3)), themes.Select(theme => theme.Id));
+        Assert.Equal([1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5], floors.Select(floor => themes[floor - 1].HeroLevelOn(floor)));
+        Assert.Equal([532, 1315, 2098, 2882], themes.Select(theme => theme.LootBudgetGP).Distinct());
+        Assert.Null(bundle.ThemeOf(0));
+        Assert.Null(bundle.ThemeOf(13));
+        Assert.Equal([3], bundle.Denizens[DenizenId.SUMP_WARDEN_MURK].Spawn.GuaranteedFloors!);
+        Assert.Equal([9], bundle.Denizens[DenizenId.HEX_WEAVER].Spawn.GuaranteedFloors!);
+    }
+
+    [Fact]
     public void EveryDenizen_HasARoomOnEachFloorItLivesOn()
     {
         var bundle = CatalogLoader.LoadFromDirectory(Path.Combine(RepoPaths.Root(), "data"));
