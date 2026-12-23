@@ -58,6 +58,9 @@ public partial class Belt : Control
     /// <param name="key">0 to 4.</param>
     public string? KindOn(int key) => _kinds[key];
 
+    /// <returns>0 to 4, or null when that kind is on no key.</returns>
+    public int? KeyOf(string defId) => Array.IndexOf(_kinds, defId) is >= 0 and var key ? key : null;
+
     public SackItem? ItemOn(int key) => _kinds[key] is { } kind ? Carried(kind).FirstOrDefault() : null;
 
     /// <summary>Puts a kind of supply on a key. When it was on another one, the two keys swap.</summary>
@@ -146,8 +149,8 @@ public partial class Belt : Control
         Words(frame.End - new Vector2(16, 5), $"{count}", Look.Ivory);
         var name = frame.Position + new Vector2(-10, Slot + NameHeight - 3);
         DrawStringOutline(
-            ThemeDB.FallbackFont, name, GameData.ShortName(kind), HorizontalAlignment.Center, Slot + 20, 12, 5, Look.Ink);
-        DrawString(ThemeDB.FallbackFont, name, GameData.ShortName(kind), HorizontalAlignment.Center, Slot + 20, 12, Look.Ivory);
+            ThemeDB.FallbackFont, name, ItemText.ShortName(kind), HorizontalAlignment.Center, Slot + 20, 12, 5, Look.Ink);
+        DrawString(ThemeDB.FallbackFont, name, ItemText.ShortName(kind), HorizontalAlignment.Center, Slot + 20, 12, Look.Ivory);
     }
 
     private void Words(Vector2 at, string words, Color color)

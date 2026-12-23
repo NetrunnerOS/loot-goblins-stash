@@ -20,6 +20,9 @@ public partial class RunScreen : Node
     /// <summary>Share of the way to the goblin that the camera covers, per second. Higher sticks closer.</summary>
     private const double CameraPull = 10;
 
+    /// <summary>Time to play between two tips, unless the second one can't wait.</summary>
+    private const double TipGapSeconds = 8;
+
     private const float MinZoom = 0.6f;
     private const float MaxZoom = 2.5f;
 
@@ -34,6 +37,12 @@ public partial class RunScreen : Node
     private DealPanel _deals = null!;
     private Belt _belt = null!;
     private Control _pause = null!;
+    private TipBook _book = null!;
+    private Control _screen = null!;
+
+    /// <summary>The tip on the screen. The run stands still while there is one.</summary>
+    private TipWindow? _tip;
+    private double _sinceTip = TipGapSeconds;
     private IReadOnlyList<Option> _options = [];
     private string? _picked;
     private FloorExit? _confirming;
@@ -71,14 +80,15 @@ public partial class RunScreen : Node
         _sack = new SackPanel(_data, _run, Do, _hud.Say) { Visible = false };
         _deals = new DealPanel(_data, _run, Do, _hud.Say) { Visible = false };
         _belt = new Belt(_data, _run);
+        _book = new TipBook(_data);
         _pause = PauseMenu();
         _pause.Visible = false;
-        var screen = new Control { Theme = _data.Skin.Theme, MouseFilter = Control.MouseFilterEnum.Ignore };
-        screen.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        layer.AddChild(screen);
+        _screen = new Control { Theme = _data.Skin.Theme, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _screen.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        layer.AddChild(_screen);
         foreach (var part in new Control[] { _hud, _belt, _sack, _deals, _pause })
         {
-            screen.AddChild(part);
+            _screen.AddChild(part);
         }
 
         Refresh();
@@ -92,16 +102,19 @@ public partial class RunScreen : Node
             return;
         }
 
-        if (!_pause.Visible)
+        if (!_pause.Visible && _tip is null)
         {
             _waiting += Math.Min(delta, LongestFrame);
             _sinceRecorded += delta;
+            _sinceTip += delta;
             while (_waiting >= HeadlessRun.TickSeconds && !_over)
             {
                 _waiting -= HeadlessRun.TickSeconds;
                 Do(Held());
                 _tapped.Clear();
             }
+
+            ShowTip();
         }
 
         if (_over)
@@ -121,7 +134,7 @@ public partial class RunScreen : Node
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (_over)
+        if (_over || _tip is not null)
         {
             return;
         }
@@ -220,8 +233,8 @@ public partial class RunScreen : Node
                 if (!Do(new MendSack()))
                 {
                     _hud.Say(_run.Campaign.Run!.SackDurability >= _run.Campaign.Run.Perks.NewSack
-                        ? "The sack has no tears."
-                        : "Mending takes a Sinew-and-Needle Kit.");
+                        ? "The sack is whole."
+                        : "You need a Sinew-and-Needle Kit.");
                 }
 
                 break;
@@ -247,7 +260,7 @@ public partial class RunScreen : Node
             }
             else
             {
-                _hud.Say("No room for that. Press Tab to sort the sack.");
+                _hud.Say("No room.");
             }
         }
         else if (option.Action is null)
@@ -258,10 +271,10 @@ public partial class RunScreen : Node
         {
             _confirming = leave.Exit;
             _hud.Say(leave.Exit == FloorExit.DOWN
-                ? "You can't come back to this floor. Press E again to go down."
+                ? "E again: go down for good."
                 : _run.Campaign.Run!.OnLastFloor
-                    ? "Press E again to go home and finish this theme."
-                    : "Going home now ends the run early. Press E again to go.");
+                    ? "E again: go home, all done here."
+                    : "E again: go home early.");
         }
         else
         {
@@ -286,11 +299,11 @@ public partial class RunScreen : Node
 
         if (_belt.KindOn(key) is not { } kind)
         {
-            _hud.Say($"Nothing is on key {key + 1}. Open the sack, point at an item and press {key + 1}.");
+            _hud.Say($"Key {key + 1} is empty.");
         }
         else if (_belt.ItemOn(key) is not { } item)
         {
-            _hud.Say($"You have no {_data.Catalog.Items[kind].Name} left.");
+            _hud.Say($"No {_data.Catalog.Items[kind].Name} left.");
         }
         else if (FoodRules.IsFood(kind))
         {
@@ -303,7 +316,7 @@ public partial class RunScreen : Node
         else
         {
             _sack.Visible = true;
-            _hud.Say($"Drag the {item.Def.Name} onto the item you want to wrap.");
+            _hud.Say($"Drag the {item.Def.Name} onto an item.");
         }
     }
 
@@ -311,11 +324,11 @@ public partial class RunScreen : Node
     {
         if (!Do(new Consume(item.Instance.InstanceId)))
         {
-            _hud.Say($"You don't need {item.Def.Name} now.");
+            _hud.Say("You don't need that now.");
         }
         else if (Held() is not { X: 0, Y: 0 })
         {
-            _hud.Say("Stand still for a second to eat or drink.");
+            _hud.Say("Stand still for that.");
         }
     }
 
@@ -384,11 +397,11 @@ public partial class RunScreen : Node
         }
         else if (goblin.PlayingDead)
         {
-            _hud.Say("You are playing dead. Move to get up.");
+            _hud.Say("Move to get up.");
         }
         else if (Do(new PlayDead()))
         {
-            _hud.Say("You play dead. Don't move.");
+            _hud.Say("Playing dead. Don't move.");
         }
         else
         {
@@ -408,7 +421,7 @@ public partial class RunScreen : Node
         }
         else
         {
-            _hud.Say("Nobody near enough to deal with.");
+            _hud.Say("Nobody is near enough.");
         }
     }
 
@@ -474,6 +487,29 @@ public partial class RunScreen : Node
         }
     }
 
+    /// <summary>Explains what comes up for the first time.</summary>
+    private void ShowTip()
+    {
+        // A window in the middle of a drag would leave the item hanging at the mouse.
+        if (_over || _sack.IsDragging)
+        {
+            return;
+        }
+
+        var calm = _sinceTip >= TipGapSeconds && _run.Play.Goblin.Task is null && !_run.Play.Squads.Any(squad => squad.IsHunting);
+        if (_book.InRun(new Moment(_run, _floor.Sight, _sack.Visible, calm, _belt.KeyOf)) is not { } tip)
+        {
+            return;
+        }
+
+        _tip = new TipWindow(_data, tip, low: true, () =>
+        {
+            _tip = null;
+            _sinceTip = 0;
+        });
+        _screen.AddChild(_tip);
+    }
+
     private void Refresh()
     {
         _options = _reach.Options();
@@ -514,11 +550,11 @@ public partial class RunScreen : Node
 
     private static string Tell(RunResult result)
     {
-        var loot = $"{Count(result.Kept.Count)} in the stash, {result.CoinsGP} gold in the purse, Heat +{result.HeatGained:0.#}.";
+        var loot = $"{Count(result.Kept.Count)}, +{result.CoinsGP} gold, +{result.HeatGained:0.#} Heat";
         var end = result.End switch
         {
-            RunEnd.CAUGHT => $"Caught! {Count(result.Lost.Count)} lost. Safe at home: {loot}",
-            RunEnd.FINISHED => $"Theme finished! {loot}",
+            RunEnd.CAUGHT => $"Caught! Lost {Count(result.Lost.Count)}. Kept {loot}",
+            RunEnd.FINISHED => $"All floors done! {loot}",
             _ => $"Home early. {loot}",
         };
         return $"{end}\n{Tell(result.Xp)}";
@@ -526,18 +562,18 @@ public partial class RunScreen : Node
 
     private static string Tell(EarnedXp xp)
     {
-        var parts = new List<string> { $"{xp.Loot:N0} for the loot" };
+        var parts = new List<string> { $"{xp.Loot:N0} loot" };
         if (xp.Overload > 0)
         {
-            parts.Add($"{xp.Overload:N0} for coming home overloaded");
+            parts.Add($"{xp.Overload:N0} overloaded");
         }
 
         if (xp.Unseen > 0)
         {
-            parts.Add($"{xp.Unseen:N0} for floors where nobody hunted you");
+            parts.Add($"{xp.Unseen:N0} never hunted");
         }
 
-        return $"+{xp.Total:N0} XP" + (parts.Count > 1 ? $": {string.Join(", ", parts)}" : "");
+        return $"+{xp.Total:N0} XP" + (parts.Count > 1 ? $" ({string.Join(", ", parts)})" : "");
     }
 
     private static string Count(int items) => items == 1 ? "1 item" : $"{items} items";
@@ -548,8 +584,15 @@ public partial class RunScreen : Node
         list.AddThemeConstantOverride("separation", 10);
         list.AddChild(Look.Text("Paused", 24, Look.Amber));
         list.AddChild(Look.Button("Carry on", () => _pause.Visible = false));
-        list.AddChild(Look.Button("Save and go to the menu", () => Finish(null)));
-        list.AddChild(Look.Text("When you carry on later, you start at the entrance of this floor,\nor where you were if someone is chasing you.", 13));
+        list.AddChild(Look.Button("Keys", () => _hud.ToggleHelp()));
+        list.AddChild(Look.Button("Show all tips again", () =>
+        {
+            _data.Tips.StartOver();
+            _pause.Visible = false;
+        }));
+        var leave = Look.Button("Save and leave", () => Finish(null));
+        Look.Hint(leave, "Later you start at the entrance of this floor, or right here if someone is chasing you.");
+        list.AddChild(leave);
         var middle = new CenterContainer();
         middle.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         middle.AddChild(Look.Box(list));

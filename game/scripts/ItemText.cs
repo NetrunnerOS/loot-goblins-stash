@@ -1,0 +1,124 @@
+using LGS.Core.Model;
+using LGS.Core.Rules;
+
+namespace LGS.Game;
+
+/// <summary>
+/// The words about items. What an item does is one entry in <see cref="Use"/>: a few words for its label in the sack, and
+/// the details for the tip that shows the first time it is in there. The numbers come from the game's own data.
+/// </summary>
+public sealed class ItemText(GameData data)
+{
+    /// <summary>What an item does. Null when it is only worth money. Without details, the tip shows the few words.</summary>
+    public (string Does, string? Details)? Use(string id) => id switch
+    {
+        SupplyIds.HealingDraught => ($"Drink: +{N("use.draught.health")} health", $"Heals {N("use.draught.health")} health in {N("use.draught.seconds")} s."),
+        SupplyIds.RatJerky => ($"Eat: +{N("use.jerky.health")} health", $"Heals {N("use.jerky.health")} health at once."),
+        SupplyIds.StaminaTonic => ($"Drink: +{N("use.tonic.stamina")} stamina", $"Gives {N("use.tonic.stamina")} stamina over {N("use.tonic.seconds")} s."),
+        SupplyIds.ElixirOfHaste => ($"Drink: {Faster("use.haste.speedMult")} faster", $"You are {Faster("use.haste.speedMult")} faster for {N("use.haste.seconds")} s."),
+        SupplyIds.CaveShroom => ("Eat: quick hands", $"Pick up, open and mend {N("use.shroom.workSpeedMult")} times as fast for {N("use.shroom.seconds")} s."),
+        SupplyIds.LiquidShadow => ("Drink: unseen", $"Heroes can't see you for {N("use.shadow.seconds")} s, except in the Mage's bright light. They still hear you."),
+        SupplyIds.AntivenomMoss => ("Eat: cures poison", null),
+        SupplyIds.SmokeBomb => ("Throw: hides you", $"Nobody sees you through the cloud for {N("use.smoke.seconds")} s. Heroes still hear you."),
+        SupplyIds.FlashEgg => ("Throw: blinds heroes", $"Blinds heroes in front of you, up to {N("use.flash.rangeM")} m away, for {N("use.flash.blindSeconds")} s. It is loud."),
+        SupplyIds.DecoyCracker => ("Throw: lures heroes", "Heroes who hear it go and look, unless they are chasing you."),
+        SupplyIds.StenchGourd => ("Throw: empties a camp", $"Resting heroes leave their camp for {N("use.stench.seconds")} s. You can't catch your breath in the stink either."),
+        SupplyIds.BatGrease => ("Throw: heroes slip", $"Running heroes slip in the puddle and fall, except the Vanguard. It stays for {N("use.grease.seconds")} s."),
+        SupplyIds.TarBladder => ("Throw: heroes get stuck", $"The puddle holds each hero for {N("use.tar.holdSeconds")} s. It stays for {N("use.tar.seconds")} s."),
+        SupplyIds.PianoWire => ("Lay: trips a hero", "Trips the first hero who crosses it. The Vanguard steps over."),
+        SupplyIds.HolyWater => ("Throw at skeletons, or calm a curse", $"Stuns skeletons for {N("use.holy.stunSeconds")} s. Or drag it onto a cursed item, and the curse sleeps for {N("use.holy.curseSleepSeconds")} s."),
+        SupplyIds.MuffleWax => ("Wrap: silences an item", "The item makes no more noise until you are home."),
+        SupplyIds.SilkWrap => ("Wrap: silent and safe", "The item makes no more noise until you are home, and it can't fall out of a torn sack."),
+        "081" => ("Melts a bolted door", null),
+        "099" => ("Opens bolted doors", null),
+        "100" => ("Mends the sack", "Press *M* and stand still to mend the sack with it."),
+        "101" => ("Strips armour faster", "Armour comes off bodies twice as fast while you carry it."),
+        _ => null,
+    };
+
+    /// <summary>One or two words for a supply on a number key.</summary>
+    public static string ShortName(string id) => id switch
+    {
+        SupplyIds.HealingDraught => "Healing",
+        SupplyIds.StaminaTonic => "Tonic",
+        SupplyIds.BatGrease => "Grease",
+        SupplyIds.SmokeBomb => "Smoke",
+        SupplyIds.FlashEgg => "Flash",
+        SupplyIds.StenchGourd => "Stench",
+        SupplyIds.HolyWater => "Holy water",
+        SupplyIds.LiquidShadow => "Shadow",
+        SupplyIds.TarBladder => "Tar",
+        SupplyIds.RatJerky => "Jerky",
+        SupplyIds.CaveShroom => "Shroom",
+        SupplyIds.DecoyCracker => "Decoy",
+        SupplyIds.MuffleWax => "Wax",
+        SupplyIds.AntivenomMoss => "Moss",
+        SupplyIds.ElixirOfHaste => "Haste",
+        SupplyIds.PianoWire => "Wire",
+        SupplyIds.SilkWrap => "Silk",
+        _ => "",
+    };
+
+    /// <summary>What the player may know about an item, on a few short lines.</summary>
+    /// <param name="perks">Of the goblin who carries it.</param>
+    public string Label(ItemInstance item, GoblinPerks perks)
+    {
+        var def = data.Def(item);
+        var lines = new List<string> { data.Name(item), $"{data.Worth(item)} gold, {CurseRules.WeightKg(def, item):0.##} kg" };
+        if (Use(item.DefId) is { } use)
+        {
+            lines.Add(use.Does);
+        }
+
+        if (def.Clink > 0)
+        {
+            lines.Add(item.Wrap is null ? $"Clinks ({def.Clink})" : "Wrapped");
+        }
+
+        if (def.SharpBorderPenalty is > 0)
+        {
+            lines.Add("Sharp");
+        }
+
+        if (data.IsCursed(item))
+        {
+            lines.AddRange(def.Curse!.Effects.Select(effect => $"Cursed: {Tell(effect, perks)}"));
+            if (item.CurseState is { AsleepSeconds: > 0 } asleep)
+            {
+                lines.Add($"The curse sleeps, {Math.Ceiling(asleep.AsleepSeconds)} s");
+            }
+        }
+
+        if (HidesBonus(item))
+        {
+            lines.Add("Hidden bonus");
+        }
+
+        return string.Join('\n', lines);
+    }
+
+    public static bool HidesBonus(ItemInstance item) => item is { AffixTier: not null, Identified: false };
+
+    private string N(string key) => $"{data.Tuning.Value(key):0.#}";
+
+    private string Faster(string key) => $"{data.Tuning.Value(key) - 1:0%}";
+
+    private static string Tell(CurseEffect effect, GoblinPerks perks) => effect switch
+    {
+        WeightGrowthCurseEffect grow => $"gains {grow.KgPerMinute * perks.CursePace:0.##} kg a minute, up to {grow.MaxKg:0.#} kg",
+        NoisePulseCurseEffect pulse => $"rattles every {pulse.EverySeconds / perks.CursePace:0} s",
+        HpOnGridMoveCurseEffect bite => $"bites for {perks.CurseDamage(bite.Damage)} health when you move it",
+        HpDrainCurseEffect drain => $"takes {perks.CurseDamage(drain.Damage)} health every {drain.EverySeconds / perks.CursePace:0} s",
+        RequireUiFlipCurseEffect flip => $"flip it with R every {flip.EverySeconds / perks.CursePace:0} s, or lose {perks.CurseDamage(flip.FailDamage)} health",
+        GridLockCurseEffect => "can't be moved or dropped",
+        VentLockCurseEffect => "keeps you out of vents",
+        AudioParanoiaCurseEffect => "shows false warnings",
+        GoldDrainCurseEffect eat => $"eats {eat.GpPerMinute * perks.CursePace:0.#} gold a minute from a coin pouch beside it, and gains {eat.ResaleBonusPerMeal} in worth",
+        RevealToFactionCurseEffect => "skeletons attack on sight",
+        TorchSnubCurseEffect => "puts out hero torches near you",
+        SpecialCurseEffect { Hook: "curse:heavy-conscience" } => "heavier than it looks",
+        SpecialCurseEffect { Hook: "curse:one-shot-wail" } => "screams once when you take it",
+        SpecialCurseEffect { Hook: "curse:noise-on-action" } => "wails when you sprint",
+        _ => "something is wrong with it",
+    };
+}

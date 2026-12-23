@@ -33,8 +33,13 @@ You need Godot 4.8 or later, .NET edition, and the .NET 10 SDK.
 | Esc | Pause, or close an open panel |
 | F1 | Show or hide the keys |
 
+The game explains things as they come up, in tips that show once and stop the clock. **No more tips** turns them off, and
+the pause menu shows them all again. Rest the mouse on a perk, a goblin or something in Barnaby's shop for the details.
+
 The ring around the goblin is how far it can be heard. The bar over a hero is their suspicion: "?" means they are
-suspicious and "!" means they are after you. The small ring at the mouse is where something you throw lands. The game goes on while the sack is open. Red stitches around the sack mean that it can tear.
+suspicious and "!" means they are after you. The load bar is full at the safe load, orange above it, and striped once
+the sack can tear, which red stitches around the open sack show too. The small ring at the mouse is where something you
+throw lands. The game goes on while the sack is open.
 
 ## Perks
 
@@ -58,8 +63,21 @@ All rules stay in the `LGS.*` projects under `src/`. This folder only reads keys
 - `Main` opens the save and switches between `HomeScreen` and `RunScreen`.
 - `PerkScreen` buys and equips perks. `PerkText` says what each one does, with numbers from `data/`.
 - `RunScreen` steps `HeadlessRun` 30 times a second, and `Walker` draws the moves in between. `RunScreen.Do` is the only way anything changes.
+- `TipBook` has the tips and when each one fits, `TipWindow` shows one, and `SeenTips` remembers in `tips.json`, next to
+  the saves, which ones were read.
 - `Belt` holds the keys 1 to 5. What the player puts on them is in `keys.json` next to the saves.
 - `Skin` turns the `ui.*` pictures into a Godot theme, which every button, panel and scroll bar follows. `Look` has the
   colours and ready-made controls.
 - `FloorDrawing`, `Hud`, `SackPanel` and `DealPanel` show the state. `Reach` lists what E can do.
+- `ItemText` says what items do, with numbers from `data/`.
 - The game reads `data/` and `manifests/` from the folder above, or from next to an exported game.
+
+### Words and tips
+
+Keep the words on a screen short: names, numbers and what a key does. Everything else goes in one of three places.
+
+- **A tip**, for something the player has to know once. Add a line to a list in `TipBook`: an id, a title, one or two short
+  sentences, and when it fits. Tips in `_atOnce` show right away. Tips in `_whenCalm` wait until nobody hunts the goblin
+  and the last tip is at least 8 seconds ago. Put stars around a key, as in `*Tab*`, to make it stand out.
+- **An entry in `ItemText.Use`**, for what an item does. It gives the item its label in the sack and its own tip.
+- **`Look.Hint`**, for details that show when the mouse rests on a button or a row.

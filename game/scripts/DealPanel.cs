@@ -9,6 +9,7 @@ namespace LGS.Game;
 /// <summary>Bribes for the nearest monster in talking distance, or Barnaby's shop.</summary>
 public partial class DealPanel : PanelContainer
 {
+    private const float MostHeight = 420;
     private const string RibsId = "093";
     private const string ShroomId = "088";
 
@@ -39,9 +40,16 @@ public partial class DealPanel : PanelContainer
         AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
         var scroll = new ScrollContainer
         {
-            CustomMinimumSize = new Vector2(400, 420), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+            CustomMinimumSize = new Vector2(400, 0), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
         };
         scroll.AddChild(_list);
+
+        // As high as what is on it, up to a point.
+        _list.MinimumSizeChanged += () =>
+        {
+            scroll.CustomMinimumSize = new Vector2(400, Math.Min(_list.GetCombinedMinimumSize().Y, MostHeight));
+            ResetSize();
+        };
         AddChild(Look.Box(scroll));
         SetAnchorsPreset(LayoutPreset.CenterLeft);
         OffsetLeft = 20;
@@ -102,24 +110,24 @@ public partial class DealPanel : PanelContainer
 
     private static string Offer(MonsterDeal deal) => deal switch
     {
-        MonsterDeal.GUARD => "They hold up heroes who come into this room.",
-        MonsterDeal.IGNORE => "They leave you alone on this floor.",
-        MonsterDeal.ATTACK_HEROES => "Off to fight the heroes, and then gone.",
-        MonsterDeal.TRAP => "A trap where you stand, for the first hero who steps on it.",
-        MonsterDeal.IMPROVE => "Makes one item a step better. Choose it:",
-        MonsterDeal.SILK_WRAP => "You get a silk wrap.",
-        MonsterDeal.FERRY => "Takes loot home, safe even if you are caught. Choose it:",
-        MonsterDeal.GEM => "You get a rare gem.",
-        _ => "Lifts the curse from one item. Choose it:",
+        MonsterDeal.GUARD => "Hold up heroes in this room",
+        MonsterDeal.IGNORE => "Leave you alone on this floor",
+        MonsterDeal.ATTACK_HEROES => "Go and fight the heroes",
+        MonsterDeal.TRAP => "Set a trap where you stand",
+        MonsterDeal.IMPROVE => "Improve one item:",
+        MonsterDeal.SILK_WRAP => "Give you a silk wrap",
+        MonsterDeal.FERRY => "Take loot home for you:",
+        MonsterDeal.GEM => "Give you a rare gem",
+        _ => "Lift one curse:",
     };
 
     private static string Why(BribeResult result) => result switch
     {
-        BribeResult.TOO_FAR => "Too far away, or something is in between.",
+        BribeResult.TOO_FAR => "Too far away.",
         BribeResult.NO_DEAL => "No more deals here.",
         BribeResult.NOT_ACCEPTED => "They don't want that.",
         BribeResult.CANNOT_AFFORD => "You can't afford that.",
-        _ => "Choose what the deal is for first.",
+        _ => "Choose an item first.",
     };
 
     private int? NearestDealer()
@@ -193,7 +201,7 @@ public partial class DealPanel : PanelContainer
         }).ToArray();
         if (useful.Length == 0)
         {
-            Line("Nothing in your sack for this.", 13, Look.Bone);
+            Line("You have nothing for this.", 13, Look.Bone);
         }
 
         if (deal == MonsterDeal.FERRY)
@@ -222,7 +230,7 @@ public partial class DealPanel : PanelContainer
             }
             else if (ChosenCells() + item.Def.Footprint.Cells > _ferryCells)
             {
-                _say("That is more than Murk can carry.");
+                _say("Too much for Murk.");
                 return;
             }
 
@@ -249,36 +257,50 @@ public partial class DealPanel : PanelContainer
     private void ShowShop(BarnabyShop shop)
     {
         Title("Barnaby");
-        Line($"Credit {_run.Campaign.BarnabyCredit}, then {_run.Campaign.GoldGP} gold");
+        Line($"{_run.Campaign.BarnabyCredit} credit, {_run.Campaign.GoldGP} gold");
         var funds = (long)_run.Campaign.BarnabyCredit + _run.Campaign.GoldGP;
         _list.AddChild(new HSeparator());
-        Line("For sale");
         foreach (var offer in shop.Stock)
         {
-            _list.AddChild(Look.Button($"{offer.Def.Name}: {offer.PriceGP}", () => Buy(offer), funds >= offer.PriceGP));
+            var button = Look.Button($"{offer.Def.Name}: {offer.PriceGP}", () => Buy(offer), funds >= offer.PriceGP);
+            if (_data.Items.Use(offer.Def.Id) is { } use)
+            {
+                Look.Hint(button, use.Details ?? use.Does);
+            }
+
+            _list.AddChild(button);
         }
 
-        _list.AddChild(new HSeparator());
-        Line("Sell cursed items for credit");
+        var services = new List<Button>();
         foreach (var item in Run.Sack.Items)
         {
             if (shop.CreditFor(item.Instance.InstanceId) is { } credit)
             {
-                _list.AddChild(Look.Button($"{_data.Name(item.Instance)}: {credit} credit", () => _do(new SellCursed(item.Instance.InstanceId))));
+                services.Add(Look.Button($"Sell {_data.Name(item.Instance)}: +{credit} credit", () => _do(new SellCursed(item.Instance.InstanceId))));
             }
         }
 
-        _list.AddChild(new HSeparator());
-        _list.AddChild(Look.Button(
-            shop.MendPriceGP == 0 ? "The sack needs no mending" : $"Mend the sack: {shop.MendPriceGP}",
-            () => _do(new MendAtBarnaby()),
-            shop.MendPriceGP > 0 && funds >= shop.MendPriceGP));
-        foreach (var item in Run.Sack.Items.Where(item => item.Instance is { AffixTier: not null, Identified: false }))
+        if (shop.MendPriceGP > 0)
         {
-            _list.AddChild(Look.Button(
-                $"Reveal the bonus of {_data.Name(item.Instance)}: {shop.AppraisePriceGP}",
+            services.Add(Look.Button($"Mend the sack: {shop.MendPriceGP}", () => _do(new MendAtBarnaby()), funds >= shop.MendPriceGP));
+        }
+
+        foreach (var item in Run.Sack.Items.Where(item => ItemText.HidesBonus(item.Instance)))
+        {
+            services.Add(Look.Button(
+                $"Reveal {_data.Name(item.Instance)}: {shop.AppraisePriceGP}",
                 () => _do(new Appraise(item.Instance.InstanceId)),
                 funds >= shop.AppraisePriceGP));
+        }
+
+        if (services.Count > 0)
+        {
+            _list.AddChild(new HSeparator());
+        }
+
+        foreach (var service in services)
+        {
+            _list.AddChild(service);
         }
     }
 
@@ -286,7 +308,7 @@ public partial class DealPanel : PanelContainer
     {
         if (Run.Sack.FindPlace(new ItemInstance("offer", offer.Def.Id)) is not { } place)
         {
-            _say("No room for that. Press Tab to sort the sack.");
+            _say("No room.");
             return;
         }
 

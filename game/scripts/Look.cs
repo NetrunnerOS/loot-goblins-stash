@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Godot;
 using LGS.Core.Model;
 using LGS.HeroAI;
@@ -5,8 +6,11 @@ using LGS.HeroAI;
 namespace LGS.Game;
 
 /// <summary>Colours from manifests/art/palette.json, the isometric view, and ready-made controls.</summary>
-public static class Look
+public static partial class Look
 {
+    /// <summary>How many letters fit on a line of a hint.</summary>
+    private const int HintLetters = 52;
+
     public static readonly Color Ink = new("#16141A");
     public static readonly Color Panel = new("#26222C");
     public static readonly Color Slate = new("#3A424E");
@@ -49,6 +53,40 @@ public static class Look
         return label;
     }
 
+    /// <summary>Words that wrap, with *starred* parts such as keys in amber.</summary>
+    public static RichTextLabel Rich(string text, float width, int size = 16)
+    {
+        var label = new RichTextLabel
+        {
+            BbcodeEnabled = true,
+            Text = Stars().Replace(text, $"[color=#{Amber.ToHtml(false)}]$1[/color]"),
+            FitContent = true,
+            ScrollActive = false,
+            CustomMinimumSize = new Vector2(width, 0),
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        };
+        label.AddThemeFontSizeOverride("normal_font_size", size);
+        label.AddThemeColorOverride("default_color", Ivory);
+        return label;
+    }
+
+    /// <summary>Gives a control a longer explanation, which shows when the mouse rests on it.</summary>
+    public static void Hint(Control control, string text)
+    {
+        var lines = new List<string> { "" };
+        foreach (var word in text.Replace("*", "").Split(' '))
+        {
+            if (lines[^1].Length + word.Length > HintLetters)
+            {
+                lines.Add("");
+            }
+
+            lines[^1] += (lines[^1].Length == 0 ? "" : " ") + word;
+        }
+
+        control.TooltipText = string.Join('\n', lines);
+    }
+
     /// <summary>A button that never takes the keyboard, so that Space and E stay with the goblin.</summary>
     public static Button Button(string text, Action pressed, bool enabled = true, bool chosen = false)
     {
@@ -70,6 +108,9 @@ public static class Look
         box.AddChild(content);
         return box;
     }
+
+    [GeneratedRegex(@"\*(.+?)\*")]
+    private static partial Regex Stars();
 
     public static void Clear(Node parent)
     {

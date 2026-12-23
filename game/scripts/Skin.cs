@@ -98,6 +98,9 @@ public sealed class Skin
         theme.SetStylebox("grabber_highlight", "VScrollBar", MakeFrame("ui.scroll.grabber-hover", 6, 8));
         theme.SetStylebox("grabber_pressed", "VScrollBar", MakeFrame("ui.scroll.grabber-hover", 6, 8));
         theme.SetConstant("scrollbar_h_separation", "ScrollContainer", 10);
+        theme.SetStylebox("panel", "TooltipPanel", MakeFrame("ui.panel.slim", 14, 10));
+        theme.SetColor("font_color", "TooltipLabel", Look.Ivory);
+        theme.SetFontSize("font_size", "TooltipLabel", 14);
         return theme;
     }
 

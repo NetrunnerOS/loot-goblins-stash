@@ -14,8 +14,11 @@ public partial class SackPanel : Control
 
     private const float Pad = 30;
     private const float TitleHeight = 36;
-    private const float TextHeight = 166;
-    private const float TextPad = 12;
+
+    /// <summary>The label with what the mouse points at, beside the sack.</summary>
+    private const float WidestLabel = 250;
+    private const float LabelPad = 14;
+    private const int LabelFont = 14;
 
     private readonly GameData _data = null!;
     private readonly HeadlessRun _run = null!;
@@ -42,7 +45,7 @@ public partial class SackPanel : Control
         SetAnchorsPreset(LayoutPreset.CenterRight);
         var size = new Vector2(
             Whole(Math.Max(Sack.MainGrid.Width * Cell, 300) + (Pad * 2)),
-            Whole(Areas.Sum(area => TitleHeight + (Sack.GridOf(area.Area).Height * Cell)) + TextHeight + (Pad * 2)));
+            Whole(Areas.Sum(area => TitleHeight + (Sack.GridOf(area.Area).Height * Cell)) + (Pad * 2)));
         OffsetLeft = -size.X - 20;
         OffsetRight = -20;
         OffsetTop = -size.Y / 2;
@@ -56,24 +59,26 @@ public partial class SackPanel : Control
     private IEnumerable<(SackArea Area, string Name)> Areas => new[]
     {
         (Area: SackArea.MAIN, Name: "Sack"),
-        (Area: SackArea.SECRET_POCKET, Name: "Secret pocket (safe if you are caught)"),
-        (Area: SackArea.POTION_SLOTS, Name: "Potion slots (no noise)"),
+        (Area: SackArea.SECRET_POCKET, Name: "Secret pocket"),
+        (Area: SackArea.POTION_SLOTS, Name: "Potion slots"),
     }.Where(area => Sack.GridOf(area.Area).Cells > 0);
 
     /// <summary>Why an item could not go where the player wanted.</summary>
     public static string Why(SackResult result) => result switch
     {
-        SackResult.OUT_OF_BOUNDS or SackResult.OVERLAP => "It does not fit there.",
-        SackResult.CANNOT_TURN => "That can't be turned.",
-        SackResult.NOT_FOR_POCKET => "That can't go in the secret pocket.",
-        SackResult.NOT_FOR_POTION_SLOTS => "Only potions and flasks go there.",
-        SackResult.LOCKED => "A curse holds it in place.",
-        SackResult.STACK_FULL => "That stack is full.",
-        _ => "Those don't stack.",
+        SackResult.OUT_OF_BOUNDS or SackResult.OVERLAP => "Doesn't fit.",
+        SackResult.CANNOT_TURN => "Can't be turned.",
+        SackResult.NOT_FOR_POCKET => "Not in the secret pocket.",
+        SackResult.NOT_FOR_POTION_SLOTS => "Only potions and flasks.",
+        SackResult.LOCKED => "The curse holds it in place.",
+        SackResult.STACK_FULL => "Stack full.",
+        _ => "They don't stack.",
     };
 
     /// <summary>The item under the mouse, while the sack is open and nothing is being dragged.</summary>
     public SackItem? Pointed => Visible && _dragged is null ? Under(GetLocalMousePosition()) : null;
+
+    public bool IsDragging => Visible && _dragged is not null;
 
     /// <summary>True when the open sack is between the mouse and the floor.</summary>
     public bool CoversMouse => Visible && new Rect2(Vector2.Zero, Size).HasPoint(GetLocalMousePosition());
@@ -118,7 +123,7 @@ public partial class SackPanel : Control
     {
         if (!CanCrush)
         {
-            _say("This goblin can't turn things into dust.");
+            _say("This goblin can't do that.");
             return;
         }
 
@@ -127,7 +132,7 @@ public partial class SackPanel : Control
         var item = under ?? Sack.Items.Where(item => tricks.CanCrush(item.Instance.InstanceId)).MinBy(item => _data.Worth(item.Instance));
         if (item is null || !_do(new Crush(item.Instance.InstanceId)))
         {
-            _say(item is null ? "Nothing in the sack is shattered." : "You can only crush something shattered.");
+            _say(item is null ? "Nothing is shattered." : "Only shattered things.");
         }
     }
 
@@ -144,10 +149,10 @@ public partial class SackPanel : Control
             AcceptEvent();
             if (_dragged is null && Under(right.Position) is { } used && !_do(new Consume(used.Instance.InstanceId)))
             {
-                _say(Supplies.IsThrown(used.Def.Id) ? "Point at it and press 1 to 5 to put it on that key. Then throw it with the key."
-                    : Supplies.IsPutOn(used.Def.Id) ? "Drag it onto the item you want to wrap."
-                    : FoodRules.IsFood(used.Def.Id) ? $"You don't need {_data.Name(used.Instance)} now."
-                    : $"You can't use {_data.Name(used.Instance)}.");
+                _say(Supplies.IsThrown(used.Def.Id) ? "Throw it with a number key."
+                    : Supplies.IsPutOn(used.Def.Id) ? "Drag it onto an item."
+                    : FoodRules.IsFood(used.Def.Id) ? "You don't need that now."
+                    : "You can't use that.");
             }
 
             return;
@@ -214,14 +219,10 @@ public partial class SackPanel : Control
             DrawItem(dragged, at, _rotation, new Color(1, 1, 1, 0.8f));
         }
 
-        var about = dragged ?? Under(mouse);
-        var text = about is null
-            ? "Drag to move. R turns.\nDrag out of the sack to drop.\nRight-click to eat or drink.\nPoint at a potion, bomb or trap and press 1 to 5 to put it on that key." + (CanCrush ? "\nC crushes something shattered." : "")
-            : _data.Describe(about.Instance, _run.Campaign.Run.Perks);
-        var label = new Rect2(Pad, Size.Y - Pad - TextHeight, Size.X - (Pad * 2), TextHeight);
-        DrawStyleBox(_data.Skin.Frame("ui.panel.slim"), label);
-        DrawMultilineString(
-            ThemeDB.FallbackFont, label.Position + new Vector2(TextPad, TextPad + 13), text, HorizontalAlignment.Left, label.Size.X - (TextPad * 2), 14, modulate: Look.Ivory);
+        else if (Under(mouse) is { } about)
+        {
+            DrawLabel(about);
+        }
     }
 
     private bool CanCrush => _run.Campaign.Run!.Perks.Has(PerkIds.VolatileRecycling);
@@ -286,8 +287,8 @@ public partial class SackPanel : Control
         {
             var name = _data.Def(target.Instance).Name;
             _say(!_do(new UseOn(item.Instance.InstanceId, target.Instance.InstanceId)) ? "Not yet."
-                : item.Def.Id == SupplyIds.HolyWater ? $"The curse on the {name} falls asleep."
-                : $"The {name} makes no more noise.");
+                : item.Def.Id == SupplyIds.HolyWater ? $"{name}: the curse sleeps."
+                : $"{name}: silent.");
             return;
         }
 
@@ -296,7 +297,7 @@ public partial class SackPanel : Control
         {
             if (!_do(new Merge(item.Instance.InstanceId, other.Instance.InstanceId)))
             {
-                _say("Those two don't stack.");
+                _say("They don't stack.");
             }
 
             return;
@@ -334,6 +335,26 @@ public partial class SackPanel : Control
         DrawStringOutline(ThemeDB.FallbackFont, title, name, fontSize: 15, size: 5, modulate: Look.Ink);
         DrawString(ThemeDB.FallbackFont, title, name, fontSize: 15, modulate: Look.Ivory);
         DrawStyleBox(_data.Skin.Frame(cloth), bounds.Grow(rim));
+    }
+
+    /// <summary>Left of the sack, next to the item, and as big as its words.</summary>
+    private void DrawLabel(SackItem item)
+    {
+        var words = _data.Items.Label(item.Instance, _run.Campaign.Run!.Perks);
+        var width = Math.Min(WidestLabel, Mathf.Ceil(ThemeDB.FallbackFont.GetMultilineStringSize(words, fontSize: LabelFont).X) + 1);
+        var height = Mathf.Ceil(ThemeDB.FallbackFont.GetMultilineStringSize(words, width: width, fontSize: LabelFont).Y);
+        var size = new Vector2(width, height) + new Vector2(LabelPad * 2, LabelPad * 2);
+        var top = Math.Clamp(Place(item).Position.Y, 0, Math.Max(0, Size.Y - size.Y));
+        var label = new Rect2(new Vector2(-size.X - 4, Mathf.Round(top)), size);
+        DrawStyleBox(_data.Skin.Frame("ui.panel.slim"), label);
+        DrawMultilineString(
+            ThemeDB.FallbackFont,
+            label.Position + new Vector2(LabelPad, LabelPad + ThemeDB.FallbackFont.GetAscent(LabelFont)),
+            words,
+            HorizontalAlignment.Left,
+            width,
+            LabelFont,
+            modulate: Look.Ivory);
     }
 
     private void DrawTarget(SackItem item, Vector2 topLeft)
