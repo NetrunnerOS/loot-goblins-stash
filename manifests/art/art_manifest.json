@@ -1081,7 +1081,7 @@
     },
     "item.icon.001": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 202,
+      "x": 302,
       "y": 446,
       "width": 48,
       "height": 96,
@@ -1095,7 +1095,7 @@
     },
     "item.icon.002": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 302,
+      "x": 802,
       "y": 546,
       "width": 48,
       "height": 48,
@@ -1123,7 +1123,7 @@
     },
     "item.icon.004": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 254,
+      "x": 354,
       "y": 446,
       "width": 48,
       "height": 96,
@@ -1221,7 +1221,7 @@
     },
     "item.icon.011": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 354,
+      "x": 854,
       "y": 546,
       "width": 48,
       "height": 48,
@@ -1291,7 +1291,7 @@
     },
     "item.icon.016": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 306,
+      "x": 406,
       "y": 446,
       "width": 48,
       "height": 96,
@@ -1403,7 +1403,7 @@
     },
     "item.icon.024": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 358,
+      "x": 458,
       "y": 446,
       "width": 48,
       "height": 96,
@@ -1417,7 +1417,7 @@
     },
     "item.icon.025": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 618,
+      "x": 874,
       "y": 446,
       "width": 96,
       "height": 48,
@@ -1445,8 +1445,8 @@
     },
     "item.icon.027": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 718,
-      "y": 446,
+      "x": 2,
+      "y": 546,
       "width": 96,
       "height": 48,
       "pivot": [
@@ -1487,7 +1487,7 @@
     },
     "item.icon.030": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 406,
+      "x": 906,
       "y": 546,
       "width": 48,
       "height": 48,
@@ -1501,8 +1501,8 @@
     },
     "item.icon.031": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 818,
-      "y": 446,
+      "x": 102,
+      "y": 546,
       "width": 96,
       "height": 48,
       "pivot": [
@@ -1557,7 +1557,7 @@
     },
     "item.icon.035": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 458,
+      "x": 958,
       "y": 546,
       "width": 48,
       "height": 48,
@@ -1585,8 +1585,8 @@
     },
     "item.icon.037": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 510,
-      "y": 546,
+      "x": 2,
+      "y": 598,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -1627,8 +1627,8 @@
     },
     "item.icon.040": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 918,
-      "y": 446,
+      "x": 202,
+      "y": 546,
       "width": 96,
       "height": 48,
       "pivot": [
@@ -1641,8 +1641,8 @@
     },
     "item.icon.041": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 562,
-      "y": 546,
+      "x": 54,
+      "y": 598,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -1655,8 +1655,8 @@
     },
     "item.icon.042": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 614,
-      "y": 546,
+      "x": 106,
+      "y": 598,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -1669,8 +1669,8 @@
     },
     "item.icon.043": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 666,
-      "y": 546,
+      "x": 158,
+      "y": 598,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -1683,8 +1683,8 @@
     },
     "item.icon.044": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 718,
-      "y": 546,
+      "x": 210,
+      "y": 598,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -1697,8 +1697,8 @@
     },
     "item.icon.045": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 770,
-      "y": 546,
+      "x": 262,
+      "y": 598,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -1711,8 +1711,8 @@
     },
     "item.icon.046": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 822,
-      "y": 546,
+      "x": 314,
+      "y": 598,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -1725,8 +1725,8 @@
     },
     "item.icon.047": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 874,
-      "y": 546,
+      "x": 366,
+      "y": 598,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -1739,7 +1739,7 @@
     },
     "item.icon.048": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 410,
+      "x": 510,
       "y": 446,
       "width": 48,
       "height": 96,
@@ -1753,7 +1753,7 @@
     },
     "item.icon.049": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 462,
+      "x": 562,
       "y": 446,
       "width": 48,
       "height": 96,
@@ -1781,8 +1781,8 @@
     },
     "item.icon.051": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 926,
-      "y": 546,
+      "x": 418,
+      "y": 598,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -1823,7 +1823,7 @@
     },
     "item.icon.054": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 2,
+      "x": 470,
       "y": 598,
       "width": 48,
       "height": 48,
@@ -1837,7 +1837,7 @@
     },
     "item.icon.055": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 54,
+      "x": 522,
       "y": 598,
       "width": 48,
       "height": 48,
@@ -1865,7 +1865,7 @@
     },
     "item.icon.057": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 514,
+      "x": 614,
       "y": 446,
       "width": 48,
       "height": 96,
@@ -1879,7 +1879,7 @@
     },
     "item.icon.058": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 566,
+      "x": 666,
       "y": 446,
       "width": 48,
       "height": 96,
@@ -1893,7 +1893,7 @@
     },
     "item.icon.059": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 106,
+      "x": 574,
       "y": 598,
       "width": 48,
       "height": 48,
@@ -1907,7 +1907,7 @@
     },
     "item.icon.060": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 2,
+      "x": 302,
       "y": 546,
       "width": 96,
       "height": 48,
@@ -1935,7 +1935,7 @@
     },
     "item.icon.062": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 158,
+      "x": 626,
       "y": 598,
       "width": 48,
       "height": 48,
@@ -1948,20 +1948,22 @@
       "sha256": "7a27138f1ad0efea1ab41e62c1457d23e7dbe04c9ece3305fdc08a0327c17179"
     },
     "item.icon.063": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 254,
-      "y": 2,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 718,
+      "y": 446,
       "width": 48,
       "height": 96,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-04/item/icon/063__weeping-idol-of-guilt@1x.png",
+      "sha256": "51797587abf21c1de3c31a5211445bde90e499ae03f72af81262accbdd6b1df3"
     },
     "item.icon.064": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 210,
+      "x": 678,
       "y": 598,
       "width": 48,
       "height": 48,
@@ -1974,20 +1976,22 @@
       "sha256": "ecebedec9100d8666aff4997e0fee407d380fba460cf31358492be513996a936"
     },
     "item.icon.065": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 306,
-      "y": 2,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 770,
+      "y": 446,
       "width": 48,
       "height": 96,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-04/item/icon/065__blood-thirsty-kris@1x.png",
+      "sha256": "c06c88870a5571006338e106b5fc94f5d7a2ee4d816a619691a05afbd69011c8"
     },
     "item.icon.066": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 262,
+      "x": 730,
       "y": 598,
       "width": 48,
       "height": 48,
@@ -2001,7 +2005,7 @@
     },
     "item.icon.067": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 314,
+      "x": 782,
       "y": 598,
       "width": 48,
       "height": 48,
@@ -2014,20 +2018,22 @@
       "sha256": "fbf6edf050ae9d3cfcfef1896f0e0ed0ae596b9ad345800601c86c5f671b7d50"
     },
     "item.icon.068": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 358,
-      "y": 2,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 822,
+      "y": 446,
       "width": 48,
       "height": 96,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-04/item/icon/068__necrotic-hourglass@1x.png",
+      "sha256": "0210f51184c5043185590a647d9bd49df9a0ece7469ed4d3063a9897a1166cd2"
     },
     "item.icon.069": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 366,
+      "x": 834,
       "y": 598,
       "width": 48,
       "height": 48,
@@ -2041,7 +2047,7 @@
     },
     "item.icon.070": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 410,
+      "x": 154,
       "y": 2,
       "width": 48,
       "height": 96,
@@ -2053,7 +2059,7 @@
     },
     "item.icon.071": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 102,
+      "x": 402,
       "y": 546,
       "width": 96,
       "height": 48,
@@ -2081,7 +2087,7 @@
     },
     "item.icon.073": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 202,
+      "x": 502,
       "y": 546,
       "width": 96,
       "height": 48,
@@ -2122,128 +2128,148 @@
       "sha256": "50b76fbe5cfb69df1f142f17f6dda3993ae0a9fc407bc824b4fec3f38354172a"
     },
     "item.icon.076": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 106,
-      "y": 150,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 602,
+      "y": 546,
       "width": 96,
       "height": 48,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-04/item/icon/076__crown-of-bleeding-thorns@1x.png",
+      "sha256": "b9eef8af69ec80ac475e7e1f2958071eb86ddc139bd8ec2407c8f9bb4cd757d0"
     },
     "item.icon.077": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 306,
-      "y": 150,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 886,
+      "y": 598,
       "width": 48,
       "height": 48,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-04/item/icon/077__half-drunk-healing-draught@1x.png",
+      "sha256": "ca33a96f4f81247b340ea7c50595cd6df7c3918199c0ae1d83e6302269dbadcb"
     },
     "item.icon.078": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 358,
-      "y": 150,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 938,
+      "y": 598,
       "width": 48,
       "height": 48,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-04/item/icon/078__cracked-stamina-tonic@1x.png",
+      "sha256": "b3c426f29b4b0bf4157bc985f4b75420cce5fece9da2c28eb668200206bb9f5b"
     },
     "item.icon.079": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 410,
-      "y": 150,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 2,
+      "y": 650,
       "width": 48,
       "height": 48,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-04/item/icon/079__goblin-bat-grease-flask@1x.png",
+      "sha256": "1b99a6d3432222a866f5478d898eb9f7c3a9bae3901c6b80b1c812691bd0b684"
     },
     "item.icon.080": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 462,
-      "y": 150,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 54,
+      "y": 650,
       "width": 48,
       "height": 48,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-04/item/icon/080__choke-spore-smoke-bomb@1x.png",
+      "sha256": "9c612a8f3524075cef5e833fb93bb2bea5eb142bd4764353c2ff2dcf2f3d134d"
     },
     "item.icon.081": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 2,
-      "y": 250,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 106,
+      "y": 650,
       "width": 48,
       "height": 48,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-04/item/icon/081__vial-of-lock-melting-acid@1x.png",
+      "sha256": "3b7727c8b073e7fe18713b58faf5699619be1a8d0ea5723b7ac2eb3886cbdcf3"
     },
     "item.icon.082": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 54,
-      "y": 250,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 158,
+      "y": 650,
       "width": 48,
       "height": 48,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-04/item/icon/082__flash-powder-egg@1x.png",
+      "sha256": "2dc2f306546ef07ef4a80fd4606ff065533f530a52961894d86a84396c8058b3"
     },
     "item.icon.083": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 106,
-      "y": 250,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 210,
+      "y": 650,
       "width": 48,
       "height": 48,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-04/item/icon/083__foul-stench-gourd@1x.png",
+      "sha256": "53c1eb69ebd05a882c48ec8370fb66e224f590c26ac20ee16e503ca0db623707"
     },
     "item.icon.084": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 158,
-      "y": 250,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 262,
+      "y": 650,
       "width": 48,
       "height": 48,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-04/item/icon/084__clerics-holy-water-phial@1x.png",
+      "sha256": "815dd395d36e590ecdbb9560631468f24c943f2a2ef5a55b81e01b8e67dca8a3"
     },
     "item.icon.085": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 210,
-      "y": 250,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 314,
+      "y": 650,
       "width": 48,
       "height": 48,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-04/item/icon/085__liquid-shadow-tincture@1x.png",
+      "sha256": "3b843427b27c420aa45c692d25d6e168c3f86d2c1272d7b01e4f75280e2a6501"
     },
     "item.icon.086": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 462,
+      "x": 206,
       "y": 2,
       "width": 48,
       "height": 96,
@@ -2254,45 +2280,51 @@
       "placeholder": true
     },
     "item.icon.087": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 262,
-      "y": 250,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 366,
+      "y": 650,
       "width": 48,
       "height": 48,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-04/item/icon/087__spiced-rat-jerky-rations@1x.png",
+      "sha256": "bbeb6762cb698b89e9329b09d2a16855f8746b6c4394326f1488333dac2ab19c"
     },
     "item.icon.088": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 314,
-      "y": 250,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 418,
+      "y": 650,
       "width": 48,
       "height": 48,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-04/item/icon/088__caffeinated-cave-shroom@1x.png",
+      "sha256": "575f0b8b891038027dddb6fed60baddb93212986d6c066e9ee0c3643b0eb8c0f"
     },
     "item.icon.089": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 366,
-      "y": 250,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 470,
+      "y": 650,
       "width": 48,
       "height": 48,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-04/item/icon/089__spark-flint-decoy-cracker@1x.png",
+      "sha256": "aa9ccae4c41b10c7ed32fb49f7b13941a123aee680154177d2d00e0be39fb9b1"
     },
     "item.icon.090": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 418,
-      "y": 250,
+      "x": 362,
+      "y": 2,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -2303,8 +2335,8 @@
     },
     "item.icon.091": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 2,
-      "y": 302,
+      "x": 414,
+      "y": 2,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -2315,8 +2347,8 @@
     },
     "item.icon.092": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 54,
-      "y": 302,
+      "x": 2,
+      "y": 150,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -2326,33 +2358,37 @@
       "placeholder": true
     },
     "item.icon.093": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 206,
-      "y": 150,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 702,
+      "y": 546,
       "width": 96,
       "height": 48,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-04/item/icon/093__roasted-boar-ribs@1x.png",
+      "sha256": "e6c11637555cce66f0b0c245e80cd57e62a29f90ace9e8a9aa3da0817a81a2f1"
     },
     "item.icon.094": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 54,
-      "y": 2,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 202,
+      "y": 446,
       "width": 96,
       "height": 96,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-04/item/icon/094__horned-trophy-helm@1x.png",
+      "sha256": "79f2621d7a5006f28d9b7645fb48f23a904abe2eea61a19ae0ecf2da27de4fd6"
     },
     "item.icon.095": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 106,
-      "y": 302,
+      "x": 54,
+      "y": 150,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -2363,8 +2399,8 @@
     },
     "item.icon.096": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 158,
-      "y": 302,
+      "x": 106,
+      "y": 150,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -2375,8 +2411,8 @@
     },
     "item.icon.097": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 210,
-      "y": 302,
+      "x": 158,
+      "y": 150,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -2387,8 +2423,8 @@
     },
     "item.icon.098": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 262,
-      "y": 302,
+      "x": 210,
+      "y": 150,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -2411,8 +2447,8 @@
     },
     "item.icon.100": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 314,
-      "y": 302,
+      "x": 262,
+      "y": 150,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -2423,8 +2459,8 @@
     },
     "item.icon.101": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 366,
-      "y": 302,
+      "x": 314,
+      "y": 150,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -2435,8 +2471,8 @@
     },
     "item.icon.102": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 418,
-      "y": 302,
+      "x": 366,
+      "y": 150,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -2447,7 +2483,7 @@
     },
     "item.icon.103": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 154,
+      "x": 54,
       "y": 2,
       "width": 96,
       "height": 96,
@@ -2459,8 +2495,8 @@
     },
     "item.icon.104": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 2,
-      "y": 354,
+      "x": 418,
+      "y": 150,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -2471,8 +2507,8 @@
     },
     "item.icon.105": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 54,
-      "y": 354,
+      "x": 2,
+      "y": 202,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -2483,8 +2519,8 @@
     },
     "item.icon.106": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 106,
-      "y": 354,
+      "x": 54,
+      "y": 202,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -2495,8 +2531,8 @@
     },
     "item.icon.107": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 2,
-      "y": 150,
+      "x": 258,
+      "y": 2,
       "width": 48,
       "height": 96,
       "pivot": [
@@ -2507,8 +2543,8 @@
     },
     "item.icon.108": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 54,
-      "y": 150,
+      "x": 310,
+      "y": 2,
       "width": 48,
       "height": 96,
       "pivot": [
@@ -2519,8 +2555,8 @@
     },
     "missing": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 158,
-      "y": 354,
+      "x": 106,
+      "y": 202,
       "width": 48,
       "height": 48,
       "pivot": [
