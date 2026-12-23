@@ -86,6 +86,19 @@ public sealed class AtlasTests
     }
 
     [Fact]
+    public void Manifest_TellsWhichEdgesOfAFrameNeverRepeat()
+    {
+        using var repo = new TempRepo();
+        TestArt.Icon().Save(repo.Runtime(Dagger));
+        TestArt.Icon(64, 32).Save(repo.Runtime("batch-09/ui/button/normal@1x.png"));
+
+        var manifest = repo.Project.Build().Manifest;
+
+        Assert.Equal([8, 8, 8, 8], manifest.Entries["ui.button.normal"].Slice);
+        Assert.Null(manifest.Entries["item.icon.002"].Slice);
+    }
+
+    [Fact]
     public void Atlas_HoldsTheExactPixelsOfTheArt()
     {
         using var repo = new TempRepo();

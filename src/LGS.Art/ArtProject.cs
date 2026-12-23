@@ -178,6 +178,7 @@ public sealed partial class ArtProject
                 var origin = origins.GetValueOrDefault(name);
                 Add(asset.Key.Split('.')[0], asset.Key, ArtImage.Decode(bytes), Unplaced(asset.Class.Pivot) with
                 {
+                    Slice = asset.Class.Slice,
                     Source = path,
                     Sha256 = Sha256(bytes),
                     QuantizedFrom = origin?.QuantizedFrom,

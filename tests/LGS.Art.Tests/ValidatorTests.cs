@@ -119,6 +119,17 @@ public sealed class ValidatorTests
         AssertOnly("alpha", Check(Dagger, icon));
     }
 
+    [Theory]
+    [InlineData(52, "slice")]
+    [InlineData(56, null)]
+    public void Frame_NeedsAMiddleThatCanRepeat(int size, string? rule)
+    {
+        // The burlap panel keeps 26 px on every side.
+        var problems = Check("ui/sack/panel@1x.png", TestArt.Icon(size, size));
+
+        Assert.Equal(rule, problems.SingleOrDefault()?.Rule);
+    }
+
     [Fact]
     public void EmptyPicture_IsReported() => AssertOnly("empty", Check(Dagger, new ArtImage(48, 48)));
 }

@@ -12,14 +12,16 @@ public partial class SackPanel : Control
     /// <summary>One square, as big as the item pictures are drawn.</summary>
     private const float Cell = 48;
 
-    private const float Pad = 18;
-    private const float TitleHeight = 30;
-    private const float TextHeight = 130;
+    private const float Pad = 30;
+    private const float TitleHeight = 36;
+    private const float TextHeight = 166;
+    private const float TextPad = 12;
 
     private readonly GameData _data = null!;
     private readonly HeadlessRun _run = null!;
     private readonly Func<PlayerAction, bool> _do = null!;
     private readonly Action<string> _say = null!;
+    private readonly SeamTearRules _tears = null!;
     private string? _dragged;
     private int _rotation;
 
@@ -36,10 +38,11 @@ public partial class SackPanel : Control
         _run = run;
         _do = act;
         _say = say;
+        _tears = new SeamTearRules(data.Tuning);
         SetAnchorsPreset(LayoutPreset.CenterRight);
         var size = new Vector2(
-            Math.Max(Sack.MainGrid.Width * Cell, 300) + (Pad * 2),
-            Areas.Sum(area => TitleHeight + (Sack.GridOf(area.Area).Height * Cell)) + TextHeight + (Pad * 2));
+            Whole(Math.Max(Sack.MainGrid.Width * Cell, 300) + (Pad * 2)),
+            Whole(Areas.Sum(area => TitleHeight + (Sack.GridOf(area.Area).Height * Cell)) + TextHeight + (Pad * 2)));
         OffsetLeft = -size.X - 20;
         OffsetRight = -20;
         OffsetTop = -size.Y / 2;
@@ -185,8 +188,12 @@ public partial class SackPanel : Control
         }
 
         var frame = new Rect2(Vector2.Zero, Size);
-        DrawRect(frame, new Color(Look.Panel, 0.95f));
-        DrawRect(frame, Look.Burlap, false, 2);
+        DrawStyleBox(_data.Skin.Frame("ui.sack.panel"), frame);
+        if (_tears.IsAtRisk(_run.Play.Goblin.Load.Ratio, _run.Campaign.Run.Perks.TearThresholdL))
+        {
+            DrawStyleBox(_data.Skin.Frame("ui.sack.strain"), frame);
+        }
+
         foreach (var (area, name) in Areas)
         {
             DrawGrid(area, name);
@@ -195,6 +202,7 @@ public partial class SackPanel : Control
         var dragged = Dragged();
         foreach (var item in Sack.Items.Where(item => item != dragged))
         {
+            DrawRect(Place(item), new Color(Look.BurlapDark, 0.6f));
             DrawItem(item, Place(item).Position, item.Placement.Rotation, Colors.White);
         }
 
@@ -208,10 +216,12 @@ public partial class SackPanel : Control
 
         var about = dragged ?? Under(mouse);
         var text = about is null
-            ? "Drag to move. R turns.\nDrag out of the sack to drop.\nRight-click to eat or drink.\nPoint at a potion, bomb or trap and press 1 to 5\nto put it on that key." + (CanCrush ? "\nC crushes something shattered." : "")
+            ? "Drag to move. R turns.\nDrag out of the sack to drop.\nRight-click to eat or drink.\nPoint at a potion, bomb or trap and press 1 to 5 to put it on that key." + (CanCrush ? "\nC crushes something shattered." : "")
             : _data.Describe(about.Instance, _run.Campaign.Run.Perks);
+        var label = new Rect2(Pad, Size.Y - Pad - TextHeight, Size.X - (Pad * 2), TextHeight);
+        DrawStyleBox(_data.Skin.Frame("ui.panel.slim"), label);
         DrawMultilineString(
-            ThemeDB.FallbackFont, new Vector2(Pad, Size.Y - TextHeight + 8), text, HorizontalAlignment.Left, Size.X - (Pad * 2), 14, modulate: Look.Ivory);
+            ThemeDB.FallbackFont, label.Position + new Vector2(TextPad, TextPad + 13), text, HorizontalAlignment.Left, label.Size.X - (TextPad * 2), 14, modulate: Look.Ivory);
     }
 
     private bool CanCrush => _run.Campaign.Run!.Perks.Has(PerkIds.VolatileRecycling);
@@ -220,11 +230,15 @@ public partial class SackPanel : Control
 
     private SackItem? Dragged() => Sack.Items.FirstOrDefault(item => item.Instance.InstanceId == _dragged);
 
+    /// <summary>A size at which the burlap border repeats without a cut stitch.</summary>
+    private static float Whole(float size) => (Mathf.Ceil((size - (Skin.SackRim * 2)) / Cell) * Cell) + (Skin.SackRim * 2);
+
     private Rect2 Bounds(SackArea area)
     {
         var grid = Sack.GridOf(area);
         var above = Areas.TakeWhile(other => other.Area != area).Sum(other => TitleHeight + (Sack.GridOf(other.Area).Height * Cell));
-        return new Rect2(Pad, Pad + above + TitleHeight - 6, grid.Width * Cell, grid.Height * Cell);
+        var left = Mathf.Round((Size.X - (Sack.MainGrid.Width * Cell)) / 2);
+        return new Rect2(left, Pad + above + TitleHeight - 6, grid.Width * Cell, grid.Height * Cell);
     }
 
     private Rect2 Place(SackItem item)
@@ -310,22 +324,16 @@ public partial class SackPanel : Control
     private void DrawGrid(SackArea area, string name)
     {
         var bounds = Bounds(area);
-        DrawString(ThemeDB.FallbackFont, bounds.Position - new Vector2(0, 7), name, fontSize: 15, modulate: Look.Ivory);
-        var grid = Sack.GridOf(area);
-        for (var y = 0; y < grid.Height; y++)
+        var (cloth, rim) = area switch
         {
-            for (var x = 0; x < grid.Width; x++)
-            {
-                var square = new Rect2(bounds.Position + (new Vector2(x, y) * Cell), new Vector2(Cell, Cell));
-                DrawRect(square, area switch
-                {
-                    SackArea.MAIN => Look.BurlapDark,
-                    SackArea.SECRET_POCKET => Look.Teal,
-                    _ => Look.Goblin.Darkened(0.5f),
-                });
-                DrawRect(square, Look.Burlap, false, 1);
-            }
-        }
+            SackArea.MAIN => ("ui.sack.squares", Skin.SquaresRim),
+            SackArea.SECRET_POCKET => ("ui.sack.pocket", Skin.PatchRim),
+            _ => ("ui.sack.potions", Skin.PatchRim),
+        };
+        var title = bounds.Position - new Vector2(0, rim + 5);
+        DrawStringOutline(ThemeDB.FallbackFont, title, name, fontSize: 15, size: 5, modulate: Look.Ink);
+        DrawString(ThemeDB.FallbackFont, title, name, fontSize: 15, modulate: Look.Ivory);
+        DrawStyleBox(_data.Skin.Frame(cloth), bounds.Grow(rim));
     }
 
     private void DrawTarget(SackItem item, Vector2 topLeft)
@@ -370,7 +378,7 @@ public partial class SackPanel : Control
             DrawTextureRectRegion(wraps, new Rect2(topLeft, size), cover, tint);
         }
 
-        DrawRect(new Rect2(topLeft, size), item.Placement.Locked ? Look.Violet : Look.Bone, false, item.Placement.Locked ? 3 : 1);
+        DrawRect(new Rect2(topLeft, size), item.Placement.Locked ? Look.Violet : Look.Panel, false, item.Placement.Locked ? 3 : 1);
         if (_data.IsCursed(item.Instance))
         {
             var (marks, mark) = _data.Picture("fx.marker.cursed");

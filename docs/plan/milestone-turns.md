@@ -56,7 +56,7 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 |---|---|---|
 | M2.1 | Art manifest, registry, validator, placeholder atlas | ✅ |
 | Effects | Effect and status overlays for items, characters and overhead markers. The game shows only a few of the overhead markers so far ([rules](../../game/assets/runtime/effects-01/README.md)) | ✅ |
-| M2.2a | UI 9-slice art swap | ☐ |
+| M2.2a | UI 9-slice art swap: panels, buttons, bars, belt and the sack ([how they are made](../../tools/ui-maker/README.md)) | ✅ |
 | M2.2b | 108 item icon swap. Batches 01 and 02 (36 icons) are finished and show in the game | ☐ |
 | M2.3a | Floors 1–3 tileset swap (Sunken Cistern) | ☐ |
 | M2.3b | Floors 4–6 tileset swap (Clockwork Reliquary) | ☐ |

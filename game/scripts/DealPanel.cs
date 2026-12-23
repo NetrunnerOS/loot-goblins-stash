@@ -204,7 +204,7 @@ public partial class DealPanel : PanelContainer
         foreach (var item in useful)
         {
             var id = item.Instance.InstanceId;
-            _list.AddChild(Look.Button((_chosen.Contains(id) ? "[x] " : "[  ] ") + _data.Name(item.Instance), () => Choose(deal, item)));
+            _list.AddChild(Look.Button(_data.Name(item.Instance), () => Choose(deal, item), chosen: _chosen.Contains(id)));
         }
     }
 

@@ -21,11 +21,14 @@ public sealed class GameData
         Tuning = TuningLoader.LoadFromFile(Path.Combine(data, "tuning", "balance.json"));
         _valuation = new ValuationRules(Tuning);
         _art = ArtRegistry.Parse(File.ReadAllText(Path.Combine(root, "manifests", "art", "art_manifest.json")));
+        Skin = new Skin(this);
     }
 
     public CatalogBundle Catalog { get; }
 
     public Tuning Tuning { get; }
+
+    public Skin Skin { get; }
 
     public static string UserFolder => ProjectSettings.GlobalizePath("user://");
 
@@ -171,6 +174,9 @@ public sealed class GameData
 
         return (atlas, new Rect2(entry.X, entry.Y, entry.Width, entry.Height));
     }
+
+    /// <summary>The edges of a frame that never repeat: left, top, right and bottom. Null for other pictures.</summary>
+    public IReadOnlyList<int>? SliceOf(string key) => _art.Get(key).Slice;
 
     /// <summary>The data sits next to an exported game, and one folder up from the project while developing.</summary>
     private static string FindRoot()
