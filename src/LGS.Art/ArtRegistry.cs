@@ -10,6 +10,9 @@ public sealed record ArtEntry
     public required int Height { get; init; }
     public required IReadOnlyList<double> Pivot { get; init; }
 
+    /// <summary>For frames of any size: how many pixels at the left, top, right and bottom never repeat.</summary>
+    public IReadOnlyList<int>? Slice { get; init; }
+
     /// <summary>True when there is no finished art for this key yet.</summary>
     public bool Placeholder { get; init; }
 

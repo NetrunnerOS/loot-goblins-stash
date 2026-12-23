@@ -52,6 +52,39 @@ public sealed class MonsterTests
     }
 
     [Fact]
+    public void AnAngryGroup_ChasesWithoutStumblingBack()
+    {
+        var (_, play) = Start(DenizenId.SKELETON_CREW);
+        Go(play, 13, 15);
+        var monster = Only(play);
+        Assert.Equal(MonsterMood.ANGRY, monster.Mood);
+        var heading = double.NaN;
+        var steps = 0;
+
+        // Away from it, and never towards it.
+        foreach (var corner in new[] { new WorldPoint(4, 15), new WorldPoint(3, 5), new WorldPoint(17, 4) })
+        {
+            while (play.Goblin.Position.DistanceTo(corner) >= 0.3)
+            {
+                var from = monster.Position;
+                var goblin = play.Goblin.Position;
+                play.Step(1 / 30.0, new GoblinInput(corner.X - goblin.X, corner.Y - goblin.Y, Stance.WALK));
+                if (monster.Position == from)
+                {
+                    continue;
+                }
+
+                var now = from.DirectionTo(monster.Position);
+                Assert.False(Math.Abs(Math.IEEERemainder(now - heading, 360)) > 120, $"Turned back at {from}.");
+                heading = now;
+                steps++;
+            }
+        }
+
+        Assert.True(steps > 100);
+    }
+
+    [Fact]
     public void AnAngryGroup_CannotFollowIntoATunnel()
     {
         var (campaign, play) = Start(DenizenId.SKELETON_CREW, room: 0, tile: new GridPoint(8, 4));
@@ -94,6 +127,56 @@ public sealed class MonsterTests
         Go(play, 12, 15, Stance.CROUCH);
 
         Assert.Equal(MonsterMood.ANGRY, Only(play).Mood);
+    }
+
+    [Fact]
+    public void VesperasBite_PoisonsForTenSeconds_EvenAfterReloading()
+    {
+        var floor = Floor(DenizenId.SKITTER_QUEEN_VESPERA, 0, new GridPoint(8, 8));
+        var (campaign, play) = Start(floor, "034", "066");
+        Go(play, 12, 15);
+        for (var i = 0; i < 50 && campaign.Run!.PoisonSeconds == 0; i++)
+        {
+            Wait(play, Samples.Tick);
+        }
+
+        Assert.Equal(10, campaign.Run!.PoisonSeconds);
+        Assert.Equal(90, campaign.Run.Hp);
+
+        // Without her near, only the poison hurts: 2 health for each of 10 seconds.
+        var state = campaign.ToState();
+        campaign = new Campaign(state with { Run = state.Run! with { FloorNow = null } }, Samples.Catalog, Samples.Balance);
+        play = new FloorPlay(campaign, Samples.Floor(), Samples.Catalog, Samples.Balance, new TaxStatus());
+        Wait(play, 0.9);
+        Assert.Equal(90, campaign.Run!.Hp);
+        Wait(play, 0.1);
+        Assert.Equal(88, campaign.Run.Hp);
+        Wait(play, 9);
+        Assert.Equal(70, campaign.Run.Hp);
+        Wait(play, 5);
+        Assert.Equal((70, 0.0), (campaign.Run.Hp, campaign.Run.PoisonSeconds));
+    }
+
+    [Fact]
+    public void OtherMonsters_DoNotPoison()
+    {
+        var (campaign, play) = Start(DenizenId.SKELETON_CREW);
+        Go(play, 14, 16);
+        Wait(play, 3);
+        Assert.True(campaign.Run!.Hp < 100);
+        Assert.Equal(0, campaign.Run.PoisonSeconds);
+    }
+
+    [Fact]
+    public void Poison_CanGetTheGoblinCaught()
+    {
+        var campaign = new Campaign(Samples.Catalog, Samples.Balance);
+        campaign.StartRun(GoblinVariantId.SNEAK, 1, 1);
+        campaign.Hurt(97, new TaxStatus());
+        campaign.Run!.Poison(10);
+        var play = new FloorPlay(campaign, Samples.Floor(), Samples.Catalog, Samples.Balance, new TaxStatus());
+        Wait(play, 2);
+        Assert.Equal(RunEnd.CAUGHT, play.Caught!.End);
     }
 
     [Fact]

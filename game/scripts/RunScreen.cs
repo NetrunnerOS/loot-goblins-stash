@@ -1,6 +1,7 @@
 using Godot;
 using LGS.Core.Model;
 using LGS.Core.Rules;
+using LGS.Goblins;
 using LGS.Headless;
 
 namespace LGS.Game;
@@ -16,6 +17,9 @@ public partial class RunScreen : Node
     // After a hitch the game slows down for a moment instead of jumping ahead.
     private const double LongestFrame = 0.25;
 
+    /// <summary>Share of the way to the goblin that the camera covers, per second. Higher sticks closer.</summary>
+    private const double CameraPull = 10;
+
     private const float MinZoom = 0.6f;
     private const float MaxZoom = 2.5f;
 
@@ -28,6 +32,7 @@ public partial class RunScreen : Node
     private Hud _hud = null!;
     private SackPanel _sack = null!;
     private DealPanel _deals = null!;
+    private Belt _belt = null!;
     private Control _pause = null!;
     private IReadOnlyList<Option> _options = [];
     private string? _picked;
@@ -35,6 +40,9 @@ public partial class RunScreen : Node
     private double _waiting;
     private double _sinceRecorded;
     private bool _over;
+
+    /// <summary>Keys pressed since the last step, so that a quick tap between two steps still counts.</summary>
+    private readonly HashSet<Key> _tapped = [];
 
     public RunScreen()
     {
@@ -62,13 +70,19 @@ public partial class RunScreen : Node
         _hud = new Hud(_data, _run);
         _sack = new SackPanel(_data, _run, Do, _hud.Say) { Visible = false };
         _deals = new DealPanel(_data, _run, Do, _hud.Say) { Visible = false };
+        _belt = new Belt(_data, _run);
         _pause = PauseMenu();
         _pause.Visible = false;
-        layer.AddChild(_hud);
-        layer.AddChild(_sack);
-        layer.AddChild(_deals);
-        layer.AddChild(_pause);
+        var screen = new Control { Theme = _data.Skin.Theme, MouseFilter = Control.MouseFilterEnum.Ignore };
+        screen.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        layer.AddChild(screen);
+        foreach (var part in new Control[] { _hud, _belt, _sack, _deals, _pause })
+        {
+            screen.AddChild(part);
+        }
+
         Refresh();
+        _camera.Position = _floor.GoblinAt;
     }
 
     public override void _Process(double delta)
@@ -86,6 +100,7 @@ public partial class RunScreen : Node
             {
                 _waiting -= HeadlessRun.TickSeconds;
                 Do(Held());
+                _tapped.Clear();
             }
         }
 
@@ -99,8 +114,9 @@ public partial class RunScreen : Node
             SaveRecording();
         }
 
-        _floor.Show((float)(_waiting / HeadlessRun.TickSeconds));
-        _camera.Position = _floor.GoblinAt;
+        _floor.Aim = _belt.CanThrow && !_sack.CoversMouse ? Aim() : null;
+        _floor.Show((float)(_waiting / HeadlessRun.TickSeconds), delta);
+        _camera.Position = _camera.Position.Lerp(_floor.GoblinAt, 1 - (float)Math.Exp(-CameraPull * delta));
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -129,6 +145,7 @@ public partial class RunScreen : Node
         }
         else if (!_pause.Visible)
         {
+            _tapped.Add(key.PhysicalKeycode);
             Press(key.PhysicalKeycode);
         }
     }
@@ -148,7 +165,7 @@ public partial class RunScreen : Node
     }
 
     /// <summary>What the movement keys ask for right now. Up on the screen is away from the viewer.</summary>
-    private static Go Held()
+    private Go Held()
     {
         var right = Down(Key.D, Key.Right) - Down(Key.A, Key.Left);
         var down = Down(Key.S, Key.Down) - Down(Key.W, Key.Up);
@@ -158,21 +175,25 @@ public partial class RunScreen : Node
         return new Go(right + down, down - right, stance, 1);
     }
 
-    private static int Down(Key key, Key other) =>
-        Input.IsPhysicalKeyPressed(key) || Input.IsPhysicalKeyPressed(other) ? 1 : 0;
+    private int Down(Key key, Key other) => IsDown(key) || IsDown(other) ? 1 : 0;
+
+    private bool IsDown(Key key) => Input.IsPhysicalKeyPressed(key) || _tapped.Contains(key);
 
     private void Press(Key key)
     {
         switch (key)
         {
             case Key.E:
-                Use();
+                DoOption();
                 break;
             case Key.Q when _options.Count > 1:
                 var next = (IndexOfPicked() + 1) % _options.Count;
                 _picked = _options[next].Key;
                 _confirming = null;
                 Refresh();
+                break;
+            case >= Key.Key1 and < Key.Key1 + Belt.Keys:
+                UseKey((int)(key - Key.Key1));
                 break;
             case Key.Tab:
                 _sack.Visible = !_sack.Visible;
@@ -186,10 +207,19 @@ public partial class RunScreen : Node
             case Key.Space:
                 Stab();
                 break;
+            case Key.F:
+                SnuffLight();
+                break;
+            case Key.X:
+                PlayDead();
+                break;
+            case Key.C:
+                _sack.Crush();
+                break;
             case Key.M:
                 if (!Do(new MendSack()))
                 {
-                    _hud.Say(_run.Campaign.Run!.SackDurability >= Run.NewSack
+                    _hud.Say(_run.Campaign.Run!.SackDurability >= _run.Campaign.Run.Perks.NewSack
                         ? "The sack has no tears."
                         : "Mending takes a Sinew-and-Needle Kit.");
                 }
@@ -201,7 +231,7 @@ public partial class RunScreen : Node
         }
     }
 
-    private void Use()
+    private void DoOption()
     {
         if (_options.Count == 0)
         {
@@ -239,6 +269,79 @@ public partial class RunScreen : Node
         }
     }
 
+    /// <summary>Uses what is on a number key. With the sack open, it puts the item under the mouse on that key instead.</summary>
+    private void UseKey(int key)
+    {
+        if (_sack.Pointed is { } pointed)
+        {
+            var fits = Belt.Fits(pointed.Def.Id);
+            if (fits)
+            {
+                _belt.Put(key, pointed.Def.Id);
+            }
+
+            _hud.Say(fits ? $"{pointed.Def.Name} is on key {key + 1}." : $"You can't use {pointed.Def.Name}.");
+            return;
+        }
+
+        if (_belt.KindOn(key) is not { } kind)
+        {
+            _hud.Say($"Nothing is on key {key + 1}. Open the sack, point at an item and press {key + 1}.");
+        }
+        else if (_belt.ItemOn(key) is not { } item)
+        {
+            _hud.Say($"You have no {_data.Catalog.Items[kind].Name} left.");
+        }
+        else if (FoodRules.IsFood(kind))
+        {
+            Consume(item);
+        }
+        else if (Supplies.IsThrown(kind))
+        {
+            Throw(item);
+        }
+        else
+        {
+            _sack.Visible = true;
+            _hud.Say($"Drag the {item.Def.Name} onto the item you want to wrap.");
+        }
+    }
+
+    private void Consume(SackItem item)
+    {
+        if (!Do(new Consume(item.Instance.InstanceId)))
+        {
+            _hud.Say($"You don't need {item.Def.Name} now.");
+        }
+        else if (Held() is not { X: 0, Y: 0 })
+        {
+            _hud.Say("Stand still for a second to eat or drink.");
+        }
+    }
+
+    private void Throw(SackItem item)
+    {
+        if (_sack.CoversMouse)
+        {
+            _hud.Say("Point at the floor to throw.");
+            return;
+        }
+
+        var (from, aim) = (_run.Play.Goblin.Position, Aim());
+        var lands = _run.Play.Supplies.LandingSpot(aim);
+        if (Do(new Use(item.Instance.InstanceId, aim.X, aim.Y)))
+        {
+            _floor.Burst(item.Def.Id, from, aim, lands);
+        }
+    }
+
+    /// <summary>The spot on the floor under the mouse, to the centimetre.</summary>
+    private WorldPoint Aim()
+    {
+        var spot = Look.FromScreen(_floor.GetGlobalMousePosition());
+        return new WorldPoint(Math.Round(spot.X, 2), Math.Round(spot.Y, 2));
+    }
+
     private void Stab()
     {
         if (_run.Goblin == GoblinVariantId.HOBGOBLIN)
@@ -248,6 +351,48 @@ public partial class RunScreen : Node
         else if (Do(new Stab()))
         {
             _hud.Say("You stab a hero.");
+        }
+    }
+
+    private void SnuffLight()
+    {
+        var play = _run.Play;
+        if (!_run.Campaign.Run!.Perks.Has(PerkIds.SnuffDart))
+        {
+            _hud.Say("This goblin can't put out lights.");
+        }
+        else if (play.Tricks.LightTarget is not { } hero)
+        {
+            _hud.Say("No light near enough.");
+        }
+        else if (Do(new SnuffLight()))
+        {
+            _hud.Say($"The {hero.Def.DisplayName}'s light goes out.");
+        }
+        else
+        {
+            _hud.Say($"Not yet. {Math.Ceiling(play.Goblin.DartSeconds)} s.");
+        }
+    }
+
+    private void PlayDead()
+    {
+        var goblin = _run.Play.Goblin;
+        if (!_run.Campaign.Run!.Perks.Has(PerkIds.PlayPossum))
+        {
+            _hud.Say("This goblin can't play dead.");
+        }
+        else if (goblin.PlayingDead)
+        {
+            _hud.Say("You are playing dead. Move to get up.");
+        }
+        else if (Do(new PlayDead()))
+        {
+            _hud.Say("You play dead. Don't move.");
+        }
+        else
+        {
+            _hud.Say($"Not yet. {Math.Ceiling(goblin.PossumSeconds)} s.");
         }
     }
 
@@ -298,7 +443,8 @@ public partial class RunScreen : Node
                 return done;
             }
 
-            if (floor != _run.Floor)
+            var entered = floor != _run.Floor;
+            if (entered)
             {
                 _picked = null;
                 _deals.Visible = false;
@@ -306,6 +452,11 @@ public partial class RunScreen : Node
 
             _hud.After(before);
             _floor.AfterStep();
+            if (entered)
+            {
+                _camera.Position = _floor.GoblinAt;
+            }
+
             if (action is Go)
             {
                 _floor.Moved();
@@ -338,6 +489,7 @@ public partial class RunScreen : Node
         _hud.Show(option, _options.Count, _deals.Monster);
         _deals.Refresh();
         _sack.QueueRedraw();
+        _belt.Refresh();
     }
 
     private int IndexOfPicked()
@@ -363,12 +515,29 @@ public partial class RunScreen : Node
     private static string Tell(RunResult result)
     {
         var loot = $"{Count(result.Kept.Count)} in the stash, {result.CoinsGP} gold in the purse, Heat +{result.HeatGained:0.#}.";
-        return result.End switch
+        var end = result.End switch
         {
             RunEnd.CAUGHT => $"Caught! {Count(result.Lost.Count)} lost. Safe at home: {loot}",
             RunEnd.FINISHED => $"Theme finished! {loot}",
             _ => $"Home early. {loot}",
         };
+        return $"{end}\n{Tell(result.Xp)}";
+    }
+
+    private static string Tell(EarnedXp xp)
+    {
+        var parts = new List<string> { $"{xp.Loot:N0} for the loot" };
+        if (xp.Overload > 0)
+        {
+            parts.Add($"{xp.Overload:N0} for coming home overloaded");
+        }
+
+        if (xp.Unseen > 0)
+        {
+            parts.Add($"{xp.Unseen:N0} for floors where nobody hunted you");
+        }
+
+        return $"+{xp.Total:N0} XP" + (parts.Count > 1 ? $": {string.Join(", ", parts)}" : "");
     }
 
     private static string Count(int items) => items == 1 ? "1 item" : $"{items} items";

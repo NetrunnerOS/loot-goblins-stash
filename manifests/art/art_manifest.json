@@ -2528,6 +2528,474 @@
         0.5
       ],
       "placeholder": true
+    },
+    "ui.bar.breathless": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 306,
+      "y": 222,
+      "width": 48,
+      "height": 12,
+      "pivot": [
+        0,
+        0
+      ],
+      "slice": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/ui-01/ui/bar/breathless@1x.png",
+      "sha256": "3c9e4388ea3e93e050c1ae6578a96b4b2e094669121fca24c0b359b8639ffa07"
+    },
+    "ui.bar.frame": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 254,
+      "y": 222,
+      "width": 48,
+      "height": 20,
+      "pivot": [
+        0,
+        0
+      ],
+      "slice": [
+        8,
+        4,
+        8,
+        4
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/ui-01/ui/bar/frame@1x.png",
+      "sha256": "8835949f6f0ffa5ab7f930bfdffd825d5713f0dcfe294059aaf7acb1191728a3"
+    },
+    "ui.bar.health": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 358,
+      "y": 222,
+      "width": 48,
+      "height": 12,
+      "pivot": [
+        0,
+        0
+      ],
+      "slice": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/ui-01/ui/bar/health@1x.png",
+      "sha256": "59e8a46784c83bd581b129153d841277712fe0f76fe95073474b07c9dd24f086"
+    },
+    "ui.bar.poison": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 410,
+      "y": 222,
+      "width": 48,
+      "height": 12,
+      "pivot": [
+        0,
+        0
+      ],
+      "slice": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/ui-01/ui/bar/poison@1x.png",
+      "sha256": "100b044fb5ab9e024d69674689d7e00c9d65ba63d388e11dcce8b9479f15a8a5"
+    },
+    "ui.bar.sack": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 462,
+      "y": 222,
+      "width": 48,
+      "height": 12,
+      "pivot": [
+        0,
+        0
+      ],
+      "slice": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/ui-01/ui/bar/sack@1x.png",
+      "sha256": "6431393cb173abcb52e2b9996e96ea9428f49003da8dfeef504a7540492b6ba8"
+    },
+    "ui.bar.stamina": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 2,
+      "y": 258,
+      "width": 48,
+      "height": 12,
+      "pivot": [
+        0,
+        0
+      ],
+      "slice": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/ui-01/ui/bar/stamina@1x.png",
+      "sha256": "5218d7f5756f456a8d788d40cde2300296cba1ac5b4eb0e3bf843338ccd6ae4a"
+    },
+    "ui.belt.slot": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 138,
+      "y": 154,
+      "width": 56,
+      "height": 56,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/ui-01/ui/belt/slot@1x.png",
+      "sha256": "168f53c2b53ce60bec85c02e4c2933bccea07bd92c88a66745ef7ac2c3a59253"
+    },
+    "ui.belt.slot-empty": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 198,
+      "y": 154,
+      "width": 56,
+      "height": 56,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/ui-01/ui/belt/slot-empty@1x.png",
+      "sha256": "d1fef0e2425d3287ed672ecb7bf00a2f92db61370deea38a5e0126ec7b6918e5"
+    },
+    "ui.button.chosen": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 318,
+      "y": 154,
+      "width": 64,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "slice": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/ui-01/ui/button/chosen@1x.png",
+      "sha256": "de0c596572395a36e26df675c420040ec83c5e9b81990d95dbf37376ed6eda57"
+    },
+    "ui.button.disabled": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 386,
+      "y": 154,
+      "width": 64,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "slice": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/ui-01/ui/button/disabled@1x.png",
+      "sha256": "20a37ded9107ca32bb6f91a5f5773f9679f2ec6363e5e20f76c777a0ad9533b8"
+    },
+    "ui.button.hover": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 2,
+      "y": 222,
+      "width": 64,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "slice": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/ui-01/ui/button/hover@1x.png",
+      "sha256": "a503d9f8c245d63fa1a12625ed4baddcd83896a2e268c7a9a024536deddc79bd"
+    },
+    "ui.button.normal": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 70,
+      "y": 222,
+      "width": 64,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "slice": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/ui-01/ui/button/normal@1x.png",
+      "sha256": "83822df781b060e95712aa726ddeabf004bc430b62aad5d1c8d3d569ec086d42"
+    },
+    "ui.button.pressed": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 138,
+      "y": 222,
+      "width": 64,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "slice": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/ui-01/ui/button/pressed@1x.png",
+      "sha256": "60957030b3f5a0dbf39c4e873fd7496627b4e8bb02d04b120614f0b3e5ba20c2"
+    },
+    "ui.panel.board": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 306,
+      "y": 2,
+      "width": 104,
+      "height": 104,
+      "pivot": [
+        0,
+        0
+      ],
+      "slice": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/ui-01/ui/panel/board@1x.png",
+      "sha256": "2793b08e3c234cdc419321e975d3a59150d5e9e076cdc3c9b052ab65c1266200"
+    },
+    "ui.panel.slim": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 414,
+      "y": 2,
+      "width": 72,
+      "height": 72,
+      "pivot": [
+        0,
+        0
+      ],
+      "slice": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/ui-01/ui/panel/slim@1x.png",
+      "sha256": "c9977d1db258e1b6a4ce01fe07b4a10b2c19a36242d043d6167c7d3b40e3bf92"
+    },
+    "ui.rule.stitch": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 54,
+      "y": 258,
+      "width": 48,
+      "height": 4,
+      "pivot": [
+        0,
+        0
+      ],
+      "slice": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/ui-01/ui/rule/stitch@1x.png",
+      "sha256": "7222744ab3c5c84a500d9a5952d18d0df41062d727a33f89cfadd52bd5e99a1c"
+    },
+    "ui.sack.panel": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 2,
+      "y": 2,
+      "width": 148,
+      "height": 148,
+      "pivot": [
+        0,
+        0
+      ],
+      "slice": [
+        26,
+        26,
+        26,
+        26
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/ui-01/ui/sack/panel@1x.png",
+      "sha256": "66a55a62b11ee33455f860e07399b2a2eba03af09040e1e993f7d770d6f5b1d6"
+    },
+    "ui.sack.pocket": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 2,
+      "y": 154,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "slice": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/ui-01/ui/sack/pocket@1x.png",
+      "sha256": "841c827599793d6c0f21f33e54eb3e0371a023acc439cb2315f054604bc22355"
+    },
+    "ui.sack.potions": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 70,
+      "y": 154,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "slice": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/ui-01/ui/sack/potions@1x.png",
+      "sha256": "0c8277c330774fb8ff3c1080a32e02c7642da51ff5ced28288f339f6995bc4f5"
+    },
+    "ui.sack.squares": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 258,
+      "y": 154,
+      "width": 56,
+      "height": 56,
+      "pivot": [
+        0,
+        0
+      ],
+      "slice": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/ui-01/ui/sack/squares@1x.png",
+      "sha256": "b93696fee466d2aa9fd780c22aec9e363fe40eb853e32431fec4284848b2e6b4"
+    },
+    "ui.sack.strain": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 154,
+      "y": 2,
+      "width": 148,
+      "height": 148,
+      "pivot": [
+        0,
+        0
+      ],
+      "slice": [
+        26,
+        26,
+        26,
+        26
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/ui-01/ui/sack/strain@1x.png",
+      "sha256": "eba51ebdd79ae618e7634b791337a720e61207e72b068c70c93b6256030f333d"
+    },
+    "ui.scroll.grabber": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 206,
+      "y": 222,
+      "width": 12,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "slice": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/ui-01/ui/scroll/grabber@1x.png",
+      "sha256": "45ade56a54141a65305ce6e90c49d1104beec094c64acacad5caa40b0dfa49cb"
+    },
+    "ui.scroll.grabber-hover": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 222,
+      "y": 222,
+      "width": 12,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "slice": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/ui-01/ui/scroll/grabber-hover@1x.png",
+      "sha256": "57ed3bdbe558944a644be20f537fbd514386e5869d89b9f9bf04c5cbfc5085e6"
+    },
+    "ui.scroll.track": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 238,
+      "y": 222,
+      "width": 12,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "slice": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/ui-01/ui/scroll/track@1x.png",
+      "sha256": "a806933d92c37d5d63dcfc49e1cafa4a900de3cecd49204c27888ca3902d32fe"
     }
   }
 }

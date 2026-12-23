@@ -20,16 +20,20 @@ public sealed record PackedLoot(string InstanceId, SackArea Area, GridPoint Orig
 /// <param name="CoinsGP">Added to the purse, after tax.</param>
 /// <param name="NetGP">Value after tax of the new loot brought home, coins included. Sets the Heat.</param>
 /// <param name="Kept">Now on the stash shelves, under their stash ids.</param>
+/// <param name="Xp">Added to the pot.</param>
 public sealed record RunResult(
     RunEnd End,
     int CoinsGP,
     int NetGP,
     double HeatGained,
     IReadOnlyList<ItemInstance> Kept,
-    IReadOnlyList<ItemInstance> Lost);
+    IReadOnlyList<ItemInstance> Lost,
+    EarnedXp Xp);
+
+public enum PerkPurchase { OK, NOT_FOR_SALE, OWNED, NOT_ENOUGH_XP }
 
 /// <summary>
-/// A player's whole game: the stash at home, Heat, unlocked themes and the current run. Loot is
+/// A player's whole game: the stash at home, Heat, unlocked themes, XP, perks and the current run. Loot is
 /// only safe once it is home. Getting caught loses the sack but not the secret pocket.
 /// </summary>
 public sealed class Campaign
@@ -37,6 +41,10 @@ public sealed class Campaign
     private readonly CatalogBundle _catalog;
     private readonly ValuationRules _valuation;
     private readonly HeatRules _heat;
+    private readonly XpRules _xp;
+    private readonly Tuning _tuning;
+    private readonly List<int> _perks;
+    private readonly SortedDictionary<GoblinVariantId, IReadOnlyList<int>> _equipped = [];
     private readonly List<ItemInstance> _stash;
     private int _nextItemNumber;
 
@@ -53,6 +61,8 @@ public sealed class Campaign
         _catalog = catalog;
         _valuation = new ValuationRules(tuning);
         _heat = new HeatRules(tuning);
+        _xp = new XpRules(tuning);
+        _tuning = tuning;
 
         var errors = Validate(state, tuning.Value("heat.max"));
         if (errors.Count == 0 && state.Run is not null)
@@ -71,6 +81,13 @@ public sealed class Campaign
         FinishedThemes = state.FinishedThemes;
         _nextItemNumber = state.NextItemNumber;
         _stash = [.. state.Stash];
+        Xp = state.Xp;
+        DodgesTax = state.DodgesTax;
+        _perks = [.. state.Perks];
+        foreach (var (goblin, perks) in state.Equipped)
+        {
+            _equipped[goblin] = [.. perks];
+        }
     }
 
     /// <summary>Raised after every change worth saving, so that quitting cannot undo one.</summary>
@@ -89,11 +106,70 @@ public sealed class Campaign
     /// <summary>The deepest theme a run can start in, 1 to 4.</summary>
     public int DeepestTheme => Math.Min(FinishedThemes + 1, FloorDef.ThemeCount);
 
+    /// <summary>Unspent XP, which all goblins share.</summary>
+    public int Xp { get; private set; }
+
+    /// <summary>Perks that have been bought. They are never lost.</summary>
+    public IReadOnlyList<int> Perks => _perks.AsReadOnly();
+
+    /// <summary>True when the last goblin to come home had the Tax-Dodger perk, so that sales at home are taxed less too.</summary>
+    public bool DodgesTax { get; private set; }
+
     /// <summary>Unsold loot at home.</summary>
     public IReadOnlyList<ItemInstance> Stash => _stash.AsReadOnly();
 
     /// <summary>Null while the goblin is at home.</summary>
     public Run? Run { get; private set; }
+
+    /// <summary>The perks a goblin takes on its next run, without its starting perk.</summary>
+    public IReadOnlyList<int> EquippedOn(GoblinVariantId goblin) => _equipped.GetValueOrDefault(goblin, []);
+
+    /// <summary>What a goblin's perks will change on its next run.</summary>
+    public GoblinPerks PerksOf(GoblinVariantId goblin) => PerksOf(goblin, EquippedOn(goblin));
+
+    public int PriceOf(PerkDef perk) => _xp.Price(perk.Tier);
+
+    /// <summary>Buys a perk for good. Goblins only trade XP at home.</summary>
+    /// <returns>OK, or why nothing was bought.</returns>
+    public PerkPurchase BuyPerk(int perkId)
+    {
+        RequireHome();
+        if (!_catalog.Perks.TryGetValue(perkId, out var perk) || !PerkIds.IsForSale(perk))
+        {
+            return PerkPurchase.NOT_FOR_SALE;
+        }
+
+        if (_perks.Contains(perkId))
+        {
+            return PerkPurchase.OWNED;
+        }
+
+        var price = PriceOf(perk);
+        if (price > Xp)
+        {
+            return PerkPurchase.NOT_ENOUGH_XP;
+        }
+
+        Xp -= price;
+        _perks.Add(perkId);
+        OnChanged();
+        return PerkPurchase.OK;
+    }
+
+    /// <summary>Sets all the perks a goblin takes on its next run. Swapping is free.</summary>
+    /// <exception cref="ArgumentException">Too many, not bought, or not for this goblin. Nothing changes.</exception>
+    public void Equip(GoblinVariantId goblin, IReadOnlyList<int> perkIds)
+    {
+        RequireHome();
+        var errors = CheckLoadout(goblin, perkIds, _perks);
+        if (errors.Count > 0)
+        {
+            throw new ArgumentException(string.Join(' ', errors), nameof(perkIds));
+        }
+
+        _equipped[goblin] = [.. perkIds];
+        OnChanged();
+    }
 
     /// <summary>Starts on the theme's first floor with full health, carrying only what is packed.</summary>
     /// <param name="seed">Use a fresh seed for every run, so that no two are the same.</param>
@@ -101,18 +177,15 @@ public sealed class Campaign
     /// <exception cref="ArgumentException">Something in the pack is not in the stash or does not fit. No run starts.</exception>
     public Run StartRun(GoblinVariantId goblin, int theme, long seed, IReadOnlyList<PackedLoot>? pack = null)
     {
-        if (Run is not null)
-        {
-            throw new InvalidOperationException("A run is already under way.");
-        }
-
+        RequireHome();
         if (theme < 1 || theme > DeepestTheme)
         {
             throw new ArgumentOutOfRangeException(nameof(theme), theme, "This theme is not unlocked.");
         }
 
         var def = _catalog.GoblinVariants[goblin];
-        var sack = new Sack(def, _catalog.Items);
+        var perks = PerksOf(goblin);
+        var sack = new Sack(def, _catalog.Items, perks);
         foreach (var (id, area, origin, rotation) in pack ?? [])
         {
             var item = _stash.Find(item => item.InstanceId == id)
@@ -128,26 +201,31 @@ public sealed class Campaign
         _stash.RemoveAll(item => packed.Contains(item.InstanceId));
         var firstFloor = ((theme - 1) * FloorDef.FloorsPerTheme) + 1;
         Run = new Run(
-            new RunState(seed, Heat, firstFloor, goblin, def.HpMax, false, [], packed, [], []),
+            new RunState(seed, Heat, firstFloor, goblin, def.HpMax, false, [], packed, [], []) { SackDurability = perks.NewSack },
             def,
             sack,
+            perks,
             OnChanged);
         OnChanged();
         return Run;
     }
 
     /// <summary>Leaves the current floor for good.</summary>
+    /// <param name="loadWhenCalled">
+    /// The <see cref="LoadProfile.Ratio"/> when the goblin called the dumbwaiter. XP for coming home overloaded needs
+    /// it, because otherwise anyone could fill the sack on the doorstep.
+    /// </param>
     /// <returns>What came home, or null when the run goes on.</returns>
-    public RunResult? Leave(FloorExit exit, TaxStatus tax)
+    public RunResult? Leave(FloorExit exit, TaxStatus tax, double loadWhenCalled = 0)
     {
         var run = RequireRun();
         switch (exit)
         {
             case FloorExit.HOME when run.OnLastFloor:
                 FinishedThemes = Math.Max(FinishedThemes, run.Theme);
-                return EndRun(RunEnd.FINISHED, tax);
+                return EndRun(RunEnd.FINISHED, tax, loadWhenCalled);
             case FloorExit.HOME:
-                return EndRun(RunEnd.WENT_HOME, tax);
+                return EndRun(RunEnd.WENT_HOME, tax, loadWhenCalled);
             case FloorExit.DOWN when run.OnLastFloor:
                 throw new InvalidOperationException("The last floor of a theme has no way down.");
             case FloorExit.DOWN:
@@ -185,7 +263,7 @@ public sealed class Campaign
     {
         var sold = instanceIds.Distinct().Select(id => _stash.Find(item => item.InstanceId == id)
             ?? throw new ArgumentException($"Instance '{id}' is not in the stash.", nameof(instanceIds))).ToArray();
-        var value = _valuation.Extract(sold.Select(ToLoot), tax);
+        var value = _valuation.Extract(sold.Select(ToLoot), Dodged(tax, DodgesTax));
 
         GoldGP = checked(GoldGP + value.NetGP);
         _stash.RemoveAll(sold.Contains);
@@ -197,6 +275,10 @@ public sealed class Campaign
         new(GoldGP, Heat, FinishedThemes, _nextItemNumber, [.. _stash], Run?.ToState())
         {
             BarnabyCredit = BarnabyCredit,
+            Xp = Xp,
+            Perks = [.. _perks],
+            Equipped = [.. _equipped.Where(entry => entry.Value.Count > 0).Select(entry => new EquippedPerks(entry.Key, entry.Value))],
+            DodgesTax = DodgesTax,
         };
 
     /// <summary>Pays from the purse, which the goblin can use during a run too.</summary>
@@ -222,10 +304,13 @@ public sealed class Campaign
         OnChanged();
     }
 
-    private RunResult EndRun(RunEnd end, TaxStatus tax)
+    private RunResult EndRun(RunEnd end, TaxStatus tax, double loadWhenCalled = 0)
     {
         var run = Run!;
         var caught = end == RunEnd.CAUGHT;
+        var load = LoadRules.Ratio(run.Sack.CarriedKg, _catalog.GoblinVariants[run.Goblin].SafeLoadKg);
+        DodgesTax = run.Perks.Has(PerkIds.TaxDodger);
+        tax = Dodged(tax, DodgesTax);
         var home = run.Sack.Items.Where(item => !caught || item.Area == SackArea.SECRET_POCKET).ToArray();
         var lost = run.Sack.Items.Except(home).Select(item => item.Instance with { Placement = null }).ToArray();
 
@@ -237,17 +322,34 @@ public sealed class Campaign
         var before = Heat;
         Heat = _heat.AfterExtraction(before, net, HeatRules.CountRoyal(newLoot), run.Spotted && !caught);
         GoldGP = checked(GoldGP + coins);
+        var xp = caught
+            ? _xp.Earn(net, 0, 0)
+            : _xp.Earn(net, Math.Min(load, loadWhenCalled), run.UnseenFloors + (run.SpottedHere ? 0 : 1));
+        Xp = checked(Xp + xp.Total);
 
         var kept = loot.Where(item => !IsCoins(item)).Select(item => item.Instance with
         {
-            InstanceId = $"stash{_nextItemNumber++}", Placement = null,
+            // A wrap lasts for one trip.
+            InstanceId = $"stash{_nextItemNumber++}", Placement = null, Wrap = null,
         }).ToArray();
         _stash.AddRange(kept);
 
         run.End();
         Run = null;
         OnChanged();
-        return new RunResult(end, coins, net, Heat - before, kept, lost);
+        return new RunResult(end, coins, net, Heat - before, kept, lost, xp);
+    }
+
+    private static TaxStatus Dodged(TaxStatus tax, bool dodges) =>
+        tax with { HasTaxDodger = tax.HasTaxDodger || dodges };
+
+    private GoblinPerks PerksOf(GoblinVariantId goblin, IReadOnlyList<int> perkIds) =>
+        new(_catalog.GoblinVariants[goblin], perkIds, _catalog.Perks, _tuning);
+
+    private IReadOnlyList<string> CheckLoadout(GoblinVariantId goblin, IReadOnlyList<int> perkIds, IReadOnlyList<int> bought)
+    {
+        var def = _catalog.GoblinVariants[goblin];
+        return PerkLoadoutValidator.Validate(new PerkLoadout(goblin, def.InnatePerkId, perkIds, bought), def, _catalog.Perks);
     }
 
     private static bool IsCoins(LootItem item) => item.Def.Stack?.Unit == StackUnit.GOLD;
@@ -255,6 +357,14 @@ public sealed class Campaign
     private LootItem ToLoot(ItemInstance item) => new(_catalog.Items[item.DefId], item);
 
     private Run RequireRun() => Run ?? throw new InvalidOperationException("The goblin is at home.");
+
+    private void RequireHome()
+    {
+        if (Run is not null)
+        {
+            throw new InvalidOperationException("A run is already under way.");
+        }
+    }
 
     private void OnChanged() => Changed?.Invoke();
 
@@ -267,6 +377,15 @@ public sealed class Campaign
         Require(state.NextItemNumber >= 1, "nextItemNumber must be at least 1.");
         Require(state.BarnabyCredit >= 0, "barnabyCredit cannot be negative.");
         CheckItems(state.Stash, "stash");
+        Require(state.Xp >= 0, "xp cannot be negative.");
+        Require(
+            state.Perks is not null && state.Perks.Distinct().Count() == state.Perks.Count && state.Perks.All(IsSellable),
+            "perks is invalid.");
+        Require(
+            state.Equipped is not null && state.Equipped.All(entry => entry is not null) &&
+            state.Equipped.DistinctBy(entry => entry.Goblin).Count() == state.Equipped.Count &&
+            state.Equipped.All(entry => IsLoadout(entry.Goblin, entry.PerkIds)),
+            "equipped is invalid.");
 
         if (state.Run is { } run)
         {
@@ -280,18 +399,30 @@ public sealed class Campaign
             Require(run.Taken is not null && run.Taken.All(id => id is not null), "run.taken is invalid.");
             Require(run.Packed is not null && run.Packed.All(id => id is not null), "run.packed is invalid.");
             Require(run.SackDurability is >= 0 and <= 1.5, "run.sackDurability must be in [0, 1.5].");
+            Require(run.PoisonSeconds >= 0 && double.IsFinite(run.PoisonSeconds), "run.poisonSeconds is invalid.");
+            Require(
+                run.Food is { } food && new[] { food.HealthLeft, food.StaminaLeft, food.HasteSeconds, food.ShroomSeconds, food.ShadowSeconds }
+                    .All(IsTime),
+                "run.food is invalid.");
             Require(run.TearChecks >= 0, "run.tearChecks cannot be negative.");
             Require(run.FloorNow is null || IsValid(run.FloorNow), "run.floorNow is invalid.");
             CheckItems(
                 run.FloorNow?.Squads?.SelectMany(squad => squad?.Heroes ?? []).SelectMany(hero => hero?.Carried ?? []) ?? [],
                 "run.floorNow");
             Require(run.Handed >= 0 && run.Sold is not null, "run.handed or run.sold is invalid.");
+            Require(IsLoadout(run.Goblin, run.Perks), "run.perks is invalid.");
+            Require(run.UnseenFloors is >= 0 and < FloorDef.FloorsPerTheme, "run.unseenFloors is out of range.");
             CheckItems(run.SentHome, "run.sentHome");
             CheckItems(run.Dropped?.Select(entry => entry?.Item), "run.dropped");
             CheckItems(run.Carried?.Select(entry => entry?.Item), "run.carried");
         }
 
         return errors;
+
+        bool IsSellable(int id) => _catalog.Perks.TryGetValue(id, out var perk) && PerkIds.IsForSale(perk);
+
+        bool IsLoadout(GoblinVariantId goblin, IReadOnlyList<int>? perkIds) => perkIds is not null && state.Perks is not null &&
+            _catalog.GoblinVariants.ContainsKey(goblin) && CheckLoadout(goblin, perkIds, state.Perks).Count == 0;
 
         void Require(bool valid, string error)
         {
@@ -319,6 +450,7 @@ public sealed class Campaign
                 }
 
                 Require(ids.Add(item.InstanceId), $"{path}: duplicate instance '{item.InstanceId}'.");
+                Require(item.CurseState is null || IsTime(item.CurseState.AsleepSeconds), $"{path}: asleepSeconds is invalid.");
                 try
                 {
                     // Checks the stack size, condition and affix.
@@ -332,10 +464,14 @@ public sealed class Campaign
         }
     }
 
+    private static bool IsTime(double seconds) => seconds >= 0 && double.IsFinite(seconds);
+
     private static bool IsValid(FloorState floor)
     {
         return floor.Seconds >= 0 && double.IsFinite(floor.Seconds) && floor.Monsters is not null &&
             floor.Monsters.All(IsMonster) && floor.Traps is not null && floor.Traps.All(IsSpot) &&
+            floor.Dust is not null && floor.Dust.All(patch => patch is not null && IsSpot(patch.At) && IsTime(patch.SecondsLeft)) &&
+            floor.Hazards is not null && floor.Hazards.All(IsHazard) &&
             floor.Squads is { Count: > 0 } && floor.Squads.All(IsSquad) &&
             (floor.Hunted is null || (floor.Hunted.Stamina is { Value: >= 0 and <= 1000, RestedSeconds: >= 0 } &&
                 IsSpot(floor.Hunted.Position)));
@@ -352,12 +488,17 @@ public sealed class Campaign
             new[]
             {
                 hero.OnRoute ?? 0, hero.RejoinAt, hero.SearchedSeconds, hero.NextHitSeconds, hero.StaggeredSeconds, hero.SteadySeconds,
-            }.All(value => value >= 0 && double.IsFinite(value));
+                hero.BlindSeconds, hero.StuckSeconds,
+            }.All(IsTime);
 
         static bool IsMonster(MonsterSnapshot? monster) =>
             monster is { Seconds: >= 0, NextHitSeconds: >= 0 } && Enum.IsDefined(monster.Mood) &&
             double.IsFinite(monster.Seconds) && double.IsFinite(monster.NextHitSeconds) &&
-            IsSpot(monster.Position) && IsSpot(monster.Anchor);
+            IsSpot(monster.Position) && IsSpot(monster.Anchor) && IsTime(monster.StunSeconds);
+
+        static bool IsHazard(FloorHazard? hazard) =>
+            hazard is { Caught: not null } && Enum.IsDefined(hazard.Kind) && IsSpot(hazard.At) &&
+            (hazard.SecondsLeft is { } left ? IsTime(left) : hazard.Kind == HazardKind.WIRE) && hazard.Caught.All(name => name is not null);
 
         static bool IsSpot(WorldPoint point) => double.IsFinite(point.X) && double.IsFinite(point.Y);
     }
@@ -365,10 +506,12 @@ public sealed class Campaign
     private Run Restore(RunState state, List<string> errors)
     {
         var goblin = _catalog.GoblinVariants[state.Goblin];
-        var sack = new Sack(goblin, _catalog.Items);
-        foreach (var (item, inPocket) in state.Carried)
+        var perks = PerksOf(state.Goblin, state.Perks);
+        var sack = new Sack(goblin, _catalog.Items, perks);
+        foreach (var carried in state.Carried)
         {
-            var area = inPocket ? SackArea.SECRET_POCKET : SackArea.MAIN;
+            var item = carried.Item;
+            var area = carried.InPocket ? SackArea.SECRET_POCKET : carried.InPotionSlot ? SackArea.POTION_SLOTS : SackArea.MAIN;
             if (item.Placement is not { HasValidRotation: true } placement ||
                 sack.Place(item, area, placement.Origin, placement.Rotation) != SackResult.OK)
             {
@@ -376,6 +519,6 @@ public sealed class Campaign
             }
         }
 
-        return new Run(state, goblin, sack, OnChanged);
+        return new Run(state, goblin, sack, perks, OnChanged);
     }
 }

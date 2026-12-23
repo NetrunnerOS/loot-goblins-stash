@@ -4,28 +4,30 @@ What simulated goblins and heroes did with the numbers in `data/tuning/balance.j
 simple test players, so use the results to compare versions of the game, not to judge how hard it is for a person.
 Any change to rules, numbers or dungeons makes them out of date.
 
-The first, second and third sets came from one-off scripts that are not in this repo. The last set can be run again with
-the commands shown.
+Since Vinny's first playtest everyone moves 33% faster: a goblin walks 4 m a second instead of 3, and heroes and monsters
+speed up with it. Everything here was measured at the new speed, unless it says otherwise.
+
+The sets without a command came from one-off scripts that are not in this repo.
 
 ## How long heroes stay on a floor
 
-Measured with the finished hero rules (M1.7a to M1.7c, `7be3233`), without a goblin's interference. The second squad comes
-at 300 s, and the first one had left before then on every floor tested.
+100 floors each, without a goblin's interference. The second squad comes at 300 s, and the first
+one had left before then on every floor tested. At the old speed they stayed 11 to 18% longer.
 
 | Floor | Median | 10% to 90% | Longest | Share of the gold taken | A hero falls | The squad panics | The squad rests |
 |---|---|---|---|---|---|---|---|
-| 1 | 163 s | 81 to 214 s | 229 s | 26% | 13% | 1% | 68% |
-| 2 | 165 s | 86 to 199 s | 255 s | 26% | 9% | 1% | 75% |
-| 3 | 154 s | 76 to 197 s | 224 s | 35% | 17% | 3% | 75% |
-| 4 | 177 s | 98 to 229 s | 251 s | 27% | 17% | 2% | 69% |
-| 5 | 179 s | 95 to 234 s | 267 s | 26% | 14% | 4% | 70% |
-| 6 | 187 s | 98 to 224 s | 245 s | 45% | 15% | 2% | 79% |
-| 7 | 200 s | 116 to 249 s | 289 s | 23% | 18% | 4% | 71% |
-| 8 | 203 s | 125 to 241 s | 268 s | 26% | 17% | 2% | 69% |
-| 9 | 201 s | 113 to 247 s | 259 s | 39% | 16% | 5% | 72% |
-| 10 | 217 s | 131 to 264 s | 287 s | 34% | 17% | 5% | 70% |
-| 11 | 211 s | 144 to 260 s | 289 s | 37% | 12% | 2% | 67% |
-| 12 | 222 s | 125 to 256 s | 287 s | 46% | 23% | 5% | 79% |
+| 1 | 146 s | 62 to 195 s | 203 s | 26% | 14% | 1% | 68% |
+| 2 | 147 s | 61 to 180 s | 198 s | 27% | 8% | 0% | 75% |
+| 3 | 139 s | 57 to 186 s | 200 s | 35% | 19% | 5% | 69% |
+| 4 | 155 s | 75 to 207 s | 225 s | 27% | 15% | 1% | 66% |
+| 5 | 161 s | 78 to 208 s | 239 s | 26% | 15% | 4% | 72% |
+| 6 | 166 s | 75 to 203 s | 216 s | 46% | 15% | 1% | 80% |
+| 7 | 170 s | 87 to 220 s | 254 s | 24% | 18% | 3% | 67% |
+| 8 | 175 s | 93 to 212 s | 233 s | 26% | 16% | 1% | 71% |
+| 9 | 175 s | 99 to 218 s | 227 s | 39% | 14% | 3% | 73% |
+| 10 | 193 s | 110 to 233 s | 248 s | 35% | 16% | 3% | 72% |
+| 11 | 180 s | 104 to 216 s | 249 s | 36% | 9% | 3% | 62% |
+| 12 | 192 s | 96 to 231 s | 248 s | 47% | 21% | 3% | 83% |
 
 Floors 3, 6, 9 and 12 have a vault, which is why the heroes take more there.
 
@@ -36,26 +38,28 @@ when the heroes come past and then sprints for the nearest tunnel. Load is the w
 
 | Load | Goblin runs | Floor 1 | Floor 5 | Floor 8 | Floor 12 |
 |---|---|---|---|---|---|
-| 0.4 | At the first warning | 1% | 1% | 1% | 3% |
-| 1 | At the first warning | 3% | 3% | 4% | 10% |
-| 1.25 | At the first warning | 19% | 29% | 29% | 45% |
-| 1.3 | At the first warning | 51% | 60% | 55% | 76% |
-| 0.4 | Once it is hunted | 21% | 28% | 36% | 49% |
-| 1 | Once it is hunted | 28% | 33% | 43% | 56% |
-| 1.25 | Once it is hunted | 52% | 65% | 61% | 78% |
-| 1.3 | Once it is hunted | 64% | 73% | 71% | 81% |
+| 0.4 | At the first warning | 0% | 0% | 1% | 1% |
+| 1 | At the first warning | 0% | 0% | 2% | 5% |
+| 1.25 | At the first warning | 9% | 19% | 21% | 39% |
+| 1.3 | At the first warning | 46% | 57% | 51% | 74% |
+| 0.4 | Once it is hunted | 9% | 15% | 21% | 65% |
+| 1 | Once it is hunted | 18% | 25% | 27% | 67% |
+| 1.25 | Once it is hunted | 42% | 59% | 57% | 76% |
+| 1.3 | Once it is hunted | 58% | 71% | 67% | 78% |
 
 - Up to the safe load, running at the first warning nearly always works.
 - Above 1.25 the goblin can't sprint, which is the jump between the last two loads.
-- Stabbing with the shiv on the way changed the results by at most 4 points.
-- The Rogue cut the goblin off in at most 4% of chases on any floor.
+- The faster walk made it easier to get away nearly everywhere. The exception is a goblin that waits until it is hunted on
+  Floor 12: at the safe load or less it is now caught 11 to 16 points more often.
+- The Rogue cut the goblin off in at most 3% of chases on any floor.
+- At the old speed, stabbing with the shiv on the way changed the results by at most 4 points.
 
 Earlier tests led to the longer warning in `85f56ff`: suspicion used to go from 40 to 100 in about half a second, so
 nearly every goblin that was noticed was also hunted. Now it takes 3 s for level 1 heroes and 1.5 s for level 5.
 
 ## Monsters and bribes
 
-40 runs for each theme with M1.7d (`2718a1f`), without heroes. The goblin stays under its safe load and does not avoid monsters.
+40 runs for each theme with M1.7d (`2718a1f`), at the old speed and without heroes. The goblin stays under its safe load and does not avoid monsters.
 
 | Theme | Monster groups per floor | Angry groups per floor | The same, with bribes | Bribes per floor | Caught, without and with bribes |
 |---|---|---|---|---|---|
@@ -68,21 +72,62 @@ Skeletons cause most of the trouble in theme 3: 80% of the crews turned angry wi
 
 ## Does greed pay?
 
-60 runs each with a Sneak in theme 1. The results are the same with M1.7d (`9209452`) and with M1.10 (`44d90d9`):
+240 runs each with a Sneak in theme 1:
 
 ```powershell
-dotnet run --project src/LGS.Cli -c Release -- play sneak 1 x60
-dotnet run --project src/LGS.Cli -c Release -- play sneak 1 x60 1.6
+dotnet run --project src/LGS.Cli -c Release -- play sneak 1 x240
+dotnet run --project src/LGS.Cli -c Release -- play sneak 1 x240 1.6
 ```
 
 | Sack packed to | Caught | Finished the theme | Went home early | Average gold brought home, all runs |
 |---|---|---|---|---|
-| The safe load | 48% | 48% | 3% | about 150 |
-| 1.6 times the safe load | 68% | 30% | 2% | about 110 |
+| The safe load | 38% | 59% | 4% | about 180 |
+| 1.6 times the safe load | 55% | 40% | 5% | about 150 |
 
-Packing more did not pay for this test player, although greed is meant to be a bigger risk for a bigger reward. The sample
-is small, so check it against real play before changing any numbers.
+Packing more still does not pay for this test player, although greed is meant to be a bigger risk for a bigger reward.
+Check it against real play before changing any numbers.
+
+## What perks change
+
+240 runs each in theme 1. The test player only gains from perks that work by themselves. It does not steal,
+throw pebbles, play dead or charge on purpose. Averages count all runs, also those that got caught.
+
+| Goblin, sack packed to | Perks | Caught | Gold after tax | XP |
+|---|---|---|---|---|
+| Hoarder, the safe load | none | 42% | 286 | 367 |
+| Hoarder, the safe load | 8, 9, 11, 12, 26 | 39% | 328 | 419 |
+| Hoarder, 1.6 times the safe load | none | 59% | 242 | 389 |
+| Hoarder, 1.6 times the safe load | 8, 9, 11, 12, 26 | 59% | 265 | 420 |
+| Sneak, the safe load | none | 38% | 180 | 228 |
+| Sneak, the safe load | 3, 26, 27, 28 | 36% | 197 | 251 |
+
+Perks for the sack bring a Hoarder about 10 to 15% more gold. Far over the safe load it takes less gold home than at it, but
+earns as much XP, thanks to the bonus for escaping overloaded.
+
+3 of the 1,440 runs never ended and are left out. In the one that was looked at, the goblin hid deep in a vent while every
+hero waited outside. Heroes cannot strike into tunnels, so neither side could move. Runs get stuck at the old speed too.
+
+## What usable items change
+
+120 runs each in theme 1, without perks. With items, the test player eats what heals it when it is hurt enough, and throws or lays one
+thing at a time (smoke, flash, grease, tar or wire) at heroes who hunt it. It uses only 1 or 2 items a trip, because it picks up what is
+worth the most gold. Averages count all runs, also those that got caught.
+
+| Goblin, sack packed to | Items | Caught | Gold after tax |
+|---|---|---|---|
+| Sneak, the safe load | no | 44% | 165 |
+| Sneak, the safe load | yes | 33% | 195 |
+| Sneak, 1.6 times the safe load | no | 56% | 144 |
+| Sneak, 1.6 times the safe load | yes | 48% | 166 |
+| Hoarder, the safe load | no | 50% | 246 |
+| Hoarder, the safe load | yes | 35% | 316 |
+| Hoarder, 1.6 times the safe load | no | 61% | 230 |
+| Hoarder, 1.6 times the safe load | yes | 58% | 239 |
+
+With 120 runs, a difference of less than about 12 points can still be chance. The tables above were measured before items worked. One run
+never ended and is left out.
 
 ## Can every floor be finished?
 
-`check 10000` looked at 120,000 floors from 10,000 seeds with M1.9 (`5bf9f9d`) and found none that can't be finished.
+`check 10000` looked at 120,000 floors from 10,000 seeds with M1.9 (`5bf9f9d`) and found none that can't be finished. At the new
+speed `check 300` found none either.

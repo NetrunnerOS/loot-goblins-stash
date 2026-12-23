@@ -8,7 +8,11 @@ namespace LGS.Headless;
 
 /// <summary>What a run in a new game starts from. The goblin brings nothing along.</summary>
 /// <param name="Theme">1 to 4.</param>
-public sealed record RunSetup(GoblinVariantId Goblin, int Theme, long Seed, double Heat = 0);
+public sealed record RunSetup(GoblinVariantId Goblin, int Theme, long Seed, double Heat = 0)
+{
+    /// <summary>What the goblin has equipped, without its starting perk.</summary>
+    public IReadOnlyList<int> Perks { get; init; } = [];
+}
 
 /// <summary>
 /// Plays one whole run with no screen, in fixed ticks. Every action goes through <see cref="Do"/>, which
@@ -16,10 +20,13 @@ public sealed record RunSetup(GoblinVariantId Goblin, int Theme, long Seed, doub
 /// </summary>
 public sealed class HeadlessRun
 {
-    public const double TickSeconds = 0.1;
+    /// <summary>Often enough that a key press shows at once.</summary>
+    public const int TicksPerSecond = 30;
+
+    public const double TickSeconds = 1.0 / TicksPerSecond;
 
     /// <summary>10 s between fingerprints, so that a replay that goes wrong shows about when it did.</summary>
-    public const int TicksPerFingerprint = 100;
+    public const int TicksPerFingerprint = 10 * TicksPerSecond;
 
     private static readonly TaxStatus Tax = new();
 
@@ -93,16 +100,32 @@ public sealed class HeadlessRun
             case Drop drop:
                 return Campaign.Run!.Drop(drop.Item, goblin.Position.Tile) == SackResult.OK;
             case Rearrange move:
-                return Campaign.Run!.Rearrange(
-                    move.Item, move.Area, new GridPoint(move.X, move.Y), move.Rotation) == SackResult.OK;
+                return EndIfCaught(Play.Rearrange(
+                    move.Item, move.Area, new GridPoint(move.X, move.Y), move.Rotation) == SackResult.OK);
+            case Flip flip:
+                return EndIfCaught(Play.Flip(flip.Item) == SackResult.OK);
             case Merge merge:
                 return Campaign.Run!.Merge(merge.From, merge.Into) == SackResult.OK;
             case OpenPassage open:
                 return goblin.Open(open.Method);
             case MendSack:
                 return goblin.MendSack();
+            case Consume consume:
+                return goblin.Consume(consume.Item);
+            case Use use:
+                return Play.Supplies.Use(use.Item, new WorldPoint(use.X, use.Y));
+            case UseOn use:
+                return Play.Supplies.UseOn(use.Item, use.Target);
             case Stab:
                 return Play.Stab() is not null;
+            case Steal:
+                return Play.Tricks.Steal();
+            case SnuffLight:
+                return Play.Tricks.SnuffLight() is not null;
+            case PlayDead:
+                return goblin.PlayDead();
+            case Crush crush:
+                return Play.Tricks.Crush(crush.Item);
             case CallDumbwaiter:
                 return Play.CallDumbwaiter();
             case Bribe bribe:
@@ -131,7 +154,9 @@ public sealed class HeadlessRun
 
     private static Campaign NewGame(CatalogBundle catalog, Tuning tuning, RunSetup setup)
     {
-        var campaign = new Campaign(new CampaignState(0, setup.Heat, setup.Theme - 1, 1, [], null), catalog, tuning);
+        var campaign = new Campaign(
+            new CampaignState(0, setup.Heat, setup.Theme - 1, 1, [], null) { Perks = setup.Perks }, catalog, tuning);
+        campaign.Equip(setup.Goblin, setup.Perks);
         campaign.StartRun(setup.Goblin, setup.Theme, setup.Seed);
         return campaign;
     }
@@ -164,6 +189,16 @@ public sealed class HeadlessRun
                 TakeFingerprint();
             }
         }
+    }
+
+    private bool EndIfCaught(bool done)
+    {
+        if (Play.Caught is { } caught)
+        {
+            End(caught);
+        }
+
+        return done;
     }
 
     private bool LeaveFloor(FloorExit exit)

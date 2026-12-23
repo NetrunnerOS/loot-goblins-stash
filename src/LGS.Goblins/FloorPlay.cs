@@ -53,9 +53,18 @@ public sealed class FloorPlay
             // The heroes went in first, and are already in the second main room.
             _squads = [new HeroSquad(floor.Dungeon, catalog.Heroes, HeroLevel, tuning, startRoom: 1, _world)];
         }
+
+        Tricks = new PerkTricks(_run, floor, Goblin, _squads, catalog, tuning, Keep);
+        Supplies = new Supplies(_run, floor, Goblin, _squads, _monsters, tuning, Hear, Keep);
     }
 
     public GoblinOnFloor Goblin { get; }
+
+    /// <summary>What the goblin's perks let it do to heroes.</summary>
+    public PerkTricks Tricks { get; }
+
+    /// <summary>What the goblin throws, lays and wraps.</summary>
+    public Supplies Supplies { get; }
 
     public IReadOnlyList<HeroSquad> Squads => _squads.AsReadOnly();
 
@@ -80,11 +89,14 @@ public sealed class FloorPlay
     /// <summary>Heroes always know where the goblin is.</summary>
     public bool Known => Seconds >= _tuning.Value("floor.knownSeconds");
 
+    /// <summary>What carried curses did during the last step, or when an item was last moved in the sack.</summary>
+    public IReadOnlyList<CurseEvent> Curses { get; private set; } = [];
+
     /// <summary>What came home when the goblin was caught, or null while it is free.</summary>
     public RunResult? Caught { get; private set; }
 
     /// <summary>Moves time forward. Use small, equal steps, such as 0.1 s.</summary>
-    /// <returns>The heroes' hits on the goblin. Monsters' hits only show in its health. Check <see cref="Caught"/> after each step.</returns>
+    /// <returns>The heroes' hits on the goblin. Monsters' hits and poison only show in its health. Check <see cref="Caught"/> after each step.</returns>
     public IReadOnlyList<HeroHit> Step(double seconds, GoblinInput input)
     {
         if (Caught is not null)
@@ -109,25 +121,50 @@ public sealed class FloorPlay
             Hear(crash);
         }
 
+        if (Tricks.Step(seconds) is not null)
+        {
+            Spotted();
+        }
+
+        Supplies.Step(seconds);
+        Curses = _run.StepCurses(seconds);
+        foreach (var noise in Curses.Where(curse => curse.What == CurseHappening.NOISE))
+        {
+            Hear(new FloorNoise(Goblin.Position, noise.Amount));
+        }
+
         var presence = Goblin.Presence;
         var hits = _squads.SelectMany(squad => squad.Step(seconds, presence, Known)).ToArray();
+        var poison = _run.StepPoison(seconds) * (int)_tuning.Value("monsters.poison.damagePerSecond");
         var (damage, noises) = _monsters.Step(seconds, Goblin, _squads);
         foreach (var noise in noises)
         {
             Hear(noise);
         }
 
-        AfterStep(before, seconds, hits.Sum(hit => hit.Damage) + damage);
+        SmellBlood(before.Fallen);
+        AfterStep(before, seconds, hits.Sum(hit => hit.Damage) + damage + DamageOf(Curses) + poison);
         return hits;
     }
+
+    /// <summary>
+    /// Moves or turns an item inside the sack. Some curses bite when their item moves, so check <see cref="Caught"/>.
+    /// </summary>
+    public SackResult Rearrange(string instanceId, SackArea area, GridPoint origin, int rotation) =>
+        MoveInSack(instanceId, () => _run.Rearrange(instanceId, area, origin, rotation));
+
+    /// <summary>Turns an item upside down where it lies. See <see cref="Run.Flip"/>.</summary>
+    public SackResult Flip(string instanceId) => MoveInSack(instanceId, () => _run.Flip(instanceId));
 
     /// <summary>Stabs the nearest hero in reach, which counts as being spotted.</summary>
     /// <returns>The hero it struck, or null.</returns>
     public Hero? Stab()
     {
+        var fallen = Milestones.Fallen;
         var struck = Goblin.Stab(_squads);
         if (struck is not null)
         {
+            SmellBlood(fallen);
             Spotted();
             Keep();
         }
@@ -170,19 +207,47 @@ public sealed class FloorPlay
         return bell is not null;
     }
 
+    private SackResult MoveInSack(string instanceId, Func<SackResult> move)
+    {
+        if (Caught is not null)
+        {
+            throw new InvalidOperationException("The goblin has been caught.");
+        }
+
+        var item = _run.Sack.Items.FirstOrDefault(item => item.Instance.InstanceId == instanceId)
+            ?? throw new ArgumentException($"Instance '{instanceId}' is not in the sack.", nameof(instanceId));
+        var result = move();
+        var moved = result == SackResult.OK &&
+            _run.Sack.Items.First(other => other.Instance.InstanceId == instanceId) is var now &&
+            (now.Area, now.Placement) != (item.Area, item.Placement);
+        Curses = moved && CurseRules.Effect<HpOnGridMoveCurseEffect>(item.Def, item.Instance) is { } bite
+            ? [new CurseEvent(item.Instance, CurseHappening.DAMAGE, _run.Perks.CurseDamage(bite.Damage))]
+            : [];
+        if (Curses.Count > 0)
+        {
+            Caught = _campaign.Hurt(DamageOf(Curses), _tax);
+        }
+
+        return result;
+    }
+
+    private static int DamageOf(IEnumerable<CurseEvent> curses) =>
+        (int)curses.Where(curse => curse.What == CurseHappening.DAMAGE).Sum(curse => curse.Amount);
+
     private int HeroLevel => new HeroRules(_tuning).Level(
         _catalog.ThemeOf(_run.Floor)!.HeroLevelOn(_run.Floor), _run.StartHeat);
 
     /// <summary>Saves when any of this changes, and otherwise now and then.</summary>
-    private (bool Hunted, int Squads, int Standing, int Changes) Milestones => (
+    private (bool Hunted, int Squads, int Fallen, int Gone, int Changes) Milestones => (
         IsHunted,
         _squads.Count,
-        _squads.Sum(squad => squad.Heroes.Count(hero => !hero.Fallen && !hero.Gone)),
-        _world.Changes + _monsters.Changes);
+        _squads.Sum(squad => squad.Heroes.Count(hero => hero.Fallen)),
+        _squads.Sum(squad => squad.Heroes.Count(hero => hero.Gone)),
+        _world.Changes + _monsters.Changes + Supplies.Changes);
 
     private bool IsHunted => _squads.Exists(squad => squad.IsHunting);
 
-    private void AfterStep((bool, int, int, int) before, double seconds, int damage)
+    private void AfterStep((bool, int, int, int, int) before, double seconds, int damage)
     {
         _sinceKept += seconds;
         if (IsHunted)
@@ -190,7 +255,7 @@ public sealed class FloorPlay
             Spotted();
         }
 
-        if (Milestones != before || damage > 0 || _sinceKept >= KeepEverySeconds)
+        if (Milestones != before || damage > 0 || Curses.Count > 0 || _sinceKept >= KeepEverySeconds)
         {
             Keep();
         }
@@ -201,9 +266,17 @@ public sealed class FloorPlay
         }
     }
 
+    private void SmellBlood(int fallenBefore)
+    {
+        if (Milestones.Fallen > fallenBefore)
+        {
+            Goblin.SmellBlood();
+        }
+    }
+
     private void Spotted()
     {
-        if (!_run.Spotted)
+        if (!_run.SpottedHere)
         {
             _run.MarkSpotted();
         }
@@ -219,6 +292,8 @@ public sealed class FloorPlay
             Seconds = Seconds,
             Monsters = [.. Monsters.Select(monster => monster.Snapshot())],
             Traps = [.. _monsters.Traps],
+            Dust = [.. Tricks.Dust],
+            Hazards = [.. Supplies.Hazards],
         });
     }
 

@@ -30,6 +30,9 @@ public sealed record ArtClass
     public bool Outlined { get; init; }
     public bool Translucent { get; init; }
     public int Margin { get; init; }
+
+    /// <summary>For frames of any size: how many pixels at the left, top, right and bottom never repeat.</summary>
+    public IReadOnlyList<int>? Slice { get; init; }
 }
 
 public sealed record ArtAsset(string Key, string Variant, int Scale, ArtClass Class);

@@ -66,17 +66,17 @@ public sealed class HeroSquadTests
     {
         var squad = Samples.Squad();
         squad.Run(5);
-        Assert.Equal(20.5, squad.Heroes[0].Position.X, 6);
+        Assert.Equal(24, squad.Heroes[0].Position.X, 6);
 
-        squad.Step(Samples.Tick, new GoblinPresence(new WorldPoint(26, 6), Visibility: 0, NoiseRadiusM: 6));
+        squad.Step(Samples.Tick, new GoblinPresence(new WorldPoint(30, 6), Visibility: 0, NoiseRadiusM: 7));
         Assert.Equal(HeroState.INVESTIGATE, squad.State(HeroClassId.VANGUARD));
         Assert.Equal(45, squad.Get(HeroClassId.VANGUARD).Meter);
         Assert.All(squad.Heroes.Skip(1), hero => Assert.Equal(HeroState.DELVE, squad.StateOf(hero)));
 
-        // About 3 s to walk there, then 10 s of looking around, while the others carry on.
-        squad.Run(12);
+        // About 2 s to walk there, then 10 s of looking around, while the others carry on.
+        squad.Run(11);
         Assert.Equal(HeroState.INVESTIGATE, squad.State(HeroClassId.VANGUARD));
-        Assert.Equal(new WorldPoint(26, 6), squad.Get(HeroClassId.VANGUARD).Position);
+        Assert.Equal(new WorldPoint(30, 6), squad.Get(HeroClassId.VANGUARD).Position);
         Assert.True(squad.Get(HeroClassId.ROGUE).Position.X > 40);
 
         // The others have reached the end by now, and wait there.
@@ -94,7 +94,7 @@ public sealed class HeroSquadTests
         var squad = Samples.Squad();
         foreach (var hero in squad.Heroes.Skip(1))
         {
-            hero.Blinded = true;
+            hero.BlindSeconds = 1000;
         }
 
         var goblin = Samples.Standing(14, 6);
@@ -114,7 +114,7 @@ public sealed class HeroSquadTests
 
         foreach (var hero in squad.Heroes)
         {
-            hero.Blinded = false;
+            hero.BlindSeconds = 0;
         }
 
         // Long enough for heroes searching with their backs turned to look round.
@@ -137,7 +137,7 @@ public sealed class HeroSquadTests
         foreach (var hero in squad.Heroes.Skip(1))
         {
             hero.Position = new WorldPoint(otherX, otherY);
-            hero.Blinded = true;
+            hero.BlindSeconds = 1000;
         }
 
         squad.Step(Samples.Tick, new GoblinPresence(new WorldPoint(x - 1, y), Visibility: 1, NoiseRadiusM: 0));
@@ -168,14 +168,83 @@ public sealed class HeroSquadTests
     }
 
     [Fact]
-    public void PlayingDead_FoolsEveryoneButTheRogue()
+    public void PlayingDead_FoolsEveryoneButARogueWhoIsClose()
     {
         var squad = Samples.Squad();
-        var goblin = Samples.Standing(16, 6, playingDead: true);
+        var rogue = squad.Get(HeroClassId.ROGUE);
+        squad.Step(Samples.Tick, Samples.Standing(rogue.Position.X + 4.5, 6, playingDead: true));
+        Assert.All(squad.Heroes, hero => Assert.Equal(0, hero.Meter));
 
-        squad.Step(Samples.Tick, goblin);
+        squad.Step(Samples.Tick, Samples.Standing(rogue.Position.X + 3, 6, playingDead: true));
+        Assert.All(squad.Heroes, hero => Assert.Equal(hero == rogue, hero.Meter > 0));
+    }
 
-        Assert.All(squad.Heroes, hero => Assert.Equal(hero.Def.Id == HeroClassId.ROGUE, hero.Meter > 0));
+    [Fact]
+    public void PlayingDead_DoesNotFoolAHunter()
+    {
+        var squad = Samples.Squad();
+        while (!squad.IsHunting)
+        {
+            squad.Step(Samples.Tick, Samples.Standing(16, 6));
+        }
+
+        var hunter = squad.Heroes.First(hero => squad.StateOf(hero) == HeroState.GOBLIN_HUNT);
+        squad.Run(8, Samples.Standing(16, 6, playingDead: true));
+
+        Assert.Equal(HeroState.GOBLIN_HUNT, squad.StateOf(hunter));
+    }
+
+    [Theory]
+    [InlineData(18, 1)] // bright
+    [InlineData(24, 0.35)] // dim
+    [InlineData(28, 0.35)] // dark
+    public void Shadows_HelpOnlyOutsideBrightLight(double x, double mult)
+    {
+        // Nothing fades, so that the share can be measured.
+        var tuning = Samples.WithTuning(("detection.decayPerSecond", 0));
+        var plain = Samples.Squad(tuning: tuning);
+        var hidden = Samples.Squad(tuning: tuning);
+        plain.Step(Samples.Tick, Samples.Standing(x, 6));
+        hidden.Step(Samples.Tick, Samples.Standing(x, 6) with { ShadowSightMult = 0.35 });
+
+        Assert.True(plain.Heroes[0].Meter > 0);
+        Assert.Equal(mult, hidden.Heroes[0].Meter / plain.Heroes[0].Meter, 6);
+    }
+
+    [Fact]
+    public void ASlowedHero_FallsBehind_AlsoAfterALoad()
+    {
+        var squad = Samples.Squad();
+        var mage = squad.Get(HeroClassId.MAGE);
+        squad.Run(3);
+        var gap = squad.ProgressM - mage.OnRoute;
+        squad.Slow(mage, 3);
+        squad = new HeroSquad(Samples.Straight, Samples.Catalog.Heroes, squad.Snapshot(), Samples.Balance);
+        mage = squad.Get(HeroClassId.MAGE);
+        Assert.Equal(3, mage.SlowSeconds);
+
+        // The line waits for nobody it is not held up with.
+        squad.Run(2);
+        Assert.InRange(mage.SlowSeconds, 0.99, 1.01);
+        var before = mage.Position;
+        squad.Run(0.1);
+        Assert.InRange(before.DistanceTo(mage.Position), 0, mage.ChaseMetresPerSecond * 0.1 * 0.61);
+        squad.Run(5);
+        Assert.Equal(0, mage.SlowSeconds);
+        Assert.Equal(gap!.Value, squad.ProgressM - mage.OnRoute!.Value, 6);
+    }
+
+    [Fact]
+    public void ALightPutOut_ComesBackByItself()
+    {
+        var squad = Samples.Squad();
+        var mage = squad.Get(HeroClassId.MAGE);
+        squad.PutOutLight(mage, 8);
+
+        squad.Run(7.8);
+        Assert.Equal(TileLight.DARK, squad.LightAt(mage.Position));
+        squad.Run(0.3);
+        Assert.Equal(TileLight.TORCHLIT, squad.LightAt(mage.Position));
     }
 
     [Fact]
@@ -186,8 +255,30 @@ public sealed class HeroSquadTests
         Assert.Equal(TileLight.DIM, squad.LightAt(new WorldPoint(25, 6)));
         Assert.Equal(TileLight.DARK, squad.LightAt(new WorldPoint(27, 6)));
 
-        squad.Get(HeroClassId.MAGE).Blinded = true;
+        squad.Blind(squad.Get(HeroClassId.MAGE), 3.5);
         Assert.Equal(TileLight.DARK, squad.LightAt(new WorldPoint(11, 6)));
+    }
+
+    [Theory]
+    [InlineData(2.5, TileLight.DARK)]
+    [InlineData(4, TileLight.TORCHLIT)]
+    public void ACursedBook_PutsOutATorchNearby_UntilTheMageLightsItAgain(double metres, TileLight light)
+    {
+        var squad = Samples.Squad();
+        var mage = squad.Get(HeroClassId.MAGE).Position;
+        var goblin = new GoblinPresence(new WorldPoint(mage.X + metres, mage.Y), 0, 0) { PutsOutLightM = 3 };
+
+        squad.Step(0.01, goblin);
+        Assert.Equal(light, squad.LightAt(mage));
+
+        // It stays dark when the squad is saved and loaded.
+        Assert.Equal(light == TileLight.DARK, squad.Snapshot().Heroes.Any(hero => hero.LightOutSeconds > 0));
+        for (var i = 0; i < 101; i++)
+        {
+            squad.Step(Samples.Tick, null);
+        }
+
+        Assert.Equal(TileLight.TORCHLIT, squad.LightAt(squad.Get(HeroClassId.MAGE).Position));
     }
 
     [Theory]
@@ -200,7 +291,7 @@ public sealed class HeroSquadTests
         var rogue = squad.Get(HeroClassId.ROGUE);
         rogue.Meter = 100;
         var x = 18.0;
-        for (var i = 0; i < 60; i++)
+        for (var i = 0; i < 45; i++)
         {
             x += sprint * Samples.Tick;
             squad.Step(Samples.Tick, Samples.Standing(x, 6));
@@ -241,4 +332,110 @@ public sealed class HeroSquadTests
     [InlineData(double.NaN)]
     public void BadSteps_Throw(double seconds) =>
         Assert.Throws<ArgumentOutOfRangeException>(() => Samples.Squad().Step(seconds, null));
+    [Fact]
+    public void ABlindedHero_SeesAgainAfterAWhile()
+    {
+        var squad = Samples.Squad();
+        foreach (var hero in squad.Heroes)
+        {
+            squad.Blind(hero, 3.5);
+        }
+
+        Assert.Equal(TileLight.DARK, squad.LightAt(squad.Get(HeroClassId.MAGE).Position));
+        squad.Run(3.4, Samples.Standing(14, 6));
+        Assert.All(squad.Heroes, hero => Assert.Equal((true, 0), (hero.Blinded, hero.Meter)));
+        squad.Run(0.5, Samples.Standing(squad.Heroes[0].Position.X + 3, 6));
+        Assert.All(squad.Heroes, hero => Assert.False(hero.Blinded));
+        Assert.True(squad.Get(HeroClassId.VANGUARD).Meter > 0);
+    }
+
+    [Fact]
+    public void Smoke_StopsSight_ButNotHearing()
+    {
+        var squad = Samples.Squad();
+        var hidden = Samples.Standing(14, 6) with { IsHiddenFrom = eye => eye.X < 14 };
+        squad.Run(1, hidden);
+        Assert.All(squad.Heroes, hero => Assert.Equal(0, hero.Meter));
+
+        squad.Step(Samples.Tick, hidden with { NoiseRadiusM = 6 });
+        Assert.Contains(squad.Heroes, hero => hero.Alert == HeroState.INVESTIGATE);
+    }
+
+    [Fact]
+    public void HuntingHeroes_LoseAGoblinBehindSmoke()
+    {
+        var squad = Samples.Squad();
+        while (squad.State(HeroClassId.VANGUARD) != HeroState.GOBLIN_HUNT)
+        {
+            squad.Step(Samples.Tick, Samples.Standing(18, 6));
+        }
+
+        Assert.Empty(Hits(squad, Samples.Standing(18, 6) with { IsHiddenFrom = _ => true }, 9));
+        Assert.All(squad.Heroes, hero => Assert.NotEqual(HeroState.GOBLIN_HUNT, squad.StateOf(hero)));
+
+        static List<HeroHit> Hits(HeroSquad squad, GoblinPresence goblin, double seconds)
+        {
+            var hits = new List<HeroHit>();
+            for (var i = 0; i < Math.Round(seconds / Samples.Tick); i++)
+            {
+                hits.AddRange(squad.Step(Samples.Tick, goblin));
+            }
+
+            return hits;
+        }
+    }
+
+    [Fact]
+    public void AHeldHero_StaysWhereTheyAre_AndCatchesUpLater()
+    {
+        var squad = Samples.Squad();
+        squad.Run(3);
+        var rogue = squad.Get(HeroClassId.ROGUE);
+        var (before, line) = (rogue.Position, squad.ProgressM);
+        squad.Hold(rogue, 5);
+        squad.Run(4.9);
+
+        Assert.True(rogue.Stuck);
+        Assert.Equal(before, rogue.Position);
+        Assert.True(squad.ProgressM > line + 5);
+        squad.Run(30);
+        Assert.False(rogue.Stuck);
+        Assert.Equal(48, rogue.Position.X, 6);
+    }
+
+    [Fact]
+    public void AHeldHunter_CannotFollow_ButStillHitsWhoIsInReach()
+    {
+        var squad = Samples.Squad();
+        while (squad.State(HeroClassId.VANGUARD) != HeroState.GOBLIN_HUNT)
+        {
+            squad.Step(Samples.Tick, Samples.Standing(18, 6));
+        }
+
+        var vanguard = squad.Get(HeroClassId.VANGUARD);
+        squad.Hold(vanguard, 5);
+        var before = vanguard.Position;
+        squad.Run(2, Samples.Standing(before.X + 6, 6));
+        Assert.Equal(before, vanguard.Position);
+
+        Assert.Contains(squad.Step(Samples.Tick, Samples.Standing(before.X + 1, 6)), hit => hit.By == HeroClassId.VANGUARD);
+    }
+
+    [Fact]
+    public void ATrippedHero_LiesThere_AndDoesNotKnowWhy()
+    {
+        var squad = Samples.Squad();
+        squad.Run(3);
+        var rogue = squad.Get(HeroClassId.ROGUE);
+        var before = rogue.Position;
+        Assert.False(squad.IsRunning(rogue));
+        squad.Trip(rogue, 2);
+        squad.Run(1.9);
+
+        Assert.Equal(before, rogue.Position);
+        Assert.Null(rogue.Alert);
+        squad.Run(1);
+        Assert.NotEqual(before, rogue.Position);
+    }
+
 }

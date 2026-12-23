@@ -1,3 +1,4 @@
+using LGS.Core.Determinism;
 using LGS.Core.Model;
 using LGS.Core.Rules;
 using LGS.HeroAI;
@@ -10,9 +11,9 @@ public sealed class GoblinOnFloorTests
     private static readonly GoblinInput Right = new(1, 0, Stance.WALK);
 
     [Theory]
-    [InlineData(Stance.CROUCH, 1.5)]
-    [InlineData(Stance.WALK, 3.0)]
-    [InlineData(Stance.SPRINT, 4.8)]
+    [InlineData(Stance.CROUCH, 2.4)] // 2 for other goblins
+    [InlineData(Stance.WALK, 4.0)]
+    [InlineData(Stance.SPRINT, 6.4)]
     public void Speeds_MatchTheRules(Stance stance, double metresPerSecond)
     {
         // A load between Nimble and Standard: 4.5 to 9 kg for the Sneak.
@@ -37,6 +38,73 @@ public sealed class GoblinOnFloorTests
 
         goblin.Run(10, new GoblinInput(-1, -1, Stance.WALK));
         Assert.Equal((0.6, 0.6), (Math.Round(goblin.Position.X, 6), Math.Round(goblin.Position.Y, 6)));
+    }
+
+    [Fact]
+    public void AGoblinPushedSlantwiseAgainstAWall_KeepsItsWalkingSpeed()
+    {
+        // One arrow key walks slantwise to every wall.
+        var (_, goblin) = Samples.Start(Samples.Floor(), carried: ["099", "099", "099"]);
+        Assert.True(goblin.WalkTo(new WorldPoint(1, 18)));
+        goblin.Run(1, new GoblinInput(-1, 0, Stance.WALK));
+        var start = goblin.Position;
+
+        goblin.Run(2, new GoblinInput(-1, -1, Stance.WALK));
+
+        Assert.Equal(0.6, goblin.Position.X, 6);
+        Assert.Equal(8, start.Y - goblin.Position.Y, 6);
+    }
+
+    [Theory]
+    [InlineData(-0.9)]
+    [InlineData(0.9)]
+    public void AGoblinPushedAtAWallJustBesideAnOpening_GoesIn(double beside)
+    {
+        // The vent runs along row 1, so its middle is at 3 m.
+        var (_, goblin) = Samples.Start(Samples.Floor());
+        Assert.True(goblin.WalkTo(new WorldPoint(16, 3 + beside)));
+        for (var i = 0; i < 100 && Math.Abs(goblin.Position.Y - 3 - beside) > 1e-9; i++)
+        {
+            goblin.Step(0.001, new GoblinInput(0, 3 + beside - goblin.Position.Y, Stance.WALK));
+        }
+
+        goblin.Run(4, Right);
+
+        Assert.InRange(goblin.Position.X, 21, 30);
+        Assert.InRange(goblin.Position.Y, 2.6, 3.4);
+    }
+
+    [Fact]
+    public void AGoblinPushedAtAWallFarFromAnOpening_StaysPut()
+    {
+        var (_, goblin) = Samples.Start(Samples.Floor());
+        Assert.True(goblin.WalkTo(new WorldPoint(16, 5.5)));
+        var y = goblin.Position.Y;
+
+        goblin.Run(4, Right);
+
+        Assert.Equal(20 - 0.6, goblin.Position.X, 6);
+        Assert.Equal(y, goblin.Position.Y, 6);
+    }
+
+    [Fact]
+    public void Walls_NeverMakeAGoblinFaster()
+    {
+        var map = Samples.Start(Samples.Floor()).Goblin.Map;
+        var random = new RandomStream(1, "walls");
+        var position = new WorldPoint(9, 9);
+        for (var i = 0; i < 20_000; i++)
+        {
+            var angle = random.NextDouble() * Math.Tau;
+            var metres = random.NextDouble() * 1.5;
+            for (var j = 0; j < 5; j++)
+            {
+                var next = map.Move(position, Math.Cos(angle) * metres, Math.Sin(angle) * metres);
+                Assert.InRange(position.DistanceTo(next), 0, metres + 1e-9);
+                Assert.True(map.Fits(next));
+                position = next;
+            }
+        }
     }
 
     [Fact]
@@ -67,8 +135,8 @@ public sealed class GoblinOnFloorTests
         var start = sneak.Position.X;
         sneak.Run(5, new GoblinInput(1, 0, Stance.SPRINT));
 
-        // A nimble goblin crawls at 105% of 1.5 m/s, apart from the last step out of the room.
-        Assert.InRange(sneak.Position.X - start, 7.5, 9.5);
+        // A nimble Sneak crawls at 105% of 2.4 m/s, apart from the last step out of the room.
+        Assert.InRange(sneak.Position.X - start, 12.5, 14);
         Assert.Equal(Stance.CROUCH, sneak.Stance);
         Assert.Equal(100, sneak.Stamina.Value, 0);
         Assert.Equal(0.4, sneak.Presence.Visibility);
@@ -86,8 +154,8 @@ public sealed class GoblinOnFloorTests
     }
 
     [Theory]
-    [InlineData(HiddenPassageKind.CANAL, 1.575, Stance.WALK)]
-    [InlineData(HiddenPassageKind.RAFTERS, 1.575, Stance.CROUCH)]
+    [InlineData(HiddenPassageKind.CANAL, 2.1, Stance.WALK)]
+    [InlineData(HiddenPassageKind.RAFTERS, 2.52, Stance.CROUCH)]
     public void CanalsAndRafters_AreOpen_ButSlow(HiddenPassageKind kind, double metresPerSecond, Stance stance)
     {
         var (_, goblin) = Samples.Start(Samples.Floor(kind));
@@ -206,6 +274,36 @@ public sealed class GoblinOnFloorTests
         Assert.Equal(["big", "near"], goblin.LootInReach.Select(loot => loot.Item.InstanceId));
     }
 
+    [Theory]
+    [InlineData("034", 5, 4.5)] // the Fluted Breastplate, next to the body
+    [InlineData("034", 7, 1)] // too far from it
+    [InlineData("035", 5, 1)] // a mask that comes off in 1 s
+    [InlineData("001", 5, 1)] // a sword
+    public void ArmourNextToABody_TakesItsOwnTimeToGrab(string item, int x, double seconds)
+    {
+        var (campaign, goblin) = StartByABody(item, x);
+        Assert.Equal(seconds, goblin.SecondsToTake(goblin.LootInReach.Single()));
+
+        Assert.True(goblin.PickUp("loot", SackArea.MAIN, new GridPoint(0, 0), 0));
+        goblin.Run(seconds - 0.1);
+        Assert.Empty(campaign.Run!.Sack.Items);
+        goblin.Run(0.1);
+        Assert.Single(campaign.Run.Sack.Items);
+
+        // Once taken off the body, it is as quick as anything else.
+        campaign.Run.Drop("loot", new GridPoint(5, 5));
+        Assert.Equal(1, goblin.SecondsToTake(goblin.LootInReach.Single()));
+    }
+
+    [Theory]
+    [InlineData("034", 2.25)]
+    [InlineData("027", 1)] // 1.5 s, and never quicker than a normal pick-up
+    public void AHookKnife_HalvesThatTime(string item, double seconds)
+    {
+        var (_, goblin) = StartByABody(item, 5, carried: "101");
+        Assert.Equal(seconds, goblin.SecondsToTake(goblin.LootInReach.Single()));
+    }
+
     [Fact]
     public void Coins_CanBeAddedToAStackInTheSack()
     {
@@ -319,7 +417,7 @@ public sealed class GoblinOnFloorTests
         Assert.False(goblin.MendSack());
 
         // The first tear also spills the only kit.
-        while (campaign.Run!.SackDurability == Run.NewSack)
+        while (campaign.Run!.SackDurability == campaign.Run.Perks.NewSack)
         {
             campaign.Run.CheckSeam(new SeamTearRules(Samples.Balance), 1.6, new GridPoint(0, 0));
         }
@@ -337,9 +435,58 @@ public sealed class GoblinOnFloorTests
         goblin.Run(4.9);
         Assert.Equal(0.8, campaign.Run.SackDurability, 9);
         goblin.Run(0.1);
-        Assert.Equal(Run.NewSack, campaign.Run.SackDurability);
+        Assert.Equal(campaign.Run.Perks.NewSack, campaign.Run.SackDurability);
         Assert.DoesNotContain(campaign.Run.Sack.Items, item => item.Def.Id == "100");
         Assert.False(goblin.MendSack());
+    }
+
+    [Fact]
+    public void ChewingMoss_TakesOneStillSecond_AndCuresPoison()
+    {
+        var (campaign, goblin) = Samples.Start(Samples.Floor(), carried: ["091", "077"]);
+        Assert.False(goblin.Consume("c0"));
+        campaign.Run!.Poison(10);
+        Assert.False(goblin.Consume("c1"));
+        Assert.False(goblin.Consume("nothing"));
+
+        Assert.True(goblin.Consume("c0"));
+        Assert.Equal(GoblinTask.CONSUME, goblin.Task);
+        goblin.Run(0.9);
+        goblin.Run(0.1, Right);
+        goblin.Run(1);
+        Assert.Equal(10, campaign.Run.PoisonSeconds);
+
+        Assert.True(goblin.Consume("c0"));
+        goblin.Run(1);
+        Assert.Equal(0, campaign.Run.PoisonSeconds);
+        Assert.Equal(["c1"], campaign.Run.Sack.Items.Select(item => item.Instance.InstanceId));
+    }
+
+    [Fact]
+    public void MossDroppedWhileChewing_CuresNothing()
+    {
+        var (campaign, goblin) = Samples.Start(Samples.Floor(), carried: ["091"]);
+        campaign.Run!.Poison(10);
+        Assert.True(goblin.Consume("c0"));
+        campaign.Run.Drop("c0", new GridPoint(4, 4));
+        goblin.Run(1);
+        Assert.Equal(10, campaign.Run.PoisonSeconds);
+    }
+
+    /// <summary>A body at (5, 4) and an item on row 5. The goblin stands at (5, 5) or next to it.</summary>
+    /// <summary>A Hoarder, because the Sneak strips bodies faster than others.</summary>
+    private static (Campaign Campaign, GoblinOnFloor Goblin) StartByABody(string item, int x, params string[] carried)
+    {
+        var floor = Samples.Floor();
+        floor = floor with
+        {
+            Contents = new DungeonContents(
+                [new PlacedLoot(new ItemInstance("loot", item), 0, new GridPoint(x, 5), Bonus: false)],
+                [new FightMess(FightMessKind.BODY, 0, new GridPoint(5, 4))]),
+        };
+        var (campaign, goblin) = Samples.Start(floor, GoblinVariantId.HOARDER, carried);
+        Assert.True(goblin.WalkTo(WorldPoint.MiddleOf(new GridPoint(6, 5))));
+        return (campaign, goblin);
     }
 
     [Fact]

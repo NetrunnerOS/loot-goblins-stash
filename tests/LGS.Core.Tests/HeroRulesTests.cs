@@ -92,7 +92,7 @@ public sealed class HeroRulesTests
     {
         var sprint = new MovementRules(Balance).Sprint(new LoadRules(Balance).Evaluate(loadRatio, 1));
 
-        Assert.Equal(3 * expectedPct / 100, sprint, 9);
+        Assert.Equal(4 * expectedPct / 100, sprint, 9);
         Assert.Equal(heroesFaster, Catalog.Heroes.Values.Count(hero => Rules.ChaseMetresPerSecond(hero) > sprint));
     }
 

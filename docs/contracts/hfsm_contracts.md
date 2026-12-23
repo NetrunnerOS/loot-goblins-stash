@@ -5,7 +5,7 @@ What `LGS.HeroAI` and `FloorPlay` (in `LGS.Goblins`) promise to the rest of the 
 
 ## How to use it
 
-Make one `FloorPlay` per floor and call `Step` with small, equal steps, such as 0.1 s. It moves the goblin and
+Make one `FloorPlay` per floor and call `Step` with small, equal steps, such as 1/30 s. It moves the goblin and
 every squad, takes hits from the goblin's health, marks the run as spotted, runs the clock and saves. `Stab`,
 `Bribe` and `CallDumbwaiter` go through it too. Everything else goes through `FloorPlay.Goblin`. Stop when `Caught` is set.
 
@@ -43,6 +43,10 @@ A squad shares one `Activity`. A hero's own suspicion overrides it. `HeroSquad.S
 Lair owners and Barnaby do not fight heroes, unless the goblin bribes the Tax-Custodian to. Bribed monsters can hold heroes
 up: a held hero stands still, cannot hit and notices half as fast, and the rest of the line waits. What monsters do to the
 goblin is in [monsters.md](monsters.md).
+
+What the goblin throws can blind a hero (`Blind`), trip them (`Trip`) or hold them (`Hold`). None of it tells them where the goblin is.
+`GoblinPresence.IsHiddenFrom` says from where smoke hides the goblin, which stops sight but not hearing. While `CampStinks` is set, a resting
+squad waits in the corridor outside its camp, with everyone looking around, and rests on afterwards. The items are in [items.md](items.md).
 
 ## Where the design differs
 

@@ -58,4 +58,11 @@ public sealed class StaminaRules
         var value = Math.Min(_max, stamina.Value + (rate * recovering));
         return new Stamina(value, rested, stamina.WornOut && value < _recovered - Tolerance);
     }
+
+    /// <summary>Gives some stamina back, whatever the goblin is doing.</summary>
+    public Stamina Restore(Stamina stamina, double amount)
+    {
+        var value = Math.Min(_max, stamina.Value + amount);
+        return stamina with { Value = value, WornOut = stamina.WornOut && value < _recovered - Tolerance };
+    }
 }

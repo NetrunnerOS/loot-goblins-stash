@@ -32,7 +32,11 @@ public sealed record HeroSnapshot(
 
     public WorldPoint? LastKnown { get; init; }
 
-    public bool Blinded { get; init; }
+    /// <summary>How long they still see nothing.</summary>
+    public double BlindSeconds { get; init; }
+
+    /// <summary>Until a hero lights their torch again.</summary>
+    public double LightOutSeconds { get; init; }
 
     public double SearchedSeconds { get; init; }
 
@@ -47,6 +51,15 @@ public sealed record HeroSnapshot(
     public double StaggeredSeconds { get; init; }
 
     public double SteadySeconds { get; init; }
+
+    /// <summary>How long they still walk slower, after stepping in dust.</summary>
+    public double SlowSeconds { get; init; }
+
+    /// <summary>How long tar still holds them.</summary>
+    public double StuckSeconds { get; init; }
+
+    /// <summary>True once the goblin has picked their pocket.</summary>
+    public bool Robbed { get; init; }
 
     /// <summary>True once the hero has left the floor.</summary>
     public bool Gone { get; init; }
@@ -101,6 +114,41 @@ public sealed record MonsterSnapshot(MonsterMood Mood, WorldPoint Position, bool
     public double Seconds { get; init; }
 
     public double NextHitSeconds { get; init; }
+
+    /// <summary>It was fed well enough to stand guard for longer.</summary>
+    public bool LongGuard { get; init; }
+
+    /// <summary>How long it still stands there blinded, stuck or stunned.</summary>
+    public double StunSeconds { get; init; }
+}
+
+/// <summary>Sharp dust that the goblin has left on the floor. It slows heroes who cross it.</summary>
+public sealed record DustPatch(WorldPoint At, double SecondsLeft);
+
+public enum HazardKind
+{
+    /// <summary>Hides the goblin from everyone who looks through it.</summary>
+    SMOKE,
+
+    /// <summary>Drives heroes out of their camp. The goblin cannot catch its breath in it.</summary>
+    STENCH,
+
+    /// <summary>Makes whoever runs through it fall.</summary>
+    GREASE,
+
+    /// <summary>Holds whoever steps in it.</summary>
+    TAR,
+
+    /// <summary>Trips one hero.</summary>
+    WIRE,
+}
+
+/// <summary>Something the goblin has thrown or laid on the floor.</summary>
+/// <param name="SecondsLeft">Null for a wire, which stays until someone trips.</param>
+public sealed record FloorHazard(HazardKind Kind, WorldPoint At, double? SecondsLeft)
+{
+    /// <summary>Who it has already caught, because it catches everyone only once.</summary>
+    public IReadOnlyList<string> Caught { get; init; } = [];
 }
 
 /// <summary>Where a hunted goblin was, so that loading a save does not shake the hunters off.</summary>
@@ -118,4 +166,8 @@ public sealed record FloorState(IReadOnlyList<SquadSnapshot> Squads, HuntedGobli
 
     /// <summary>Armed traps that trapsmiths have laid for heroes.</summary>
     public IReadOnlyList<WorldPoint> Traps { get; init; } = [];
+
+    public IReadOnlyList<DustPatch> Dust { get; init; } = [];
+
+    public IReadOnlyList<FloorHazard> Hazards { get; init; } = [];
 }

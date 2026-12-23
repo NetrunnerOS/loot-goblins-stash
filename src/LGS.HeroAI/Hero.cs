@@ -40,7 +40,14 @@ public sealed class Hero
     public WorldPoint? LastKnown { get; internal set; }
 
     /// <summary>A blinded hero sees nothing, and one who carries the light loses it.</summary>
-    public bool Blinded { get; set; }
+    public bool Blinded => BlindSeconds > 0;
+
+    internal double BlindSeconds { get; set; }
+
+    /// <summary>Their light has been put out. They light it again after a while.</summary>
+    public bool LightOut => LightOutSeconds > 0;
+
+    internal double LightOutSeconds { get; set; }
 
     /// <summary>Left the floor, by the end of the route or in a panic.</summary>
     public bool Gone { get; internal set; }
@@ -60,6 +67,17 @@ public sealed class Hero
 
     /// <summary>Time until they can be staggered again.</summary>
     internal double SteadySeconds { get; set; }
+
+    /// <summary>How long they still walk slower, after stepping in the goblin's dust.</summary>
+    public double SlowSeconds { get; internal set; }
+
+    /// <summary>Tar holds them where they are. They can still turn and hit.</summary>
+    public bool Stuck => StuckSeconds > 0;
+
+    internal double StuckSeconds { get; set; }
+
+    /// <summary>The goblin has picked their pocket, which works once.</summary>
+    public bool Robbed { get; internal set; }
 
     internal double NextHitSeconds { get; set; }
 
@@ -82,13 +100,17 @@ public sealed class Hero
     {
         Alert = Alert,
         LastKnown = LastKnown,
-        Blinded = Blinded,
+        BlindSeconds = BlindSeconds,
+        LightOutSeconds = LightOutSeconds,
         SearchedSeconds = SearchedSeconds,
         OnRoute = OnRoute,
         RejoinAt = RejoinAt,
         NextHitSeconds = NextHitSeconds,
         StaggeredSeconds = StaggeredSeconds,
         SteadySeconds = SteadySeconds,
+        SlowSeconds = SlowSeconds,
+        StuckSeconds = StuckSeconds,
+        Robbed = Robbed,
         Gone = Gone,
         Carried = [.. Loot],
     };
@@ -101,13 +123,17 @@ public sealed class Hero
         Meter = saved.Meter;
         Alert = saved.LastKnown is null ? null : saved.Alert;
         LastKnown = saved.LastKnown;
-        Blinded = saved.Blinded;
+        BlindSeconds = saved.BlindSeconds;
+        LightOutSeconds = saved.LightOutSeconds;
         SearchedSeconds = saved.SearchedSeconds;
         OnRoute = saved.OnRoute;
         RejoinAt = saved.RejoinAt;
         NextHitSeconds = saved.NextHitSeconds;
         StaggeredSeconds = saved.StaggeredSeconds;
         SteadySeconds = saved.SteadySeconds;
+        SlowSeconds = saved.SlowSeconds;
+        StuckSeconds = saved.StuckSeconds;
+        Robbed = saved.Robbed;
         Gone = saved.Gone;
         Loot.AddRange(saved.Carried);
     }

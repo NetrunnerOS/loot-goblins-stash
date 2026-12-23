@@ -10,9 +10,6 @@ namespace LGS.Core.Rules;
 /// </summary>
 public sealed class Run
 {
-    /// <summary>The <see cref="SackDurability"/> of a sack with no wear.</summary>
-    public const double NewSack = 1;
-
     private readonly GoblinVariantDef _goblin;
     private readonly Action _changed;
     private readonly HashSet<string> _packed;
@@ -24,9 +21,10 @@ public sealed class Run
     private int _tearChecks;
     private bool _ended;
 
-    internal Run(RunState state, GoblinVariantDef goblin, Sack sack, Action changed)
+    internal Run(RunState state, GoblinVariantDef goblin, Sack sack, GoblinPerks perks, Action changed)
     {
         _goblin = goblin;
+        Perks = perks;
         _changed = changed;
         _packed = [.. state.Packed];
         _taken = [.. state.Taken];
@@ -37,9 +35,13 @@ public sealed class Run
         Floor = state.Floor;
         Hp = state.Hp;
         Spotted = state.Spotted;
+        SpottedHere = state.SpottedHere;
+        UnseenFloors = state.UnseenFloors;
         PassageOpen = state.PassageOpen;
         SackDurability = state.SackDurability;
         _tearChecks = state.TearChecks;
+        PoisonSeconds = state.PoisonSeconds;
+        Food = state.Food;
         FloorNow = state.FloorNow;
         _sentHome = [.. state.SentHome];
         _sold = [.. state.Sold];
@@ -49,6 +51,9 @@ public sealed class Run
     public GoblinVariantId Goblin => _goblin.Id;
 
     public Sack Sack { get; }
+
+    /// <summary>What the goblin's perks change. They stay the same for the whole run.</summary>
+    public GoblinPerks Perks { get; }
 
     /// <summary>With <see cref="StartHeat"/>, generates all three floors.</summary>
     public long Seed { get; }
@@ -68,11 +73,25 @@ public sealed class Run
     /// <summary>True once a hero has spotted the goblin, on any floor of this run.</summary>
     public bool Spotted { get; private set; }
 
+    /// <summary>True once a hero has hunted the goblin on this floor.</summary>
+    public bool SpottedHere { get; private set; }
+
+    /// <summary>Floors already left on which no hero hunted the goblin.</summary>
+    internal int UnseenFloors { get; private set; }
+
     /// <summary>True once the goblin has opened this floor's hidden passage.</summary>
     public bool PassageOpen { get; private set; }
 
-    /// <summary>1 is a new sack and 0 is in rags. It wears for the whole run.</summary>
+    /// <summary>
+    /// <see cref="GoblinPerks.NewSack"/>, usually 1, is a sack with no wear and 0 is in rags. It wears for the whole run.
+    /// </summary>
     public double SackDurability { get; private set; }
+
+    /// <summary>Time until poison wears off, or 0. It lasts when the goblin leaves the floor.</summary>
+    public double PoisonSeconds { get; private set; }
+
+    /// <summary>What the goblin ate or drank and still feels.</summary>
+    public FoodEffects Food { get; private set; }
 
     /// <summary>The heroes on this floor, or null when it has just been entered.</summary>
     public FloorState? FloorNow { get; private set; }
@@ -136,6 +155,34 @@ public sealed class Run
     public SackResult Rearrange(string instanceId, SackArea area, GridPoint origin, int rotation) =>
         ChangeSack(() => Sack.Move(instanceId, area, origin, rotation));
 
+    /// <summary>Turns an item upside down where it lies, which always fits. An hourglass then starts over.</summary>
+    public SackResult Flip(string instanceId) => ChangeSack(() =>
+    {
+        var item = Sack.Items.First(item => item.Instance.InstanceId == instanceId);
+        var result = Sack.Move(instanceId, item.Area, item.Placement.Origin, (item.Placement.Rotation + 180) % 360);
+        if (result == SackResult.OK)
+        {
+            Sack.Improve(instanceId, old => CurseRules.Flipped(item.Def, old));
+        }
+
+        return result;
+    });
+
+    /// <summary>
+    /// Moves the clocks of carried curses forward. It does not hurt the goblin itself, and does not save.
+    /// </summary>
+    public IReadOnlyList<CurseEvent> StepCurses(double seconds)
+    {
+        RequireActive();
+        CurseRules.Wake(Sack, seconds);
+        return
+        [
+            .. CurseRules.Step(Sack, seconds * Perks.CursePace).Select(curse => curse.What == CurseHappening.DAMAGE
+                ? curse with { Amount = Perks.CurseDamage(curse.Amount) }
+                : curse),
+        ];
+    }
+
     /// <summary>Joins two stacks inside the sack. What does not fit stays where it was.</summary>
     public SackResult Merge(string fromId, string intoId) => ChangeSack(() => Sack.Merge(fromId, intoId));
 
@@ -149,7 +196,7 @@ public sealed class Run
     {
         RequireActive();
         var random = new RandomStream(Seed, $"run.tear{_tearChecks}");
-        var chance = rules.Probability(loadRatio, SackDurability, Sack.SharpPenalty);
+        var chance = rules.Probability(loadRatio, SackDurability, Sack.SharpPenalty, Perks.TearThresholdL);
         var outcome = rules.Resolve(chance, SackDurability, random.NextDouble(), random.NextDouble());
         _tearChecks++;
         SackDurability = outcome.DurabilityAfter;
@@ -178,8 +225,134 @@ public sealed class Run
         }
 
         UseUp(kitId);
-        SackDurability = Math.Min(NewSack, SackDurability + amount);
+        SackDurability = Math.Min(Perks.NewSack, SackDurability + amount);
         _changed();
+    }
+
+    /// <summary>Poisons the goblin. More poison starts the time over and does not add up.</summary>
+    public void Poison(double seconds)
+    {
+        RequireActive();
+        if (!double.IsFinite(seconds) || seconds <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(seconds), seconds, "Must be finite and positive.");
+        }
+
+        PoisonSeconds = Math.Max(PoisonSeconds, seconds);
+        _changed();
+    }
+
+    /// <summary>Moves poison forward in time. The harm it does is the caller's job, and saves it.</summary>
+    /// <returns>How many whole seconds of poison ended, counted back from when it wears off.</returns>
+    public int StepPoison(double seconds)
+    {
+        RequireActive();
+        // Rounded, so that many small steps still add up to whole seconds.
+        var after = Math.Max(0, Math.Round(PoisonSeconds - seconds, 6));
+        var ended = (int)(Math.Ceiling(PoisonSeconds) - Math.Ceiling(after));
+        PoisonSeconds = after;
+        return ended;
+    }
+
+    /// <summary>True for something carried that the goblin could eat or drink, and that would do something now.</summary>
+    public bool CanConsume(string instanceId) => Find(instanceId) is { } food && food.Def.Id switch
+    {
+        SupplyIds.HealingDraught or SupplyIds.RatJerky => Hp + Food.HealthLeft < _goblin.HpMax,
+        SupplyIds.AntivenomMoss => PoisonSeconds > 0,
+        _ => FoodRules.IsFood(food.Def.Id),
+    };
+
+    /// <summary>Eats or drinks something carried. Check <see cref="CanConsume"/> first.</summary>
+    public void Consume(string instanceId, FoodRules rules)
+    {
+        RequireActive();
+        if (!CanConsume(instanceId))
+        {
+            throw new InvalidOperationException($"Eating '{instanceId}' would do nothing now.");
+        }
+
+        var id = Find(instanceId)!.Def.Id;
+        UseUp(instanceId);
+        Hp = Math.Min(_goblin.HpMax, Hp + rules.HealthFrom(id));
+        Food = rules.After(id, Food);
+        PoisonSeconds = id == SupplyIds.AntivenomMoss ? 0 : PoisonSeconds;
+        _changed();
+    }
+
+    /// <summary>Moves what the goblin ate or drank forward in time, which can heal it. It does not save.</summary>
+    /// <returns>The stamina it gave.</returns>
+    public double StepFood(double seconds, FoodRules rules)
+    {
+        RequireActive();
+        var (left, health, stamina) = rules.Step(Food, seconds);
+        Food = left;
+        Hp = Math.Min(_goblin.HpMax, Hp + health);
+        return stamina;
+    }
+
+    /// <summary>Uses up one carried supply.</summary>
+    public void Use(string instanceId)
+    {
+        RequireActive();
+        UseUp(instanceId);
+        _changed();
+    }
+
+    /// <summary>
+    /// True when a wrap would change something about an item. Wax only silences what clinks. Silk also keeps an item
+    /// from spilling, so it can go over wax.
+    /// </summary>
+    public bool CanWrap(string wrapId, string instanceId) => wrapId != instanceId && Find(instanceId) is { } item &&
+        Find(wrapId)?.Def.Id switch
+        {
+            SupplyIds.MuffleWax => item.Instance.Wrap is null && item.Def.Clink > 0,
+            SupplyIds.SilkWrap => item.Instance.Wrap != ItemWrap.GOSSAMER_SILK,
+            _ => false,
+        };
+
+    /// <summary>Uses up a wrap to silence an item until it comes home.</summary>
+    /// <returns>False when that would do nothing.</returns>
+    public bool Wrap(string wrapId, string instanceId)
+    {
+        RequireActive();
+        if (!CanWrap(wrapId, instanceId))
+        {
+            return false;
+        }
+
+        var wrap = Find(wrapId)!.Def.Id == SupplyIds.SilkWrap ? ItemWrap.GOSSAMER_SILK : ItemWrap.MUFFLE_WAX;
+        UseUp(wrapId);
+        Sack.Improve(instanceId, old => old with { Wrap = wrap });
+        _changed();
+        return true;
+    }
+
+    /// <summary>True when a carried phial of Holy Water could put an item's curse to sleep.</summary>
+    public bool CanCalmCurse(string waterId, string instanceId) =>
+        Find(waterId)?.Def.Id == SupplyIds.HolyWater && Find(instanceId) is { } item && CurseRules.IsCursed(item.Def, item.Instance);
+
+    /// <summary>Uses up Holy Water to put an item's curse to sleep. More water starts the time over.</summary>
+    /// <returns>False when the item is not cursed.</returns>
+    public bool CalmCurse(string waterId, string instanceId, double seconds)
+    {
+        RequireActive();
+        if (!double.IsFinite(seconds) || seconds <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(seconds), seconds, "Must be finite and positive.");
+        }
+
+        if (!CanCalmCurse(waterId, instanceId))
+        {
+            return false;
+        }
+
+        UseUp(waterId);
+        Sack.Improve(instanceId, old => old with
+        {
+            CurseState = (old.CurseState ?? new CurseState(true, [])) with { AsleepSeconds = seconds },
+        });
+        _changed();
+        return true;
     }
 
     /// <summary>Opens this floor's hidden passage for good.</summary>
@@ -200,6 +373,7 @@ public sealed class Run
     {
         RequireActive();
         Spotted = true;
+        SpottedHere = true;
         _changed();
     }
 
@@ -300,7 +474,7 @@ public sealed class Run
 
     internal void Appraise(string instanceId) => Sack.Improve(instanceId, old => old with { Identified = true });
 
-    internal void MendFully() => SackDurability = Math.Max(SackDurability, NewSack);
+    internal void MendFully() => SackDurability = Math.Max(SackDurability, Perks.NewSack);
 
     private string NextHandedId() => $"handed{++_handed}";
 
@@ -311,6 +485,20 @@ public sealed class Run
         var (item, dropped) = OnFloor(loot);
         PickedUp(item, dropped);
         return item;
+    }
+
+    /// <summary>
+    /// The goblin takes loot out of a hero's hands. Without room in the sack it lands on the floor.
+    /// <see cref="KeepFloor"/> saves it together with who no longer carries it.
+    /// </summary>
+    public void TakeFromHero(ItemInstance item, GridPoint tile)
+    {
+        RequireActive();
+        if (Sack.FindPlace(item) is not { } place ||
+            Sack.Place(item, place.Area, place.Origin, place.Rotation) != SackResult.OK)
+        {
+            _dropped.Add(new DroppedItem(item, tile));
+        }
     }
 
     /// <summary>A hero falls or panics. <see cref="KeepFloor"/> saves it.</summary>
@@ -346,6 +534,8 @@ public sealed class Run
     internal void GoDown()
     {
         RequireActive();
+        UnseenFloors += SpottedHere ? 0 : 1;
+        SpottedHere = false;
         Floor++;
         _taken.Clear();
         _dropped.Clear();
@@ -362,7 +552,12 @@ public sealed class Run
         Goblin,
         Hp,
         Spotted,
-        [.. Sack.Items.Select(item => new CarriedItem(item.Instance, item.Area == SackArea.SECRET_POCKET))],
+        [
+            .. Sack.Items.Select(item => new CarriedItem(item.Instance, item.Area == SackArea.SECRET_POCKET)
+            {
+                InPotionSlot = item.Area == SackArea.POTION_SLOTS,
+            }),
+        ],
         [.. _packed.Order(StringComparer.Ordinal)],
         [.. _taken.Order(StringComparer.Ordinal)],
         [.. _dropped])
@@ -370,10 +565,15 @@ public sealed class Run
         PassageOpen = PassageOpen,
         SackDurability = SackDurability,
         TearChecks = _tearChecks,
+        PoisonSeconds = PoisonSeconds,
+        Food = Food,
         FloorNow = FloorNow,
         SentHome = [.. _sentHome],
         Handed = _handed,
         Sold = [.. _sold],
+        Perks = Perks.Equipped,
+        SpottedHere = SpottedHere,
+        UnseenFloors = UnseenFloors,
     };
 
     // A dropped item is used as it was dropped, because it can differ from the generated one.
@@ -412,6 +612,8 @@ public sealed class Run
 
         return result;
     }
+
+    private SackItem? Find(string instanceId) => Sack.Items.FirstOrDefault(item => item.Instance.InstanceId == instanceId);
 
     private void UseUp(string instanceId)
     {

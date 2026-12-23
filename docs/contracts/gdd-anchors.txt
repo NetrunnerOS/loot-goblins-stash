@@ -19,5 +19,31 @@ GDD §6 Seam-Tear Probability
 GDD §6 Stance Multipliers (M_stance)
 GDD §6 Syndicate Tax (T_syndicate)
 GDD §7 Item #058 Guildmaster’s Debt Ledger
+GDD §7 Item #077 Half-Drunk Healing Draught
+GDD §7 Item #078 Cracked Stamina Tonic
+GDD §7 Item #079 Goblin Bat-Grease Flask
+GDD §7 Item #080 Choke-Spore Smoke Bomb
+GDD §7 Item #082 Flash-Powder Egg
+GDD §7 Item #083 Foul Stench-Gourd
+GDD §7 Item #084 Cleric’s Holy Water Phial
+GDD §7 Item #085 Liquid Shadow Tincture
+GDD §7 Item #086 Sticky Tar-Pitch Bladder
+GDD §7 Item #087 Spiced Rat-Jerky Rations
+GDD §7 Item #088 Caffeinated Cave-Shroom
+GDD §7 Item #089 Spark-Flint Decoy Cracker
+GDD §7 Item #092 Sovereign Elixir of Haste
 GDD §7 Item #100 Sinew-and-Needle Kit
+GDD §8 Perk #10 Shoulder Charge
+GDD §8 Perk #12 Greed Momentum
+GDD §8 Perk #15 Volatile Recycling
+GDD §8 Perk #2 Velvet Fingers
+GDD §8 Perk #20 Vent-Gremlin
+GDD §8 Perk #22 Dumbwaiter Overdrive
+GDD §8 Perk #23 Vulture’s Nose
+GDD §8 Perk #24 Barnaby’s Best Chum
+GDD §8 Perk #25 Play Possum
 GDD §8 Perk #26 Syndicate Tax-Dodger
+GDD §8 Perk #27 Curse Callous
+GDD §8 Perk #28 Blood in the Water
+GDD §8 Perk #5 Snuff-Dart
+GDD §8 Perk #8 Pack-Rat Geometry

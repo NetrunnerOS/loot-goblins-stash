@@ -17,7 +17,7 @@ internal sealed class MonstersOnFloor
 
     /// <summary>Paths end on a corner of the tile, so a monster never stands exactly on its post again.</summary>
     private const double HomeM = 1.5;
-    private const string SilkWrapId = "105";
+    private const string BoarRibsId = "093";
 
     private readonly Campaign _campaign;
     private readonly Run _run;
@@ -98,6 +98,8 @@ internal sealed class MonstersOnFloor
         var noises = new List<FloorNoise>();
         foreach (var monster in All)
         {
+            monster.StunSeconds = Math.Max(0, monster.StunSeconds - seconds);
+
             // Busy with heroes.
             var fighting = monster.Mood is MonsterMood.CALM or MonsterMood.ANGRY &&
                 squads.Any(squad => squad.FightingIn == monster.Room) && FightersIn(monster.Room) == monster;
@@ -108,6 +110,8 @@ internal sealed class MonstersOnFloor
 
             switch (monster.Mood)
             {
+                case MonsterMood.CALM when monster.Stunned:
+                    break;
                 case MonsterMood.CALM:
                     var isHome = monster.Position.DistanceTo(monster.Home) <= HomeM;
                     if (!isHome)
@@ -133,7 +137,7 @@ internal sealed class MonstersOnFloor
                     break;
                 case MonsterMood.GUARDING:
                     monster.Seconds += seconds;
-                    if (monster.Seconds >= monster.Def.Bribe.GuardSeconds - Tolerance)
+                    if (monster.Seconds >= GuardSeconds(monster) - Tolerance)
                     {
                         Turn(monster, MonsterMood.CALM);
                     }
@@ -146,6 +150,13 @@ internal sealed class MonstersOnFloor
         }
 
         return (damage, noises);
+    }
+
+    /// <summary>Makes a monster stand there and do nothing for a while.</summary>
+    public void Stun(Monster monster, double seconds)
+    {
+        monster.StunSeconds = Math.Max(monster.StunSeconds, seconds);
+        Changes++;
     }
 
     /// <summary>The deals a monster still offers.</summary>
@@ -180,7 +191,10 @@ internal sealed class MonstersOnFloor
         _tuning.Value("monsters.bribe.goldPerTheme") * _run.Theme * goblin.Variant.BribeCostMultiplier,
         MidpointRounding.AwayFromZero);
 
-    /// <param name="forItems">What the deal is for: one item to improve or free of its curse, or the loot to ferry.</param>
+    /// <param name="forItems">
+    /// What the deal is for: one item to improve or free of its curse, or the loot to ferry. Or, for an Alchemist with
+    /// the stew perk who pays orcs with ribs, the shroom to cook them with.
+    /// </param>
     public BribeResult Bribe(
         Monster monster, MonsterDeal deal, BribePayment payment, IReadOnlyList<string> forItems, GoblinOnFloor goblin)
     {
@@ -216,6 +230,10 @@ internal sealed class MonstersOnFloor
         });
         switch (deal)
         {
+            case MonsterDeal.GUARD when chosen.Length > 0:
+                _run.Give(forItems[0]);
+                monster.LongGuard = true;
+                break;
             case MonsterDeal.TRAP:
                 _traps.Add(goblin.Position);
                 break;
@@ -229,7 +247,7 @@ internal sealed class MonstersOnFloor
                 _run.SendHome(forItems);
                 break;
             case MonsterDeal.SILK_WRAP:
-                _run.Receive(SilkWrapId, goblin.Position.Tile);
+                _run.Receive(SupplyIds.SilkWrap, goblin.Position.Tile);
                 break;
             case MonsterDeal.GEM:
                 var gems = _catalog.Items.Values
@@ -247,13 +265,15 @@ internal sealed class MonstersOnFloor
     /// <returns>Where the chase is measured from, or null when the goblin does nothing wrong.</returns>
     private WorldPoint? Provocation(Monster monster, GoblinOnFloor goblin, double seconds)
     {
-        var near = IsNear(monster, goblin.Position, _tuning.Value("monsters.noticeM"));
+        var near = Sees(monster, goblin, _tuning.Value("monsters.noticeM"));
         var overloaded = goblin.Load.Ratio > 1;
         var provoked = monster.Def.Id switch
         {
             DenizenId.ORC_BRUISER => WaitsTooLong(monster, goblin, seconds),
-            DenizenId.SKELETON_CREW => near &&
-                !_run.Sack.Items.Any(item => Accepts(monster, MonsterDeal.IGNORE).Contains(item.Def.Id)),
+            // A chase never goes further than the leash, so they do not start one from beyond it.
+            DenizenId.SKELETON_CREW => (near &&
+                !_run.Sack.Items.Any(item => Accepts(monster, MonsterDeal.IGNORE).Contains(item.Def.Id))) ||
+                (IsRevealedTo(monster) && Sees(monster, goblin, _tuning.Value("monsters.leashM"))),
             DenizenId.TRAPSMITH => goblin.JustTook is { } taken && RoomOf(monster).Contains(taken.Tile),
             DenizenId.CRUCIBLE_OOZE => near && _run.Sack.Items.Any(item =>
                 item.Instance.Wrap is null && item.Def.Clink >= _tuning.Value("monsters.ooze.clink")),
@@ -265,7 +285,7 @@ internal sealed class MonstersOnFloor
             DenizenId.CLOCKWORK_TAX_CUSTODIAN => (near && _run.Sack.Items.Any(item => item.Def.Tags.Contains(ItemTag.ROYAL))) ||
                 (goblin.Presence.NoiseRadiusM > _tuning.Value("monsters.custodian.noiseM") &&
                     monster.Position.DistanceTo(goblin.Position) <= goblin.Presence.NoiseRadiusM),
-            DenizenId.CARRION_ROOKS => goblin.JustTook is { } robbed && IsBesideABody(robbed.Tile),
+            DenizenId.CARRION_ROOKS => goblin.JustTook is { } robbed && _floor.Contents.IsBesideABody(robbed.Tile),
             _ => false,
         };
 
@@ -273,22 +293,19 @@ internal sealed class MonstersOnFloor
         return !provoked ? null : monster.Def.Id == DenizenId.CARRION_ROOKS ? goblin.Position : monster.Position;
     }
 
+    private bool IsRevealedTo(Monster monster) => CurseRules.Carried<RevealToFactionCurseEffect>(_run.Sack)
+        .Any(curse => curse.FactionId == monster.Def.Id.ToString());
+
     private bool WaitsTooLong(Monster orcs, GoblinOnFloor goblin, double seconds)
     {
-        orcs.Seconds = IsNear(orcs, goblin.Position, _tuning.Value("monsters.toll.distanceM")) ? orcs.Seconds + seconds : 0;
+        orcs.Seconds = Sees(orcs, goblin, _tuning.Value("monsters.toll.distanceM")) ? orcs.Seconds + seconds : 0;
         return orcs.Seconds >= _tuning.Value("monsters.toll.seconds") - Tolerance;
-    }
-
-    private bool IsBesideABody(GridPoint tile)
-    {
-        var bodies = _floor.Contents.Mess.Where(mess => mess.Kind == FightMessKind.BODY).Select(mess => mess.Tile);
-        return bodies.Any(body => Math.Abs(body.X - tile.X) <= 1 && Math.Abs(body.Y - tile.Y) <= 1);
     }
 
     /// <returns>True when it hit the goblin.</returns>
     private bool Chase(Monster monster, GoblinOnFloor goblin, double seconds)
     {
-        var sees = _map.CanSee(monster.Position, goblin.Position);
+        var sees = Sees(monster, goblin, double.PositiveInfinity);
         monster.Seconds = sees ? 0 : monster.Seconds + seconds;
         monster.NextHitSeconds = Math.Max(0, monster.NextHitSeconds - seconds);
         if (monster.Seconds >= _tuning.Value("monsters.loseSeconds") - Tolerance ||
@@ -299,17 +316,22 @@ internal sealed class MonstersOnFloor
         }
 
         var reach = _tuning.Value("monsters.hit.reachM");
-        if (!IsNear(monster, goblin.Position, reach))
+        if (!monster.Stunned && !IsNear(monster, goblin.Position, reach))
         {
             monster.Walk(_map, goblin.Position, _speed * seconds);
         }
 
-        if (monster.NextHitSeconds > Tolerance || !IsNear(monster, goblin.Position, reach))
+        if (monster.Stunned || monster.NextHitSeconds > Tolerance || !Sees(monster, goblin, reach))
         {
             return false;
         }
 
         monster.NextHitSeconds = _tuning.Value("monsters.hit.seconds");
+        if (monster.Def.Id == DenizenId.SKITTER_QUEEN_VESPERA)
+        {
+            _run.Poison(_tuning.Value("monsters.poison.seconds"));
+        }
+
         return true;
     }
 
@@ -384,6 +406,8 @@ internal sealed class MonstersOnFloor
 
         return deal switch
         {
+            MonsterDeal.GUARD => chosen.Length == 0 || (_run.Perks.Has(PerkIds.BribeStew) &&
+                payment.ItemId is { } meal && Carried(meal).Def.Id == BoarRibsId && chosen is [{ Def.Id: SupplyIds.CaveShroom }]),
             MonsterDeal.IMPROVE => chosen is [var item] && Run.CanImprove(item),
             MonsterDeal.LIFT_CURSE => chosen is [{ Def.Curse: not null } item] && item.Instance.CurseState is not { Active: false },
             MonsterDeal.FERRY => chosen.Length > 0 && chosen.All(item => !item.Placement.Locked) &&
@@ -425,6 +449,10 @@ internal sealed class MonstersOnFloor
         }
     }
 
+    /// <summary>How long bribed orcs stand guard.</summary>
+    private static int GuardSeconds(Monster monster) =>
+        (monster.LongGuard ? monster.Def.Bribe.GuardSecondsBoosted : monster.Def.Bribe.GuardSeconds) ?? 0;
+
     private void Turn(Monster monster, MonsterMood mood, WorldPoint? anchor = null)
     {
         monster.Turn(mood, anchor);
@@ -432,6 +460,10 @@ internal sealed class MonstersOnFloor
     }
 
     private FloorNoise Noise(Monster monster) => new(monster.Position, _tuning.Value("monsters.noiseM"));
+
+    /// <summary>Near, with neither walls nor smoke in between.</summary>
+    private bool Sees(Monster monster, GoblinOnFloor goblin, double metres) =>
+        IsNear(monster, goblin.Position, metres) && !goblin.IsHiddenFrom(monster.Position);
 
     private bool IsNear(Monster monster, WorldPoint point, double metres) =>
         monster.Position.DistanceTo(point) <= metres && _map.CanSee(monster.Position, point);

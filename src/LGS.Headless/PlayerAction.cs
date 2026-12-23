@@ -11,10 +11,18 @@ namespace LGS.Headless;
 [JsonDerivedType(typeof(PickUpOnto), "pickUpOnto")]
 [JsonDerivedType(typeof(Drop), "drop")]
 [JsonDerivedType(typeof(Rearrange), "rearrange")]
+[JsonDerivedType(typeof(Flip), "flip")]
 [JsonDerivedType(typeof(Merge), "merge")]
 [JsonDerivedType(typeof(OpenPassage), "open")]
 [JsonDerivedType(typeof(MendSack), "mend")]
+[JsonDerivedType(typeof(Consume), "consume")]
+[JsonDerivedType(typeof(Use), "use")]
+[JsonDerivedType(typeof(UseOn), "useOn")]
 [JsonDerivedType(typeof(Stab), "stab")]
+[JsonDerivedType(typeof(Steal), "steal")]
+[JsonDerivedType(typeof(SnuffLight), "snuff")]
+[JsonDerivedType(typeof(PlayDead), "playDead")]
+[JsonDerivedType(typeof(Crush), "crush")]
 [JsonDerivedType(typeof(CallDumbwaiter), "call")]
 [JsonDerivedType(typeof(Bribe), "bribe")]
 [JsonDerivedType(typeof(SellCursed), "sell")]
@@ -39,6 +47,9 @@ public sealed record Drop(string Item) : PlayerAction;
 /// <summary>Moves or turns an item inside the sack.</summary>
 public sealed record Rearrange(string Item, SackArea Area, int X, int Y, int Rotation) : PlayerAction;
 
+/// <summary>Turns an item in the sack upside down where it lies.</summary>
+public sealed record Flip(string Item) : PlayerAction;
+
 /// <summary>Joins two stacks inside the sack.</summary>
 public sealed record Merge(string From, string Into) : PlayerAction;
 
@@ -46,7 +57,27 @@ public sealed record OpenPassage(OpeningMethod Method) : PlayerAction;
 
 public sealed record MendSack : PlayerAction;
 
+/// <summary>Eats or drinks something from the sack.</summary>
+public sealed record Consume(string Item) : PlayerAction;
+
+/// <summary>Throws something from the sack at a spot, or lays it at the goblin's feet.</summary>
+public sealed record Use(string Item, double X, double Y) : PlayerAction;
+
+/// <summary>Uses a wrap or Holy Water on another item in the sack.</summary>
+public sealed record UseOn(string Item, string Target) : PlayerAction;
+
 public sealed record Stab : PlayerAction;
+
+/// <summary>Picks the pocket of the nearest busy hero.</summary>
+public sealed record Steal : PlayerAction;
+
+/// <summary>Puts out the nearest hero's light with a pebble.</summary>
+public sealed record SnuffLight : PlayerAction;
+
+public sealed record PlayDead : PlayerAction;
+
+/// <summary>Crushes something shattered into dust.</summary>
+public sealed record Crush(string Item) : PlayerAction;
 
 public sealed record CallDumbwaiter : PlayerAction;
 

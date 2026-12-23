@@ -67,6 +67,66 @@ public sealed class DelveTests
     }
 
     [Fact]
+    public void OnlyHeroesWhoFightOrRest_AreBusy()
+    {
+        var world = new World { Monsters = { [0] = new WorldPoint(16, 6) } };
+        var squad = Squad(world);
+        Assert.DoesNotContain(squad.Heroes, squad.IsBusy);
+        squad.Run(1);
+        Assert.All(squad.Heroes, hero => Assert.True(squad.IsBusy(hero)));
+
+        // One who has noticed something is not, and neither is one who has fallen.
+        (squad.Heroes[1].Meter, squad.Heroes[1].LastKnown) = (50, new WorldPoint(12, 6));
+        squad.Hurt(squad.Heroes[2], 9999);
+        squad.Run(0.1);
+        Assert.Equal([true, false, false, true], squad.Heroes.Select(squad.IsBusy));
+
+        // Bribed monsters keep even a suspicious hero busy, but not a hunter.
+        world.Held = _ => true;
+        Assert.Equal([true, true, false, true], squad.Heroes.Select(squad.IsBusy));
+        squad.KnockOver(squad.Heroes[1], new WorldPoint(12, 6), 1, null);
+        Assert.False(squad.IsBusy(squad.Heroes[1]));
+    }
+
+    [Fact]
+    public void ARobbedHero_LosesTheItem_AndStaysRobbedAfterALoad()
+    {
+        var world = new World { Loot = { [0] = new HeroLoot(Sword, new GridPoint(8, 4)) } };
+        var squad = Squad(world);
+        squad.Run(8);
+        var hero = squad.Heroes[0];
+
+        squad.Rob(hero, Sword);
+
+        Assert.Empty(hero.Carried);
+        Assert.Empty(world.Dropped);
+        Assert.Throws<ArgumentException>(() => squad.Rob(hero, Sword));
+        Assert.Equal([true, false, false, false], squad.Snapshot().Heroes.Select(saved => saved.Robbed));
+        squad = new HeroSquad(Samples.Straight, Samples.Catalog.Heroes, squad.Snapshot(), Samples.Balance, world);
+        Assert.True(squad.Heroes[0].Robbed);
+    }
+
+    [Fact]
+    public void AHeroRunOver_DropsTheirLoot_StaysDown_AndThenHunts()
+    {
+        var world = new World { Loot = { [0] = new HeroLoot(Sword, new GridPoint(8, 4)) } };
+        var squad = Squad(world);
+        squad.Run(8);
+        var hero = squad.Heroes[0];
+        var at = hero.Position;
+
+        squad.KnockOver(hero, at, 3, Sword);
+
+        Assert.Equal(new DroppedItem(Sword, at.Tile), Assert.Single(world.Dropped));
+        Assert.Empty(hero.Carried);
+        Assert.Equal(HeroState.GOBLIN_HUNT, squad.StateOf(hero));
+        squad.Run(2.9, Samples.Standing(at.X + 8, at.Y));
+        Assert.Equal(at, hero.Position);
+        squad.Run(0.5, Samples.Standing(at.X + 8, at.Y));
+        Assert.NotEqual(at, hero.Position);
+    }
+
+    [Fact]
     public void LootTheGoblinTakesFirst_IsLeftAlone()
     {
         var world = new World { Loot = { [0] = new HeroLoot(Sword, new GridPoint(8, 4)) } };
@@ -98,6 +158,43 @@ public sealed class DelveTests
         Assert.True(squad.Get(HeroClassId.VANGUARD).Meter > 0);
         squad.Run(120);
         Assert.All(squad.Heroes, hero => Assert.Equal(hero.MaxHealth, hero.Health));
+    }
+
+    [Fact]
+    public void AStench_DrivesTheSquadOutOfItsCamp_UntilItIsGone()
+    {
+        // The second room is the camp, so that there is somewhere to go.
+        var squad = new HeroSquad(
+            Samples.Straight with
+            {
+                Rooms = [Samples.Straight.Rooms[0], Samples.Straight.Rooms[1] with { Archetype = RoomArchetypeId.CAMP_ALCOVE }],
+            },
+            Samples.Catalog.Heroes,
+            1,
+            Samples.Balance,
+            world: new World());
+        squad.Get(HeroClassId.MAGE).Health = 20;
+        while (squad.CampingIn is null)
+        {
+            squad.Step(Samples.Tick, null);
+        }
+
+        squad.Run(2);
+        var health = squad.Get(HeroClassId.MAGE).Health;
+        Assert.Equal(1, squad.CampingIn);
+        Assert.True(squad.IsBusy(squad.Get(HeroClassId.ROGUE)));
+
+        squad.CampStinks = true;
+        squad.Run(15);
+        Assert.All(squad.Heroes, hero => Assert.True(hero.Position.X <= 40));
+        Assert.Equal(health, squad.Get(HeroClassId.MAGE).Health);
+        Assert.False(squad.IsBusy(squad.Get(HeroClassId.ROGUE)));
+
+        squad.CampStinks = false;
+        squad.Run(10);
+        Assert.Equal(1, squad.CampingIn);
+        Assert.True(squad.IsBusy(squad.Get(HeroClassId.ROGUE)));
+        Assert.Equal(50, squad.Heroes[0].Position.X, 6);
     }
 
     [Fact]

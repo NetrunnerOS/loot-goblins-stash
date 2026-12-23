@@ -12,8 +12,9 @@ public sealed class ReplayTests
     [Fact]
     public void ASmallChange_IsNoticed_AndPlaced()
     {
-        // One move goes on for a tick longer.
-        var at = Enumerable.Range(0, Recorded.Actions.Count).First(i => i > 100 && Recorded.Actions[i] is Go);
+        // One move goes on for a tick longer. It is one before a stop, because a longer step on the way makes no difference.
+        var at = Enumerable.Range(0, Recorded.Actions.Count)
+            .First(i => i > 100 && Recorded.Actions[i] is Go && Recorded.Actions[i + 1] is PickUp);
         var actions = Recorded.Actions.ToArray();
         actions[at] = (Go)actions[at] with { Ticks = ((Go)actions[at]).Ticks + 1 };
         var ticks = Recorded.Actions.Take(at).OfType<Go>().Sum(go => go.Ticks);
@@ -21,7 +22,8 @@ public sealed class ReplayTests
         var check = (Recorded with { Actions = actions }).Check(Samples.Catalog, Samples.Balance);
 
         Assert.False(check.Matches);
-        Assert.InRange(check.DifferentAfterSeconds!.Value, (ticks / 10) - 10, (ticks / 10) + 1);
+        var seconds = ticks / HeadlessRun.TicksPerSecond;
+        Assert.InRange(check.DifferentAfterSeconds!.Value, seconds - 10, seconds + 1);
     }
 
     [Fact]
@@ -51,7 +53,7 @@ public sealed class ReplayTests
     [Theory]
     [InlineData("")]
     [InlineData("{}")]
-    [InlineData("""{"version":2,"actions":[{"do":"fly"}]}""")]
+    [InlineData("""{"version":3,"actions":[{"do":"fly"}]}""")]
     public void SomethingElse_IsRefused(string json) => Assert.Throws<ReplayException>(() => Replay.FromJson(json));
 
     [Fact]
@@ -79,6 +81,34 @@ public sealed class ReplayTests
         var replay = Replay.FromJson(run.ToReplay().ToJson());
         Assert.Equal(refused.Length + 1, replay.Actions.Count);
         Assert.Equal(["a"], ((Bribe)replay.Actions[1]).ForItems);
+        Assert.True(replay.Check(Samples.Catalog, Samples.Balance).Matches);
+    }
+
+    [Fact]
+    public void ACurseThatBitesInTheSack_CanEndTheRun_AndIsRecorded()
+    {
+        var campaign = new Campaign(
+            new CampaignState(0, 0, 0, 10, [new ItemInstance("kris", "065"), new ItemInstance("glass", "068")], null),
+            Samples.Catalog,
+            Samples.Balance);
+        campaign.StartRun(
+            GoblinVariantId.SNEAK,
+            1,
+            1,
+            [
+                new PackedLoot("kris", SackArea.MAIN, new GridPoint(0, 0), 0),
+                new PackedLoot("glass", SackArea.MAIN, new GridPoint(4, 0), 0),
+            ]);
+        var run = new HeadlessRun(Samples.Catalog, Samples.Balance, campaign);
+        var ids = campaign.Run!.Sack.Items.ToDictionary(item => item.Def.Id, item => item.Instance.InstanceId);
+        Assert.True(run.Do(new Flip(ids["068"])));
+        for (var i = 0; run.Result is null; i++)
+        {
+            Assert.True(i < 100 && run.Do(new Rearrange(ids["065"], SackArea.MAIN, i % 2, 1, 0)));
+        }
+
+        Assert.Equal(RunEnd.CAUGHT, run.Result.End);
+        var replay = Replay.FromJson(run.ToReplay().ToJson());
         Assert.True(replay.Check(Samples.Catalog, Samples.Balance).Matches);
     }
 

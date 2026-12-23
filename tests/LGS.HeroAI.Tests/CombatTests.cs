@@ -52,7 +52,7 @@ public sealed class CombatTests
         Assert.Empty(Collect(squad, 0.5, goblin));
 
         hero.Meter = 100;
-        hero.Blinded = true;
+        hero.BlindSeconds = 1000;
         Assert.Empty(Collect(squad, 1, goblin));
     }
 

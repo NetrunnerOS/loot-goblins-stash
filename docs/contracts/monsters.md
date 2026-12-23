@@ -9,6 +9,9 @@ They stay at their post and leave the goblin alone until it provokes them. An an
 speed, hits for 10 every 2 s, and is heard by heroes within 10 m. It gives up after 5 s without seeing the goblin, or when
 the goblin is 15 m from where the chase began. It cannot enter tunnels. The shiv does nothing to it.
 
+Vespera's bite also poisons: 2 health a second for 10 s, counted from the last bite. It goes on after the goblin leaves the
+floor or reloads, and can get it caught. Chewing Antivenom Moss takes 1 s standing still and cures it.
+
 | Monster | Provoked by | Takes | In return |
 |---|---|---|---|
 | Orcs | Standing within 4 m for 5 s | Boar ribs, trophy helm | Heroes in their room are stuck for 40 s |
@@ -24,6 +27,9 @@ the goblin is 15 m from where the chase began. It cannot enter tunnels. The shiv
 
 Any deal except the Rooks' can be paid in gold instead: 40 per theme number, and 35% less for the Hobgoblin. A deal is struck within 8 m, in
 sight, once per group and floor. It also ends that group's anger for the floor.
+
+Smoke, grease, tar and flash powder also work on angry monsters, and Holy Water on skeletons, see [items.md](items.md). A stunned
+monster stands still and hits nobody. It still gives up when it does not see the goblin for 5 s.
 
 ## Barnaby
 

@@ -9,6 +9,9 @@ namespace LGS.Game;
 /// <summary>Bribes for the nearest monster in talking distance, or Barnaby's shop.</summary>
 public partial class DealPanel : PanelContainer
 {
+    private const string RibsId = "093";
+    private const string ShroomId = "088";
+
     private readonly GameData _data = null!;
     private readonly HeadlessRun _run = null!;
     private readonly Func<PlayerAction, bool> _do = null!;
@@ -154,6 +157,13 @@ public partial class DealPanel : PanelContainer
             foreach (var item in Run.Sack.Items.Where(item => wants.Contains(item.Def.Id) && !item.Placement.Locked && !_chosen.Contains(item.Instance.InstanceId)))
             {
                 Pay($"Give {item.Def.Name}", BribeKind.ITEM, item.Instance.InstanceId);
+                if (deal == MonsterDeal.GUARD && item.Def.Id == RibsId && Run.Perks.Has(PerkIds.BribeStew) &&
+                    Run.Sack.Items.FirstOrDefault(other => other.Def.Id == ShroomId && !other.Placement.Locked) is { } shroom)
+                {
+                    _list.AddChild(Look.Button(
+                        $"Give {item.Def.Name} and {shroom.Def.Name}, for {monster.Def.Bribe.GuardSecondsBoosted:0} s",
+                        () => Strike(index, deal, BribeKind.ITEM, item.Instance.InstanceId, [shroom.Instance.InstanceId])));
+                }
             }
 
             if (FloorPlay.TakesGold(monster))
@@ -169,7 +179,7 @@ public partial class DealPanel : PanelContainer
             Line($"Wants: {string.Join(", ", wants.Select(id => _data.Catalog.Items[id].Name))}", 12, Look.Bone);
 
             void Pay(string text, BribeKind kind, string? item, bool affordable = true) =>
-                _list.AddChild(Look.Button(text, () => Strike(index, deal, kind, item, needsItems), ready && affordable));
+                _list.AddChild(Look.Button(text, () => Strike(index, deal, kind, item, needsItems ? [.. _chosen] : null), ready && affordable));
         }
     }
 
@@ -194,7 +204,7 @@ public partial class DealPanel : PanelContainer
         foreach (var item in useful)
         {
             var id = item.Instance.InstanceId;
-            _list.AddChild(Look.Button((_chosen.Contains(id) ? "[x] " : "[  ] ") + _data.Name(item.Instance), () => Choose(deal, item)));
+            _list.AddChild(Look.Button(_data.Name(item.Instance), () => Choose(deal, item), chosen: _chosen.Contains(id)));
         }
     }
 
@@ -222,10 +232,10 @@ public partial class DealPanel : PanelContainer
         Refresh();
     }
 
-    private void Strike(int index, MonsterDeal deal, BribeKind kind, string? item, bool needsItems)
+    private void Strike(int index, MonsterDeal deal, BribeKind kind, string? item, string[]? forItems)
     {
         var monster = _run.Play.Monsters[index];
-        if (_do(new Bribe(index, deal, kind, item, needsItems ? [.. _chosen] : null)))
+        if (_do(new Bribe(index, deal, kind, item, forItems)))
         {
             _say($"{monster.Def.DisplayName}: deal.");
             _chosen.Clear();

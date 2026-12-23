@@ -23,7 +23,7 @@ public sealed record Replay(
     int Version, CampaignState Start, IReadOnlyList<PlayerAction> Actions, IReadOnlyList<string> Fingerprints)
 {
     /// <summary>Raise this when a change would misread older recordings.</summary>
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
 
     /// <exception cref="ReplayException">This is not a replay, or it is from another version.</exception>
     public static Replay FromJson(string json)

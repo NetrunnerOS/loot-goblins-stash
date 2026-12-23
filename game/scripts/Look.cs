@@ -32,6 +32,13 @@ public static class Look
     public static Vector2 ToScreen(WorldPoint point) =>
         new((float)(point.X - point.Y) / (float)WorldPoint.TileM * HalfTile.X, (float)(point.X + point.Y) / (float)WorldPoint.TileM * HalfTile.Y);
 
+    /// <summary>The spot on the floor that is drawn at a place on the screen.</summary>
+    public static WorldPoint FromScreen(Vector2 at)
+    {
+        var (sum, difference) = (at.Y / HalfTile.Y * WorldPoint.TileM, at.X / HalfTile.X * WorldPoint.TileM);
+        return new WorldPoint((sum + difference) / 2, (sum - difference) / 2);
+    }
+
     public static Vector2 MiddleOf(GridPoint tile) => ToScreen(WorldPoint.MiddleOf(tile));
 
     public static Label Text(string text = "", int size = 16, Color? color = null)
@@ -43,32 +50,23 @@ public static class Look
     }
 
     /// <summary>A button that never takes the keyboard, so that Space and E stay with the goblin.</summary>
-    public static Button Button(string text, Action pressed, bool enabled = true)
+    public static Button Button(string text, Action pressed, bool enabled = true, bool chosen = false)
     {
         var button = new Button
         {
-            Text = text, Disabled = !enabled, FocusMode = Control.FocusModeEnum.None, Alignment = HorizontalAlignment.Left,
+            Text = text,
+            Disabled = !enabled,
+            FocusMode = Control.FocusModeEnum.None,
+            Alignment = HorizontalAlignment.Left,
+            ThemeTypeVariation = chosen ? Skin.ChosenButton : "",
         };
         button.Pressed += pressed;
         return button;
     }
 
-    public static PanelContainer Box(Control content, Color? background = null)
+    public static PanelContainer Box(Control content, bool slim = false)
     {
-        var box = new PanelContainer();
-        box.AddThemeStyleboxOverride("panel", new StyleBoxFlat
-        {
-            BgColor = background ?? new Color(Panel, 0.95f),
-            BorderColor = Burlap,
-            BorderWidthLeft = 2,
-            BorderWidthTop = 2,
-            BorderWidthRight = 2,
-            BorderWidthBottom = 2,
-            ContentMarginLeft = 14,
-            ContentMarginRight = 14,
-            ContentMarginTop = 10,
-            ContentMarginBottom = 10,
-        });
+        var box = new PanelContainer { ThemeTypeVariation = slim ? Skin.SlimPanel : "" };
         box.AddChild(content);
         return box;
     }

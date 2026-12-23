@@ -78,8 +78,16 @@ public sealed class Monster
     /// <summary>It makes one deal per floor, and then leaves the goblin alone.</summary>
     public bool Bribed { get; internal set; }
 
+    /// <summary>Its guard lasts longer, because it was fed the Alchemist's stew.</summary>
+    public bool LongGuard { get; internal set; }
+
     /// <summary>Time in this mood. For calm orcs, how long the goblin has kept them waiting for the toll.</summary>
     public double Seconds { get; internal set; }
+
+    /// <summary>Blinded, stuck or stunned: it stands there and does nothing.</summary>
+    public bool Stunned => StunSeconds > 0;
+
+    internal double StunSeconds { get; set; }
 
     internal WorldPoint Anchor { get; private set; }
 
@@ -98,7 +106,7 @@ public sealed class Monster
         if (_goal != goal.Tile)
         {
             _goal = goal.Tile;
-            _path = new Queue<WorldPoint>(map.FindPath(Position, goal));
+            _path = HeroMap.WithoutStepBack(Position, map.FindPath(Position, goal));
         }
 
         while (metres > 0 && _path.TryPeek(out var next))
@@ -117,12 +125,13 @@ public sealed class Monster
 
     internal MonsterSnapshot Snapshot() => new(Mood, Position, Bribed)
     {
-        Anchor = Anchor, Seconds = Seconds, NextHitSeconds = NextHitSeconds,
+        Anchor = Anchor, Seconds = Seconds, NextHitSeconds = NextHitSeconds, LongGuard = LongGuard, StunSeconds = StunSeconds,
     };
 
     internal void Restore(MonsterSnapshot saved)
     {
         (Mood, Position, Bribed) = (saved.Mood, saved.Position, saved.Bribed);
         (Anchor, Seconds, NextHitSeconds) = (saved.Anchor, saved.Seconds, saved.NextHitSeconds);
+        (LongGuard, StunSeconds) = (saved.LongGuard, saved.StunSeconds);
     }
 }

@@ -16,6 +16,8 @@ public sealed class GoldenReplayTests
         (new RunSetup(GoblinVariantId.PRY_RAT, 4, 4, Heat: 80), 1),
         (new RunSetup(GoblinVariantId.HOBGOBLIN, 1, 5), 1.3),
         (new RunSetup(GoblinVariantId.SNEAK, 4, 999_999_999_999), 1.6),
+        (new RunSetup(GoblinVariantId.HOARDER, 1, 6) { Perks = [8, 9, 11, 12, 26] }, 1.5),
+        (new RunSetup(GoblinVariantId.PRY_RAT, 2, 7) { Perks = [20, 22, 24, 27, 28] }, 1),
     ];
 
     [Fact]
@@ -29,7 +31,7 @@ public sealed class GoldenReplayTests
             Assert.True(check.Matches, $"{setup} differs after {check.DifferentAfterSeconds} s.");
             Assert.Equal(run.Result!.End, check.Run.Result!.End);
             Assert.Equal(run.Ticks, check.Run.Ticks);
-            return $"{setup.Goblin} theme {setup.Theme} seed {setup.Seed} heat {setup.Heat} " +
+            return $"{setup.Goblin} theme {setup.Theme} seed {setup.Seed} heat {setup.Heat} perks [{string.Join(' ', setup.Perks)}] " +
                 $"{run.Result.End} after {run.Ticks} ticks {run.Fingerprints[^1]}";
         }).ToArray();
 
