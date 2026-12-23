@@ -5,7 +5,7 @@ using LGS.Goblins;
 
 namespace LGS.Headless;
 
-/// <summary>One thing a player does in a run. A list of these replays the run exactly.</summary>
+/// <summary>One thing a player does in a run or a raid. A list of these replays it exactly.</summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "do")]
 [JsonDerivedType(typeof(Go), "go")]
 [JsonDerivedType(typeof(PickUp), "pickUp")]
@@ -34,6 +34,8 @@ namespace LGS.Headless;
 [JsonDerivedType(typeof(Appraise), "appraise")]
 [JsonDerivedType(typeof(GiveJerky), "giveJerky")]
 [JsonDerivedType(typeof(Leave), "leave")]
+[JsonDerivedType(typeof(PullRope), "pull")]
+[JsonDerivedType(typeof(SetTrap), "setTrap")]
 public abstract record PlayerAction;
 
 /// <summary>Holds the same direction and stance for some ticks. 0, 0 waits. The only action that takes time.</summary>
@@ -110,3 +112,10 @@ public sealed record Appraise(string Item) : PlayerAction;
 public sealed record GiveJerky(string Item) : PlayerAction;
 
 public sealed record Leave(FloorExit Exit) : PlayerAction;
+
+/// <summary>Sets off the trap whose rope is in reach. Only in a raid.</summary>
+public sealed record PullRope : PlayerAction;
+
+/// <summary>Starts to set a trap at the rope in reach. Only in a raid.</summary>
+/// <param name="WithGold">Pays gold instead of the trap's part.</param>
+public sealed record SetTrap(RaidTrapKind Kind, bool WithGold) : PlayerAction;

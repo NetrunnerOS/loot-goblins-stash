@@ -29,8 +29,8 @@ public sealed class GoldenReplayTests
             var run = Samples.Play(setup, load);
             var check = Replay.FromJson(run.ToReplay().ToJson()).Check(Samples.Catalog, Samples.Balance);
             Assert.True(check.Matches, $"{setup} differs after {check.DifferentAfterSeconds} s.");
-            Assert.Equal(run.Result!.End, check.Run.Result!.End);
-            Assert.Equal(run.Ticks, check.Run.Ticks);
+            Assert.Equal(run.Result!.End, ((HeadlessRun)check.Stage).Result!.End);
+            Assert.Equal(run.Ticks, check.Stage.Ticks);
             return $"{setup.Goblin} theme {setup.Theme} seed {setup.Seed} heat {setup.Heat} perks [{string.Join(' ', setup.Perks)}] " +
                 $"{run.Result.End} after {run.Ticks} ticks {run.Fingerprints[^1]}";
         }).ToArray();

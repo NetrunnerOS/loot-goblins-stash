@@ -36,7 +36,7 @@ public sealed class PerkRunTests
             Assert.True(check.Matches, $"seed {seed} differs after {check.DifferentAfterSeconds} s.");
             Assert.Equal(
                 JsonSerializer.Serialize(run.Campaign.ToState(), LgsJson.Options),
-                JsonSerializer.Serialize(check.Run.Campaign.ToState(), LgsJson.Options));
+                JsonSerializer.Serialize(check.Stage.Campaign.ToState(), LgsJson.Options));
         }
 
         Type[] expected = goblin switch

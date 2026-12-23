@@ -25,7 +25,7 @@ public sealed class SupplyRunTests
             var run = Play((GoblinVariantId)(seed % 4), seed, used);
             var check = Replay.FromJson(run.ToReplay().ToJson()).Check(Samples.Catalog, Samples.Balance);
             Assert.True(check.Matches, $"seed {seed} differs after {check.DifferentAfterSeconds} s.");
-            Assert.Equal(Json(run.Campaign.ToState()), Json(check.Run.Campaign.ToState()));
+            Assert.Equal(Json(run.Campaign.ToState()), Json(check.Stage.Campaign.ToState()));
         }
 
         // The moss only works on a poisoned goblin, which few of them stay for long, and acid only near an Ooze.

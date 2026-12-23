@@ -17,7 +17,7 @@ public sealed record SprungTrap(TrapPlace Place, RaidTrapKind Kind, IReadOnlyLis
 /// Step it, stab, pull ropes and set traps here, and do everything else through <see cref="Goblin"/>,
 /// <see cref="Tricks"/> and <see cref="Supplies"/>. Curses sleep at home, and nobody can leave.
 /// </summary>
-public sealed class RaidPlay
+public sealed class RaidPlay : IGoblinPlay
 {
     private const double KeepEverySeconds = 5;
 
@@ -76,6 +76,14 @@ public sealed class RaidPlay
     public Supplies Supplies { get; }
 
     public RaiderSquad Raiders { get; }
+
+    public IReadOnlyList<HeroSquad> Squads => [Raiders];
+
+    /// <summary>None. They stay in the dungeon.</summary>
+    public IReadOnlyList<Monster> Monsters => [];
+
+    /// <summary>None. The goblin's own traps are in <see cref="Fight"/>.</summary>
+    public IReadOnlyList<WorldPoint> Traps => [];
 
     /// <summary>Traps, morale and what traps have done to the raiders.</summary>
     public RaidFight Fight { get; private set; }
@@ -164,6 +172,14 @@ public sealed class RaidPlay
 
         return struck;
     }
+
+    /// <summary>Drops a carried item at the goblin's feet. In the False Vault, raiders take it for bait.</summary>
+    public SackResult Drop(string instanceId) => _raid.Defender.Drop(instanceId, Goblin.Position.Tile);
+
+    public SackResult Rearrange(string instanceId, SackArea area, GridPoint origin, int rotation) =>
+        _raid.Defender.Rearrange(instanceId, area, origin, rotation);
+
+    public SackResult Flip(string instanceId) => _raid.Defender.Flip(instanceId);
 
     /// <summary>Pulls the rope in reach, which sets that trap off whether it catches anyone or not.</summary>
     /// <returns>False when there is no rope to pull here, or the goblin is busy setting a trap.</returns>

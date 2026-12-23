@@ -11,7 +11,7 @@ namespace LGS.Goblins;
 /// from its health, marks the run as spotted, runs the
 /// monsters, sends a second squad when time runs out, and saves it all. Step it, stab, bribe and call the dumbwaiter here, and do everything else through <see cref="Goblin"/>. Make a new one for each floor.
 /// </summary>
-public sealed class FloorPlay
+public sealed class FloorPlay : IGoblinPlay
 {
     private const double KeepEverySeconds = 5;
 

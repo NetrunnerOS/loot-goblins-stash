@@ -72,7 +72,7 @@ public static class RunCommand
     private static int PlayAgain(string file, CatalogBundle catalog, Tuning tuning, TextWriter output)
     {
         var check = Replay.FromJson(File.ReadAllText(file)).Check(catalog, tuning);
-        Print(check.Run, output);
+        Print(check.Stage, output);
         output.WriteLine(check.Matches
             ? "The replay matches."
             : $"The replay differs after {check.DifferentAfterSeconds} s. The game's rules or data may have changed since.");
@@ -123,20 +123,27 @@ public static class RunCommand
         return found.Length == 0 ? 0 : 1;
     }
 
-    private static void Print(HeadlessRun run, TextWriter output)
+    private static void Print(HeadlessStage stage, TextWriter output)
     {
-        var start = run.Start.Run!;
-        output.WriteLine($"{start.Goblin} from Floor {start.Floor}, seed {start.Seed}");
-        if (run.Result is { } result)
+        output.WriteLine(stage.Start.Raid is { } raid
+            ? $"{raid.Defender.Goblin} against raiders of level {raid.Level}, seed {raid.Seed}"
+            : $"{stage.Start.Run!.Goblin} from Floor {stage.Start.Run.Floor}, seed {stage.Start.Run.Seed}");
+        var minutes = Text($"{Minutes(stage):0.0} minutes");
+        if (stage is HeadlessRun { Result: { } result })
         {
             output.WriteLine(Text(
-                $"{result.End} after {Minutes(run):0.0} minutes: {result.NetGP} GP, kept {result.Kept.Count} items, lost {result.Lost.Count}, +{result.HeatGained:0.##} Heat"));
+                $"{result.End} after {minutes}: {result.NetGP} GP, kept {result.Kept.Count} items, lost {result.Lost.Count}, +{result.HeatGained:0.##} Heat"));
+        }
+        else if (stage is HeadlessRaid { Result: { } end })
+        {
+            output.WriteLine(
+                $"{end.Outcome} after {minutes}: lost {end.LostBait.Count + end.Stolen.Count} items and {end.StolenGold} GP, {end.Gear.Count} items of gear");
         }
 
-        output.WriteLine($"Fingerprint {run.Fingerprints.LastOrDefault("none")}");
+        output.WriteLine($"Fingerprint {stage.Fingerprints.LastOrDefault("none")}");
     }
 
-    private static double Minutes(HeadlessRun run) => run.Ticks * HeadlessRun.TickSeconds / 60;
+    private static double Minutes(HeadlessStage stage) => stage.Ticks * HeadlessStage.TickSeconds / 60;
 
     private static RunSetup Setup(string goblin, string theme) =>
         Number(theme) is >= 1 and <= FloorDef.ThemeCount and var number

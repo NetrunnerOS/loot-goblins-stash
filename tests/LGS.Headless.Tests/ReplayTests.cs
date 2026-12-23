@@ -46,8 +46,8 @@ public sealed class ReplayTests
         var check = Replay.FromJson(run.ToReplay().ToJson()).Check(Samples.Catalog, Samples.Balance);
 
         Assert.True(check.Matches);
-        Assert.Equal(5, check.Run.Ticks);
-        Assert.Equal(run.Play.Goblin.Position, check.Run.Play.Goblin.Position);
+        Assert.Equal(5, check.Stage.Ticks);
+        Assert.Equal(run.Play.Goblin.Position, check.Stage.Play.Goblin.Position);
     }
 
     [Theory]
