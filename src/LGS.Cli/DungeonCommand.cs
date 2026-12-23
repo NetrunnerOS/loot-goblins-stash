@@ -55,14 +55,16 @@ public static class DungeonCommand
             }
         }
 
-        foreach (var room in dungeon.Rooms.Concat(dungeon.Dens))
+        var secret = dungeon.HiddenPassage?.SecretRoom;
+        DungeonRoom[] secretRooms = secret is null ? [] : [secret.Room];
+        foreach (var room in dungeon.Rooms.Concat(dungeon.Dens).Concat(secretRooms))
         {
             for (var y = 0; y < room.Size.Height; y++)
             {
                 Array.Fill(map[room.Origin.Y + y], '.', room.Origin.X, room.Size.Width);
             }
 
-            map[room.Center.Y][room.Center.X] = Symbol(room);
+            map[room.Center.Y][room.Center.X] = room == secret?.Room ? 'S' : Symbol(room);
         }
 
         output.WriteLine($"{floorName}, seed {dungeon.Seed}, {dungeon.Rooms.Count} rooms, {dungeon.Dens.Count} dens");
@@ -75,6 +77,11 @@ public static class DungeonCommand
         if (dungeon.HiddenPassage is not null)
         {
             output.WriteLine($"Hidden passage: {dungeon.HiddenPassage.Kind}");
+        }
+
+        if (secret is not null)
+        {
+            output.WriteLine($"Super secret room (S): {secret.Boon}");
         }
 
         output.WriteLine(string.Join(", ", dungeon.Rooms.Concat(dungeon.Dens).Select(room => $"{Symbol(room)} {room.LootBudgetGP}")) + " GP");

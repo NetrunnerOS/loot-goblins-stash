@@ -45,11 +45,27 @@ public enum HiddenPassageKind
     RAFTERS,
 }
 
+public enum SecretBoon
+{
+    GOLD_HOARD,
+    RARE_ITEM,
+
+    /// <summary>The corpse of a famous hero, still wearing their gear.</summary>
+    FALLEN_LEGEND,
+}
+
 /// <summary>
-/// A rare secret way between two main rooms that skips at least one other. It never joins a
-/// tunnel. Finding, opening and guarding it are for the turns that add movement and monsters.
+/// A super secret room. What it holds comes on top of the floor's loot budget and is filled in
+/// with the rest of the loot, so <see cref="DungeonRoom.LootBudgetGP"/> is 0 here.
 /// </summary>
-public sealed record HiddenPassage(HiddenPassageKind Kind, Passage Route);
+public sealed record SecretRoom(SecretBoon Boon, DungeonRoom Room);
+
+/// <summary>
+/// A rare secret way between two main rooms that skips at least one other, or from a main room to
+/// a <see cref="ProcGen.SecretRoom"/>. It never joins a tunnel. Finding, opening and guarding it
+/// are for the turns that add movement and monsters.
+/// </summary>
+public sealed record HiddenPassage(HiddenPassageKind Kind, Passage Route, SecretRoom? SecretRoom);
 
 /// <summary>
 /// A way between two rooms. <paramref name="Path"/> is in walking order; a passage two tiles wide

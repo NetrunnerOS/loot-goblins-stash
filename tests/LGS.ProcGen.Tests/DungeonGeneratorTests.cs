@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using LGS.Core.Data;
 using LGS.Core.Determinism;
 using LGS.Core.Model;
@@ -191,6 +192,11 @@ public sealed class DungeonGeneratorTests
         {
             var route = dungeon.HiddenPassage!.Route;
             Assert.Equal((PassageKind.HIDDEN, 2), (route.Kind, route.Width));
+            if (dungeon.HiddenPassage.SecretRoom is not null)
+            {
+                continue;
+            }
+
             Assert.True(route.ToRoom - route.FromRoom >= 2 && route.ToRoom < dungeon.Rooms.Count);
             AssertWalkable(route.Path);
             Assert.Contains(Around(route.Path[0]), dungeon.Rooms[route.FromRoom].Contains);
@@ -203,6 +209,50 @@ public sealed class DungeonGeneratorTests
                 .ToHashSet();
             Assert.DoesNotContain(route.Tiles.SelectMany(Around), taken.Contains);
         }
+    }
+
+    [Theory]
+    [MemberData(nameof(AllFloors))]
+    public void SecretRooms_AreReachedOnlyByTheHiddenPassage(FloorId id)
+    {
+        var generator = WithTuning(("procgen.hidden.chance", 1), ("procgen.secretRoom.chance", 1));
+        var boons = new HashSet<SecretBoon>();
+        for (var seed = 0; seed < 300; seed++)
+        {
+            var dungeon = generator.Generate(Floors[id], seed);
+            if (dungeon.HiddenPassage is not { } hidden)
+            {
+                continue;
+            }
+
+            var secret = hidden.SecretRoom!;
+            var rooms = AllRooms(dungeon);
+            boons.Add(secret.Boon);
+            Assert.Equal(rooms.Length, secret.Room.Index);
+            Assert.Equal(secret.Room.Index, hidden.Route.ToRoom);
+            Assert.InRange(hidden.Route.FromRoom, 0, dungeon.Rooms.Count - 1);
+            Assert.Contains(Around(hidden.Route.Path[^1]), secret.Room.Contains);
+            Assert.Equal(Floors[id].LootBudgetGP, rooms.Sum(room => room.LootBudgetGP));
+
+            Passage[] open = [.. dungeon.Corridors, .. dungeon.Tunnels];
+            var floor = rooms.SelectMany(Tiles).Concat(open.SelectMany(passage => passage.Tiles)).ToHashSet();
+            Assert.DoesNotContain(TilesWithWall(secret.Room), floor.Contains);
+            Assert.Contains(secret.Room.Center, Walkable(dungeon, bodyWidth: 2, [.. open, hidden.Route]));
+        }
+
+        Assert.Equal(Enum.GetValues<SecretBoon>(), boons.Order());
+    }
+
+    [Fact]
+    public void SecretRooms_AreOneInAHundredHiddenPassages()
+    {
+        var generator = WithTuning(("procgen.hidden.chance", 1));
+        var found = Enumerable.Range(0, 5000)
+            .Select(seed => generator.Generate(Floors[FloorId.F1_SUNKEN_CISTERN], seed).HiddenPassage)
+            .Where(hidden => hidden is not null)
+            .ToArray();
+
+        Assert.InRange(found.Count(hidden => hidden!.SecretRoom is not null) / (double)found.Length, 0.006, 0.014);
     }
 
     [Fact]
@@ -312,6 +362,17 @@ public sealed class DungeonGeneratorTests
         return dungeons;
     }
 
+    private static DungeonGenerator WithTuning(params (string Key, double Value)[] changes)
+    {
+        var json = JsonNode.Parse(File.ReadAllText(Path.Combine(DataRoot, "tuning", "balance.json")))!;
+        foreach (var (key, value) in changes)
+        {
+            json["constants"]![key]!["value"] = value;
+        }
+
+        return new DungeonGenerator(TuningLoader.Load(json.ToJsonString()));
+    }
+
     private static DungeonRoom[] AllRooms(Dungeon dungeon) => [.. dungeon.Rooms, .. dungeon.Dens];
 
     /// <summary>
@@ -320,7 +381,8 @@ public sealed class DungeonGeneratorTests
     /// </summary>
     private static HashSet<GridPoint> Walkable(Dungeon dungeon, int bodyWidth, IEnumerable<Passage> passages)
     {
-        var floor = AllRooms(dungeon).SelectMany(Tiles)
+        DungeonRoom[] secret = dungeon.HiddenPassage?.SecretRoom is { } found ? [found.Room] : [];
+        var floor = AllRooms(dungeon).Concat(secret).SelectMany(Tiles)
             .Concat(passages.SelectMany(passage => passage.Tiles))
             .ToHashSet();
         var start = dungeon.Rooms[0].Center;

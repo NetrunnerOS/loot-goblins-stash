@@ -34,6 +34,7 @@ public sealed class DungeonGenerator
     private readonly int _maxShortcuts;
     private readonly double _tunnelsKept;
     private readonly double _hiddenChance;
+    private readonly double _secretRoomChance;
 
     public DungeonGenerator(Tuning tuning)
     {
@@ -58,6 +59,7 @@ public sealed class DungeonGenerator
         _maxShortcuts = (int)tuning.Value("procgen.tunnel.shortcutsMax");
         _tunnelsKept = tuning.Value("procgen.tunnel.keepShare");
         _hiddenChance = tuning.Value("procgen.hidden.chance");
+        _secretRoomChance = tuning.Value("procgen.secretRoom.chance");
 
         // A route needs an entrance, a fight, a camp and a vault. In its plot, a room keeps clear
         // of the two-tile tunnel lane and of one tile of rock on each side. A route of four rooms
@@ -66,7 +68,8 @@ public sealed class DungeonGenerator
             _minDens < 1 || _maxDens < _minDens || _maxDens > 4 || _minDen < 3 || _maxDen < _minDen ||
             _maxDen > _plot - 4 || _vaultMax + _denLoot >= 1 ||
             _minShortcuts < 0 || _maxShortcuts < _minShortcuts || _culvertShare is < 0 or > 0.5 ||
-            _tunnelsKept is < 0 or > 1 || _hiddenChance is < 0 or > 1)
+            _tunnelsKept is < 0 or > 1 || _hiddenChance is < 0 or > 1 ||
+            _secretRoomChance is < 0 or > 1)
         {
             throw new DataValidationException(
                 "Tuning data is invalid.", ["procgen: room counts or sizes do not fit together."]);
@@ -85,8 +88,18 @@ public sealed class DungeonGenerator
         var dens = new RandomStream(seed, $"{floor.Id}.dens");
         var denPlots = DenPlots(route, dens);
 
-        // Moves every plot so that the map starts at (0, 0).
+        var hiddenStream = new RandomStream(seed, $"{floor.Id}.hidden");
+        var hiddenKind = RollHiddenPassage(floor, hiddenStream);
+        var secretStream = new RandomStream(seed, $"{floor.Id}.secret");
+        var hasSecretRoom = secretStream.NextDouble() < _secretRoomChance && hiddenKind is not null;
+
+        // Moves every plot so that the map starts at (0, 0). A secret room's plot comes last.
         GridPoint[] plots = [.. route, .. denPlots];
+        if (hasSecretRoom)
+        {
+            plots = [.. plots, SecretPlot(plots, secretStream)];
+        }
+
         var (left, top) = (plots.Min(plot => plot.X), plots.Min(plot => plot.Y));
         plots = [.. plots.Select(plot => new GridPoint(plot.X - left, plot.Y - top))];
 
@@ -102,6 +115,11 @@ public sealed class DungeonGenerator
         var denRooms = Enumerable.Range(count, denPlots.Length)
             .Select(index => Place(index, plots[index], _minDen, _maxDen, denLoot[index - count], dens))
             .ToArray();
+        var secretRoom = hasSecretRoom
+            ? new SecretRoom(
+                (SecretBoon)secretStream.Next(0, Enum.GetValues<SecretBoon>().Length - 1),
+                Place(plots.Length - 1, plots[^1], _minRoom, _minRoom, 0, secretStream))
+            : null;
         var corridors = rooms.Zip(rooms.Skip(1), Connect).ToArray();
 
         // The last lane needs its two tiles and one of rock beyond them.
@@ -110,19 +128,20 @@ public sealed class DungeonGenerator
             ((plots.Max(plot => plot.Y) + 1) * _plot) + 4);
         var tunnelStream = new RandomStream(seed, $"{floor.Id}.tunnels");
         var digger = new TunnelDigger(size, _plot, [.. rooms, .. denRooms], corridors, tunnelStream);
-        var links = Links(plots, count, tunnelStream);
+        var links = Links(plots[..(count + denPlots.Length)], count, tunnelStream);
         var culverts = (int)Math.Round(links.Length * _culvertShare);
         var tunnels = links
             .Select((link, index) => digger.Dig(
                 index < culverts ? PassageKind.CULVERT : PassageKind.VENT, link.From, link.To))
             .ToArray();
-        var hidden = Hidden(floor, size, rooms, [.. corridors, .. tunnels], new RandomStream(seed, $"{floor.Id}.hidden"));
+        var hidden = hiddenKind is { } kind
+            ? DigHiddenPassage(kind, size, [.. rooms, .. denRooms], secretRoom, [.. corridors, .. tunnels], count, hiddenStream)
+            : null;
         return new Dungeon(seed, floor.Id, size, rooms, denRooms, corridors, tunnels, hidden);
     }
 
-    /// <summary>One roll per floor. When it succeeds, the kind and the two rooms are random too.</summary>
-    private HiddenPassage? Hidden(
-        FloorDef floor, GridFootprint size, DungeonRoom[] rooms, Passage[] obstacles, RandomStream random)
+    /// <summary>One roll per floor. When it succeeds, the kind is random too.</summary>
+    private HiddenPassageKind? RollHiddenPassage(FloorDef floor, RandomStream random)
     {
         if (random.NextDouble() >= _hiddenChance)
         {
@@ -140,19 +159,39 @@ public sealed class DungeonGenerator
             kinds.Add(HiddenPassageKind.RAFTERS);
         }
 
-        var kind = kinds[random.Next(0, kinds.Count - 1)];
-        var pairs = (
-            from a in rooms
-            from b in rooms
-            where b.Index > a.Index + 1
-            select (From: a.Index, To: b.Index)).ToArray();
+        return kinds[random.Next(0, kinds.Count - 1)];
+    }
+
+    /// <summary>
+    /// Joins two main rooms, or a main room to the secret room when there is one. Tunnels can cut
+    /// some rooms off from each other, so this takes the first random pair that fits.
+    /// </summary>
+    private HiddenPassage? DigHiddenPassage(
+        HiddenPassageKind kind,
+        GridFootprint size,
+        DungeonRoom[] roomsAndDens,
+        SecretRoom? secretRoom,
+        Passage[] obstacles,
+        int roomCount,
+        RandomStream random)
+    {
+        var mainRooms = Enumerable.Range(0, roomCount);
+        (int From, int To)[] pairs = secretRoom is null
+            ? [.. from a in mainRooms from b in mainRooms where b > a + 1 select (a, b)]
+            : [.. mainRooms.Select(room => (room, secretRoom.Room.Index))];
         random.Shuffle(pairs);
 
-        // Tunnels can cut some rooms off from each other, so this takes the first pair that fits.
-        var digger = new TunnelDigger(size, _plot, rooms, obstacles, random);
+        DungeonRoom[] all = secretRoom is null ? roomsAndDens : [.. roomsAndDens, secretRoom.Room];
+        var digger = new TunnelDigger(size, _plot, all, obstacles, random);
         var route = pairs.Select(pair => digger.TryDig(PassageKind.HIDDEN, pair.From, pair.To))
             .FirstOrDefault(passage => passage is not null);
-        return route is null ? null : new HiddenPassage(kind, route);
+        return route is null ? null : new HiddenPassage(kind, route, secretRoom);
+    }
+
+    private static GridPoint SecretPlot(GridPoint[] taken, RandomStream random)
+    {
+        var free = taken.SelectMany(Neighbours).Distinct().Except(taken).ToArray();
+        return free[random.Next(0, free.Length - 1)];
     }
 
     // Plot (0, 0) starts at tile (1, 1): its lane fills offsets 0 and 1, rock offset 2, and the
