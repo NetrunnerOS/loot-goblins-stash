@@ -287,13 +287,59 @@ public sealed class GoblinOnFloorTests
         goblin.Run(60);
         Assert.Equal(0, campaign.ToState().Run!.TearChecks);
 
-        // 55% of 3 m/s for 200 s is 330 m: 22 checks.
-        var crashes = Pace(200).OfType<FloorNoise>().ToArray();
-        Assert.Equal(22, campaign.ToState().Run!.TearChecks);
-        Assert.NotEmpty(crashes);
-        Assert.All(crashes, crash => Assert.Equal(15, crash.RadiusM));
-        Assert.True(goblin.LastTear!.Torn);
-        Assert.Equal(Math.Max(0, 1 - (0.2 * crashes.Length)), campaign.Run!.SackDurability, 9);
+        // Every item here touches the edge, so the first tear spills one at the goblin's feet.
+        FloorNoise? crash = null;
+        for (var i = 0; crash is null && i < 6000; i++)
+        {
+            crash = goblin.Step(Samples.Tick, new GoblinInput(i / 20 % 2 == 0 ? 1 : -1, 0, Stance.WALK));
+        }
+
+        Assert.Equal(new FloorNoise(goblin.Position, 15), crash);
+        Assert.Equal(0.8, campaign.Run.SackDurability, 9);
+        Assert.InRange(goblin.LastTear!.Spilled.Count, 1, 2);
+        Assert.Equal(6 - goblin.LastTear.Spilled.Count, campaign.Run.Sack.Items.Count);
+        var spilled = goblin.LastTear.Spilled[0].InstanceId;
+        Assert.Equal(goblin.Position.Tile, goblin.LootInReach.Single(loot => loot.Item.InstanceId == spilled).Tile);
+
+        // It fits back into the space it left.
+        var place = (from x in Enumerable.Range(0, 5) from y in Enumerable.Range(0, 4) from turn in new[] { 0, 90 }
+                     select (new GridPoint(x, y), turn)).ToArray();
+        Assert.Contains(place, spot =>
+        {
+            Assert.True(goblin.PickUp(spilled, SackArea.MAIN, spot.Item1, spot.turn));
+            goblin.Run(1);
+            return goblin.LastPickUp == SackResult.OK;
+        });
+    }
+
+    [Fact]
+    public void MendingTheSack_TakesFiveStillSeconds_AndTheKit()
+    {
+        var (campaign, goblin) = Samples.Start(Samples.Floor(), carried: ["100"]);
+        Assert.False(goblin.MendSack());
+
+        // The first tear also spills the only kit.
+        while (campaign.Run!.SackDurability == Run.NewSack)
+        {
+            campaign.Run.CheckSeam(new SeamTearRules(Samples.Balance), 1.6, new GridPoint(0, 0));
+        }
+
+        Assert.False(goblin.MendSack());
+        campaign.Run.Take(new ItemInstance("kit", "100"), SackArea.MAIN, new GridPoint(2, 2), 0);
+        Assert.True(goblin.MendSack());
+        Assert.Equal(GoblinTask.MEND_SACK, goblin.Task);
+        goblin.Run(3);
+        goblin.Run(0.1, Right);
+        goblin.Run(3);
+        Assert.Equal(0.8, campaign.Run.SackDurability, 9);
+
+        Assert.True(goblin.MendSack());
+        goblin.Run(4.9);
+        Assert.Equal(0.8, campaign.Run.SackDurability, 9);
+        goblin.Run(0.1);
+        Assert.Equal(Run.NewSack, campaign.Run.SackDurability);
+        Assert.DoesNotContain(campaign.Run.Sack.Items, item => item.Def.Id == "100");
+        Assert.False(goblin.MendSack());
     }
 
     [Fact]

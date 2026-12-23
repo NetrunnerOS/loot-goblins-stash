@@ -114,9 +114,9 @@ rectangular, L-shaped, round, collapsed or pillared. A vault, on Floors 3, 6, 9 
 
 | Turn | What it has to handle |
 |---|---|
-| M1.7d | An overloaded sack now tears while the goblin moves: `GoblinOnFloor.Step` returns the crash for `HeroSquad.Hear`, and `Run` keeps the wear. Still open: `GoblinOnFloor.LastTear` says how many items spill, but nothing falls out yet, nothing mends the sack, and each run starts with a new one. *Proposed* for this turn. The silk wrap (item 105) and perk #9 wait for M1.11. |
+| M1.7d | An overloaded sack now tears while the goblin moves: `GoblinOnFloor.Step` returns the crash for `HeroSquad.Hear`, and `Run` keeps the wear. 1 or 2 items at the sack's edge fall at the goblin's feet, and `GoblinOnFloor.MendSack` uses up a Sinew-and-Needle Kit. Every run starts with a mended sack. Still open: Barnaby mends the sack fully for gold. **Decide:** the price. |
 | M1.10 | Give `GoblinOnFloor.Step` the player's input, pass `Presence` to `HeroSquad.Step` and the bell to `HeroSquad.Hear`. |
-| M1.11 | The Pry-Bar's 5 uses are not counted yet. Perks for faster vents, the dumbwaiter and barging through cracked walls, and the stamina tonic, are only data. The acid's data says 1.5 s; the approved rule is 2 s. |
+| M1.11 | An item wrapped in gossamer silk never spills, but nothing lets the player wrap one yet. Perk #9 (tougher sack) is only data. The Pry-Bar's 5 uses are not counted yet. Perks for faster vents, the dumbwaiter and barging through cracked walls, and the stamina tonic, are only data. The acid's data says 1.5 s; the approved rule is 2 s. |
 | M1.7a | A squad follows the main route, and `HeroSquad.Activity` never leaves `DELVE` yet. The Cleric's healing and the Vanguard's footing are only data so far. They only search side rooms when looking for the goblin. |
 | M1.7b | Loops allow chases. Heroes chase and search already, but nothing happens when they reach the goblin. From Floor 7, the Rogue goes the other way around a loop to cut it off. |
 | M1.7d | No existing turn covers monsters or trading. `Population` only gives each one a tile. **Decide:** how many are in a group, how far they roam, and whether they fight heroes who walk in. |

@@ -427,7 +427,7 @@ RoyalTagCurseEffect new(Int32 HeatPerExtraction)
 RoyalTagCurseEffect type
 RoyalTagCurseEffect.HeatPerExtraction get set Int32
 Run type
-Run.CheckSeam(SeamTearRules rules, Double loadRatio) SeamTearOutcome
+Run.CheckSeam(SeamTearRules rules, Double loadRatio, GridPoint tile) SeamTear
 Run.Drop(String instanceId, GridPoint tile) SackResult
 Run.Dropped get IReadOnlyList<DroppedItem>
 Run.Floor get Int32
@@ -435,6 +435,8 @@ Run.Goblin get GoblinVariantId
 Run.Heal(Int32 hp) Void
 Run.Hp get Int32
 Run.MarkSpotted() Void
+Run.MendSack(String kitId, Double amount) Void
+Run.NewSack field Double
 Run.OnLastFloor get Boolean
 Run.OpenPassage(String usedUpId?) Void
 Run.Packed get IReadOnlySet<String>
@@ -475,6 +477,7 @@ RunState.TearChecks get set Int32
 Sack new(GoblinVariantDef goblin, IReadOnlyDictionary<String, ItemDef> catalog)
 Sack new(GridFootprint mainGrid, GridFootprint pocketGrid, IReadOnlyDictionary<String, ItemDef> catalog)
 Sack type
+Sack.CanSpill get IEnumerable<SackItem>
 Sack.CarriedKg get Double
 Sack.Cleanse(String instanceId) Boolean
 Sack.Items get IReadOnlyList<SackItem>
@@ -502,6 +505,10 @@ SackItem.Def get set ItemDef
 SackItem.Instance get set ItemInstance
 SackItem.Placement get Placement
 SackResult enum OK=0, OUT_OF_BOUNDS=1, OVERLAP=2, CANNOT_TURN=3, NOT_FOR_POCKET=4, LOCKED=5, CANNOT_STACK=6, STACK_FULL=7
+SeamTear new(SeamTearOutcome Outcome, IReadOnlyList<ItemInstance> Spilled)
+SeamTear type
+SeamTear.Outcome get set SeamTearOutcome
+SeamTear.Spilled get set IReadOnlyList<ItemInstance>
 SeamTearChecks new(Int32 Count, Double CarryM)
 SeamTearChecks type
 SeamTearChecks.CarryM get set Double

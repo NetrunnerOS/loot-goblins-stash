@@ -128,6 +128,8 @@ procgen.tunnel.shortcutsMax
 procgen.tunnel.shortcutsMin
 procgen.vault.lootShareMax
 procgen.vault.lootShareMin
+sack.kit.mend
+sack.kit.seconds
 seamTear.baseThresholdL
 seamTear.checkEveryM
 seamTear.crashRadiusM
