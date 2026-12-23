@@ -4,6 +4,10 @@ AddSackRowsEffect.Rows get set Int32
 AlertLevel enum CALM=0, SUSPICIOUS=1, HUNTING=2
 AudioParanoiaCurseEffect new()
 AudioParanoiaCurseEffect type
+BaitSpot new(String InstanceId, GridPoint Tile)
+BaitSpot type
+BaitSpot.InstanceId get set String
+BaitSpot.Tile get set GridPoint
 BarnabyShop new(Campaign campaign, CatalogBundle catalog, Tuning tuning)
 BarnabyShop type
 BarnabyShop.Appraise(String instanceId) Boolean
@@ -22,12 +26,15 @@ BribeCurrency enum HP_TITHE=0, DOG_TAGS=1, LEECHES=2
 Campaign new(CampaignState state, CatalogBundle catalog, Tuning tuning)
 Campaign new(CatalogBundle catalog, Tuning tuning)
 Campaign type
+Campaign.ArmTrap(TrapOrder order) TrapResult
 Campaign.BarnabyCredit get Int32
 Campaign.BuyPerk(Int32 perkId) PerkPurchase
+Campaign.CanArmTrap(TrapOrder order) TrapResult
 Campaign.DeepestTheme get Int32
 Campaign.DodgesTax get Boolean
 Campaign.Equip(GoblinVariantId goblin, IReadOnlyList<Int32> perkIds) Void
 Campaign.EquippedOn(GoblinVariantId goblin) IReadOnlyList<Int32>
+Campaign.FinishRaid() RaidResult
 Campaign.FinishedThemes get Int32
 Campaign.GetCaught(TaxStatus tax) RunResult
 Campaign.GoldGP get Int32
@@ -38,11 +45,19 @@ Campaign.Pay(Int32 gold) Boolean
 Campaign.Perks get IReadOnlyList<Int32>
 Campaign.PerksOf(GoblinVariantId goblin) GoblinPerks
 Campaign.PriceOf(PerkDef perk) Int32
+Campaign.Raid get Raid
+Campaign.RaidIsDue get Boolean
+Campaign.RaidLevel get Int32
+Campaign.RaidsSurvived get Int32
 Campaign.Run get Run
 Campaign.Sell(IEnumerable<String> instanceIds, TaxStatus tax) ExtractionValue
+Campaign.StartRaid(RaidSetup setup, Int64 seed) Raid
 Campaign.StartRun(GoblinVariantId goblin, Int32 theme, Int64 seed, IReadOnlyList<PackedLoot> pack?) Run
 Campaign.Stash get IReadOnlyList<ItemInstance>
+Campaign.TaxFree get Boolean
+Campaign.TaxFreeTrips get Int32
 Campaign.ToState() CampaignState
+Campaign.TrapGold get Int32
 Campaign.Xp get Int32
 CampaignState new(Int32 GoldGP, Double Heat, Int32 FinishedThemes, Int32 NextItemNumber, IReadOnlyList<ItemInstance> Stash, RunState Run)
 CampaignState type
@@ -54,8 +69,13 @@ CampaignState.GoldGP get set Int32
 CampaignState.Heat get set Double
 CampaignState.NextItemNumber get set Int32
 CampaignState.Perks get set IReadOnlyList<Int32>
+CampaignState.Raid get set RaidState
+CampaignState.RaidLevel get set Int32
+CampaignState.RaidsSurvived get set Int32
 CampaignState.Run get set RunState
 CampaignState.Stash get set IReadOnlyList<ItemInstance>
+CampaignState.TaxFree get set Boolean
+CampaignState.TaxFreeTrips get set Int32
 CampaignState.Xp get set Int32
 CarriedItem new(ItemInstance Item, Boolean InPocket)
 CarriedItem type
@@ -388,7 +408,7 @@ HeroSnapshot.SlowSeconds get set Double
 HeroSnapshot.StaggeredSeconds get set Double
 HeroSnapshot.SteadySeconds get set Double
 HeroSnapshot.StuckSeconds get set Double
-HeroState enum DELVE=0, COMBAT_ENGAGED=1, LOOT=2, CAMP_RECOVERY=3, INVESTIGATE=4, GOBLIN_HUNT=5, PANIC=6, EXTRACT=7
+HeroState enum DELVE=0, COMBAT_ENGAGED=1, LOOT=2, CAMP_RECOVERY=3, INVESTIGATE=4, GOBLIN_HUNT=5, PANIC=6, EXTRACT=7, BREAK_IN=8
 HpDrainCurseEffect new(Int32 Damage, Double EverySeconds)
 HpDrainCurseEffect type
 HpDrainCurseEffect.Damage get set Int32
@@ -573,7 +593,79 @@ Placement.Locked get set Boolean
 Placement.Origin get set GridPoint
 Placement.Rotation get set Int32
 Posture enum CROUCH=0, STAND=1, LIMP=2
+Raid type
+Raid.Defender get Run
+Raid.Fight get RaidFight
+Raid.HurtDefender(Int32 damage) Void
+Raid.Keep(RaidFight fight, FloorState burrow) Void
+Raid.Level get Int32
+Raid.Locked get IReadOnlyList<String>
+Raid.LockedGold get Int32
+Raid.Seed get Int64
+Raid.WantsGP get Int32
+Raid.WorthGP get Int32
+RaidFight new()
+RaidFight type
+RaidFight.BarnabyPlayed get set Boolean
+RaidFight.Corroded get set IReadOnlyList<HeroClassId>
+RaidFight.Loaded get set IReadOnlyList<HeroClassId>
+RaidFight.Morale get set Double
+RaidFight.Rusted get set IReadOnlyList<HeroClassId>
+RaidFight.SinceTrapSeconds get set Nullable<Double>
+RaidFight.Traps get set IReadOnlyList<RaidTrap>
 RaidOutcome enum TOTAL_REPEL=0, SUCCESSFUL_CON=1, SANCTUM_BREACH=2
+RaidResult new(RaidOutcome Outcome, IReadOnlyList<ItemInstance> LostBait, IReadOnlyList<ItemInstance> Stolen, Int32 StolenGold, IReadOnlyList<ItemInstance> Gear)
+RaidResult type
+RaidResult.Gear get set IReadOnlyList<ItemInstance>
+RaidResult.LostBait get set IReadOnlyList<ItemInstance>
+RaidResult.Outcome get set RaidOutcome
+RaidResult.Stolen get set IReadOnlyList<ItemInstance>
+RaidResult.StolenGold get set Int32
+RaidRules new(Tuning tuning)
+RaidRules type
+RaidRules.BombMorale(Int32 level, Int32 emptyHanded, Int32 withLoot) Double
+RaidRules.BreachShare(Int32 thieves) Double
+RaidRules.FallenMorale(Int32 level, Int32 fallen) Double
+RaidRules.FitsLockbox(IEnumerable<ItemDef> items, Int32 gold) Boolean
+RaidRules.GearTier(Int32 level) ItemTier
+RaidRules.HasRope(RaidTrapKind kind) Boolean
+RaidRules.IsPart(RaidTrapKind kind, LootItem item) Boolean
+RaidRules.MaxLevel get Int32
+RaidRules.Places field IReadOnlyList<RaidZone>
+RaidRules.PriorityTargetRef field String
+RaidRules.StartMorale get Double
+RaidRules.Steal(IReadOnlyCollection<LootItem> hoard, Func<LootItem, Double> valueOf, Int32 gold, Int32 thieves) ValueTuple<IReadOnlyList<LootItem>, Int32>
+RaidRules.TrapDamage(RaidTrapKind kind, Boolean corroded) Int32
+RaidRules.TrapGold(Int32 deepestTheme) Int32
+RaidRules.TrapMorale(RaidTrapKind kind, Int32 level, Int32 emptyHanded, Int32 withLoot, Nullable<Double> sinceTrapSeconds) Double
+RaidRules.Wants(Int32 worthGP, Int64 seed) Int32
+RaidRules.WantsRange(Int32 worthGP) ValueTuple<Int32, Int32>
+RaidRules.ZoneOf(RaidTrapKind kind) RaidZone
+RaidSetup new(GoblinVariantId Goblin)
+RaidSetup type
+RaidSetup.Bait get set IReadOnlyList<BaitSpot>
+RaidSetup.Goblin get set GoblinVariantId
+RaidSetup.Locked get set IReadOnlyList<String>
+RaidSetup.LockedGold get set Int32
+RaidSetup.Pack get set IReadOnlyList<PackedLoot>
+RaidSetup.Traps get set IReadOnlyList<TrapOrder>
+RaidState new(Int64 Seed, Int32 Level, Int32 WorthGP, Int32 WantsGP, RunState Defender)
+RaidState type
+RaidState.Defender get set RunState
+RaidState.Fight get set RaidFight
+RaidState.Level get set Int32
+RaidState.Locked get set IReadOnlyList<String>
+RaidState.LockedGold get set Int32
+RaidState.Seed get set Int64
+RaidState.WantsGP get set Int32
+RaidState.WorthGP get set Int32
+RaidTrap new(RaidTrapKind Kind)
+RaidTrap type
+RaidTrap.BaitId get set String
+RaidTrap.Kind get set RaidTrapKind
+RaidTrap.SmashesBait get set Boolean
+RaidTrapKind enum CRISPY_BOOTLEG=0, OOZE_GRATE=1, RUST_AND_RUIN=2, FOOLS_JACKPOT=3, MIMIC_ROULETTE=4, ROOK_NEST_CHANDELIER=5
+RaidZone enum MUD_CHUTE=0, FALSE_VAULT=1, TRUE_HOARD=2
 RandomStream new(Int64 seed, String name)
 RandomStream type
 RandomStream.FreshSeed() Int64
@@ -834,6 +926,12 @@ TileLight enum DARK=0, DIM=1, TORCHLIT=2
 TorchSnubCurseEffect new(Double RadiusM)
 TorchSnubCurseEffect type
 TorchSnubCurseEffect.RadiusM get set Double
+TrapOrder new(Int32 Place, RaidTrapKind Kind, Boolean WithGold?)
+TrapOrder type
+TrapOrder.Kind get set RaidTrapKind
+TrapOrder.Place get set Int32
+TrapOrder.WithGold get set Boolean
+TrapResult enum OK=0, PLACE_TAKEN=1, WRONG_ZONE=2, NO_PART=3, NOT_ENOUGH_GOLD=4, NO_BAIT=5, BARNABY_PLAYED=6, NOT_AT_A_ROPE=7, TOO_LATE=8
 Tuning type
 Tuning.Count get Int32
 Tuning.Item get TuningConstant
