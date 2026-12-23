@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "classes": [
+    { "prefix": "item.icon.", "profile": "STRICT", "pivot": [0.5, 0.5], "sizedBy": "FOOTPRINT", "outlined": true, "margin": 2 },
+    { "prefix": "ui.", "profile": "STRICT", "pivot": [0.0, 0.0], "sizedBy": "MULTIPLE_OF_FOUR" },
+    { "prefix": "char.goblin.", "profile": "STANDARD", "pivot": [0.5, 0.9], "sizes": ["96x96"], "outlined": true },
+    { "prefix": "char.goblin.hobgoblin.", "profile": "STANDARD", "pivot": [0.5, 0.9], "sizes": ["128x128"], "outlined": true },
+    { "prefix": "char.denizen.", "profile": "STANDARD", "pivot": [0.5, 0.9], "sizes": ["96x96", "128x128"], "outlined": true },
+    { "prefix": "fx.item.", "profile": "STRICT", "pivot": [0.5, 0.5], "sizedBy": "VARIANT", "keyIncludesVariant": true },
+    { "prefix": "fx.item.wrap-wax.", "profile": "STRICT", "pivot": [0.5, 0.5], "sizes": ["192x192"], "keyIncludesVariant": true, "translucent": true },
+    { "prefix": "fx.item.wrap-wax-pour.", "profile": "STRICT", "pivot": [0.5, 0.0], "sizes": ["48x34", "96x42"], "keyIncludesVariant": true },
+    { "prefix": "fx.actor.", "profile": "STRICT", "pivot": [0.5, 0.9], "sizes": ["96x96"] },
+    { "prefix": "fx.marker.", "profile": "STRICT", "pivot": [0.5, 1.0], "sizes": ["48x48"] }
+  ]
+}
