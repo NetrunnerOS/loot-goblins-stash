@@ -70,8 +70,6 @@ public static class DungeonCommand
             {
                 map[tile.Y][tile.X] = '.';
             }
-
-            map[room.Center.Y][room.Center.X] = room == secret?.Room ? 'S' : Symbol(room);
         }
 
         foreach (var mess in floor.Contents.Mess)
@@ -82,6 +80,12 @@ public static class DungeonCommand
         foreach (var loot in floor.Contents.Loot)
         {
             map[loot.Tile.Y][loot.Tile.X] = '$';
+        }
+
+        // Letters go last, so that loot in the middle of a room does not hide what the room is.
+        foreach (var room in dungeon.AllRooms.Concat(secretRooms))
+        {
+            map[room.Center.Y][room.Center.X] = room == secret?.Room ? 'S' : Symbol(room);
         }
 
         output.WriteLine($"Floor {dungeon.FloorNumber}, {themeName}, seed {dungeon.Seed}, {dungeon.Rooms.Count} rooms, {dungeon.Branches.Count} side rooms, {dungeon.Dens.Count} dens");
