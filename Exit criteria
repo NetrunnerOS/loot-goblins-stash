@@ -1,0 +1,5 @@
+Catalog & math tests: All GDD tables encoded as automated tests, including the §2.7 golden vectors and ≥95% branch coverage on the math modules.
+• Engine-agnostic core: Zero engine/rendering/audio/input references in LGS.Core (enforced by LGS.Architecture.Tests).
+• Ambiguity sign-off: The ambiguity register signed off—at minimum D1–D5, D13, and D18.
+• Frozen contracts: docs/contracts/* frozen at v0.1 with deterministic RNG golden seeds passing.
+• Tuning traceability: Every constant in data/tuning/balance.json carrying a gddRef (verified by gdd-anchor-check).
