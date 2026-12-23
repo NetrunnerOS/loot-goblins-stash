@@ -150,7 +150,7 @@
     "shiv.staggerEverySeconds": { "value": 10, "gddRef": "GDD §11 PROPOSED, not in the GDD yet: how long before the same hero can be staggered again" },
     "shiv.noiseM": { "value": 8, "gddRef": "GDD §11 PROPOSED, not in the GDD yet: how far other heroes hear a shiv strike" },
 
-    "movement.walkMetresPerSecond": { "value": 3, "gddRef": "GDD §6 PROPOSED, not in the GDD yet: a goblin's normal walk" },
+    "movement.walkMetresPerSecond": { "value": 4, "gddRef": "GDD §6 PROPOSED, not in the GDD yet: a goblin's normal walk" },
     "movement.sprintPct": { "value": 160, "gddRef": "GDD §6 PROPOSED, not in the GDD yet: sprint speed; a normal walk is 100" },
     "movement.crouchPct": { "value": 50, "gddRef": "GDD §6 PROPOSED, not in the GDD yet: crouching speed; a normal walk is 100" },
     "movement.canalPct": { "value": 50, "gddRef": "GDD §6 PROPOSED, not in the GDD yet: speed when wading through a canal, as a share of the speed on dry floor" },

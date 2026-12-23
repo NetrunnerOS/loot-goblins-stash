@@ -66,17 +66,17 @@ public sealed class HeroSquadTests
     {
         var squad = Samples.Squad();
         squad.Run(5);
-        Assert.Equal(20.5, squad.Heroes[0].Position.X, 6);
+        Assert.Equal(24, squad.Heroes[0].Position.X, 6);
 
-        squad.Step(Samples.Tick, new GoblinPresence(new WorldPoint(26, 6), Visibility: 0, NoiseRadiusM: 6));
+        squad.Step(Samples.Tick, new GoblinPresence(new WorldPoint(30, 6), Visibility: 0, NoiseRadiusM: 7));
         Assert.Equal(HeroState.INVESTIGATE, squad.State(HeroClassId.VANGUARD));
         Assert.Equal(45, squad.Get(HeroClassId.VANGUARD).Meter);
         Assert.All(squad.Heroes.Skip(1), hero => Assert.Equal(HeroState.DELVE, squad.StateOf(hero)));
 
-        // About 3 s to walk there, then 10 s of looking around, while the others carry on.
-        squad.Run(12);
+        // About 2 s to walk there, then 10 s of looking around, while the others carry on.
+        squad.Run(11);
         Assert.Equal(HeroState.INVESTIGATE, squad.State(HeroClassId.VANGUARD));
-        Assert.Equal(new WorldPoint(26, 6), squad.Get(HeroClassId.VANGUARD).Position);
+        Assert.Equal(new WorldPoint(30, 6), squad.Get(HeroClassId.VANGUARD).Position);
         Assert.True(squad.Get(HeroClassId.ROGUE).Position.X > 40);
 
         // The others have reached the end by now, and wait there.
@@ -291,7 +291,7 @@ public sealed class HeroSquadTests
         var rogue = squad.Get(HeroClassId.ROGUE);
         rogue.Meter = 100;
         var x = 18.0;
-        for (var i = 0; i < 60; i++)
+        for (var i = 0; i < 45; i++)
         {
             x += sprint * Samples.Tick;
             squad.Step(Samples.Tick, Samples.Standing(x, 6));

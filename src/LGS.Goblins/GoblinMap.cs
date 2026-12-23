@@ -25,6 +25,13 @@ public enum Ground
 /// </summary>
 public sealed class GoblinMap
 {
+    /// <summary>How far beside an opening a goblin that walks straight at the wall still gets in.</summary>
+    private const double CornerHelpM = 0.8;
+
+    private const double CornerStepM = 0.1;
+
+    private const double Tolerance = 1e-9;
+
     private const double ThrowStepM = 0.1;
 
     private readonly Dictionary<GridPoint, Ground> _open = [];
@@ -130,7 +137,10 @@ public sealed class GoblinMap
         }
     }
 
-    /// <summary>Moves as far as walls allow. Walking into one at an angle slides along it.</summary>
+    /// <summary>
+    /// Moves as far as walls allow. Walking into one at 45 degrees or less slides along it at full speed, and
+    /// walking straight into one just beside an opening slips into the opening.
+    /// </summary>
     /// <param name="vents">False for a goblin that a curse keeps out of vents.</param>
     public WorldPoint Move(WorldPoint origin, double dx, double dy, bool vents = true)
     {
@@ -139,11 +149,61 @@ public sealed class GoblinMap
         var position = origin;
         for (var i = 0; i < steps; i++)
         {
-            position = Slide(position, dx / steps, alongX: true, vents);
-            position = Slide(position, dy / steps, alongX: false, vents);
+            position = Step(position, dx / steps, dy / steps, vents);
         }
 
         return position;
+    }
+
+    private WorldPoint Step(WorldPoint origin, double dx, double dy, bool vents)
+    {
+        var position = Slide(Slide(origin, dx, alongX: true, vents), dy, alongX: false, vents);
+        var (movedX, movedY) = (Math.Abs(position.X - origin.X), Math.Abs(position.Y - origin.Y));
+        var stoppedX = movedX < Math.Abs(dx) - Tolerance;
+        var stoppedY = movedY < Math.Abs(dy) - Tolerance;
+        if (stoppedX == stoppedY)
+        {
+            // Free, or stuck in a corner.
+            return position;
+        }
+
+        // What the wall took goes into the way that is still open.
+        var (along, done, into) = stoppedX ? (dy, movedX, dx) : (dx, movedY, dy);
+        var left = Math.Sqrt(Math.Max(0, (dx * dx) + (dy * dy) - (done * done)));
+        if (along == 0)
+        {
+            return SlipIn(position, into, left, intoX: stoppedX, vents);
+        }
+
+        var more = Math.Min(left, Math.Abs(along) * Math.Sqrt(2)) - Math.Abs(along);
+        return more > 0 ? Slide(position, Math.Sign(along) * more, alongX: !stoppedX, vents) : position;
+    }
+
+    /// <summary>Goes sideways, towards the nearest opening in the wall ahead.</summary>
+    private WorldPoint SlipIn(WorldPoint origin, double into, double metres, bool intoX, bool vents)
+    {
+        var (left, right) = (true, true);
+        for (var aside = CornerStepM; aside <= CornerHelpM + Tolerance; aside += CornerStepM)
+        {
+            left = left && Fits(At(-aside, 0), vents);
+            right = right && Fits(At(aside, 0), vents);
+            var ahead = Math.Sign(into) * CornerStepM;
+            if (left && Fits(At(-aside, ahead), vents))
+            {
+                return At(-Math.Min(aside, metres), 0);
+            }
+
+            if (right && Fits(At(aside, ahead), vents))
+            {
+                return At(Math.Min(aside, metres), 0);
+            }
+        }
+
+        return origin;
+
+        WorldPoint At(double aside, double ahead) => intoX
+            ? new WorldPoint(origin.X + ahead, origin.Y + aside)
+            : new WorldPoint(origin.X + aside, origin.Y + ahead);
     }
 
     private WorldPoint Slide(WorldPoint origin, double by, bool alongX, bool vents)

@@ -20,10 +20,13 @@ public sealed record RunSetup(GoblinVariantId Goblin, int Theme, long Seed, doub
 /// </summary>
 public sealed class HeadlessRun
 {
-    public const double TickSeconds = 0.1;
+    /// <summary>Often enough that a key press shows at once.</summary>
+    public const int TicksPerSecond = 30;
+
+    public const double TickSeconds = 1.0 / TicksPerSecond;
 
     /// <summary>10 s between fingerprints, so that a replay that goes wrong shows about when it did.</summary>
-    public const int TicksPerFingerprint = 100;
+    public const int TicksPerFingerprint = 10 * TicksPerSecond;
 
     private static readonly TaxStatus Tax = new();
 

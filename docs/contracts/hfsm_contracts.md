@@ -5,7 +5,7 @@ What `LGS.HeroAI` and `FloorPlay` (in `LGS.Goblins`) promise to the rest of the 
 
 ## How to use it
 
-Make one `FloorPlay` per floor and call `Step` with small, equal steps, such as 0.1 s. It moves the goblin and
+Make one `FloorPlay` per floor and call `Step` with small, equal steps, such as 1/30 s. It moves the goblin and
 every squad, takes hits from the goblin's health, marks the run as spotted, runs the clock and saves. `Stab`,
 `Bribe` and `CallDumbwaiter` go through it too. Everything else goes through `FloorPlay.Goblin`. Stop when `Caught` is set.
 

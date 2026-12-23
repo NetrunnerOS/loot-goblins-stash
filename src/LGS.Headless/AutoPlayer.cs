@@ -23,9 +23,9 @@ public sealed class AutoPlayer(
     private const double KeepAwayM = 10;
     private const double DangerSeconds = 60;
     private const double CloseEnoughM = 0.3;
-    private const int MaxTicksPerSpot = 400;
+    private const int MaxTicksPerSpot = 40 * HeadlessRun.TicksPerSecond;
     private const double FlipSeconds = 40;
-    private const int WaitTicks = 5;
+    private const int WaitTicks = HeadlessRun.TicksPerSecond / 2;
     private const string RepairKitId = "100";
 
     private readonly GoblinVariantDef _goblin = catalog.GoblinVariants[run.Goblin];

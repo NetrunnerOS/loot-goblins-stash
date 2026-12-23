@@ -91,6 +91,10 @@ public sealed class HeroMap
         static int Apart(GridPoint a, GridPoint b) => Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));
     }
 
+    /// <summary>A path starts at the nearest spot, which may be a step back. This leaves that step out.</summary>
+    public static Queue<WorldPoint> WithoutStepBack(WorldPoint from, IReadOnlyList<WorldPoint> path) =>
+        new(path.Count > 1 && from.DistanceTo(path[1]) <= path[0].DistanceTo(path[1]) ? path.Skip(1) : path);
+
     private List<WorldPoint>? FindPath(WorldPoint from, WorldPoint to, Func<GridPoint, bool> isClosed)
     {
         var start = NearestSpot(from);

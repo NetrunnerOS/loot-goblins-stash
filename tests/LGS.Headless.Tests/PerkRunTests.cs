@@ -14,7 +14,12 @@ namespace LGS.Headless.Tests;
 /// </summary>
 public sealed class PerkRunTests
 {
-    private const int TicksPerFloor = 1500;
+    private const int TicksPerFloor = 150 * HeadlessRun.TicksPerSecond;
+
+    /// <summary>A bit longer than any trick or pick-up takes.</summary>
+    private const int TrickTicks = HeadlessRun.TicksPerSecond * 11 / 10;
+
+    private const int StepTicks = HeadlessRun.TicksPerSecond / 5;
 
     [Theory]
     [InlineData(GoblinVariantId.SNEAK, 2, 3, 5, 23, 25)]
@@ -54,7 +59,7 @@ public sealed class PerkRunTests
                 if (run.Result is null && (trick is not PlayDead || random.NextDouble() < 0.05) && run.Do(trick))
                 {
                     done.Add(trick.GetType());
-                    run.Do(Go.Wait(trick is SnuffLight ? 1 : 11));
+                    run.Do(Go.Wait(trick is SnuffLight ? 1 : TrickTicks));
                 }
             }
 
@@ -87,7 +92,7 @@ public sealed class PerkRunTests
             if (run.Do(new Crush(item.Instance.InstanceId)))
             {
                 done.Add(typeof(Crush));
-                run.Do(Go.Wait(11));
+                run.Do(Go.Wait(TrickTicks));
                 return;
             }
         }
@@ -97,7 +102,7 @@ public sealed class PerkRunTests
             if (random.NextDouble() < 0.5 && trip.Sack.FindPlace(loot.Item) is { } place)
             {
                 run.Do(new PickUp(loot.Item.InstanceId, place.Area, place.Origin.X, place.Origin.Y, place.Rotation));
-                run.Do(Go.Wait(11));
+                run.Do(Go.Wait(TrickTicks));
                 return;
             }
         }
@@ -117,7 +122,7 @@ public sealed class PerkRunTests
             entry.Squad.IsBusy(entry.Hero) && entry.Hero.Carried.Count > 0 && !entry.Hero.Robbed).Hero;
         if (trip.Perks.Has(PerkIds.VelvetFingers) && busy is null && nearest < 18)
         {
-            run.Do(Go.Wait(2));
+            run.Do(Go.Wait(StepTicks));
             return;
         }
 
@@ -140,7 +145,7 @@ public sealed class PerkRunTests
 
         var ahead = path.FirstOrDefault(spot => spot.DistanceTo(at) > 0.5, new WorldPoint(
             at.X + random.NextDouble() - 0.5, at.Y + random.NextDouble() - 0.5));
-        run.Do(new Go(ahead.X - at.X, ahead.Y - at.Y, nearest < 20 ? Stance.CROUCH : Stance.SPRINT, 2));
+        run.Do(new Go(ahead.X - at.X, ahead.Y - at.Y, nearest < 20 ? Stance.CROUCH : Stance.SPRINT, StepTicks));
     }
 
     private static void CheckLoot(HeadlessRun run)

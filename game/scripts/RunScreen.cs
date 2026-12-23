@@ -17,6 +17,9 @@ public partial class RunScreen : Node
     // After a hitch the game slows down for a moment instead of jumping ahead.
     private const double LongestFrame = 0.25;
 
+    /// <summary>Share of the way to the goblin that the camera covers, per second. Higher sticks closer.</summary>
+    private const double CameraPull = 10;
+
     private const float MinZoom = 0.6f;
     private const float MaxZoom = 2.5f;
 
@@ -37,6 +40,9 @@ public partial class RunScreen : Node
     private double _waiting;
     private double _sinceRecorded;
     private bool _over;
+
+    /// <summary>Keys pressed since the last step, so that a quick tap between two steps still counts.</summary>
+    private readonly HashSet<Key> _tapped = [];
 
     public RunScreen()
     {
@@ -73,6 +79,7 @@ public partial class RunScreen : Node
         layer.AddChild(_deals);
         layer.AddChild(_pause);
         Refresh();
+        _camera.Position = _floor.GoblinAt;
     }
 
     public override void _Process(double delta)
@@ -90,6 +97,7 @@ public partial class RunScreen : Node
             {
                 _waiting -= HeadlessRun.TickSeconds;
                 Do(Held());
+                _tapped.Clear();
             }
         }
 
@@ -104,8 +112,8 @@ public partial class RunScreen : Node
         }
 
         _floor.Aim = _belt.CanThrow && !_sack.CoversMouse ? Aim() : null;
-        _floor.Show((float)(_waiting / HeadlessRun.TickSeconds));
-        _camera.Position = _floor.GoblinAt;
+        _floor.Show((float)(_waiting / HeadlessRun.TickSeconds), delta);
+        _camera.Position = _camera.Position.Lerp(_floor.GoblinAt, 1 - (float)Math.Exp(-CameraPull * delta));
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -134,6 +142,7 @@ public partial class RunScreen : Node
         }
         else if (!_pause.Visible)
         {
+            _tapped.Add(key.PhysicalKeycode);
             Press(key.PhysicalKeycode);
         }
     }
@@ -153,7 +162,7 @@ public partial class RunScreen : Node
     }
 
     /// <summary>What the movement keys ask for right now. Up on the screen is away from the viewer.</summary>
-    private static Go Held()
+    private Go Held()
     {
         var right = Down(Key.D, Key.Right) - Down(Key.A, Key.Left);
         var down = Down(Key.S, Key.Down) - Down(Key.W, Key.Up);
@@ -163,15 +172,16 @@ public partial class RunScreen : Node
         return new Go(right + down, down - right, stance, 1);
     }
 
-    private static int Down(Key key, Key other) =>
-        Input.IsPhysicalKeyPressed(key) || Input.IsPhysicalKeyPressed(other) ? 1 : 0;
+    private int Down(Key key, Key other) => IsDown(key) || IsDown(other) ? 1 : 0;
+
+    private bool IsDown(Key key) => Input.IsPhysicalKeyPressed(key) || _tapped.Contains(key);
 
     private void Press(Key key)
     {
         switch (key)
         {
             case Key.E:
-                Reach();
+                DoOption();
                 break;
             case Key.Q when _options.Count > 1:
                 var next = (IndexOfPicked() + 1) % _options.Count;
@@ -218,7 +228,7 @@ public partial class RunScreen : Node
         }
     }
 
-    private void Reach()
+    private void DoOption()
     {
         if (_options.Count == 0)
         {
@@ -430,7 +440,8 @@ public partial class RunScreen : Node
                 return done;
             }
 
-            if (floor != _run.Floor)
+            var entered = floor != _run.Floor;
+            if (entered)
             {
                 _picked = null;
                 _deals.Visible = false;
@@ -438,6 +449,11 @@ public partial class RunScreen : Node
 
             _hud.After(before);
             _floor.AfterStep();
+            if (entered)
+            {
+                _camera.Position = _floor.GoblinAt;
+            }
+
             if (action is Go)
             {
                 _floor.Moved();

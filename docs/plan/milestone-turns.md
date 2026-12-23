@@ -105,6 +105,9 @@ It knows the whole floor, so its results compare versions of the game and do not
 M1.10 adds the Godot game in `game/`. `RunScreen` turns keys into actions for `HeadlessRun.Do` and records every run.
 `GoblinSight` works out what the player may see. The unlock rules for the Pry-Rat and the Hobgoblin are not built, so
 all five goblins can be picked for now.
+After Vinny's first playtest on 2026-12-23 everyone moves 33% faster (`movement.walkMetresPerSecond`). `HeadlessRun` takes
+30 steps a second instead of 10, goblins keep their speed along walls and slip into openings beside them, and `Walker`
+draws bodies that step and lean.
 The next turn is the rest of **M1.11b**, once its rules are approved. Milestone 0 is closed.
 Its follow-ups are below.
 

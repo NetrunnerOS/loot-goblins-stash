@@ -135,14 +135,14 @@ public sealed class SuppliesTests
         var play = Hunted(SupplyIds.TarBladder);
         Assert.True(play.Supplies.Use("c0", new WorldPoint(46, 10)));
         var before = play.Squads[0].Heroes.Select(hero => hero.Position).ToArray();
-        Go(play, 28, 10);
+        Flee(play, 4.9);
         Assert.Equal(before, play.Squads[0].Heroes.Select(hero => hero.Position));
         Assert.All(play.Squads[0].Heroes, hero => Assert.True(hero.Stuck));
 
-        Go(play, 22, 10);
+        Flee(play, 1);
         Assert.All(play.Squads[0].Heroes, hero => Assert.False(hero.Stuck));
         Assert.NotEqual(before, play.Squads[0].Heroes.Select(hero => hero.Position));
-        Assert.InRange(Assert.Single(play.Supplies.Hazards).SecondsLeft!.Value, 53, 55);
+        Assert.Equal(54.1, Assert.Single(play.Supplies.Hazards).SecondsLeft!.Value, 6);
     }
 
     [Fact]
@@ -389,6 +389,14 @@ public sealed class SuppliesTests
         var (campaign, _) = Start(floor, carried);
         campaign.Run!.KeepFloor(new FloorState([squad], new HuntedGoblin(goblin, new Stamina(100, 5, false))));
         return new FloorPlay(campaign, floor, Samples.Catalog, Samples.Balance, new TaxStatus());
+    }
+
+    private static void Flee(FloorPlay play, double seconds)
+    {
+        for (var i = 0; i < Math.Round(seconds / Samples.Tick); i++)
+        {
+            play.Step(Samples.Tick, new GoblinInput(-1, 0, Stance.WALK));
+        }
     }
 
     private static void Wait(FloorPlay play, double seconds)

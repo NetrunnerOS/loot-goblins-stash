@@ -28,7 +28,8 @@ public partial class Hud : Control
     private static readonly (string Key, string Does)[] Keys =
     [
         ("W A S D or arrows", "move"),
-        ("Shift / Ctrl", "sprint / crouch"),
+        ("Hold Shift", "sprint, which uses stamina"),
+        ("Hold Ctrl", "crouch: slow, quiet and hard to see"),
         ("E", "pick up, open, call the dumbwaiter, leave"),
         ("Q", "choose something else in reach"),
         ("1 to 5", "eat, drink, or throw at the mouse"),
@@ -152,7 +153,8 @@ public partial class Hud : Control
             (double)run.Hp / _maxHp,
             poisoned ? Look.Violet : Look.Red,
             $"{run.Hp}" + (poisoned ? $"   poisoned, {Math.Ceiling(run.PoisonSeconds)} s" : ""));
-        Bar(1, "Stamina", goblin.Stamina.Value / _maxStamina, goblin.Stamina.WornOut ? Look.Slate : Look.Green, "");
+        Bar(1, "Stamina", goblin.Stamina.Value / _maxStamina, goblin.Stamina.WornOut ? Look.Slate : Look.Green,
+            !goblin.Load.CanSprint ? "too loaded to sprint" : goblin.Stamina.WornOut ? "out of breath" : "Shift: sprint");
         Bar(2, "Sack", run.SackDurability / run.Perks.NewSack, Look.Burlap, $"{run.SackDurability:0%}");
     }
 

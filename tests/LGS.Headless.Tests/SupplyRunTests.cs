@@ -14,7 +14,7 @@ namespace LGS.Headless.Tests;
 /// </summary>
 public sealed class SupplyRunTests
 {
-    private const int TicksPerFloor = 1500;
+    private const int MostTicks = 150 * HeadlessRun.TicksPerSecond;
 
     [Fact]
     public void Supplies_ReplayExactly_AndKeepEveryoneOnTheFloor()
@@ -52,7 +52,7 @@ public sealed class SupplyRunTests
         trip.Poison(8);
         var random = new RandomStream(seed, "supplies");
         var run = new HeadlessRun(Samples.Catalog, Samples.Balance, campaign);
-        while (run.Result is null && run.Ticks < TicksPerFloor)
+        while (run.Result is null && run.Ticks < MostTicks)
         {
             var carried = trip.Sack.Items.ToArray();
             if (carried.Length > 0 && random.NextDouble() < 0.3)
@@ -80,7 +80,7 @@ public sealed class SupplyRunTests
         var done = run.Do(new UseOn(id, other)) || run.Do(new Use(id, at.X, at.Y));
         if (!done && run.Do(new Consume(id)))
         {
-            run.Do(Go.Wait(11));
+            run.Do(Go.Wait(HeadlessRun.TicksPerSecond + 1));
             done = true;
         }
 
@@ -98,8 +98,8 @@ public sealed class SupplyRunTests
             : from;
         var aside = (X: random.Next(-1, 1), Y: random.Next(-1, 1));
         run.Do(ahead == from
-            ? new Go(aside.X, aside.Y, Stance.WALK, 5)
-            : new Go(ahead.X - from.X, ahead.Y - from.Y, random.NextDouble() < 0.3 ? Stance.SPRINT : Stance.WALK, 5));
+            ? new Go(aside.X, aside.Y, Stance.WALK, HeadlessRun.TicksPerSecond / 2)
+            : new Go(ahead.X - from.X, ahead.Y - from.Y, random.NextDouble() < 0.3 ? Stance.SPRINT : Stance.WALK, HeadlessRun.TicksPerSecond / 2));
     }
 
     private static void Check(HeadlessRun run)

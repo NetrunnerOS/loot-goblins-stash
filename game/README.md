@@ -1,6 +1,6 @@
 # The game
 
-A first playable version in plain shapes (M1.10). It has no sound, animation or final art yet.
+A first playable version in plain shapes (M1.10). It has no sound or final art yet.
 
 ## Play it
 
@@ -14,7 +14,8 @@ You need Godot 4.8 or later, .NET edition, and the .NET 10 SDK.
 | Key | What it does |
 |---|---|
 | W A S D or arrows | Move |
-| Shift / Ctrl | Sprint / crouch |
+| Hold Shift | Sprint, which uses stamina |
+| Hold Ctrl | Crouch: slow, quiet and hard to see |
 | E | Pick up, open, call the dumbwaiter, leave. Leaving a floor asks for a second press. |
 | Q | Choose something else in reach |
 | Tab | The sack: drag items to move them, R turns them, drag them out to drop them, right-click to eat or drink |
@@ -54,6 +55,6 @@ All rules stay in the `LGS.*` projects under `src/`. This folder only reads keys
 
 - `Main` opens the save and switches between `HomeScreen` and `RunScreen`.
 - `PerkScreen` buys and equips perks. `PerkText` says what each one does, with numbers from `data/`.
-- `RunScreen` steps `HeadlessRun` 10 times a second. `RunScreen.Do` is the only way anything changes.
+- `RunScreen` steps `HeadlessRun` 30 times a second, and `Walker` draws the moves in between. `RunScreen.Do` is the only way anything changes.
 - `FloorDrawing`, `Hud`, `SackPanel` and `DealPanel` show the state. `Reach` lists what E can do.
 - The game reads `data/` and `manifests/` from the folder above, or from next to an exported game.
