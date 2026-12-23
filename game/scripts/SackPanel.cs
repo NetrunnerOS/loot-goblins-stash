@@ -21,7 +21,7 @@ public partial class SackPanel : Control
     private const int LabelFont = 14;
 
     private readonly GameData _data = null!;
-    private readonly HeadlessRun _run = null!;
+    private readonly HeadlessStage _stage = null!;
     private readonly Func<PlayerAction, bool> _do = null!;
     private readonly Action<string> _say = null!;
     private readonly SeamTearRules _tears = null!;
@@ -35,10 +35,10 @@ public partial class SackPanel : Control
     {
     }
 
-    public SackPanel(GameData data, HeadlessRun run, Func<PlayerAction, bool> act, Action<string> say)
+    public SackPanel(GameData data, HeadlessStage stage, Func<PlayerAction, bool> act, Action<string> say)
     {
         _data = data;
-        _run = run;
+        _stage = stage;
         _do = act;
         _say = say;
         _tears = new SeamTearRules(data.Tuning);
@@ -53,7 +53,7 @@ public partial class SackPanel : Control
         VisibilityChanged += () => _dragged = null;
     }
 
-    private Sack Sack => _run.Campaign.Run!.Sack;
+    private Sack Sack => _stage.Trip!.Sack;
 
     /// <summary>What this goblin has, from top to bottom.</summary>
     private IEnumerable<(SackArea Area, string Name)> Areas => new[]
@@ -127,7 +127,7 @@ public partial class SackPanel : Control
             return;
         }
 
-        var tricks = _run.Play.Tricks;
+        var tricks = _stage.Play.Tricks;
         var under = Visible && _dragged is null ? Under(GetLocalMousePosition()) : null;
         var item = under ?? Sack.Items.Where(item => tricks.CanCrush(item.Instance.InstanceId)).MinBy(item => _data.Worth(item.Instance));
         if (item is null || !_do(new Crush(item.Instance.InstanceId)))
@@ -188,14 +188,14 @@ public partial class SackPanel : Control
 
     public override void _Draw()
     {
-        if (_run.Campaign.Run is null)
+        if (_stage.Trip is null)
         {
             return;
         }
 
         var frame = new Rect2(Vector2.Zero, Size);
         DrawStyleBox(_data.Skin.Frame("ui.sack.panel"), frame);
-        if (_tears.IsAtRisk(_run.Play.Goblin.Load.Ratio, _run.Campaign.Run.Perks.TearThresholdL))
+        if (_tears.IsAtRisk(_stage.Play.Goblin.Load.Ratio, _stage.Trip.Perks.TearThresholdL))
         {
             DrawStyleBox(_data.Skin.Frame("ui.sack.strain"), frame);
         }
@@ -226,7 +226,7 @@ public partial class SackPanel : Control
         }
     }
 
-    private bool CanCrush => _run.Campaign.Run!.Perks.Has(PerkIds.VolatileRecycling);
+    private bool CanCrush => _stage.Trip!.Perks.Has(PerkIds.VolatileRecycling);
 
     private static bool NeedsFlips(SackItem item) => CurseRules.SecondsToFlip(item.Def, item.Instance) is not null;
 
@@ -256,7 +256,7 @@ public partial class SackPanel : Control
     /// <summary>What the mouse points at while dragging a wrap or Holy Water, when it would do something there.</summary>
     private SackItem? UseTarget(SackItem dragged) =>
         Under(GetLocalMousePosition()) is { } target &&
-        _run.Play.Supplies.CanUseOn(dragged.Instance.InstanceId, target.Instance.InstanceId) ? target : null;
+        _stage.Play.Supplies.CanUseOn(dragged.Instance.InstanceId, target.Instance.InstanceId) ? target : null;
 
     /// <summary>The area and square an item held here would go to, or null when it is not over a grid.</summary>
     private (SackArea Area, GridPoint Origin)? Target(Vector2 topLeft)
@@ -341,7 +341,7 @@ public partial class SackPanel : Control
     /// <summary>Left of the sack, next to the item, and as big as its words.</summary>
     private void DrawLabel(SackItem item)
     {
-        var words = _data.Items.Label(item.Instance, _run.Campaign.Run!.Perks);
+        var words = _data.Items.Label(item.Instance, _stage.Trip!.Perks);
         var width = Math.Min(WidestLabel, Mathf.Ceil(ThemeDB.FallbackFont.GetMultilineStringSize(words, fontSize: LabelFont).X) + 1);
         var height = Mathf.Ceil(ThemeDB.FallbackFont.GetMultilineStringSize(words, width: width, fontSize: LabelFont).Y);
         var size = new Vector2(width, height) + new Vector2(LabelPad * 2, LabelPad * 2);

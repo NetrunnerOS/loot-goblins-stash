@@ -41,7 +41,7 @@ public abstract class HeadlessStage
     /// <summary>What is being played. Change it only through <see cref="Do"/>.</summary>
     public abstract IGoblinPlay Play { get; }
 
-    /// <summary>The goblin's sack, health and perks, or null once it is over.</summary>
+    /// <summary>The goblin's sack, health and perks, or null once it is home from a run.</summary>
     public abstract Run? Trip { get; }
 
     public abstract bool IsOver { get; }

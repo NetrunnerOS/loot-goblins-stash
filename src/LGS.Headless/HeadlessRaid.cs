@@ -29,7 +29,8 @@ public sealed class HeadlessRaid : HeadlessStage
 
     public Raid Raid { get; }
 
-    public override Run? Trip => Campaign.Raid?.Defender;
+    /// <summary>The goblin and its sack, also after the end.</summary>
+    public override Run Trip => Raid.Defender;
 
     /// <summary>Null until the raid is over.</summary>
     public RaidResult? Result => Play.Result;

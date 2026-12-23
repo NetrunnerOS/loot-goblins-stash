@@ -38,7 +38,7 @@ public sealed class RaidTests
     public void ARaid_CanBePlayedWithActions_AndPlayedAgain()
     {
         var raid = Start(burrowLevel: 3, new TrapOrder(0, RaidTrapKind.CRISPY_BOOTLEG));
-        var grease = raid.Trip!.Sack.Items.Single(item => item.Def.Id == SupplyIds.BatGrease).Instance.InstanceId;
+        var grease = raid.Trip.Sack.Items.Single(item => item.Def.Id == SupplyIds.BatGrease).Instance.InstanceId;
         Assert.True(raid.Do(new PullRope()));
         Assert.False(raid.Do(new PullRope()));
         Assert.True(raid.Do(new SetTrap(RaidTrapKind.CRISPY_BOOTLEG, WithGold: true)));
@@ -54,11 +54,26 @@ public sealed class RaidTests
 
         raid.Do(Go.Wait(900 * HeadlessStage.TicksPerSecond));
         Assert.True(raid.IsOver);
-        Assert.Null(raid.Trip);
+        Assert.Equal(RaidOutcome.SANCTUM_BREACH, raid.Result!.Outcome);
         Assert.Throws<InvalidOperationException>(() => raid.Do(Go.Wait(1)));
         Assert.Contains(raid.Campaign.Stash, item => item.InstanceId == grease);
         Assert.Throws<ArgumentException>(() => new HeadlessRaid(Samples.Catalog, Samples.Balance, raid.Campaign));
         Again(raid);
+    }
+
+    [Fact]
+    public void Practice_LendsLootOnlyToAPoorGoblin()
+    {
+        var home = new SampleHome(Samples.Catalog, Samples.Balance);
+        var poor = new Campaign(new CampaignState(50, 20, 0, 1000, [new ItemInstance("own", "006")], null), Samples.Catalog, Samples.Balance);
+        var lent = home.Practice(poor, raidLevel: 3, burrowLevel: 2, seed: 1);
+        Assert.Equal((true, 3, 2, 50 + SampleHome.PurseGP), (lent.RaidIsDue, lent.RaidLevel, lent.BurrowLevel, lent.GoldGP));
+        Assert.Contains(lent.Stash, item => item.InstanceId == "own");
+        Assert.True(lent.Forecast(new RaidSetup(GoblinVariantId.SNEAK)).WorthGP > SampleHome.EnoughGP);
+        Assert.Equal((50, 1, 20), (poor.GoldGP, poor.Stash.Count, poor.Heat));
+
+        var rich = home.Practice(new Campaign(poor.ToState() with { GoldGP = 2000 }, Samples.Catalog, Samples.Balance), 1, 0, seed: 1);
+        Assert.Equal((2000, 1), (rich.GoldGP, rich.Stash.Count));
     }
 
     [Fact]

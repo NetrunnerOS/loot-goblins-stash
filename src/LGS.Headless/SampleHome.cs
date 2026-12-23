@@ -13,6 +13,9 @@ public sealed class SampleHome
 {
     public const int PurseGP = 400;
 
+    /// <summary>With less than this, a raid is over too soon to learn from.</summary>
+    public const int EnoughGP = 2000;
+
     private const int StashGP = 4800;
 
     // Two of each, so that some traps can be set again during the raid.
@@ -48,6 +51,20 @@ public sealed class SampleHome
         }
 
         return shelves;
+    }
+
+    /// <summary>
+    /// A copy of a game with raiders at the door, to practise on. A goblin with less than <see cref="EnoughGP"/> to
+    /// defend borrows this home's loot and gold for it.
+    /// </summary>
+    public Campaign Practice(Campaign campaign, int raidLevel, int burrowLevel, long seed)
+    {
+        var isPoor = campaign.GoldGP + campaign.Stash.Sum(ValueOf) < EnoughGP;
+        return campaign.ForPractice(
+            raidLevel,
+            burrowLevel,
+            isPoor ? [.. Shelves(seed).Select(item => item with { InstanceId = $"loan.{item.InstanceId}" })] : null,
+            isPoor ? PurseGP : 0);
     }
 
     private double ValueOf(ItemInstance item) => _valuation.GrossGP(new LootItem(_catalog.Items[item.DefId], item));

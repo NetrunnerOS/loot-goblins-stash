@@ -437,6 +437,27 @@ public sealed partial class Campaign
     private static bool IsWholeSerpent(ItemInstance item) =>
         item.DefId == TreasureIds.JadeSerpent && item.Condition != ConditionTier.SHATTERED;
 
+    /// <summary>Finds room in a goblin's empty sack for stash items, for <see cref="StartRun"/> or a <see cref="RaidSetup"/>.</summary>
+    /// <returns>Null when they do not all fit.</returns>
+    public IReadOnlyList<PackedLoot>? FindRoom(GoblinVariantId goblin, IEnumerable<string> instanceIds)
+    {
+        var sack = new Sack(_catalog.GoblinVariants[goblin], _catalog.Items, PerksOf(goblin));
+        var pack = new List<PackedLoot>();
+        string[] ids = [.. instanceIds];
+        foreach (var item in _stash.Where(item => ids.Contains(item.InstanceId)))
+        {
+            if (sack.FindPlace(item) is not { } place)
+            {
+                return null;
+            }
+
+            sack.Place(item, place.Area, place.Origin, place.Rotation);
+            pack.Add(new PackedLoot(item.InstanceId, place.Area, place.Origin, place.Rotation));
+        }
+
+        return pack;
+    }
+
     private Sack PackSack(GoblinVariantDef goblin, GoblinPerks perks, IReadOnlyList<PackedLoot> pack)
     {
         var sack = new Sack(goblin, _catalog.Items, perks);

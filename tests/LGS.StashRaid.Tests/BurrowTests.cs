@@ -101,4 +101,15 @@ public sealed class BurrowTests
 
     /// <summary>The biggest goblin only fits in the middle of the tunnel.</summary>
     private static WorldPoint Under(TrapPlace place) => new(WorldPoint.MiddleOf(place.Rope).X, Bend.Y);
+
+    [Fact]
+    public void ZonesAreNamedInTheOrderRaidersReachThem()
+    {
+        Assert.Equal([RaidZone.MUD_CHUTE, RaidZone.FALSE_VAULT, RaidZone.TRUE_HOARD], Burrow.Columns.Select(zone => zone.Zone));
+        Assert.All(Burrow.Places, place =>
+        {
+            var (_, from, to) = Burrow.Columns.Single(zone => zone.Zone == place.Zone);
+            Assert.InRange(place.At.Tile.X, from, to);
+        });
+    }
 }

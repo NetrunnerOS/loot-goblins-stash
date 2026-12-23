@@ -25,7 +25,7 @@ public partial class FloorDrawing : Node2D
     private static readonly Vector2 Up = new(0, -1);
 
     private readonly GameData _data = null!;
-    private readonly HeadlessRun _run = null!;
+    private readonly HeadlessStage _stage = null!;
     private readonly GroundLayer _ground = null!;
     private readonly double _suspicious;
     private readonly float _dustM;
@@ -42,10 +42,10 @@ public partial class FloorDrawing : Node2D
     {
     }
 
-    public FloorDrawing(GameData data, HeadlessRun run)
+    public FloorDrawing(GameData data, HeadlessStage stage)
     {
         _data = data;
-        _run = run;
+        _stage = stage;
         _suspicious = data.Tuning.Value("detection.suspicionThreshold");
         _dustM = (float)data.Tuning.Value("perk.dust.radiusM");
         _ground = new GroundLayer(this);
@@ -59,39 +59,62 @@ public partial class FloorDrawing : Node2D
     /// <summary>Where the player aims, or null when there is nothing to throw.</summary>
     public WorldPoint? Aim { get; set; }
 
-    public Vector2 GoblinAt => At(_run.Play.Goblin);
+    protected GameData Data => _data;
+
+    protected HeadlessStage Stage => _stage;
+
+    /// <summary>The ways out, once the goblin has found them.</summary>
+    protected virtual IEnumerable<ExitSpot> Exits => new[] { _floor!.Population.WayHome, _floor.Population.WayDown }.OfType<ExitSpot>();
+
+    public Vector2 GoblinAt => At(_stage.Play.Goblin);
 
     public GoblinSight Sight => _sight;
 
     /// <summary>Call this after every step and action.</summary>
     public void AfterStep()
     {
-        if (_floor != _run.Floor)
+        if (_floor != _stage.Floor)
         {
-            _floor = _run.Floor;
+            _floor = _stage.Floor;
             _walkers.Clear();
             _bursts.Clear();
-            _sight = new GoblinSight(_run.Play.Goblin, _run.Campaign.Run!, _floor, _data.Tuning);
+            _sight = NewSight(_floor);
         }
         else
         {
             _sight.Look();
         }
 
-        _scents = _run.Play.Tricks.Bodies;
+        _scents = _stage.Play.Tricks.Bodies;
         _ground.QueueRedraw();
     }
+
+    /// <summary>What else stands on the floor, and how far down the screen its feet are.</summary>
+    protected virtual IEnumerable<(float Depth, Action Draw)> MoreThings() => [];
+
+    /// <summary>Draws on the floor itself, below everyone.</summary>
+    protected virtual void DrawOnGround(Node2D ground)
+    {
+    }
+
+    /// <summary>Draws what only this kind of place shows about a hero.</summary>
+    protected virtual void DrawMore(Hero hero, Vector2 feet)
+    {
+    }
+
+    /// <summary>This is also called while the picture is still being made.</summary>
+    protected virtual GoblinSight NewSight(RunFloor floor) => new(_stage.Play.Goblin, _stage.Trip!, floor, _data.Tuning);
 
     /// <summary>Remembers where everyone went during a step, so that drawing can glide between steps.</summary>
     public void Moved()
     {
-        WalkerOf(_run.Play.Goblin).Step(_run.Play.Goblin.Position);
-        foreach (var hero in _run.Play.Squads.SelectMany(squad => squad.Heroes))
+        WalkerOf(_stage.Play.Goblin).Step(_stage.Play.Goblin.Position);
+        foreach (var hero in _stage.Play.Squads.SelectMany(squad => squad.Heroes))
         {
             WalkerOf(hero).Step(hero.Position, hero.FacingDegrees);
         }
 
-        foreach (var monster in _run.Play.Monsters)
+        foreach (var monster in _stage.Play.Monsters)
         {
             WalkerOf(monster).Step(monster.Position);
         }
@@ -125,7 +148,13 @@ public partial class FloorDrawing : Node2D
             things.Add((at.Y - 4, () => DrawLoot(loot, at)));
         }
 
-        foreach (var exit in new[] { _floor!.Population.WayHome, _floor.Population.WayDown }.OfType<ExitSpot>())
+        if (_floor!.Contents.Cogs is { } cogs && !_stage.Trip!.Taken.Contains(cogs.Id) && _sight.Explored.Contains(cogs.Tile))
+        {
+            var at = Look.MiddleOf(cogs.Tile);
+            things.Add((at.Y - 4, () => DrawCogs(cogs, at)));
+        }
+
+        foreach (var exit in Exits)
         {
             if (_sight.Explored.Contains(exit.Tile))
             {
@@ -143,13 +172,13 @@ public partial class FloorDrawing : Node2D
             }
         }
 
-        foreach (var monster in _run.Play.Monsters.Where(monster => _sight.CanSee(monster.Position)))
+        foreach (var monster in _stage.Play.Monsters.Where(monster => _sight.CanSee(monster.Position)))
         {
             var at = At(monster);
             things.Add((at.Y, () => DrawMonster(monster, at)));
         }
 
-        foreach (var squad in _run.Play.Squads)
+        foreach (var squad in _stage.Play.Squads)
         {
             foreach (var hero in squad.Heroes.Where(hero => !hero.Gone && _sight.CanSee(hero.Position)))
             {
@@ -159,12 +188,13 @@ public partial class FloorDrawing : Node2D
         }
 
         things.Add((GoblinAt.Y, DrawGoblin));
+        things.AddRange(MoreThings());
         foreach (var (_, draw) in things.OrderBy(thing => thing.Depth))
         {
             draw();
         }
 
-        foreach (var cloud in _run.Play.Supplies.Hazards.Where(hazard => hazard.Kind is HazardKind.SMOKE or HazardKind.STENCH))
+        foreach (var cloud in _stage.Play.Supplies.Hazards.Where(hazard => hazard.Kind is HazardKind.SMOKE or HazardKind.STENCH))
         {
             DrawCloud(cloud);
         }
@@ -184,7 +214,7 @@ public partial class FloorDrawing : Node2D
             {
                 Hero hero => new Walker(hero.Position, hero.FacingDegrees),
                 Monster monster => new Walker(monster.Position),
-                _ => new Walker(_run.Play.Goblin.Position),
+                _ => new Walker(_stage.Play.Goblin.Position),
             };
             _walkers[who] = walker;
         }
@@ -198,7 +228,7 @@ public partial class FloorDrawing : Node2D
 
     private void DrawNoise()
     {
-        var radius = (float)_run.Play.Goblin.Presence.NoiseRadiusM;
+        var radius = (float)_stage.Play.Goblin.Presence.NoiseRadiusM;
         if (radius <= 0)
         {
             return;
@@ -210,7 +240,7 @@ public partial class FloorDrawing : Node2D
     }
 
     /// <summary>A circle on the floor, seen at an angle. It ends where it starts.</summary>
-    private static Vector2[] Circle(Vector2 middle, float radiusM)
+    protected static Vector2[] Circle(Vector2 middle, float radiusM)
     {
         var points = new Vector2[65];
         for (var i = 0; i < points.Length; i++)
@@ -229,9 +259,9 @@ public partial class FloorDrawing : Node2D
             return;
         }
 
-        var goblin = _run.Play.Goblin;
+        var goblin = _stage.Play.Goblin;
         var color = goblin.UseSeconds > 0 ? Look.SlateLight : Look.Amber;
-        var spot = Look.ToScreen(_run.Play.Supplies.LandingSpot(aim));
+        var spot = Look.ToScreen(_stage.Play.Supplies.LandingSpot(aim));
         DrawPolyline(Circle(spot, 0.45f), new Color(color, 0.9f), 2);
         DrawCircle(spot, 2, color);
     }
@@ -293,7 +323,7 @@ public partial class FloorDrawing : Node2D
     {
         var smoke = cloud.Kind == HazardKind.SMOKE;
         var color = smoke ? Look.SlateLight : Look.Green.Darkened(0.2f);
-        var shape = Shape(cloud.At, _run.Play.Supplies.RadiusM(cloud.Kind));
+        var shape = Shape(cloud.At, _stage.Play.Supplies.RadiusM(cloud.Kind));
         var strength = Strength(cloud) * (smoke ? 0.55f : 0.22f);
         DrawColoredPolygon(shape, new Color(color, strength));
         var middle = Look.ToScreen(cloud.At);
@@ -312,7 +342,7 @@ public partial class FloorDrawing : Node2D
     /// <summary>The floor around a spot that something reaches before it meets a wall. It ends where it starts.</summary>
     private Vector2[] Shape(WorldPoint middle, double radiusM, double fromDegrees = 0, double degrees = 360)
     {
-        var map = _run.Play.Goblin.Map;
+        var map = _stage.Play.Goblin.Map;
         var points = Enumerable.Range(0, 65).Select(i =>
         {
             var (sin, cos) = Math.SinCos((fromDegrees + (degrees * i / 64)) * Math.PI / 180);
@@ -358,8 +388,8 @@ public partial class FloorDrawing : Node2D
 
     private void DrawGoblin()
     {
-        var goblin = _run.Play.Goblin;
-        var big = _run.Goblin == GoblinVariantId.HOBGOBLIN;
+        var goblin = _stage.Play.Goblin;
+        var big = _stage.Goblin == GoblinVariantId.HOBGOBLIN;
         if (goblin.PlayingDead)
         {
             // Flat on the back, ears and all.
@@ -377,7 +407,7 @@ public partial class FloorDrawing : Node2D
             DrawColoredPolygon(Shape(goblin.Position, GlowM / 2), new Color(Look.Gold, 0.09f));
         }
 
-        var food = _run.Campaign.Run!.Food;
+        var food = _stage.Trip!.Food;
         var color = new Color(big ? Look.Hobgoblin : Look.Goblin, food.ShadowSeconds > 0 ? 0.35f : 1);
         var height = (big ? 40 : 28) * (goblin.Crouched ? 0.65f : 1);
         var pose = PoseOf(goblin);
@@ -429,6 +459,7 @@ public partial class FloorDrawing : Node2D
             DrawCircle(at + new Vector2(16, -34), 4, Look.Gold);
         }
 
+        DrawMore(hero, at);
         if (hero.Staggered)
         {
             DrawPicture("fx.actor.stunned", at + new Vector2(0, -44), 40);
@@ -524,6 +555,24 @@ public partial class FloorDrawing : Node2D
         }
     }
 
+    /// <summary>Little wheels, one for each Cog.</summary>
+    private void DrawCogs(CogPile pile, Vector2 at)
+    {
+        var bright = _sight.InSight.Contains(pile.Tile) ? 1 : 0.5f;
+        DrawEllipse(at, 14, 6, new Color(Look.Ink, 0.5f));
+        for (var i = 0; i < pile.Cogs; i++)
+        {
+            var middle = at + new Vector2(((i % 3) * 10) - (i < 3 ? 10 : 5), i < 3 ? -4 : -11);
+            for (var tooth = 0; tooth < 8; tooth++)
+            {
+                DrawLine(middle, middle + (Vector2.FromAngle(tooth * Mathf.Pi / 4) * 7.5f), new Color(Look.Gold.Darkened(0.2f), bright), 2.5f);
+            }
+
+            DrawCircle(middle, 5.5f, new Color(Look.Gold, bright));
+            DrawCircle(middle, 2, new Color(Look.Ink, bright));
+        }
+    }
+
     private void DrawExit(ExitSpot exit, Vector2 at)
     {
         if (exit == _floor!.Population.WayDown)
@@ -534,7 +583,7 @@ public partial class FloorDrawing : Node2D
             return;
         }
 
-        var goblin = _run.Play.Goblin;
+        var goblin = _stage.Play.Goblin;
         DrawRect(new Rect2(at + new Vector2(-18, -44), 36, 44), goblin.DumbwaiterHere ? Look.Amber : Look.Oak);
         DrawRect(new Rect2(at + new Vector2(-18, -44), 36, 44), Look.Bone, false, 2);
         DrawWords(at + new Vector2(0, -52), goblin.DumbwaiterHere ? "Dumbwaiter is here" : "Dumbwaiter", Look.Ivory);
@@ -565,7 +614,7 @@ public partial class FloorDrawing : Node2D
         }
     }
 
-    private void DrawEllipse(Vector2 middle, float halfWidth, float halfHeight, Color color)
+    protected void DrawEllipse(Vector2 middle, float halfWidth, float halfHeight, Color color)
     {
         DrawSetTransform(middle, 0, new Vector2(1, halfHeight / halfWidth));
         DrawCircle(Vector2.Zero, halfWidth, color);
@@ -592,7 +641,7 @@ public partial class FloorDrawing : Node2D
         DrawTextureRectRegion(atlas, new Rect2(middle - new Vector2(size / 2, size / 2), size, size), region);
     }
 
-    private void DrawWords(Vector2 middle, string words, Color color)
+    protected void DrawWords(Vector2 middle, string words, Color color)
     {
         var at = middle - new Vector2(100, 0);
         DrawStringOutline(ThemeDB.FallbackFont, at, words, HorizontalAlignment.Center, 200, 12, 4, Look.Ink);
@@ -617,7 +666,7 @@ public partial class FloorDrawing : Node2D
         public override void _Draw()
         {
             var sight = _owner._sight;
-            var map = _owner._run.Play.Goblin.Map;
+            var map = _owner._stage.Play.Goblin.Map;
             var open = map.Tiles as ICollection<GridPoint> ?? [.. map.Tiles];
             var stone = _owner._floor!.Dungeon.Theme switch
             {
@@ -665,17 +714,18 @@ public partial class FloorDrawing : Node2D
 
             DrawMess(sight);
             DrawHiddenDoor(sight);
-            foreach (var dust in _owner._run.Play.Tricks.Dust)
+            _owner.DrawOnGround(this);
+            foreach (var dust in _owner._stage.Play.Tricks.Dust)
             {
                 DrawColoredPolygon(Circle(Look.ToScreen(dust.At), _owner._dustM)[..^1], new Color(Look.Bone, 0.55f));
             }
 
-            foreach (var hazard in _owner._run.Play.Supplies.Hazards)
+            foreach (var hazard in _owner._stage.Play.Supplies.Hazards)
             {
                 DrawHazard(hazard);
             }
 
-            var marks = _owner._run.Play.Supplies.Marks;
+            var marks = _owner._stage.Play.Supplies.Marks;
             for (var i = 0; i < marks.Count; i++)
             {
                 // The arrow points at the newest one, which is the brightest.
@@ -684,7 +734,7 @@ public partial class FloorDrawing : Node2D
                 DrawLine(at + new Vector2(-14, 7), at + new Vector2(14, -7), color, 4);
             }
 
-            foreach (var trap in _owner._run.Play.Traps)
+            foreach (var trap in _owner._stage.Play.Traps)
             {
                 DrawCircle(Look.ToScreen(trap), 6, Look.Red);
             }
@@ -693,7 +743,7 @@ public partial class FloorDrawing : Node2D
         /// <summary>Puddles and wires. Clouds hang in the air, so they are drawn over everyone.</summary>
         private void DrawHazard(FloorHazard hazard)
         {
-            var radius = _owner._run.Play.Supplies.RadiusM(hazard.Kind);
+            var radius = _owner._stage.Play.Supplies.RadiusM(hazard.Kind);
             switch (hazard.Kind)
             {
                 case HazardKind.GREASE:
@@ -730,7 +780,7 @@ public partial class FloorDrawing : Node2D
 
         private void DrawHiddenDoor(GoblinSight sight)
         {
-            var goblin = _owner._run.Play.Goblin;
+            var goblin = _owner._stage.Play.Goblin;
             if (!goblin.PassageSpotted || goblin.PassageOpen)
             {
                 return;

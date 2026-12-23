@@ -12,19 +12,25 @@ namespace LGS.Game;
 /// <param name="Picture">The key of a picture, or null.</param>
 public sealed record Tip(string Id, string Title, string Text, string? Picture = null);
 
-/// <summary>What is going on in a run, for deciding which tip fits.</summary>
+/// <summary>What is going on in a run or a raid, for deciding which tip fits.</summary>
 /// <param name="Calm">Nobody hunts the goblin, it is not busy, and the last tip is a while ago.</param>
 /// <param name="KeyOf">The number key that a kind of item is on, or null.</param>
-public sealed record Moment(HeadlessRun Run, GoblinSight Sight, bool SackOpen, bool Calm, Func<string, int?> KeyOf)
+public sealed record Moment(HeadlessStage Stage, GoblinSight Sight, bool SackOpen, bool Calm, Func<string, int?> KeyOf)
 {
-    public Run Trip => Run.Campaign.Run!;
+    /// <summary>Only for the tips of a run.</summary>
+    public HeadlessRun Run => (HeadlessRun)Stage;
 
-    public GoblinOnFloor Goblin => Run.Play.Goblin;
+    /// <summary>Only for the tips of a raid.</summary>
+    public HeadlessRaid Raid => (HeadlessRaid)Stage;
+
+    public Run Trip => Stage.Trip!;
+
+    public GoblinOnFloor Goblin => Stage.Play.Goblin;
 
     public Sack Sack => Trip.Sack;
 
     /// <summary>Heroes on their feet that the player can see.</summary>
-    public IEnumerable<Hero> Heroes => Run.Play.Squads.SelectMany(squad => squad.Heroes)
+    public IEnumerable<Hero> Heroes => Stage.Play.Squads.SelectMany(squad => squad.Heroes)
         .Where(hero => !hero.Gone && !hero.Fallen && Sight.CanSee(hero.Position));
 
     public bool Near(WorldPoint spot, double metres) => Goblin.Position.DistanceTo(spot) <= metres && Sight.CanSee(spot);
@@ -41,6 +47,7 @@ public sealed class TipBook
     private readonly (Tip Tip, Func<Campaign, bool> When)[] _atHome;
     private readonly (Tip Tip, Func<Moment, bool> When)[] _atOnce;
     private readonly (Tip Tip, Func<Moment, bool> When)[] _whenCalm;
+    private readonly (Tip Tip, Func<Moment, bool> When)[] _inRaid;
 
     public TipBook(GameData data)
     {
@@ -54,6 +61,10 @@ public sealed class TipBook
                 campaign => campaign.Run is null),
             (new("rewards", "Back home", $"*XP* buys perks. You earn more by coming home overloaded, or by never being hunted.\n*Heat* goes up with what you steal. From {N("heat.boost.firstAt")}, heroes are tougher and vaults are richer."),
                 campaign => campaign.Xp > 0 || campaign.Heat > 0),
+            (new("cogs", "Cogs", "They build up your *Burrow* for raids. Break clockwork down here, or find loose Cogs on your trips. Those are safe even if you are caught."),
+                campaign => campaign.Cogs > 0 || campaign.Stash.Any(item => campaign.CogsIn(item) > 0)),
+            (new("raid-due", "Heroes at your door!", "They followed the loot. No more trips until you have defended your stash."),
+                campaign => campaign.RaidIsDue),
         ];
         _atOnce =
         [
@@ -105,6 +116,17 @@ public sealed class TipBook
             (new("bonus", "A hidden bonus", "This is worth more than it looks. Barnaby can reveal the bonus."),
                 now => now.SackOpen && now.Sack.Items.Any(item => ItemText.HidesBonus(item.Instance))),
         ];
+        _inRaid =
+        [
+            (new("raid-ropes", "Pull the ropes", "*E* at a rope sets off its trap, so wait until raiders stand on it. Each trap works once. At an empty one, *E* sets a new one and *Q* picks another kind.\nRaiders can't follow you into the wall tunnels, and you can see them from there."),
+                _ => true),
+            (new("raid-morale", "Morale", "Every trap scares them. At 0 they drop everything and run. Two traps right after each other scare them more."),
+                now => now.Raid.Play.Sprung.Any(trap => trap.Caught.Count > 0)),
+            (new("raid-door", "They look for your hoard", "Three of them stand at the last trap for a while now. It's also a good time to set new traps for the way out."),
+                now => now.Raid.Play.Raiders.Activity == HeroState.BREAK_IN),
+            (new("raid-bags", "Stop the thieves", "Whoever carries a bag out has robbed you. They drop it when they fall or panic."),
+                now => now.Raid.Play.Raiders.DoorBroken && now.Raid.Play.Raiders.Activity == HeroState.EXTRACT),
+        ];
     }
 
     /// <summary>How close to an exit its tip shows.</summary>
@@ -121,6 +143,13 @@ public sealed class TipBook
     public Tip? InRun(Moment now) =>
         First(_atOnce, now) ?? (now.Calm ? First(_whenCalm, now) ?? ForPerk(now) ?? ForItem(now) : null);
 
+    /// <summary>The tip that fits what is going on in the raid, or null.</summary>
+    public Tip? InRaid(Moment now) => First(_inRaid, now) ?? (now.Calm ? ForPerk(now) ?? ForItem(now) : null);
+
+    /// <summary>The tip for getting ready, or null once it is read.</summary>
+    public Tip? BeforeRaid() => New(new Tip(
+        "raid-setup", "Get ready", "*Bait*  They go home happy if they find enough of it, and never look for your hoard.\n*Lock*  They never open the lockbox.\n*Pack*  Goes into your sack.\n*Traps*  Pick one for each place. In the raid, you pull their ropes yourself."));
+
     private Tip? First<T>((Tip Tip, Func<T, bool> When)[] tips, T now) =>
         tips.FirstOrDefault(entry => _data.Tips.IsNew(entry.Tip.Id) && entry.When(now)).Tip;
 
@@ -129,7 +158,7 @@ public sealed class TipBook
     /// <summary>An ability, the first time the goblin could use it.</summary>
     private Tip? ForPerk(Moment now)
     {
-        var tricks = now.Run.Play.Tricks;
+        var tricks = now.Stage.Play.Tricks;
         var ready = new (int Perk, bool Now)[]
         {
             (PerkIds.VelvetFingers, tricks.StealTarget is not null),

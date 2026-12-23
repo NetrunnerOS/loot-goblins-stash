@@ -12,7 +12,7 @@ public partial class HexPanel : PanelContainer
 
     private static readonly HexKind[] Kinds = [HexKind.CORPSE_TWITCH, HexKind.LEAD_MARROW, HexKind.RED_MIST];
 
-    private readonly HeadlessRun _run = null!;
+    private readonly HeadlessStage _stage = null!;
     private readonly Button[] _buttons = [];
     private string _item = "";
     private ulong _opened;
@@ -22,9 +22,9 @@ public partial class HexPanel : PanelContainer
     }
 
     /// <param name="cast">Gets the hex and what it should do.</param>
-    public HexPanel(GameData data, HeadlessRun run, Action<string, HexKind> cast)
+    public HexPanel(GameData data, HeadlessStage stage, Action<string, HexKind> cast)
     {
-        _run = run;
+        _stage = stage;
         var list = new VBoxContainer { CustomMinimumSize = new Vector2(330, 0) };
         list.AddChild(Look.Text("Hex the nearest heroes", 18, Look.Amber));
         string[] effects =
@@ -83,7 +83,7 @@ public partial class HexPanel : PanelContainer
             return;
         }
 
-        if (_run.Campaign.Run?.Sack.Items.Any(item => item.Instance.InstanceId == _item) != true)
+        if (_stage.Trip?.Sack.Items.Any(item => item.Instance.InstanceId == _item) != true)
         {
             Visible = false;
             return;
@@ -91,7 +91,7 @@ public partial class HexPanel : PanelContainer
 
         foreach (var (button, kind) in _buttons.Zip(Kinds))
         {
-            button.Disabled = !_run.Play.Supplies.CanHex(kind);
+            button.Disabled = !_stage.Play.Supplies.CanHex(kind);
         }
     }
 }

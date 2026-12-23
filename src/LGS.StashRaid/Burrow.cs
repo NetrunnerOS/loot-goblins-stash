@@ -59,6 +59,9 @@ public static class Burrow
             .SelectMany(by => new[] { new GridPoint(23 + by.X, 9 + by.Y), new GridPoint(32 + by.X, 9 + by.Y) }),
     ];
 
+    /// <summary>Decoy chests in the False Vault, one for each raider.</summary>
+    public static readonly IReadOnlyList<WorldPoint> Chests = [Corner(22, 5), Corner(31, 5), Corner(22, 13), Corner(31, 13)];
+
     /// <summary>The goblin starts at the first rope.</summary>
     public static readonly WorldPoint Start = Corner(10, 5);
 
@@ -73,7 +76,7 @@ public static class Burrow
             HiddenPassage = null,
         },
         Corner(1, 9),
-        [Corner(22, 5), Corner(31, 5), Corner(22, 13), Corner(31, 13)],
+        Chests,
         [Corner(33, 8), Corner(33, 10), Corner(31, 9), Corner(33, 12)],
         DoorM: (33 - 27) * WorldPoint.TileM);
 
@@ -86,6 +89,10 @@ public static class Burrow
     /// <summary>Lays bait on the best spots, in the order given.</summary>
     public static IReadOnlyList<BaitSpot> LayOut(IEnumerable<string> instanceIds) =>
         [.. instanceIds.Select((id, index) => new BaitSpot(id, BaitTiles[index % BaitTiles.Count]))];
+
+    /// <summary>The first and the last column of tiles of each zone, from the Mud-Chute inwards.</summary>
+    public static IReadOnlyList<(RaidZone Zone, int From, int To)> Columns { get; } =
+        [.. Zones.Skip(1).Select((zone, index) => ((RaidZone)index, zone.Origin.X, zone.Origin.X + zone.Size.Width - 1))];
 
     public static bool IsIn(int room, WorldPoint point) => Zones[room].Contains(point.Tile);
 
