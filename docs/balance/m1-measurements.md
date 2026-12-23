@@ -4,8 +4,7 @@ What simulated goblins and heroes did with the numbers in `data/tuning/balance.j
 simple test players, so use the results to compare versions of the game, not to judge how hard it is for a person.
 Any change to rules, numbers or dungeons makes them out of date.
 
-The first, second and third sets came from one-off scripts that are not in this repo. The last set can be run again with
-the commands shown.
+The sets without a command came from one-off scripts that are not in this repo.
 
 ## How long heroes stay on a floor
 
@@ -82,6 +81,23 @@ dotnet run --project src/LGS.Cli -c Release -- play sneak 1 x60 1.6
 
 Packing more did not pay for this test player, although greed is meant to be a bigger risk for a bigger reward. The sample
 is small, so check it against real play before changing any numbers.
+
+## What perks change
+
+60 runs each in theme 1 with M1.11c. The test player only gains from perks that work by themselves. It does not steal,
+throw pebbles, play dead or charge on purpose. Averages count all runs, also those that got caught.
+
+| Goblin, sack packed to | Perks | Caught | Gold after tax | XP |
+|---|---|---|---|---|
+| Hoarder, the safe load | none | 53% | 235 | 303 |
+| Hoarder, the safe load | 8, 9, 11, 12, 26 | 45% | 300 | 384 |
+| Hoarder, 1.6 times the safe load | none | 76% | 144 | 232 |
+| Hoarder, 1.6 times the safe load | 8, 9, 11, 12, 26 | 66% | 228 | 359 |
+| Sneak, the safe load | none | 60% | 126 | 159 |
+| Sneak, the safe load | 3, 26, 27, 28 | 58% | 141 | 178 |
+
+A Hoarder with nothing but perks for the sack earns nearly as much XP far over the safe load as at it. Without them, packing
+light still pays better for this player.
 
 ## Can every floor be finished?
 

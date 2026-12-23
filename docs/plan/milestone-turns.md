@@ -48,7 +48,7 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | M1.7d | Monster behaviour, bribes and Barnaby's shop ([rules](../contracts/monsters.md)) | ✅ |
 | M1.11a | All 14 curses work ([rules](../contracts/curses.md)) | ✅ |
 | M1.11b | Usable items: potions, bombs, wraps ([rules](../contracts/items.md)). Armour on bodies, the hook knife, poison and moss are built. *Proposed:* the rest | ⏳ |
-| M1.11c | *Proposed:* perks and XP | ☐ |
+| M1.11c | XP, buying and wearing perks, and 20 perk effects ([rules](../contracts/perks.md)) | ✅ |
 
 ## Milestone 2 — Art swap + first raid / Hobgoblin unlock
 
@@ -105,7 +105,7 @@ It knows the whole floor, so its results compare versions of the game and do not
 M1.10 adds the Godot game in `game/`. `RunScreen` turns keys into actions for `HeadlessRun.Do` and records every run.
 `GoblinSight` works out what the player may see. The unlock rules for the Pry-Rat and the Hobgoblin are not built, so
 all five goblins can be picked for now.
-The next turns are **M1.11b** and **M1.11c**, once their rules are approved. Milestone 0 is closed.
+The next turn is the rest of **M1.11b**, once its rules are approved. Milestone 0 is closed.
 Its follow-ups are below.
 
 ## Milestone 0 exit review (2026-12-23)
@@ -130,7 +130,7 @@ rectangular, L-shaped, round, collapsed or pillared. A vault, on Floors 3, 6, 9 
 |---|---|
 | M1.7d | An overloaded sack now tears while the goblin moves: `GoblinOnFloor.Step` returns the crash for `HeroSquad.Hear`, and `Run` keeps the wear. 1 or 2 items at the sack's edge fall at the goblin's feet, and `GoblinOnFloor.MendSack` uses up a Sinew-and-Needle Kit. Every run starts with a mended sack. Barnaby mends the sack fully for 1 GP per 1% of wear. |
 | M1.10 | Done: it plays through `HeadlessRun.Do`, so that every run in the debug slice can be recorded and replayed. It gives `FloorPlay.Step` the player's input, and calls its `Stab`, `Bribe` and `CallDumbwaiter`. See the [hero contract](../contracts/hfsm_contracts.md). |
-| M1.11 | An item wrapped in gossamer silk never spills, but nothing lets the player wrap one yet. Perk #9 (tougher sack) is only data. The Pry-Bar's 5 uses are not counted yet. Perks for faster vents, the dumbwaiter and barging through cracked walls, and the stamina tonic, are only data. The acid's data says 1.5 s; the approved rule is 2 s. Potent Bribe-Stew (longer guards) and Barnaby's Best Chum (an extra item in the shop, more credit) are only data too. |
+| M1.11 | An item wrapped in gossamer silk never spills, but nothing lets the player wrap one yet. The Pry-Bar's 5 uses are not counted yet. The perk for barging through cracked walls and the stamina tonic are only data. The acid's data says 1.5 s; the approved rule is 2 s. |
 | M1.7d | Done: see [monsters, bribes and the shop](../contracts/monsters.md). No generated loot has a hidden bonus yet, so Barnaby has nothing to reveal. The silk wrap can be carried but not used until item effects are built (M1.11). |
 | M2.3 | Tiles need inner and outer wall corners, pillars, rubble, vent and culvert mouths, cracked walls and bolted doors, all on the 64 x 32 grid. |
 | M2.3, M2.8 | Tilesets for Floors 7 to 9 and 10 to 12 are only listed in M2.8. |
@@ -157,7 +157,7 @@ stash, Heat, unlocked themes and the current `Run`. `LGS.Save` writes it to disk
 | Turn | What it has to connect |
 |---|---|
 | All | Rebuild a loaded run with `RunGenerator.Generate(theme, Run.Seed, Run.StartHeat)`, leave out the ids in `Run.Taken` and add `Run.Dropped`. |
-| M1.11 | Perks that change the tax pass a `TaxStatus`. The Royal curse's extra Heat is not counted yet. |
+| M1.11 | Six perks wait for things that are not in the game, see [perks](../contracts/perks.md). Take them out of `PerkIds.Later` when they work. The Royal curse's extra Heat is not counted yet. |
 | M2.4 | Raids change the stash and Heat, and need methods on `Campaign`. Until then no raid starts when Heat reaches 100. |
 
 ## Agreed rules for M1.7
