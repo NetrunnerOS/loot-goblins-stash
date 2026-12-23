@@ -7,7 +7,10 @@ namespace LGS.Game;
 /// <summary>How a body is drawn at one moment, in pixels from where it stands. Feet count in half body widths.</summary>
 public readonly record struct Pose(Vector2 Body, Vector2 Head, Vector2 LeftFoot, Vector2 RightFoot)
 {
-    public static readonly Pose Still = default;
+    public static readonly Pose Still = new(Vector2.Zero, Vector2.Zero, new Vector2(-FootAside, 0), new Vector2(FootAside, 0));
+
+    /// <summary>How far each foot stands from the middle.</summary>
+    public const float FootAside = 0.45f;
 }
 
 /// <summary>
@@ -21,6 +24,9 @@ public sealed class Walker(WorldPoint start, double facing = 0)
 
     private const float BobPixels = 4;
     private const float LeanPixels = 1.1f;
+
+    /// <summary>In half body widths, forward and back.</summary>
+    private const float StrideLength = 0.8f;
 
     /// <summary>How fast a walk starts and settles again, per second.</summary>
     private const double SettleRate = 14;
@@ -68,9 +74,11 @@ public sealed class Walker(WorldPoint start, double facing = 0)
 
         var phase = (_walked - (_lastM * (1 - between))) / StepM * Math.PI;
         var up = new Vector2(0, -(float)Math.Abs(Math.Sin(phase)) * BobPixels * effort);
-        var stride = _heading * ((float)Math.Cos(phase) * 0.7f * effort);
-        var aside = new Vector2(-_heading.Y, _heading.X) * (0.35f * effort);
+        var stride = _heading * ((float)Math.Cos(phase) * StrideLength * effort);
+
+        // To the side of where it goes, on a floor seen at an angle.
+        var aside = new Vector2(1, 0).Lerp(new Vector2(-_heading.Y, _heading.X / 2), effort) * Pose.FootAside;
         var lean = _heading * ((float)_speed * LeanPixels);
-        return new Pose(up, up + lean, aside + stride, -aside - stride);
+        return new Pose(up, up + lean, stride - aside, aside - stride);
     }
 }

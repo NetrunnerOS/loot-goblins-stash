@@ -12,6 +12,7 @@ namespace LGS.Game;
 public partial class FloorDrawing : Node2D
 {
     private const float WallHeight = 26;
+    private const float LegHeight = 5;
 
     private static readonly Vector2 Up = new(0, -1);
 
@@ -301,7 +302,10 @@ public partial class FloorDrawing : Node2D
             DrawEllipse(feet + (foot * halfWidth), halfWidth * 0.45f, halfWidth * 0.3f, color.Darkened(0.5f));
         }
 
+        height -= LegHeight;
+
         // The body rides on the feet, and the head runs ahead of it.
+        feet += Up * LegHeight;
         var bottom = feet + pose.Body;
         var shoulders = bottom + (Up * height * 0.7f);
         DrawRect(new Rect2(shoulders - new Vector2(halfWidth, 0), halfWidth * 2, height * 0.7f), color.Darkened(0.25f));
