@@ -111,16 +111,16 @@ public sealed class RaidDefender
             if (raiders.Activity == HeroState.BREAK_IN)
             {
                 // Two of them stand under the last trap until the door gives way. After that, get ready for the way out.
-                var last = Burrow.Places[^1];
+                var last = _raid.Places[^1];
                 return HasRopeAt(last) || (canSet && Choose(last) is not null)
                     ? last
-                    : canSet ? Burrow.Places.Reverse().FirstOrDefault(IsEmpty) : null;
+                    : canSet ? _raid.Places.Reverse().FirstOrDefault(IsEmpty) : null;
             }
 
             var isInHoard = raiders.DoorBroken && !goesOut;
             TrapPlace[] toPass = goesOut || isInHoard
-                ? [.. Burrow.Places.Reverse().Where(place => isInHoard || ahead.Max() > place.At.X - reach)]
-                : [.. Burrow.Places.Where(place => raiders.Activity == HeroState.LOOT ? place.Index > 0 : ahead.Min() < place.At.X + reach)];
+                ? [.. _raid.Places.Reverse().Where(place => isInHoard || ahead.Max() > place.At.X - reach)]
+                : [.. _raid.Places.Where(place => raiders.Activity == HeroState.LOOT ? place.Zone == RaidZone.FALSE_VAULT : ahead.Min() < place.At.X + reach)];
             return (isInHoard || raiders.Activity == HeroState.LOOT) && canSet && toPass.FirstOrDefault(IsEmpty) is { } empty
                 ? empty
                 : toPass.FirstOrDefault(HasRopeAt);
@@ -192,7 +192,7 @@ public sealed class RaidDefender
     {
         var at = _raid.Goblin.Position;
 
-        // The first rope hangs in the shaft, the others along the tunnel.
+        // The chute's ropes hang in the shaft, the others along the tunnel.
         var inShaft = at.Y > Corner.Y + 1;
         var next = (inShaft && rope.X > Corner.X + 3) || (!inShaft && rope.X < Corner.X + 3 && at.X > Corner.X + 0.5) ? Corner : rope;
         return new GoblinInput(next.X - at.X, next.Y - at.Y, Stance.SPRINT);

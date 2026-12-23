@@ -568,6 +568,14 @@ public sealed class Run
         FloorNow = null;
     }
 
+    /// <summary>Leaves something out when this floor is rebuilt, without putting it in the sack.</summary>
+    /// <returns>False when it was already taken.</returns>
+    internal bool MarkTaken(string id)
+    {
+        RequireActive();
+        return _taken.Add(id);
+    }
+
     internal void End() => _ended = true;
 
     internal RunState ToState() => new(

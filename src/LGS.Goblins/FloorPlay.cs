@@ -92,6 +92,9 @@ public sealed class FloorPlay
     /// <summary>What carried curses did during the last step, or when an item was last moved in the sack.</summary>
     public IReadOnlyList<CurseEvent> Curses { get; private set; } = [];
 
+    /// <summary>Loose Cogs that the goblin picked up during the last step.</summary>
+    public int FoundCogs { get; private set; }
+
     /// <summary>What came home when the goblin was caught, or null while it is free.</summary>
     public RunResult? Caught { get; private set; }
 
@@ -121,6 +124,7 @@ public sealed class FloorPlay
             Hear(crash);
         }
 
+        PickUpCogs();
         if (Tricks.Step(seconds) is not null)
         {
             Spotted();
@@ -290,6 +294,14 @@ public sealed class FloorPlay
         {
             Caught = _campaign.Hurt(damage, _tax);
         }
+    }
+
+    /// <summary>Walking over loose Cogs is enough to take them along.</summary>
+    private void PickUpCogs()
+    {
+        FoundCogs = _floor.Contents.Cogs is { } pile && !_run.Taken.Contains(pile.Id) &&
+            Goblin.Position.DistanceTo(WorldPoint.MiddleOf(pile.Tile)) <= _tuning.Value("cogs.loose.reachM") &&
+            _campaign.FindCogs(pile.Id, pile.Cogs) ? pile.Cogs : 0;
     }
 
     private void SmellBlood(int fallenBefore)

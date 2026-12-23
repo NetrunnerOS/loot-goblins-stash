@@ -10,9 +10,14 @@ public sealed class RaidRules
     /// <summary>Raiders take an item with this ref first, whatever it is worth.</summary>
     public const string PriorityTargetRef = "raid:priority-target";
 
-    /// <summary>The zone of each trap place.</summary>
+    /// <summary>A burrow with every upgrade.</summary>
+    public const int TopBurrowLevel = (int)BurrowUpgrade.MEANER_TRAPS;
+
+    /// <summary>The zone of each trap place. The last one comes with an upgrade, though raiders reach it first.</summary>
     public static readonly IReadOnlyList<RaidZone> Places =
-        [RaidZone.MUD_CHUTE, RaidZone.FALSE_VAULT, RaidZone.FALSE_VAULT];
+        [RaidZone.MUD_CHUTE, RaidZone.FALSE_VAULT, RaidZone.FALSE_VAULT, RaidZone.MUD_CHUTE];
+
+    private const int UpgradePlace = 3;
 
     // Keeps rounding from pushing an exact fit over the edge.
     private const double Tolerance = 1e-6;
@@ -33,6 +38,25 @@ public sealed class RaidRules
         RaidTrapKind.FOOLS_JACKPOT or RaidTrapKind.MIMIC_ROULETTE or RaidTrapKind.ROOK_NEST_CHANDELIER => RaidZone.FALSE_VAULT,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
     };
+
+    /// <summary>False for a trap place that an upgrade has yet to add.</summary>
+    public static bool IsBuilt(int place, int burrowLevel) => place != UpgradePlace || Has(burrowLevel, BurrowUpgrade.SECOND_CHUTE_TRAP);
+
+    public int UpgradeCogs(BurrowUpgrade upgrade) => (int)_tuning.Value(upgrade switch
+    {
+        BurrowUpgrade.OILED_ROPES => "burrow.ropes.cogs",
+        BurrowUpgrade.BIGGER_LOCKBOX => "burrow.lockbox.cogs",
+        BurrowUpgrade.SECOND_CHUTE_TRAP => "burrow.chute.cogs",
+        BurrowUpgrade.MEANER_TRAPS => "burrow.meaner.cogs",
+        _ => throw new ArgumentOutOfRangeException(nameof(upgrade), upgrade, null),
+    });
+
+    /// <summary>How long the goblin takes to set a trap during a raid.</summary>
+    public double SetSeconds(int burrowLevel) =>
+        _tuning.Value(Has(burrowLevel, BurrowUpgrade.OILED_ROPES) ? "burrow.ropes.setSeconds" : "raid.trap.setSeconds");
+
+    public int LockboxSquares(int burrowLevel) =>
+        (int)_tuning.Value(Has(burrowLevel, BurrowUpgrade.BIGGER_LOCKBOX) ? "burrow.lockbox.squares" : "raid.lockbox.squares");
 
     /// <summary>False for traps that raiders set off themselves.</summary>
     public static bool HasRope(RaidTrapKind kind) => kind is not (RaidTrapKind.FOOLS_JACKPOT or RaidTrapKind.MIMIC_ROULETTE);
@@ -68,7 +92,8 @@ public sealed class RaidRules
     /// <param name="emptyHanded">Heroes it caught who hold nothing.</param>
     /// <param name="withLoot">Heroes it caught who hold bait or hoard loot.</param>
     /// <param name="sinceTrapSeconds">Time since the last trap, or null.</param>
-    public double TrapMorale(RaidTrapKind kind, int level, int emptyHanded, int withLoot, double? sinceTrapSeconds)
+    public double TrapMorale(
+        RaidTrapKind kind, int level, int emptyHanded, int withLoot, double? sinceTrapSeconds, int burrowLevel = 0)
     {
         var perHero = _tuning.Value(kind switch
         {
@@ -80,7 +105,8 @@ public sealed class RaidRules
             _ => "raid.rooks.morale",
         });
         var chained = sinceTrapSeconds <= _tuning.Value("raid.morale.chainSeconds") + Tolerance;
-        return perHero * Scared(emptyHanded, withLoot, level) * (chained ? _tuning.Value("raid.morale.chainMult") : 1);
+        return perHero * Scared(emptyHanded, withLoot, level) * (chained ? _tuning.Value("raid.morale.chainMult") : 1) *
+            (Has(burrowLevel, BurrowUpgrade.MEANER_TRAPS) ? _tuning.Value("burrow.meaner.moraleMult") : 1);
     }
 
     /// <summary>Morale lost to something the goblin throws or lays that blinds, trips or holds heroes.</summary>
@@ -136,12 +162,17 @@ public sealed class RaidRules
     }
 
     /// <summary>True when items and gold fit in the lockbox together.</summary>
-    public bool FitsLockbox(IEnumerable<ItemDef> items, int gold) =>
-        items.Sum(item => item.Footprint.Cells) + (int)Math.Ceiling(gold / _tuning.Value("raid.lockbox.goldPerSquare")) <=
-        _tuning.Value("raid.lockbox.squares");
+    public bool FitsLockbox(IEnumerable<ItemDef> items, int gold, int burrowLevel = 0) =>
+        SquaresUsed(items, gold) <= LockboxSquares(burrowLevel);
+
+    /// <summary>The lockbox squares that items and gold take up.</summary>
+    public int SquaresUsed(IEnumerable<ItemDef> items, int gold) =>
+        items.Sum(item => item.Footprint.Cells) + (int)Math.Ceiling(gold / _tuning.Value("raid.lockbox.goldPerSquare"));
 
     /// <summary>Raiders of a higher level wear better gear.</summary>
     public static ItemTier GearTier(int level) => level >= 5 ? ItemTier.T4 : level >= 3 ? ItemTier.T3 : ItemTier.T2;
+
+    private static bool Has(int burrowLevel, BurrowUpgrade upgrade) => burrowLevel >= (int)upgrade;
 
     private double Scared(int emptyHanded, int withLoot, int level) =>
         (emptyHanded + (withLoot * _tuning.Value("raid.morale.withLootMult"))) * Nerves(level);

@@ -33,13 +33,21 @@ public static class Burrow
         Room(RaiderSquad.TrueHoard, 37, 4, 10, 10),
     ];
 
-    /// <summary>In the order raiders reach them. The last one also catches the two who work on the hidden door.</summary>
+    /// <summary>
+    /// By <see cref="TrapPlace.Index"/>. The third also catches the two who work on the hidden door, and the fourth comes
+    /// with an upgrade.
+    /// </summary>
     public static readonly IReadOnlyList<TrapPlace> Places =
     [
         new(0, Corner(10, 9), new GridPoint(9, 5)),
         new(1, Corner(23, 9), new GridPoint(23, TunnelRow)),
         new(2, Corner(32, 9), new GridPoint(32, TunnelRow)),
+        new(3, Corner(5, 9), new GridPoint(9, 2)),
     ];
+
+    /// <summary>The trap places a burrow of some level has, in the order raiders reach them.</summary>
+    public static IReadOnlyList<TrapPlace> PlacesAt(int burrowLevel) =>
+        [.. Places.Where(place => RaidRules.IsBuilt(place.Index, burrowLevel)).OrderBy(place => place.At.X)];
 
     /// <summary>Spots for bait around the two trap places of the False Vault, the best ones first.</summary>
     public static readonly IReadOnlyList<GridPoint> BaitTiles =

@@ -10,9 +10,16 @@ public enum FightMessKind { BODY, BROKEN_GEAR, SCORCH_MARK }
 /// <summary>A sign of an earlier fight. Scenery only: the loot beside it is separate.</summary>
 public sealed record FightMess(FightMessKind Kind, int RoomIndex, GridPoint Tile);
 
+/// <summary>PROPOSED: loose Cogs, which need no room in the sack. They are not part of the floor's loot budget.</summary>
+/// <param name="Id">Unique within the run, like the id of an item.</param>
+public sealed record CogPile(string Id, int Cogs, GridPoint Tile);
+
 /// <summary>Loot and mess on one floor. No two things share a tile, and none blocks a doorway.</summary>
 public sealed record DungeonContents(IReadOnlyList<PlacedLoot> Loot, IReadOnlyList<FightMess> Mess)
 {
+    /// <summary>Null on most floors.</summary>
+    public CogPile? Cogs { get; init; }
+
     /// <summary>Corners count too.</summary>
     public bool IsBesideABody(GridPoint tile) => Mess.Any(mess =>
         mess.Kind == FightMessKind.BODY && Math.Abs(mess.Tile.X - tile.X) <= 1 && Math.Abs(mess.Tile.Y - tile.Y) <= 1);

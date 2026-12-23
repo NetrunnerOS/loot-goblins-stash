@@ -38,6 +38,7 @@ public sealed class RaidPlay
         _tuning = tuning;
         _rules = new RaidRules(tuning);
         Fight = _raid.Fight;
+        Places = Burrow.PlacesAt(campaign.BurrowLevel);
 
         var defender = _raid.Defender;
         var saved = defender.FloorNow;
@@ -90,8 +91,11 @@ public sealed class RaidPlay
     /// <summary>How the raid ended, or null while it goes on.</summary>
     public RaidResult? Result { get; private set; }
 
+    /// <summary>The trap places that are built, in the order raiders reach them.</summary>
+    public IReadOnlyList<TrapPlace> Places { get; }
+
     /// <summary>The trap place whose rope the goblin can reach, or null.</summary>
-    public TrapPlace? AtRope => GoblinIsOut ? null : Burrow.Places.FirstOrDefault(place => Goblin.InReach(place.Rope));
+    public TrapPlace? AtRope => GoblinIsOut ? null : Places.FirstOrDefault(place => Goblin.InReach(place.Rope));
 
     /// <summary>Moves time forward. Use small, equal steps, such as 0.1 s.</summary>
     /// <param name="input">Does nothing once the goblin is out.</param>
@@ -197,7 +201,7 @@ public sealed class RaidPlay
         var result = CanSet(place, kind, withGold);
         if (result == TrapResult.OK)
         {
-            Goblin.Start(GoblinTask.SET_TRAP, _tuning.Value("raid.trap.setSeconds"), () =>
+            Goblin.Start(GoblinTask.SET_TRAP, _rules.SetSeconds(_campaign.BurrowLevel), () =>
             {
                 Keep();
                 // The bait can be gone by now. Then nothing is set or paid.
@@ -289,7 +293,7 @@ public sealed class RaidPlay
         }
 
         var withLoot = caught.Count(HoldsLoot);
-        Scare(_rules.TrapMorale(kind, _raid.Level, caught.Count - withLoot, withLoot, Fight.SinceTrapSeconds));
+        Scare(_rules.TrapMorale(kind, _raid.Level, caught.Count - withLoot, withLoot, Fight.SinceTrapSeconds, _campaign.BurrowLevel));
         Fight = Fight with { SinceTrapSeconds = 0 };
         foreach (var hero in caught)
         {
