@@ -20,6 +20,7 @@ public partial class HomeScreen : MarginContainer
     private int _theme;
     private string? _message;
     private bool _showsPerks;
+    private bool _showsBurrow;
 
     public HomeScreen()
     {
@@ -35,8 +36,11 @@ public partial class HomeScreen : MarginContainer
         _theme = campaign.DeepestTheme;
     }
 
-    /// <summary>A run is ready to be played.</summary>
+    /// <summary>A run is ready to be played, or a raid goes on.</summary>
     public event Action? Entered;
+
+    /// <summary>The player wants to prepare for a raid, for practice or, with null, for a real one.</summary>
+    public event Action<GoblinVariantId, Practice?>? Preparing;
 
     public override void _Ready()
     {
@@ -50,6 +54,11 @@ public partial class HomeScreen : MarginContainer
         Rebuild();
     }
 
+    private bool IsHome => _campaign.Run is null && _campaign.Raid is null;
+
+    /// <summary>Cogs mean nothing to a player who has never seen any.</summary>
+    private bool KnowsCogs => _campaign.Cogs > 0 || _campaign.BurrowLevel > 0 || _campaign.Stash.Any(item => _campaign.CogsIn(item) > 0);
+
     private void Rebuild()
     {
         Look.Clear(this);
@@ -60,12 +69,19 @@ public partial class HomeScreen : MarginContainer
             return;
         }
 
+        if (_showsBurrow)
+        {
+            AddChild(new BurrowScreen(_data, _campaign, CloseBurrow));
+            return;
+        }
+
         var page = new VBoxContainer();
         page.AddThemeConstantOverride("separation", 8);
         AddChild(page);
         page.AddChild(Look.Text("Loot Goblin's Stash", 34, Look.Amber));
         page.AddChild(Look.Text(
             $"{_campaign.GoldGP:N0} gold     {_campaign.Xp:N0} XP     Heat {_campaign.Heat:0} / {_data.Tuning.Value("heat.max"):0}" +
+            (KnowsCogs ? $"     {_campaign.Cogs:N0} Cogs" : "") +
             (_campaign.BarnabyCredit > 0 ? $"     {_campaign.BarnabyCredit:N0} credit with Barnaby" : "") + LedgerNote()));
 
         // Always as high as two lines, so that buttons do not jump away from the mouse.
@@ -76,7 +92,7 @@ public partial class HomeScreen : MarginContainer
         var columns = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
         columns.AddThemeConstantOverride("separation", 24);
         page.AddChild(columns);
-        columns.AddChild(Look.Box(_campaign.Run is null ? NewRun() : CarryOn()));
+        columns.AddChild(Look.Box(IsHome ? NewRun() : CarryOn()));
         columns.AddChild(Stash());
         ShowTip();
     }
@@ -92,10 +108,17 @@ public partial class HomeScreen : MarginContainer
 
     private VBoxContainer CarryOn()
     {
-        var run = _campaign.Run!;
         var box = Column(420);
-        box.AddChild(Look.Text($"{_data.Catalog.GoblinVariants[run.Goblin].DisplayName} is out on Floor {run.Floor}", 20));
-        box.AddChild(Look.Text($"{run.Hp} health, {run.Sack.Items.Count} items"));
+        if (_campaign.Run is { } run)
+        {
+            box.AddChild(Look.Text($"{_data.Catalog.GoblinVariants[run.Goblin].DisplayName} is out on Floor {run.Floor}", 20));
+            box.AddChild(Look.Text($"{run.Hp} health, {run.Sack.Items.Count} items"));
+        }
+        else
+        {
+            box.AddChild(Look.Text("Heroes are in your burrow!", 20, Look.Amber));
+        }
+
         box.AddChild(Look.Button("Carry on", () => Entered?.Invoke()));
         return box;
     }
@@ -119,12 +142,30 @@ public partial class HomeScreen : MarginContainer
         }
 
         var perks = _campaign.EquippedOn(_goblin);
-        box.AddChild(Look.Button($"Perks: {perks.Count} / {PerkLoadoutValidator.MaxEquippedSlots}", () =>
+        var more = new HBoxContainer();
+        more.AddThemeConstantOverride("separation", 8);
+        box.AddChild(more);
+        more.AddChild(Look.Button($"Perks: {perks.Count} / {PerkLoadoutValidator.MaxEquippedSlots}", () =>
         {
             _message = null;
             _showsPerks = true;
             Rebuild();
         }));
+        more.AddChild(Look.Button($"Burrow: {_campaign.BurrowLevel} / {RaidRules.TopBurrowLevel}", () =>
+        {
+            _message = null;
+            _showsBurrow = true;
+            Rebuild();
+        }));
+        if (_campaign.RaidIsDue)
+        {
+            box.AddChild(Look.Text("Heroes at your door!", 20, Look.Amber));
+            box.AddChild(Look.Text($"Level {_campaign.RaidLevel} raiders want their loot back."));
+            box.AddChild(Look.Button("Defend", () => Preparing?.Invoke(_goblin, null)));
+            box.AddChild(PracticeButton());
+            return box;
+        }
+
         box.AddChild(Look.Text("Where to", 20));
         foreach (var floor in _data.Catalog.Floors.Values.OrderBy(floor => floor.Index))
         {
@@ -139,15 +180,27 @@ public partial class HomeScreen : MarginContainer
         }
 
         box.AddChild(new Control { CustomMinimumSize = new Vector2(0, 8) });
-        box.AddChild(Look.Button("Start the run", Start));
+        var go = new HBoxContainer();
+        go.AddThemeConstantOverride("separation", 8);
+        go.AddChild(Look.Button("Start the run", Start));
+        go.AddChild(PracticeButton());
+        box.AddChild(go);
         return box;
+    }
+
+    private Button PracticeButton()
+    {
+        var practice = Look.Button("Practice raid", () => Preparing?.Invoke(
+            _goblin, new Practice(_campaign.RaidLevel, _campaign.BurrowLevel, RandomStream.FreshSeed(), null)));
+        Look.Hint(practice, "Try to defend your stash. Nothing is lost or won.");
+        return practice;
     }
 
     private Control Stash()
     {
         var box = Column(620);
         box.AddChild(Look.Text($"Stash ({_campaign.Stash.Count})", 20));
-        if (_campaign.Run is not null)
+        if (!IsHome)
         {
             return Look.Box(box);
         }
@@ -155,14 +208,20 @@ public partial class HomeScreen : MarginContainer
         var help = _campaign.ShelfHelp(_packed);
         if (_campaign.Stash.Count > 0)
         {
-            var unpacked = _campaign.Stash.Where(item => !_packed.Contains(item.InstanceId) && !help.ContainsKey(item.InstanceId)).ToArray();
+            var keepsCogs = _campaign.NextUpgrade is not null && _campaign.Stash.Any(item => _campaign.CogsIn(item) > 0);
+            var unpacked = _campaign.Stash.Where(item => !_packed.Contains(item.InstanceId) && !help.ContainsKey(item.InstanceId) &&
+                !(keepsCogs && _campaign.CogsIn(item) > 0)).ToArray();
             var sellAll = Look.Button(
                 $"Sell all unpacked ({unpacked.Length})",
                 () => Sell(unpacked.Select(item => item.InstanceId)),
                 unpacked.Length > 0);
-            if (help.Count > 0)
+            if (help.Count > 0 || keepsCogs)
             {
-                Look.Hint(sellAll, "Keeps everything that helps you while it stays here.");
+                Look.Hint(sellAll, $"Keeps {string.Join(" and ", new[]
+                {
+                    help.Count > 0 ? "everything that helps you while it stays here" : "",
+                    keepsCogs ? "clockwork" : "",
+                }.Where(part => part != ""))}.");
             }
 
             box.AddChild(sellAll);
@@ -183,7 +242,19 @@ public partial class HomeScreen : MarginContainer
                 row.AddChild(Look.Text($"+{share:0%} {(item.DefId == TreasureIds.DogTags ? "XP" : "gold")}", color: Look.Green));
             }
 
-            row.AddChild(Look.Button(_packed.Contains(item.InstanceId) ? "Packed" : "Pack", () => TogglePack(item)));
+            if (_campaign.CogsIn(item) is > 0 and var cogs)
+            {
+                var breakDown = Look.Button($"Break down: {cogs} Cogs", () => BreakDown(item));
+                Look.Hint(breakDown, "For good. Cogs build up your burrow.");
+                row.AddChild(breakDown);
+            }
+
+            // There is another screen to pack for a raid.
+            if (!_campaign.RaidIsDue)
+            {
+                row.AddChild(Look.Button(_packed.Contains(item.InstanceId) ? "Packed" : "Pack", () => TogglePack(item)));
+            }
+
             var sell = Look.Button("Sell", () => Sell([item.InstanceId]));
             if ((help.ContainsKey(item.InstanceId) || item.DefId == TreasureIds.DebtLedger) && _data.Items.Use(item.DefId) is { Details: { } details })
             {
@@ -231,6 +302,19 @@ public partial class HomeScreen : MarginContainer
         Rebuild();
     }
 
+    private void CloseBurrow()
+    {
+        _showsBurrow = false;
+        Rebuild();
+    }
+
+    private void BreakDown(ItemInstance item)
+    {
+        _packed.Remove(item.InstanceId);
+        _message = $"+{_campaign.BreakDown([item.InstanceId])} Cogs";
+        Rebuild();
+    }
+
     private void TogglePack(ItemInstance item)
     {
         _message = null;
@@ -257,23 +341,7 @@ public partial class HomeScreen : MarginContainer
     }
 
     /// <returns>Where everything packed goes, or null when it does not all fit.</returns>
-    private List<PackedLoot>? Pack()
-    {
-        var sack = new Sack(_data.Catalog.GoblinVariants[_goblin], _data.Catalog.Items, _campaign.PerksOf(_goblin));
-        var pack = new List<PackedLoot>();
-        foreach (var item in _campaign.Stash.Where(item => _packed.Contains(item.InstanceId)))
-        {
-            if (sack.FindPlace(item) is not { } place)
-            {
-                return null;
-            }
-
-            sack.Place(item, place.Area, place.Origin, place.Rotation);
-            pack.Add(new PackedLoot(item.InstanceId, place.Area, place.Origin, place.Rotation));
-        }
-
-        return pack;
-    }
+    private IReadOnlyList<PackedLoot>? Pack() => _campaign.FindRoom(_goblin, _packed);
 
     private void Start()
     {

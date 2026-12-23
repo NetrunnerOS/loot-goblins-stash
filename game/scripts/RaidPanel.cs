@@ -13,6 +13,10 @@ public partial class RaidPanel : Control
     public const float Bottom = 142;
 
     private const float Width = 560;
+
+    /// <summary>A little to the right, to leave room for the goblin's own numbers.</summary>
+    private const float Middle = 60;
+
     private const float Pad = 24;
     private const float MapTop = 62;
     private const float MapHeight = 30;
@@ -32,7 +36,7 @@ public partial class RaidPanel : Control
         _start = new RaidRules(data.Tuning).StartMorale;
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsPreset(LayoutPreset.CenterTop);
-        (OffsetLeft, OffsetRight, OffsetTop, OffsetBottom) = (-Width / 2, Width / 2, 8, Bottom);
+        (OffsetLeft, OffsetRight, OffsetTop, OffsetBottom) = (Middle - (Width / 2), Middle + (Width / 2), 8, Bottom);
     }
 
     /// <summary>What the raiders are up to, in a few words.</summary>
@@ -42,7 +46,7 @@ public partial class RaidPanel : Control
         HeroState.EXTRACT => "on their way out",
         HeroState.BREAK_IN => "looking for your hoard",
         HeroState.LOOT when raiders.DoorBroken => "robbing your hoard!",
-        HeroState.LOOT => raiders.ChestsOpened ? "taking the bait" : "opening the decoy chests",
+        HeroState.LOOT => raiders.ChestsOpened ? "taking the bait" : "opening the chests",
         _ => raiders.DoorBroken ? "in your hoard!" : "coming in",
     };
 
@@ -50,7 +54,7 @@ public partial class RaidPanel : Control
     {
         DrawStyleBox(_data.Skin.Frame("ui.panel.slim"), new Rect2(Vector2.Zero, Size));
         var raiders = _raid.Play.Raiders;
-        Words(new Vector2(Pad, 28), $"Raiders, level {_raid.Raid.Level}: {Doing(raiders)}", Look.Ivory, 16);
+        Words(new Vector2(Pad, 28), $"Raiders: {Doing(raiders)}", Look.Ivory, 16);
         var bar = new Rect2(Size.X - Pad - 170, 13, 170, Skin.BarHeight);
         Words(new Vector2(bar.Position.X - 56, 28), "Morale", Look.Bone, 14);
         _data.Skin.DrawBar(this, bar, "ui.bar.health", _raid.Play.Fight.Morale / _start);
@@ -61,7 +65,7 @@ public partial class RaidPanel : Control
             var isTheirs = zone == RaidZone.TRUE_HOARD && raiders.DoorBroken;
             DrawRect(room, isTheirs ? Look.Red.Darkened(0.4f) : Look.Slate.Darkened(0.35f));
             DrawRect(room, Look.SlateLight, false, 1);
-            Middle(new Vector2(room.GetCenter().X, MapTop - 6), zone switch
+            Centered(new Vector2(room.GetCenter().X, MapTop - 6), zone switch
             {
                 RaidZone.MUD_CHUTE => "Chute", RaidZone.FALSE_VAULT => "Decoy vault", _ => "Your hoard",
             }, Look.Bone);
@@ -90,7 +94,10 @@ public partial class RaidPanel : Control
                 DrawColoredPolygon(mark, Look.Amber);
             }
 
-            Middle(at + new Vector2(0, 17), trap is null ? "no trap" : TrapText.Name(trap.Kind), trap is null ? Look.SlateLight : Look.Amber);
+            if (trap is not null)
+            {
+                Centered(at + new Vector2(0, 17), TrapText.Word(trap.Kind), Look.Amber);
+            }
         }
 
         foreach (var (hero, index) in raiders.Heroes.Select((hero, index) => (hero, index)).Where(entry => !entry.hero.Gone && !entry.hero.Fallen))
@@ -118,7 +125,7 @@ public partial class RaidPanel : Control
         return Pad + ((Size.X - (Pad * 2)) * (float)(metres / length));
     }
 
-    private void Middle(Vector2 at, string words, Color color)
+    private void Centered(Vector2 at, string words, Color color)
     {
         var from = at - new Vector2(70, 0);
         DrawStringOutline(ThemeDB.FallbackFont, from, words, HorizontalAlignment.Center, 140, 12, 4, Look.Ink);

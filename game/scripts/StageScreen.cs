@@ -76,6 +76,9 @@ public abstract partial class StageScreen : Node
 
     protected FloorDrawing Drawing => _floor;
 
+    /// <summary>What the middle of the screen shows.</summary>
+    protected virtual Vector2 Watched => _floor.GoblinAt;
+
     /// <summary>Where the messages begin.</summary>
     protected virtual float MessagesTop => 64;
 
@@ -112,7 +115,7 @@ public abstract partial class StageScreen : Node
         }
 
         Refresh();
-        _camera.Position = _floor.GoblinAt;
+        _camera.Position = Watched;
     }
 
     public override void _Process(double delta)
@@ -149,7 +152,7 @@ public abstract partial class StageScreen : Node
 
         _floor.Aim = _belt.CanThrow && !_sack.CoversMouse ? Aim() : null;
         _floor.Show((float)(_waiting / HeadlessStage.TickSeconds), delta);
-        _camera.Position = _camera.Position.Lerp(_floor.GoblinAt, 1 - (float)Math.Exp(-CameraPull * delta));
+        _camera.Position = _camera.Position.Lerp(Watched, 1 - (float)Math.Exp(-CameraPull * delta));
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -566,7 +569,7 @@ public abstract partial class StageScreen : Node
             _floor.AfterStep();
             if (entered)
             {
-                _camera.Position = _floor.GoblinAt;
+                _camera.Position = Watched;
             }
 
             if (action is Go)
@@ -609,7 +612,8 @@ public abstract partial class StageScreen : Node
         _screen.AddChild(_tip);
     }
 
-    private void Refresh()
+    /// <summary>Brings everything on screen up to date.</summary>
+    protected void Refresh()
     {
         _options = _reach.Options();
         var index = IndexOfPicked();

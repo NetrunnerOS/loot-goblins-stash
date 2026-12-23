@@ -16,6 +16,26 @@ public sealed class TrapText(GameData data)
         _ => "Rook Nest",
     };
 
+    /// <summary>A single word, for where there is little room.</summary>
+    public static string Word(RaidTrapKind kind) => kind switch
+    {
+        RaidTrapKind.CRISPY_BOOTLEG => "Bootleg",
+        RaidTrapKind.OOZE_GRATE => "Ooze",
+        RaidTrapKind.RUST_AND_RUIN => "Rust",
+        RaidTrapKind.FOOLS_JACKPOT => "Jackpot",
+        RaidTrapKind.MIMIC_ROULETTE => "Mimic",
+        _ => "Rooks",
+    };
+
+    /// <param name="place">An index in <see cref="RaidRules.Places"/>.</param>
+    public static string Place(int place) => place switch
+    {
+        0 => "Chute",
+        1 => "Decoy vault",
+        2 => "Decoy vault, at the hidden door",
+        _ => "Chute, at the entrance",
+    };
+
     /// <summary>What it does, in a sentence or two.</summary>
     public string Does(RaidTrapKind kind) => kind switch
     {

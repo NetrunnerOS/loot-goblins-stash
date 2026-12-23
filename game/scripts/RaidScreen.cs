@@ -13,6 +13,9 @@ public partial class RaidScreen : StageScreen
     /// <summary>Nobody wants to wait long for the end of a raid they can only watch.</summary>
     private const int WatchingSpeed = 4;
 
+    /// <summary>From the tunnels along the top of the burrow, the rooms with the raiders are below.</summary>
+    private static readonly Vector2 TowardRooms = new(-40, 80);
+
     private readonly HeadlessRaid _raid = null!;
     private readonly bool _practice;
     private readonly double _heatBefore;
@@ -55,6 +58,12 @@ public partial class RaidScreen : StageScreen
     protected override FloorDrawing NewDrawing() => new BurrowDrawing(Data, _raid);
 
     protected override IEnumerable<Control> MorePanels() => [_panel];
+
+    /// <summary>A goblin that is out watches the raiders.</summary>
+    protected override Vector2 Watched =>
+        _raid.Play.GoblinIsOut && _raid.Play.Raiders.Heroes.FirstOrDefault(hero => !hero.Gone && !hero.Fallen) is { } raider
+            ? Look.ToScreen(raider.Position)
+            : base.Watched + TowardRooms;
 
     protected override float MessagesTop => RaidPanel.Bottom + 6;
 
@@ -105,7 +114,7 @@ public partial class RaidScreen : StageScreen
     protected override void Over()
     {
         Stop();
-        Refreshed();
+        Refresh();
         _end = new RaidResultPanel(Data, _raid, _heatBefore, _practice, () => Finish(null), () => Again?.Invoke());
         ShowOnTop(_end);
     }
