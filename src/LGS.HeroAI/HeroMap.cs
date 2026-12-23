@@ -10,8 +10,6 @@ namespace LGS.HeroAI;
 /// </summary>
 public sealed class HeroMap
 {
-    private const double SightStepM = 0.25;
-
     private static readonly GridPoint[] Neighbours =
         [new(1, 0), new(-1, 0), new(0, 1), new(0, -1), new(1, 1), new(1, -1), new(-1, 1), new(-1, -1)];
 
@@ -40,21 +38,7 @@ public sealed class HeroMap
     public IReadOnlyList<WorldPoint> Route { get; }
 
     /// <summary>True when nothing solid is between two spots.</summary>
-    public bool CanSee(WorldPoint from, WorldPoint to)
-    {
-        var steps = Math.Max(1, (int)Math.Ceiling(from.DistanceTo(to) / SightStepM));
-        for (var i = 0; i <= steps; i++)
-        {
-            var share = (double)i / steps;
-            var point = new WorldPoint(from.X + ((to.X - from.X) * share), from.Y + ((to.Y - from.Y) * share));
-            if (!_open.Contains(point.Tile))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
+    public bool CanSee(WorldPoint from, WorldPoint to) => from.CanSee(to, _open.Contains);
 
     /// <summary>The shortest walk to the spot nearest <paramref name="to"/>, starting with the spot nearest <paramref name="from"/>.</summary>
     public IReadOnlyList<WorldPoint> FindPath(WorldPoint from, WorldPoint to)

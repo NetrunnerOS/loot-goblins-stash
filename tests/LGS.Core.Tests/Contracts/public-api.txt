@@ -338,6 +338,7 @@ MoveSpeedMultiplierEffect.Mode get set MoveMode
 MoveSpeedMultiplierEffect.Value get set Double
 MovementRules new(Tuning tuning)
 MovementRules type
+MovementRules.Crouch(LoadProfile load) Double
 MovementRules.Sprint(LoadProfile load) Double
 MovementRules.Walk(LoadProfile load) Double
 NoiseMultiplierEffect new(NoiseScope Scope, Double Value)
@@ -434,7 +435,9 @@ Run.Heal(Int32 hp) Void
 Run.Hp get Int32
 Run.MarkSpotted() Void
 Run.OnLastFloor get Boolean
+Run.OpenPassage(String usedUpId?) Void
 Run.Packed get IReadOnlySet<String>
+Run.PassageOpen get Boolean
 Run.Sack get Sack
 Run.Seed get Int64
 Run.Spotted get Boolean
@@ -460,6 +463,7 @@ RunState.Floor get set Int32
 RunState.Goblin get set GoblinVariantId
 RunState.Hp get set Int32
 RunState.Packed get set IReadOnlyList<String>
+RunState.PassageOpen get set Boolean
 RunState.Seed get set Int64
 RunState.Spotted get set Boolean
 RunState.StartHeat get set Double
@@ -540,6 +544,16 @@ StackProfile.MaxUnits get set Int32
 StackProfile.Unit get set StackUnit
 StackProfile.WeightPerUnitKg get set Nullable<Double>
 StackUnit enum COUNT=0, GOLD=1
+Stamina new(Double Value, Double RestedSeconds, Boolean WornOut)
+Stamina type
+Stamina.RestedSeconds get set Double
+Stamina.Value get set Double
+Stamina.WornOut get set Boolean
+StaminaRules new(Tuning tuning)
+StaminaRules type
+StaminaRules.CanSprint(Stamina stamina, LoadProfile load) Boolean
+StaminaRules.Full get Stamina
+StaminaRules.Step(Stamina stamina, Double seconds, Stance stance, LoadProfile load, Double regenMult) Stamina
 Stance enum STILL=0, CROUCH=1, WALK=2, SPRINT=3
 StripTimeMultiplierEffect new(Double Value)
 StripTimeMultiplierEffect type

@@ -3,8 +3,8 @@
 Reverse dungeon crawler / stealth-scavenger extraction RPG. This repository is the
 implementation workspace for the v2.0 Game Design Document.
 
-**Status:** M1.5, M1.6 and M1.8 complete (data catalogs, game math, the sack, and random dungeons with
-goblin tunnels, loot, monsters and ways out, hero squads, and going home with loot). See [docs/plan/milestone-turns.md](docs/plan/milestone-turns.md)
+**Status:** M1.5, M1.5b, M1.6 and M1.8 complete (data catalogs, game math, the sack, and random dungeons with
+goblin tunnels, loot, monsters and ways out, hero squads, goblin movement, and going home with loot). See [docs/plan/milestone-turns.md](docs/plan/milestone-turns.md)
 for the execution roadmap.
 
 ## Requirements
@@ -42,6 +42,7 @@ src/LGS.Core/                  Pure simulation + math (no engine references)
 src/LGS.ProcGen/               Dungeon generation (depends only on LGS.Core)
 src/LGS.Art/                   Art checks, atlas packing and the picture registry
 src/LGS.HeroAI/                Hero squads: sight, suspicion and movement (Core and ProcGen only)
+src/LGS.Goblins/               The player's goblin: movement, stamina, tunnels, loot and exits
 src/LGS.Save/                  Saved games on disk (depends only on LGS.Core)
 src/LGS.Cli/                   Debug command line: a sack, a dungeon, or a saved game
 tests/LGS.Architecture.Tests/  Boundary tests enforcing the Core isolation rule

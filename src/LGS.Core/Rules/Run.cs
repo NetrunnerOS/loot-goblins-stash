@@ -29,6 +29,7 @@ public sealed class Run
         Floor = state.Floor;
         Hp = state.Hp;
         Spotted = state.Spotted;
+        PassageOpen = state.PassageOpen;
     }
 
     public GoblinVariantId Goblin => _goblin.Id;
@@ -52,6 +53,9 @@ public sealed class Run
 
     /// <summary>True once a hero has spotted the goblin, on any floor of this run.</summary>
     public bool Spotted { get; private set; }
+
+    /// <summary>True once the goblin has opened this floor's hidden passage.</summary>
+    public bool PassageOpen { get; private set; }
 
     /// <summary>Ids of the items brought from the stash. They add no Heat when they come home again.</summary>
     public IReadOnlySet<string> Packed => _packed;
@@ -108,6 +112,20 @@ public sealed class Run
         return result;
     }
 
+    /// <summary>Opens this floor's hidden passage for good.</summary>
+    /// <param name="usedUpId">A carried item that is used up by opening it, if any.</param>
+    public void OpenPassage(string? usedUpId = null)
+    {
+        RequireActive();
+        if (usedUpId is not null && Sack.Remove(usedUpId, out _) != SackResult.OK)
+        {
+            throw new InvalidOperationException($"Instance '{usedUpId}' is locked in the sack.");
+        }
+
+        PassageOpen = true;
+        _changed();
+    }
+
     public void MarkSpotted()
     {
         RequireActive();
@@ -136,6 +154,7 @@ public sealed class Run
         Floor++;
         _taken.Clear();
         _dropped.Clear();
+        PassageOpen = false;
     }
 
     internal void End() => _ended = true;
@@ -150,7 +169,10 @@ public sealed class Run
         [.. Sack.Items.Select(item => new CarriedItem(item.Instance, item.Area == SackArea.SECRET_POCKET))],
         [.. _packed.Order(StringComparer.Ordinal)],
         [.. _taken.Order(StringComparer.Ordinal)],
-        [.. _dropped]);
+        [.. _dropped])
+    {
+        PassageOpen = PassageOpen,
+    };
 
     // A dropped item is used as it was dropped, because it can differ from the generated one.
     private (ItemInstance Item, DroppedItem? Dropped) OnFloor(ItemInstance loot)

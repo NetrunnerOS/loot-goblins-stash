@@ -7,11 +7,29 @@ public readonly record struct WorldPoint(double X, double Y)
 {
     public const double TileM = 2;
 
+    private const double SightStepM = 0.25;
+
     public GridPoint Tile => new((int)Math.Floor(X / TileM), (int)Math.Floor(Y / TileM));
 
     public static WorldPoint MiddleOf(GridPoint tile) => new((tile.X + 0.5) * TileM, (tile.Y + 0.5) * TileM);
 
     public double DistanceTo(WorldPoint other) => Math.Sqrt(Square(other.X - X) + Square(other.Y - Y));
+
+    /// <summary>True when every tile on the straight line between two spots is open.</summary>
+    public bool CanSee(WorldPoint to, Predicate<GridPoint> isOpen)
+    {
+        var steps = Math.Max(1, (int)Math.Ceiling(DistanceTo(to) / SightStepM));
+        for (var i = 0; i <= steps; i++)
+        {
+            var share = (double)i / steps;
+            if (!isOpen(new WorldPoint(X + ((to.X - X) * share), Y + ((to.Y - Y) * share)).Tile))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     /// <summary>In degrees.</summary>
     internal double DirectionTo(WorldPoint other) => Math.Atan2(other.Y - Y, other.X - X) * 180 / Math.PI;
