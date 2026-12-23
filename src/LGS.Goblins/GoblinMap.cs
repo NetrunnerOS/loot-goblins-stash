@@ -64,6 +64,8 @@ public sealed class GoblinMap
         Add(dungeon.Corridors.SelectMany(corridor => corridor.Tiles).Concat(rooms), Ground.FLOOR);
     }
 
+    public IReadOnlyCollection<GridPoint> Tiles => _open.Keys;
+
     /// <summary>False when it still has to be opened, or when there is none.</summary>
     public bool PassageOpen { get; private set; }
 

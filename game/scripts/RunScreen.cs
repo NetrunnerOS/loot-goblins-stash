@@ -1,0 +1,389 @@
+using Godot;
+using LGS.Core.Model;
+using LGS.Core.Rules;
+using LGS.Headless;
+
+namespace LGS.Game;
+
+/// <summary>
+/// One run being played. It turns keys into actions for <see cref="HeadlessRun"/>, which holds all the
+/// rules, and shows the result. Every action is recorded, so any run can be played again.
+/// </summary>
+public partial class RunScreen : Node
+{
+    private const double RecordEverySeconds = 30;
+
+    // After a hitch the game slows down for a moment instead of jumping ahead.
+    private const double LongestFrame = 0.25;
+
+    private const float MinZoom = 0.6f;
+    private const float MaxZoom = 2.5f;
+
+    private readonly GameData _data = null!;
+    private readonly HeadlessRun _run = null!;
+    private readonly Reach _reach = null!;
+    private readonly string _recording = "";
+    private readonly Camera2D _camera = new() { Zoom = new Vector2(1.4f, 1.4f) };
+    private FloorDrawing _floor = null!;
+    private Hud _hud = null!;
+    private SackPanel _sack = null!;
+    private DealPanel _deals = null!;
+    private Control _pause = null!;
+    private IReadOnlyList<Option> _options = [];
+    private string? _picked;
+    private FloorExit? _confirming;
+    private double _waiting;
+    private double _sinceRecorded;
+    private bool _over;
+
+    public RunScreen()
+    {
+    }
+
+    public RunScreen(GameData data, Campaign campaign)
+    {
+        _data = data;
+        _run = new HeadlessRun(data.Catalog, data.Tuning, campaign);
+        _reach = new Reach(data, _run);
+        var folder = Directory.CreateDirectory(Path.Combine(GameData.UserFolder, "replays"));
+        _recording = Path.Combine(folder.FullName, $"{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.json");
+    }
+
+    /// <summary>The run is over, or the player went to the menu. Tells what happened.</summary>
+    public event Action<string?>? Left;
+
+    public override void _Ready()
+    {
+        _floor = new FloorDrawing(_data, _run);
+        AddChild(_floor);
+        AddChild(_camera);
+        var layer = new CanvasLayer();
+        AddChild(layer);
+        _hud = new Hud(_data, _run);
+        _sack = new SackPanel(_data, _run, Do, _hud.Say) { Visible = false };
+        _deals = new DealPanel(_data, _run, Do, _hud.Say) { Visible = false };
+        _pause = PauseMenu();
+        _pause.Visible = false;
+        layer.AddChild(_hud);
+        layer.AddChild(_sack);
+        layer.AddChild(_deals);
+        layer.AddChild(_pause);
+        Refresh();
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_over)
+        {
+            return;
+        }
+
+        if (!_pause.Visible)
+        {
+            _waiting += Math.Min(delta, LongestFrame);
+            _sinceRecorded += delta;
+            while (_waiting >= HeadlessRun.TickSeconds && !_over)
+            {
+                _waiting -= HeadlessRun.TickSeconds;
+                Do(Held());
+            }
+        }
+
+        if (_over)
+        {
+            return;
+        }
+
+        if (_sinceRecorded >= RecordEverySeconds)
+        {
+            SaveRecording();
+        }
+
+        _floor.Show((float)(_waiting / HeadlessRun.TickSeconds));
+        _camera.Position = _floor.GoblinAt;
+    }
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (_over)
+        {
+            return;
+        }
+
+        if (@event is InputEventMouseButton { Pressed: true } wheel &&
+            wheel.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
+        {
+            var zoom = Math.Clamp(_camera.Zoom.X * (wheel.ButtonIndex == MouseButton.WheelUp ? 1.1f : 1 / 1.1f), MinZoom, MaxZoom);
+            _camera.Zoom = new Vector2(zoom, zoom);
+            return;
+        }
+
+        if (@event is not InputEventKey { Pressed: true, Echo: false } key)
+        {
+            return;
+        }
+
+        if (key.PhysicalKeycode == Key.Escape)
+        {
+            Escape();
+        }
+        else if (!_pause.Visible)
+        {
+            Press(key.PhysicalKeycode);
+        }
+    }
+
+    /// <summary>Writes down everything done so far. The game goes on when that fails.</summary>
+    public void SaveRecording()
+    {
+        _sinceRecorded = 0;
+        try
+        {
+            File.WriteAllText(_recording, _run.ToReplay().ToJson());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            GD.PushWarning($"The recording was not saved: {ex.Message}");
+        }
+    }
+
+    /// <summary>What the movement keys ask for right now. Up on the screen is away from the viewer.</summary>
+    private static Go Held()
+    {
+        var right = Down(Key.D, Key.Right) - Down(Key.A, Key.Left);
+        var down = Down(Key.S, Key.Down) - Down(Key.W, Key.Up);
+        var stance = Input.IsPhysicalKeyPressed(Key.Ctrl) ? Stance.CROUCH
+            : Input.IsPhysicalKeyPressed(Key.Shift) ? Stance.SPRINT
+            : Stance.WALK;
+        return new Go(right + down, down - right, stance, 1);
+    }
+
+    private static int Down(Key key, Key other) =>
+        Input.IsPhysicalKeyPressed(key) || Input.IsPhysicalKeyPressed(other) ? 1 : 0;
+
+    private void Press(Key key)
+    {
+        switch (key)
+        {
+            case Key.E:
+                Use();
+                break;
+            case Key.Q when _options.Count > 1:
+                var next = (IndexOfPicked() + 1) % _options.Count;
+                _picked = _options[next].Key;
+                _confirming = null;
+                Refresh();
+                break;
+            case Key.Tab:
+                _sack.Visible = !_sack.Visible;
+                break;
+            case Key.R:
+                _sack.Turn();
+                break;
+            case Key.B:
+                ToggleDeals();
+                break;
+            case Key.Space:
+                Stab();
+                break;
+            case Key.M:
+                if (!Do(new MendSack()))
+                {
+                    _hud.Say(_run.Campaign.Run!.SackDurability >= Run.NewSack
+                        ? "The sack has no tears."
+                        : "Mending takes a Sinew-and-Needle Kit.");
+                }
+
+                break;
+            case Key.F1:
+                _hud.ToggleHelp();
+                break;
+        }
+    }
+
+    private void Use()
+    {
+        if (_options.Count == 0)
+        {
+            return;
+        }
+
+        var option = _options[IndexOfPicked()];
+        if (option.Loot is { } loot)
+        {
+            if (_reach.PickUp(loot) is { } pickUp)
+            {
+                Do(pickUp);
+            }
+            else
+            {
+                _hud.Say("No room for that. Press Tab to sort the sack.");
+            }
+        }
+        else if (option.Action is null)
+        {
+            _deals.Visible = true;
+        }
+        else if (option.Action is Leave leave && _confirming != leave.Exit)
+        {
+            _confirming = leave.Exit;
+            _hud.Say(leave.Exit == FloorExit.DOWN
+                ? "You can't come back to this floor. Press E again to go down."
+                : _run.Campaign.Run!.OnLastFloor
+                    ? "Press E again to go home and finish this theme."
+                    : "Going home now ends the run early. Press E again to go.");
+        }
+        else
+        {
+            Do(option.Action);
+        }
+    }
+
+    private void Stab()
+    {
+        if (_run.Goblin == GoblinVariantId.HOBGOBLIN)
+        {
+            _hud.Say("The Hobgoblin has no shiv.");
+        }
+        else if (Do(new Stab()))
+        {
+            _hud.Say("You stab a hero.");
+        }
+    }
+
+    private void ToggleDeals()
+    {
+        if (_deals.Visible)
+        {
+            _deals.Visible = false;
+        }
+        else if (_deals.HasSomeone)
+        {
+            _deals.Visible = true;
+        }
+        else
+        {
+            _hud.Say("Nobody near enough to deal with.");
+        }
+    }
+
+    private void Escape()
+    {
+        if (!_pause.Visible && (_sack.Visible || _deals.Visible))
+        {
+            _sack.Visible = false;
+            _deals.Visible = false;
+            return;
+        }
+
+        _pause.Visible = !_pause.Visible;
+    }
+
+    /// <summary>The only way anything changes in the run.</summary>
+    private bool Do(PlayerAction action)
+    {
+        if (_over)
+        {
+            return false;
+        }
+
+        try
+        {
+            var floor = _run.Floor;
+            var before = _hud.Before();
+            var done = _run.Do(action);
+            if (_run.Result is { } result)
+            {
+                Finish(Tell(result));
+                return done;
+            }
+
+            if (floor != _run.Floor)
+            {
+                _picked = null;
+                _deals.Visible = false;
+            }
+
+            _hud.After(before);
+            _floor.AfterStep();
+            if (action is Go)
+            {
+                _floor.Moved();
+            }
+
+            Refresh();
+            return done;
+        }
+        catch (Exception ex)
+        {
+            // The recording shows how it came to this.
+            GD.PushError(ex.ToString());
+            Finish($"Something broke, sorry. The recording is {_recording}\n{ex.Message}");
+            return false;
+        }
+    }
+
+    private void Refresh()
+    {
+        _options = _reach.Options();
+        var index = IndexOfPicked();
+        var option = _options.Count == 0 ? null : _options[index];
+        _picked = option is not null && option.Key == _picked ? _picked : null;
+        if ((option?.Action as Leave)?.Exit != _confirming)
+        {
+            _confirming = null;
+        }
+
+        _floor.Chosen = option?.Loot?.InstanceId;
+        _hud.Show(option, _options.Count, _deals.Monster);
+        _deals.Refresh();
+        _sack.QueueRedraw();
+    }
+
+    private int IndexOfPicked()
+    {
+        for (var i = 0; i < _options.Count; i++)
+        {
+            if (_options[i].Key == _picked)
+            {
+                return i;
+            }
+        }
+
+        return 0;
+    }
+
+    private void Finish(string? news)
+    {
+        _over = true;
+        SaveRecording();
+        Left?.Invoke(news);
+    }
+
+    private static string Tell(RunResult result)
+    {
+        var loot = $"{Count(result.Kept.Count)} in the stash, {result.CoinsGP} gold in the purse, Heat +{result.HeatGained:0.#}.";
+        return result.End switch
+        {
+            RunEnd.CAUGHT => $"Caught! {Count(result.Lost.Count)} lost. Safe at home: {loot}",
+            RunEnd.FINISHED => $"Theme finished! {loot}",
+            _ => $"Home early. {loot}",
+        };
+    }
+
+    private static string Count(int items) => items == 1 ? "1 item" : $"{items} items";
+
+    private CenterContainer PauseMenu()
+    {
+        var list = new VBoxContainer();
+        list.AddThemeConstantOverride("separation", 10);
+        list.AddChild(Look.Text("Paused", 24, Look.Amber));
+        list.AddChild(Look.Button("Carry on", () => _pause.Visible = false));
+        list.AddChild(Look.Button("Save and go to the menu", () => Finish(null)));
+        list.AddChild(Look.Text("When you carry on later, you start at the entrance of this floor,\nor where you were if someone is chasing you.", 13));
+        var middle = new CenterContainer();
+        middle.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        middle.AddChild(Look.Box(list));
+        return middle;
+    }
+}

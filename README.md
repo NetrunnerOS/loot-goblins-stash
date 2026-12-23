@@ -10,7 +10,7 @@ for the execution roadmap.
 ## Requirements
 
 - .NET SDK 10.0.100 or later 10.0.x (C# 14)
-- Godot 4.8 or later, .NET edition, for the game host (added at M1.10)
+- Godot 4.8 or later, .NET edition, to play the game, see [game/README.md](game/README.md)
 - Git
 
 ## Build & test
@@ -65,7 +65,7 @@ manifests/art/                 Palette, art rules and the generated art manifest
 tools/art-validate/            Checks finished art against the palette and size rules
 tools/atlas-pack/              Packs art and placeholders into atlases
 tools/gdd-import/              GDD → JSON converter and review overrides
-game/                          Godot 4 .NET host (placeholder until M1.10)
+game/                          The game itself, in Godot. See game/README.md
 docs/adr/                      Architecture decision records
 .github/workflows/ci.yml       CI build + test
 ```

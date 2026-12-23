@@ -1,5 +1,7 @@
 using System.Text.Json;
 using LGS.Core.Data;
+using LGS.Core.Model;
+using LGS.Core.Rules;
 
 namespace LGS.Headless;
 
@@ -14,14 +16,14 @@ public sealed record ReplayCheck(HeadlessRun Run, int? DifferentAfterSeconds)
 }
 
 /// <summary>
-/// A recorded run: how it started, everything the player did, and a fingerprint of the game every 10 s.
+/// A recorded run: the saved game it started from, everything the player did, and a fingerprint of the game every 10 s.
 /// It only matches on a version of the game with the same rules and data.
 /// </summary>
 public sealed record Replay(
-    int Version, RunSetup Setup, IReadOnlyList<PlayerAction> Actions, IReadOnlyList<string> Fingerprints)
+    int Version, CampaignState Start, IReadOnlyList<PlayerAction> Actions, IReadOnlyList<string> Fingerprints)
 {
     /// <summary>Raise this when a change would misread older recordings.</summary>
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     /// <exception cref="ReplayException">This is not a replay, or it is from another version.</exception>
     public static Replay FromJson(string json)
@@ -29,7 +31,7 @@ public sealed record Replay(
         try
         {
             var replay = JsonSerializer.Deserialize<Replay>(json, LgsJson.Options);
-            return replay is { Version: CurrentVersion, Setup: not null, Actions: not null, Fingerprints.Count: > 0 }
+            return replay is { Version: CurrentVersion, Start.Run: not null, Actions: not null, Fingerprints.Count: > 0 }
                 ? replay
                 : throw new ReplayException("This is not a replay, or it is from another version of the game.");
         }
@@ -44,7 +46,7 @@ public sealed record Replay(
     /// <summary>Plays the run again and compares every fingerprint. Stops at the first difference.</summary>
     public ReplayCheck Check(CatalogBundle catalog, Tuning tuning)
     {
-        var run = new HeadlessRun(catalog, tuning, Setup);
+        var run = new HeadlessRun(catalog, tuning, new Campaign(Start, catalog, tuning));
         foreach (var action in Actions)
         {
             if (run.Result is not null)

@@ -28,7 +28,7 @@ public sealed class HeadlessRunTests
         try
         {
             var replay = Samples.Play(new RunSetup(GoblinVariantId.SNEAK, 2, 7), maxLoad: 1.6).ToReplay();
-            var run = new HeadlessRun(Samples.Catalog, Samples.Balance, replay.Setup);
+            var run = new HeadlessRun(Samples.Catalog, Samples.Balance, new Campaign(replay.Start, Samples.Catalog, Samples.Balance));
             var file = new SaveFile(Path.Combine(folder.FullName, "my.save"), Samples.Catalog, Samples.Balance);
             var saves = 0;
             foreach (var (action, i) in replay.Actions.Select((action, i) => (action, i)))

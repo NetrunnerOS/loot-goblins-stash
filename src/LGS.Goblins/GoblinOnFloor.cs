@@ -110,12 +110,18 @@ public sealed class GoblinOnFloor
         LookForPassage();
     }
 
+    /// <summary>Where it can go. Open the hidden passage with <see cref="Open"/>, never here.</summary>
+    public GoblinMap Map => _map;
+
     public WorldPoint Position { get; private set; }
 
     public Stamina Stamina { get; private set; }
 
     /// <summary>What it did in the last step, which can differ from what the player asked for.</summary>
     public Stance Stance { get; private set; } = Stance.STILL;
+
+    /// <summary>Low, whether it moves or not.</summary>
+    public bool Crouched => _crouched;
 
     internal bool InCanal => _map.GroundAt(Position) == Ground.CANAL;
 
@@ -407,7 +413,7 @@ public sealed class GoblinOnFloor
     private void LookForPassage() => PassageSpotted = PassageSpotted || _map.PassageMouths.Any(mouth =>
         mouth.Any(tile => IsNear(tile, _tuning.Value("hidden.spotM"))));
 
-    internal bool InReach(GridPoint tile) => IsNear(tile, _reachM);
+    public bool InReach(GridPoint tile) => IsNear(tile, _reachM);
 
     private bool IsNear(GridPoint tile, double metres) =>
         Position.DistanceTo(WorldPoint.MiddleOf(tile)) <= metres && _map.CanSee(Position, tile);

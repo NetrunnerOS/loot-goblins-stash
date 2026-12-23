@@ -424,6 +424,11 @@ PackedLoot.Area get set SackArea
 PackedLoot.InstanceId get set String
 PackedLoot.Origin get set GridPoint
 PackedLoot.Rotation get set Int32
+PackedPlace new(SackArea Area, GridPoint Origin, Int32 Rotation)
+PackedPlace type
+PackedPlace.Area get set SackArea
+PackedPlace.Origin get set GridPoint
+PackedPlace.Rotation get set Int32
 PerkDef new(Int32 Id, String Name, PerkTree Tree, PerkTier Tier, IReadOnlyList<PerkEffect> Effects, PerkUnlock Unlock)
 PerkDef type
 PerkDef.Effects get set IReadOnlyList<PerkEffect>
@@ -501,11 +506,13 @@ Run.KeepFloor(FloorState state) Void
 Run.LiftCurse(String instanceId) Boolean
 Run.MarkSpotted() Void
 Run.MendSack(String kitId, Double amount) Void
+Run.Merge(String fromId, String intoId) SackResult
 Run.NewSack field Double
 Run.OnLastFloor get Boolean
 Run.OpenPassage(String usedUpId?) Void
 Run.Packed get IReadOnlySet<String>
 Run.PassageOpen get Boolean
+Run.Rearrange(String instanceId, SackArea area, GridPoint origin, Int32 rotation) SackResult
 Run.Receive(String defId, GridPoint tile) ItemInstance
 Run.Sack get Sack
 Run.SackDurability get Double
@@ -552,6 +559,8 @@ Sack type
 Sack.CanSpill get IEnumerable<SackItem>
 Sack.CarriedKg get Double
 Sack.Cleanse(String instanceId) Boolean
+Sack.FindPlace(ItemInstance item) PackedPlace
+Sack.FindStack(ItemInstance loose) SackItem
 Sack.Items get IReadOnlyList<SackItem>
 Sack.ItemsIn(SackArea area) IEnumerable<SackItem>
 Sack.MainGrid get GridFootprint

@@ -1,0 +1,278 @@
+using Godot;
+using LGS.Core.Model;
+using LGS.Core.Rules;
+using LGS.Goblins;
+using LGS.Headless;
+
+namespace LGS.Game;
+
+/// <summary>Health, stamina, load, sack wear, the floor timer, messages and what the E key does.</summary>
+public partial class Hud : Control
+{
+    private const double MessageSeconds = 6;
+    private const int MostMessages = 5;
+    private const float BarWidth = 220;
+
+    private static readonly (string Key, string Does)[] Keys =
+    [
+        ("W A S D or arrows", "move"),
+        ("Shift / Ctrl", "sprint / crouch"),
+        ("E", "pick up, open, call the dumbwaiter, leave"),
+        ("Q", "choose something else in reach"),
+        ("Tab", "sack: drag to move, R turns, drag out to drop"),
+        ("Space", "stab"),
+        ("M", "mend the sack"),
+        ("B", "bribe a monster, or trade with Barnaby"),
+        ("Mouse wheel", "zoom"),
+        ("Esc", "pause"),
+        ("F1", "show or hide this list"),
+    ];
+
+    /// <summary>Stays hidden for the next runs once the player has closed it.</summary>
+    private static bool _showHelp = true;
+
+
+    private readonly GameData _data = null!;
+    private readonly HeadlessRun _run = null!;
+    private readonly int _maxHp;
+    private readonly double _overtime;
+    private readonly double _known;
+    private readonly double _maxStamina;
+    private readonly Label _status = Look.Text();
+    private readonly Label _timer = Look.Text(size: 26);
+    private readonly Label _prompt = Look.Text(size: 18);
+    private readonly Label _messages = Look.Text(size: 16);
+    private readonly List<(string Text, double Until)> _said = [];
+    private Control _help = null!;
+    private double _now;
+
+    public Hud()
+    {
+    }
+
+    public Hud(GameData data, HeadlessRun run)
+    {
+        _data = data;
+        _run = run;
+        _maxHp = data.Catalog.GoblinVariants[run.Goblin].HpMax;
+        _overtime = data.Tuning.Value("floor.overtimeSeconds");
+        _known = data.Tuning.Value("floor.knownSeconds");
+        _maxStamina = data.Tuning.Value("stamina.max");
+    }
+
+    public override void _Ready()
+    {
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        MouseFilter = MouseFilterEnum.Ignore;
+        Pin(_status, LayoutPreset.TopLeft, new Vector2(20, 88), new Vector2(420, 120));
+        Pin(_timer, LayoutPreset.CenterTop, new Vector2(-300, 12), new Vector2(600, 40));
+        _timer.HorizontalAlignment = HorizontalAlignment.Center;
+        Pin(_messages, LayoutPreset.CenterTop, new Vector2(-300, 56), new Vector2(600, 130));
+        _messages.HorizontalAlignment = HorizontalAlignment.Center;
+        Pin(_prompt, LayoutPreset.CenterBottom, new Vector2(-400, -80), new Vector2(800, 60));
+        _prompt.HorizontalAlignment = HorizontalAlignment.Center;
+        foreach (var label in new[] { _status, _timer, _messages, _prompt })
+        {
+            label.AddThemeConstantOverride("outline_size", 6);
+            label.AddThemeColorOverride("font_outline_color", Look.Ink);
+        }
+
+        var keys = new GridContainer { Columns = 2, MouseFilter = MouseFilterEnum.Ignore };
+        keys.AddThemeConstantOverride("h_separation", 24);
+        foreach (var (key, does) in Keys)
+        {
+            keys.AddChild(Look.Text(key, 14, Look.Amber));
+            keys.AddChild(Look.Text(does, 14));
+        }
+
+        _help = Look.Box(keys);
+        _help.Visible = _showHelp;
+        _help.MouseFilter = MouseFilterEnum.Ignore;
+        AddChild(_help);
+        _help.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterLeft, LayoutPresetMode.Minsize, 20);
+        _help.GrowVertical = GrowDirection.Both;
+    }
+
+    public override void _Process(double delta)
+    {
+        _now += delta;
+        _said.RemoveAll(message => message.Until < _now);
+        _messages.Text = string.Join('\n', _said.Select(message => message.Text));
+    }
+
+    public override void _Draw()
+    {
+        var goblin = _run.Play.Goblin;
+        var run = _run.Campaign.Run;
+        if (run is null)
+        {
+            return;
+        }
+
+        Bar(0, "Health", (double)run.Hp / _maxHp, Look.Red, $"{run.Hp}");
+        Bar(1, "Stamina", goblin.Stamina.Value / _maxStamina, goblin.Stamina.WornOut ? Look.Slate : Look.Green, "");
+        Bar(2, "Sack", run.SackDurability, Look.Burlap, $"{run.SackDurability:0%}");
+    }
+
+    public void ToggleHelp()
+    {
+        _showHelp = !_showHelp;
+        _help.Visible = _showHelp;
+    }
+
+    public void Say(string text)
+    {
+        _said.RemoveAll(message => message.Text == text);
+        _said.Add((text, _now + MessageSeconds));
+        if (_said.Count > MostMessages)
+        {
+            _said.RemoveAt(0);
+        }
+    }
+
+    /// <summary>What to compare with after an action, so that changes can be told.</summary>
+    public Snapshot Before()
+    {
+        var run = _run.Campaign.Run!;
+        var goblin = _run.Play.Goblin;
+        return new Snapshot(
+            run.Floor, run.Hp, run.Spotted, run.PassageOpen, goblin.PassageSpotted, goblin.DumbwaiterHere, goblin.DumbwaiterCalled,
+            goblin.LastTear, goblin.Task, run.Sack.Items.Count, _run.Play.Squads.Count, _run.Play.Known);
+    }
+
+    public void After(Snapshot before)
+    {
+        var after = Before();
+        if (after.Floor != before.Floor)
+        {
+            _said.Clear();
+            Say($"Floor {after.Floor}. There is no way back up.");
+            return;
+        }
+
+        if (after.Hp < before.Hp)
+        {
+            Say($"Ouch! {before.Hp - after.Hp} damage.");
+        }
+
+        Tell(!before.Spotted && after.Spotted, "Spotted! They are after you.");
+        Tell(!before.PassageSpotted && after.PassageSpotted, "You notice a hidden passage.");
+        Tell(!before.PassageOpen && after.PassageOpen, "The passage is open.");
+        Tell(!before.Called && after.Called, "The bell rings. The dumbwaiter is on its way.");
+        Tell(!before.Here && after.Here, "The dumbwaiter has arrived.");
+        Tell(after.Squads > before.Squads, "Overtime! A second squad is searching every room.");
+        Tell(!before.Known && after.Known, "They know where you are now. Get out!");
+        if (after.Tear is { } tear && tear != before.Tear)
+        {
+            Say(tear.Spilled.Count == 0
+                ? "The sack tears with a crash!"
+                : $"The sack tears! It spills {string.Join(" and ", tear.Spilled.Select(_data.Name))}.");
+        }
+
+        if (before.Task == GoblinTask.PICK_UP && after.Task is null && after.Items == before.Items &&
+            _run.Play.Goblin.LastPickUp is { } result and not SackResult.OK)
+        {
+            Say(SackPanel.Why(result));
+        }
+    }
+
+    public void Show(Option? option, int options, string? dealer)
+    {
+        var run = _run.Campaign.Run!;
+        var goblin = _run.Play.Goblin;
+        var load = goblin.Load;
+        var safe = _data.Catalog.GoblinVariants[_run.Goblin].SafeLoadKg;
+        _status.Text = $"Load {run.Sack.CarriedKg:0.0} of {safe:0.#} kg safe: {load.Tier switch
+        {
+            LoadTier.NIMBLE => "nimble",
+            LoadTier.STANDARD => "fine",
+            LoadTier.HEAVY => "heavy, slower",
+            LoadTier.SEAM_STRAIN => "straining, the sack can tear",
+            _ => "pinned, barely moving",
+        }}\n{goblin.Stance switch
+        {
+            Stance.CROUCH => "Crouching",
+            Stance.WALK => "Walking",
+            Stance.SPRINT => "Sprinting",
+            _ => goblin.Crouched ? "Crouched" : "Standing",
+        }}, heard up to {goblin.Presence.NoiseRadiusM:0.#} m\nPurse {_run.Campaign.GoldGP} gold, Barnaby's credit {_run.Campaign.BarnabyCredit}";
+
+        var seconds = _run.Play.Seconds;
+        _timer.Text = $"Floor {run.Floor}   " + (seconds < _overtime
+            ? Clock(_overtime - seconds)
+            : seconds < _known ? $"OVERTIME   found in {Clock(_known - seconds)}" : "THEY KNOW WHERE YOU ARE");
+        _timer.AddThemeColorOverride("font_color", seconds < _overtime ? Look.Ivory : Look.Amber);
+
+        var lines = new List<string>();
+        if (goblin.Task is not null)
+        {
+            lines.Add("Stand still...");
+        }
+        else if (option is not null)
+        {
+            lines.Add($"E: {option.Text}" + (options > 1 ? $"     Q: something else ({options} in reach)" : ""));
+        }
+
+        if (dealer is not null)
+        {
+            lines.Add($"B: deal with {dealer}");
+        }
+
+        _prompt.Text = string.Join('\n', lines);
+        QueueRedraw();
+    }
+
+    private void Tell(bool happened, string text)
+    {
+        if (happened)
+        {
+            Say(text);
+        }
+    }
+
+    private static string Clock(double seconds)
+    {
+        var whole = (int)Math.Ceiling(seconds);
+        return $"{whole / 60}:{whole % 60:00}";
+    }
+
+    private void Bar(int row, string name, double share, Color color, string value)
+    {
+        var frame = new Rect2(90, 18 + (row * 24), BarWidth, 16);
+        Words(new Vector2(20, frame.Position.Y + 14), name);
+        DrawRect(frame, Look.Panel);
+        DrawRect(frame with { Size = new Vector2(BarWidth * (float)Math.Clamp(share, 0, 1), 16) }, color);
+        DrawRect(frame, Look.Bone, false, 1);
+        Words(new Vector2(frame.End.X + 8, frame.Position.Y + 14), value);
+    }
+
+    private void Words(Vector2 at, string words)
+    {
+        DrawStringOutline(ThemeDB.FallbackFont, at, words, fontSize: 15, size: 6, modulate: Look.Ink);
+        DrawString(ThemeDB.FallbackFont, at, words, fontSize: 15, modulate: Look.Ivory);
+    }
+
+    private void Pin(Label label, LayoutPreset where, Vector2 offset, Vector2 size)
+    {
+        AddChild(label);
+        label.SetAnchorsPreset(where);
+        label.OffsetLeft = offset.X;
+        label.OffsetTop = offset.Y;
+        label.OffsetRight = offset.X + size.X;
+        label.OffsetBottom = offset.Y + size.Y;
+    }
+
+    public sealed record Snapshot(
+        int Floor,
+        int Hp,
+        bool Spotted,
+        bool PassageOpen,
+        bool PassageSpotted,
+        bool Here,
+        bool Called,
+        SeamTear? Tear,
+        GoblinTask? Task,
+        int Items,
+        int Squads,
+        bool Known);
+}

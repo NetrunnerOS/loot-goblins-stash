@@ -1,0 +1,29 @@
+; Engine configuration file.
+config_version=5
+
+[application]
+
+config/name="Loot Goblin's Stash"
+run/main_scene="res://Main.tscn"
+config/features=PackedStringArray("4.8", "C#", "GL Compatibility")
+config/auto_accept_quit=false
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.0862745, 0.0784314, 0.101961, 1)
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[dotnet]
+
+project/assembly_name="LootGoblinsStash.Game"
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.0862745, 0.0784314, 0.101961, 1)

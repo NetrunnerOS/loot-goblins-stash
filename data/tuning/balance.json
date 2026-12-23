@@ -160,6 +160,7 @@
     "stamina.walkPerSecond": { "value": 5, "gddRef": "GDD §6 PROPOSED, not in the GDD yet: stamina regained while walking" },
     "stamina.delaySeconds": { "value": 1, "gddRef": "GDD §6 PROPOSED, not in the GDD yet: pause after a sprint before stamina comes back" },
     "stamina.recoveredAt": { "value": 30, "gddRef": "GDD §6 PROPOSED, not in the GDD yet: stamina a worn-out goblin needs before it can sprint again" },
+    "view.passageM": { "value": 8, "gddRef": "GDD §6 PROPOSED, not in the GDD yet: how far along corridors and tunnels a goblin can see new ground" },
     "hidden.spotM": { "value": 4, "gddRef": "GDD §6 PROPOSED, not in the GDD yet: how close a goblin must be to notice a hidden passage it has a clear view of" },
     "hidden.smash.seconds": { "value": 4, "gddRef": "GDD §6 PROPOSED, not in the GDD yet: time to smash a cracked wall" },
     "hidden.smash.noiseM": { "value": 20, "gddRef": "GDD §6 PROPOSED, not in the GDD yet: noise radius of smashing a cracked wall" },

@@ -10,6 +10,8 @@ namespace LGS.Headless;
 [JsonDerivedType(typeof(PickUp), "pickUp")]
 [JsonDerivedType(typeof(PickUpOnto), "pickUpOnto")]
 [JsonDerivedType(typeof(Drop), "drop")]
+[JsonDerivedType(typeof(Rearrange), "rearrange")]
+[JsonDerivedType(typeof(Merge), "merge")]
 [JsonDerivedType(typeof(OpenPassage), "open")]
 [JsonDerivedType(typeof(MendSack), "mend")]
 [JsonDerivedType(typeof(Stab), "stab")]
@@ -33,6 +35,12 @@ public sealed record PickUp(string Item, SackArea Area, int X, int Y, int Rotati
 public sealed record PickUpOnto(string Item, string Into) : PlayerAction;
 
 public sealed record Drop(string Item) : PlayerAction;
+
+/// <summary>Moves or turns an item inside the sack.</summary>
+public sealed record Rearrange(string Item, SackArea Area, int X, int Y, int Rotation) : PlayerAction;
+
+/// <summary>Joins two stacks inside the sack.</summary>
+public sealed record Merge(string From, string Into) : PlayerAction;
 
 public sealed record OpenPassage(OpeningMethod Method) : PlayerAction;
 

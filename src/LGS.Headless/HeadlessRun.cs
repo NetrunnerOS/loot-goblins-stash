@@ -6,7 +6,7 @@ using LGS.ProcGen;
 
 namespace LGS.Headless;
 
-/// <summary>What a run starts from. The goblin brings nothing along.</summary>
+/// <summary>What a run in a new game starts from. The goblin brings nothing along.</summary>
 /// <param name="Theme">1 to 4.</param>
 public sealed record RunSetup(GoblinVariantId Goblin, int Theme, long Seed, double Heat = 0);
 
@@ -29,18 +29,29 @@ public sealed class HeadlessRun
     private readonly List<PlayerAction> _actions = [];
     private readonly List<string> _fingerprints = [];
 
+    /// <summary>Starts a new game and a run in it.</summary>
     public HeadlessRun(CatalogBundle catalog, Tuning tuning, RunSetup setup)
+        : this(catalog, tuning, NewGame(catalog, tuning, setup))
+    {
+    }
+
+    /// <summary>Plays on from the run under way in a game, which may be a loaded one.</summary>
+    public HeadlessRun(CatalogBundle catalog, Tuning tuning, Campaign campaign)
     {
         _catalog = catalog;
         _tuning = tuning;
-        Setup = setup;
-        Campaign = new Campaign(new CampaignState(0, setup.Heat, setup.Theme - 1, 1, [], null), catalog, tuning);
-        var run = Campaign.StartRun(setup.Goblin, setup.Theme, setup.Seed);
-        _floors = new RunGenerator(catalog, tuning).Generate(catalog.ThemeOf(run.Floor)!, setup.Seed, setup.Heat);
+        Campaign = campaign;
+        Start = campaign.ToState();
+        var run = campaign.Run ?? throw new ArgumentException("The goblin is at home.", nameof(campaign));
+        Goblin = run.Goblin;
+        _floors = new RunGenerator(catalog, tuning).Generate(catalog.ThemeOf(run.Floor)!, run.Seed, run.StartHeat);
         Enter(run.Floor);
     }
 
-    public RunSetup Setup { get; }
+    /// <summary>The game as it was when the recording began.</summary>
+    public CampaignState Start { get; }
+
+    public GoblinVariantId Goblin { get; }
 
     public Campaign Campaign { get; }
 
@@ -58,7 +69,7 @@ public sealed class HeadlessRun
     /// <summary>One for every 10 s played and one for the end. Each also depends on all before it.</summary>
     public IReadOnlyList<string> Fingerprints => _fingerprints.AsReadOnly();
 
-    public Replay ToReplay() => new(Replay.CurrentVersion, Setup, [.. _actions], [.. _fingerprints]);
+    public Replay ToReplay() => new(Replay.CurrentVersion, Start, [.. _actions], [.. _fingerprints]);
 
     /// <returns>False when the game refused the action. The run then goes on unchanged.</returns>
     public bool Do(PlayerAction action)
@@ -81,6 +92,11 @@ public sealed class HeadlessRun
                 return goblin.PickUpOnto(pick.Item, pick.Into);
             case Drop drop:
                 return Campaign.Run!.Drop(drop.Item, goblin.Position.Tile) == SackResult.OK;
+            case Rearrange move:
+                return Campaign.Run!.Rearrange(
+                    move.Item, move.Area, new GridPoint(move.X, move.Y), move.Rotation) == SackResult.OK;
+            case Merge merge:
+                return Campaign.Run!.Merge(merge.From, merge.Into) == SackResult.OK;
             case OpenPassage open:
                 return goblin.Open(open.Method);
             case MendSack:
@@ -111,6 +127,13 @@ public sealed class HeadlessRun
             default:
                 throw new ArgumentOutOfRangeException(nameof(action), action, null);
         }
+    }
+
+    private static Campaign NewGame(CatalogBundle catalog, Tuning tuning, RunSetup setup)
+    {
+        var campaign = new Campaign(new CampaignState(0, setup.Heat, setup.Theme - 1, 1, [], null), catalog, tuning);
+        campaign.StartRun(setup.Goblin, setup.Theme, setup.Seed);
+        return campaign;
     }
 
     /// <summary>Joins equal moves in a row into one.</summary>

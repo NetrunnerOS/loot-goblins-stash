@@ -125,8 +125,8 @@ public static class RunCommand
 
     private static void Print(HeadlessRun run, TextWriter output)
     {
-        var (goblin, theme, seed, _) = run.Setup;
-        output.WriteLine($"{goblin} in theme {theme}, seed {seed}");
+        var start = run.Start.Run!;
+        output.WriteLine($"{start.Goblin} from Floor {start.Floor}, seed {start.Seed}");
         if (run.Result is { } result)
         {
             output.WriteLine(Text(

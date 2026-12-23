@@ -37,7 +37,7 @@ public sealed class ReplayTests
     [Theory]
     [InlineData("")]
     [InlineData("{}")]
-    [InlineData("""{"version":1,"actions":[{"do":"fly"}]}""")]
+    [InlineData("""{"version":2,"actions":[{"do":"fly"}]}""")]
     public void SomethingElse_IsRefused(string json) => Assert.Throws<ReplayException>(() => Replay.FromJson(json));
 
     [Fact]
