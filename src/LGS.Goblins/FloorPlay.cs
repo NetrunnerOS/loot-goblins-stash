@@ -38,7 +38,7 @@ public sealed class FloorPlay
         _floor = floor;
         _catalog = catalog;
         _tuning = tuning;
-        _monsters = new MonstersOnFloor(campaign, floor, catalog, tuning);
+        _monsters = new MonstersOnFloor(campaign, _run, floor, catalog, tuning);
         _world = new HeroWorld(_run, floor, catalog, tuning, _monsters);
         _shop = new BarnabyShop(campaign, catalog, tuning);
 

@@ -29,10 +29,10 @@ internal sealed class MonstersOnFloor
     private readonly List<WorldPoint> _traps = [];
     private readonly double _speed;
 
-    public MonstersOnFloor(Campaign campaign, RunFloor floor, CatalogBundle catalog, Tuning tuning)
+    public MonstersOnFloor(Campaign campaign, Run run, RunFloor floor, CatalogBundle catalog, Tuning tuning)
     {
         _campaign = campaign;
-        _run = campaign.Run!;
+        _run = run;
         _floor = floor;
         _catalog = catalog;
         _tuning = tuning;

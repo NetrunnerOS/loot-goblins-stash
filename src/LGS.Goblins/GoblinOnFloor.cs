@@ -14,7 +14,7 @@ public readonly record struct GoblinInput(double X, double Y, Stance Stance)
     public static readonly GoblinInput Wait = new(0, 0, Stance.STILL);
 }
 
-public enum GoblinTask { PICK_UP, OPEN_PASSAGE, MEND_SACK, CONSUME, STEAL, CRUSH }
+public enum GoblinTask { PICK_UP, OPEN_PASSAGE, MEND_SACK, CONSUME, STEAL, CRUSH, SET_TRAP }
 
 public enum OpeningMethod
 {
@@ -52,7 +52,7 @@ public sealed class GoblinOnFloor
     private const string RepairKitId = "100";
     private const string HookKnifeId = "101";
 
-    private readonly Campaign _campaign;
+    private readonly Campaign? _campaign;
     private readonly Run _run;
     private readonly RunFloor _floor;
     private readonly GoblinVariantDef _goblin;
@@ -78,9 +78,13 @@ public sealed class GoblinOnFloor
 
     /// <param name="floor">The floor the campaign's run is on, rebuilt from the run's seed and starting Heat.</param>
     public GoblinOnFloor(Campaign campaign, RunFloor floor, CatalogBundle catalog, Tuning tuning)
-    {
+        : this(campaign.Run ?? throw new ArgumentException("The goblin is at home.", nameof(campaign)), floor, catalog, tuning) =>
         _campaign = campaign;
-        _run = campaign.Run ?? throw new ArgumentException("The goblin is at home.", nameof(campaign));
+
+    /// <summary>A goblin that defends its home. It cannot leave, and does not open the hidden door for anyone.</summary>
+    public GoblinOnFloor(Run defender, RunFloor floor, CatalogBundle catalog, Tuning tuning)
+    {
+        _run = defender;
         if (floor.Dungeon.FloorNumber != _run.Floor || floor.Dungeon.Seed != _run.Seed)
         {
             throw new ArgumentException("This is not the floor the run is on.", nameof(floor));
@@ -332,7 +336,7 @@ public sealed class GoblinOnFloor
     /// <summary>Ways to open the hidden passage from here. Empty when it is out of reach, unseen or already open.</summary>
     public IReadOnlyList<OpeningMethod> WaysToOpen()
     {
-        if (!PassageSpotted || PassageOpen || !_map.PassageMouths.Any(mouth => mouth.Any(InReach)))
+        if (_campaign is null || !PassageSpotted || PassageOpen || !_map.PassageMouths.Any(mouth => mouth.Any(InReach)))
         {
             return [];
         }
@@ -520,7 +524,7 @@ public sealed class GoblinOnFloor
     public FloorNoise? CallDumbwaiter()
     {
         var tile = _floor.Population.WayHome.Tile;
-        if (DumbwaiterCalled || !InReach(tile))
+        if (_campaign is null || DumbwaiterCalled || !InReach(tile))
         {
             return null;
         }
@@ -531,14 +535,14 @@ public sealed class GoblinOnFloor
         return new FloorNoise(WorldPoint.MiddleOf(tile), _run.Perks.BellM);
     }
 
-    public bool CanLeave(FloorExit exit) => exit == FloorExit.HOME
+    public bool CanLeave(FloorExit exit) => _campaign is not null && (exit == FloorExit.HOME
         ? DumbwaiterHere && InReach(_floor.Population.WayHome.Tile)
-        : _floor.Population.WayDown is { } stairs && InReach(stairs.Tile);
+        : _floor.Population.WayDown is { } stairs && InReach(stairs.Tile));
 
     /// <summary>Leaves the floor for good. Check <see cref="CanLeave"/> first.</summary>
     /// <returns>What came home, or null when the run goes on.</returns>
     public RunResult? Leave(FloorExit exit, TaxStatus tax) => CanLeave(exit)
-        ? _campaign.Leave(exit, tax, _loadWhenCalled)
+        ? _campaign!.Leave(exit, tax, _loadWhenCalled)
         : throw new InvalidOperationException("The goblin cannot leave that way from here.");
 
     private void Interrupt()

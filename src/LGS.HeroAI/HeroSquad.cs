@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using LGS.Core.Data;
 using LGS.Core.Determinism;
 using LGS.Core.Model;
@@ -34,18 +35,18 @@ public sealed record HeroHit(HeroClassId By, int Damage);
 /// A suspicious hero walks over to check the last place they noticed the goblin while the others carry on. A
 /// hunting hero chases it, hits it when it is in reach, and shouts once so that squadmates nearby come and look.
 /// </summary>
-public sealed class HeroSquad
+public class HeroSquad
 {
-    private const double SlackM = 1e-6;
+    private protected const double SlackM = 1e-6;
 
-    private readonly HeroMap _map;
-    private readonly Dungeon _dungeon;
+    private protected readonly Tuning _tuning;
+    private protected readonly double _routeSpeed;
+    private protected int _nextRoom;
+    private protected double _activitySeconds;
+
     private readonly IHeroWorld? _world;
-    private readonly Tuning _tuning;
     private readonly HeroRules _rules;
     private readonly DetectionRules _detection;
-    private readonly double[] _routeM;
-    private readonly double _routeSpeed;
     private readonly double _spacing;
     private readonly double _brightM;
     private readonly double _dimM;
@@ -56,8 +57,9 @@ public sealed class HeroSquad
     private readonly double _wall;
     private readonly double _openAir;
     private readonly bool _canCutOff;
-    private int _nextRoom;
-    private double _activitySeconds;
+    private Dungeon _dungeon;
+    private HeroMap _map;
+    private double[] _routeM;
     private Hero? _looter;
     private HeroLoot? _wanted;
 
@@ -75,11 +77,9 @@ public sealed class HeroSquad
         bool searching = false)
     {
         Searching = searching;
-        _dungeon = dungeon;
         _world = world;
         _tuning = tuning;
         _rules = new HeroRules(tuning);
-        _map = new HeroMap(dungeon, everyRoom: searching);
         _detection = new DetectionRules(tuning);
         _routeSpeed = tuning.Value("movement.walkMetresPerSecond") * tuning.Value("hero.routeSpeedPct") / 100;
         _spacing = tuning.Value("hero.spacingM");
@@ -93,12 +93,7 @@ public sealed class HeroSquad
         _openAir = tuning.Value("noise.occlusion.openAir");
         _canCutOff = dungeon.FloorNumber >= tuning.Value("hero.cutOff.firstFloor");
 
-        _routeM = new double[_map.Route.Count];
-        for (var i = 1; i < _routeM.Length; i++)
-        {
-            _routeM[i] = _routeM[i - 1] + _map.Route[i - 1].DistanceTo(_map.Route[i]);
-        }
-
+        Enter(dungeon);
         Level = level;
         Heroes = [.. Enum.GetValues<HeroClassId>().Select(id => new Hero(
             classes[id],
@@ -107,7 +102,7 @@ public sealed class HeroSquad
             _map.Route[0]))];
 
         _nextRoom = startRoom;
-        ProgressM = _routeM[_map.Stops[startRoom]];
+        ProgressM = StopM(startRoom);
         for (var i = 0; i < Heroes.Count; i++)
         {
             Heroes[i].OnRoute = SlotM(i);
@@ -146,10 +141,10 @@ public sealed class HeroSquad
     public IReadOnlyList<Hero> Heroes { get; }
 
     /// <summary>What heroes with nothing suspicious to check are doing.</summary>
-    public HeroState Activity { get; private set; } = HeroState.DELVE;
+    public HeroState Activity { get; private protected set; } = HeroState.DELVE;
 
     /// <summary>How far the front of the line has got, in metres.</summary>
-    public double ProgressM { get; private set; }
+    public double ProgressM { get; private protected set; }
 
     public double RouteLengthM => _routeM[^1];
 
@@ -398,6 +393,19 @@ public sealed class HeroSquad
         return nearest <= _brightM ? TileLight.TORCHLIT : nearest <= _dimM ? TileLight.DIM : TileLight.DARK;
     }
 
+    /// <summary>Finds the route through a dungeon, which may have opened up since they came in.</summary>
+    [MemberNotNull(nameof(_dungeon), nameof(_map), nameof(_routeM))]
+    private protected void Enter(Dungeon dungeon)
+    {
+        _dungeon = dungeon;
+        _map = new HeroMap(dungeon, everyRoom: Searching);
+        _routeM = new double[_map.Route.Count];
+        for (var i = 1; i < _routeM.Length; i++)
+        {
+            _routeM[i] = _routeM[i - 1] + _map.Route[i - 1].DistanceTo(_map.Route[i]);
+        }
+    }
+
     private void PutOutLights(GoblinPresence? goblin, double seconds)
     {
         foreach (var hero in Heroes.Where(hero => hero.Def.CarriesLight && hero.Active))
@@ -541,7 +549,7 @@ public sealed class HeroSquad
     }
 
     /// <summary>Heads for where the line is now, to catch up along the route from there.</summary>
-    private void StartReturn(Hero hero, double slotM)
+    private protected void StartReturn(Hero hero, double slotM)
     {
         var index = Array.FindLastIndex(_routeM, metres => metres <= slotM + SlackM);
         hero.RejoinAt = _routeM[index];
@@ -584,7 +592,7 @@ public sealed class HeroSquad
     }
 
     /// <summary>Walks the line on, and works through what there is to do in each main room.</summary>
-    private void Delve(double seconds)
+    private protected virtual void Delve(double seconds)
     {
         // The line waits when nobody is left in it, and for anyone in it whom monsters hold up.
         var line = Heroes.Where((hero, index) =>
@@ -625,7 +633,7 @@ public sealed class HeroSquad
     {
         while (metres > 0 && Activity == HeroState.DELVE)
         {
-            var stop = Searching ? RouteLengthM : _routeM[_map.Stops[_nextRoom]];
+            var stop = Searching ? RouteLengthM : StopM(_nextRoom);
             var before = ProgressM;
             ProgressM = Math.Min(before + metres, stop);
             metres -= ProgressM - before;
@@ -740,6 +748,12 @@ public sealed class HeroSquad
             return;
         }
 
+        LoseHeart();
+    }
+
+    /// <summary>They drop everything and run for the way they came in.</summary>
+    private protected void LoseHeart()
+    {
         Activity = HeroState.PANIC;
         foreach (var hero in Heroes.Where(hero => hero.Active))
         {
@@ -763,7 +777,7 @@ public sealed class HeroSquad
     }
 
     /// <summary>Does this hero's part of what the squad is doing.</summary>
-    private void Carry(Hero hero, double slotM, double seconds)
+    private protected virtual void Carry(Hero hero, double slotM, double seconds)
     {
         if (Activity == HeroState.PANIC)
         {
@@ -847,7 +861,7 @@ public sealed class HeroSquad
         Start(HeroState.CAMP_RECOVERY);
     }
 
-    private void FollowRoute(Hero hero, double slotM, double seconds)
+    private protected void FollowRoute(Hero hero, double slotM, double seconds)
     {
         var metres = RunSpeed(hero) * seconds;
         if (hero.OnRoute is null)
@@ -868,7 +882,7 @@ public sealed class HeroSquad
         MoveTo(hero, RoutePoint(after));
     }
 
-    private double WalkSpeed(Hero hero) => _routeSpeed * SlowMult(hero);
+    private protected double WalkSpeed(Hero hero) => _routeSpeed * SlowMult(hero);
 
     private double RunSpeed(Hero hero) => hero.ChaseMetresPerSecond * SlowMult(hero);
 
@@ -878,7 +892,7 @@ public sealed class HeroSquad
     private bool IsInReach(Hero hero, WorldPoint point, double metres) =>
         hero.Position.DistanceTo(point) <= metres && _map.CanSee(hero.Position, point);
 
-    private void SetPath(Hero hero, WorldPoint goal)
+    private protected void SetPath(Hero hero, WorldPoint goal)
     {
         // The goblin's tile is close enough, and saves finding a new path at every step.
         if (hero.PathGoal is { } current && current.Tile == goal.Tile)
@@ -917,7 +931,7 @@ public sealed class HeroSquad
     }
 
     /// <returns>Metres left over at the end of the path.</returns>
-    private static double Walk(Hero hero, double metres)
+    private protected static double Walk(Hero hero, double metres)
     {
         while (metres > 0 && hero.Path.TryPeek(out var next))
         {
@@ -944,8 +958,11 @@ public sealed class HeroSquad
         }
     }
 
-    private double SlotM(int index) =>
+    private protected double SlotM(int index) =>
         Math.Max(0, (Activity == HeroState.CAMP_RECOVERY && CampStinks ? OutsideCampM : ProgressM) - (index * _spacing));
+
+    /// <summary>How far along the route the middle of a main room is.</summary>
+    private protected double StopM(int room) => _routeM[_map.Stops[room]];
 
     /// <summary>The last spot on the route before the camp's room.</summary>
     private double OutsideCampM

@@ -312,7 +312,7 @@ public sealed class MonsterTests
     {
         var floor = Floor(DenizenId.TRAPSMITH, 0, new GridPoint(5, 6));
         var (campaign, goblin) = Samples.Start(floor, carried: "097");
-        var monsters = new MonstersOnFloor(campaign, floor, Samples.Catalog, Samples.Balance);
+        var monsters = new MonstersOnFloor(campaign, campaign.Run!, floor, Samples.Catalog, Samples.Balance);
         var squad = new HeroSquad(floor.Dungeon, Samples.Catalog.Heroes, 1, Samples.Balance);
         Assert.True(goblin.WalkTo(squad.Heroes[0].Position));
         Assert.Equal(
