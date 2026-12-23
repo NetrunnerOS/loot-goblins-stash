@@ -83,8 +83,26 @@ DETAILS = {  # item id -> material details for the bible's [ITEM NAME & MATERIAL
     "073": "wide dark wooden counting frame (#5C3A24) with brass corners, three thick rods with bone skull beads (#C8BFA8) and gold beads (#D9A738), no glow",
     "074": "thick closed book of stitched dark violet leather (#472254) with an angry face pressed into it, black iron spikes, iron band with a skull lock, no glow",
     "075": "huge pitted dark iron ball (#636D7A) with a skull face, very thick chain links to one big open ankle cuff, pale frosty patches, no glow",
+    "063": "tall thick pale grey stone idol (#636D7A) of a hunched figure covering its face with both big hands, two broad dark tear streaks (#26222C) running down, simple square stone base, no glow",
+    "065": "one short fat wavy dagger pointing straight up, very wide wavy dark steel blade (#636D7A) with a broad deep red stripe (#9E2A2B) down the middle, thick bone handle (#C8BFA8), chunky gold guard (#8F7039) shaped like a fanged mouth, no glow",
+    "068": "tall fat hourglass, thick frame made of cream bones (#C8BFA8) with a skull on the top cap, two wide glass bulbs, dark violet sand (#472254) piled in the bottom bulb, no glow",
+    "076": "wide low crown woven from very thick dark brown thorny branches (#4E3928), big chunky thorns, a few large deep red drops (#9E2A2B) hanging from the thorns, one dull gold band (#8F7039) around the middle, no glow",
+    "077": "fat round glass potion bottle half full of bright red liquid (#9E2A2B), upper half empty pale glass, short neck, big brown cork (#A8845E) pushed in crooked",
+    "078": "squat square glass bottle full of golden yellow liquid (#D9A738), one big jagged dark crack across the front, wide leather strap (#7C5D3F) around the neck, wooden stopper",
+    "079": "round flattened hip flask of brown leather (#7C5D3F) with a big black bat shape on the front, thick iron neck (#636D7A) and cap, one fat drip of pale yellow grease (#D6C7B2) running from the cap",
+    "080": "round fat bomb made from a swollen olive green fungus ball (#3B4D2B) with big pale spots (#C8BFA8), two thick crossed leather bands (#7C5D3F), short thick rope fuse on top, no smoke",
+    "081": "short wide triangular glass flask full of bright yellow-green acid (#8A9A3C), a few big bubbles, thick lead stopper (#636D7A), one large iron padlock shape stamped on a round metal tag on the front",
+    "082": "one big upright egg, cream white shell (#F3EAD6), wide band of dark grey iron (#636D7A) around the middle with a big gold star (#D9A738) on it, short thick rope fuse on top",
+    "083": "fat warty pear-shaped gourd in mustard yellow (#D9A738) and moss green (#3B4D2B) patches, thick curled brown stem, rag stuffed in a hole in the side with one green slime drip",
+    "084": "stout glass phial of very pale blue-white water (#DCE2E5), big solid gold cross (#D9A738) on the front, gold base and round gold cap, white cloth ribbon around the neck",
+    "085": "teardrop-shaped glass bottle filled with near-black violet liquid (#472254) with one lighter lavender swirl, thick silver collar (#DCE2E5) and a big silver crescent moon stopper on top",
+    "087": "three thick flat strips of dark red-brown dried meat (#7C5D3F, #9E2A2B) standing side by side, tied together around the middle with one wide cream cloth band (#D6C7B2), one curled pink rat tail poking out",
+    "088": "one plump cave mushroom with a huge round teal cap (#3E7A78) with big cream spots (#F3EAD6), short fat cream stalk, two smaller mushrooms at its foot",
+    "089": "short fat red paper firecracker tube (#9E2A2B) standing upright with two wide gold bands (#D9A738), a chunk of dark grey flint (#636D7A) strapped to the front, short thick rope fuse on top",
+    "093": "wide horizontal rack of roasted ribs, thick glossy brown meat (#7C5D3F) with warm orange highlights (#E59A3C), five fat cream bone ends (#F3EAD6) sticking up along the top",
+    "094": "big rounded iron warrior helmet (#636D7A) with a wide nose guard and dark eye holes, brass rim (#8F7039), two huge thick curved cream horns (#C8BFA8) rising from the sides, empty, no face",
 }
-SOLID = {"003", "008", "010", "013", "014", "016", "017", "018", "020", "022", "026", "027", "028", "031", "032", "033", "034", "036", "040", "024", "035", "037", "038", "039", "041", "044", "047", "048", "049", "051", "050", "053", "054", "056", "058", "059", "060", "062", "067", "069", "073", "074"}  # no see-through holes, so never cut any inside these
+SOLID = {"003", "008", "010", "013", "014", "016", "017", "018", "020", "022", "026", "027", "028", "031", "032", "033", "034", "036", "040", "024", "035", "037", "038", "039", "041", "044", "047", "048", "049", "051", "050", "053", "054", "056", "058", "059", "060", "062", "067", "069", "073", "074", "063", "065", "077", "078", "079", "080", "081", "082", "083", "084", "085", "087", "088", "089", "093", "094"}  # no see-through holes, so never cut any inside these
 PALETTE = """16141A 26222C 1D222B 3A424E 636D7A F3EAD6 4E3928 7C5D3F A8845E E59A3C
 D9A738 8F7039 5A4640 9BA5B0 3B4D2B 647D3E 6E3820 A95B30 5C3A24 472254 9D4EDD 58B847
 C97A2B 9E2A2B 2F5241 264653 A45A3F C8BFA8 DCE2E5 D6C7B2""".split()
