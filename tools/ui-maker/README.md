@@ -7,7 +7,7 @@ paid service. It needs Python 3, Pillow and numpy (`pip install pillow numpy`).
 python tools/ui-maker/ui.py
 ```
 
-It writes all 24 pictures. Then follow "Adding art" in the [main README](../../README.md).
+It writes all 27 pictures. Then follow "Adding art" in the [main README](../../README.md).
 
 - The border of the sack is cut from the burlap on `tools/icon-maker/reference/rosetta_02_world_ui.jpg`. The rest is
   drawn by the script.

@@ -13,6 +13,8 @@ public partial class HomeScreen : MarginContainer
     private readonly GameData _data = null!;
     private readonly Campaign _campaign = null!;
     private readonly string? _news;
+    private readonly TipBook _book = null!;
+    private readonly PerkText _perkText = null!;
     private readonly HashSet<string> _packed = [];
     private GoblinVariantId _goblin = GoblinVariantId.SNEAK;
     private int _theme;
@@ -28,6 +30,8 @@ public partial class HomeScreen : MarginContainer
         _data = data;
         _campaign = campaign;
         _news = news;
+        _book = new TipBook(data);
+        _perkText = new PerkText(data.Catalog, data.Tuning);
         _theme = campaign.DeepestTheme;
     }
 
@@ -52,6 +56,7 @@ public partial class HomeScreen : MarginContainer
         if (_showsPerks)
         {
             AddChild(new PerkScreen(_data, _campaign, _goblin, ClosePerks));
+            ShowTip();
             return;
         }
 
@@ -60,7 +65,8 @@ public partial class HomeScreen : MarginContainer
         AddChild(page);
         page.AddChild(Look.Text("Loot Goblin's Stash", 34, Look.Amber));
         page.AddChild(Look.Text(
-            $"Purse {_campaign.GoldGP} gold     {_campaign.Xp:N0} XP     Heat {_campaign.Heat:0} of 100     Barnaby's credit {_campaign.BarnabyCredit}"));
+            $"{_campaign.GoldGP:N0} gold     {_campaign.Xp:N0} XP     Heat {_campaign.Heat:0} / {_data.Tuning.Value("heat.max"):0}" +
+            (_campaign.BarnabyCredit > 0 ? $"     {_campaign.BarnabyCredit:N0} credit with Barnaby" : "")));
 
         // Always as high as two lines, so that buttons do not jump away from the mouse.
         var told = Look.Text(_message ?? _news ?? "", 16, Look.Gold);
@@ -72,6 +78,16 @@ public partial class HomeScreen : MarginContainer
         page.AddChild(columns);
         columns.AddChild(Look.Box(_campaign.Run is null ? NewRun() : CarryOn()));
         columns.AddChild(Stash());
+        ShowTip();
+    }
+
+    /// <summary>The next thing to explain here, if any.</summary>
+    private void ShowTip()
+    {
+        if ((_showsPerks ? _book.AtPerks() : _book.AtHome(_campaign)) is { } tip)
+        {
+            AddChild(new TipWindow(_data, tip, low: false, ShowTip));
+        }
     }
 
     private VBoxContainer CarryOn()
@@ -79,7 +95,7 @@ public partial class HomeScreen : MarginContainer
         var run = _campaign.Run!;
         var box = Column(420);
         box.AddChild(Look.Text($"{_data.Catalog.GoblinVariants[run.Goblin].DisplayName} is out on Floor {run.Floor}", 20));
-        box.AddChild(Look.Text($"{run.Hp} health, {run.Sack.Items.Count} items in the sack"));
+        box.AddChild(Look.Text($"{run.Hp} health, {run.Sack.Items.Count} items"));
         box.AddChild(Look.Button("Carry on", () => Entered?.Invoke()));
         return box;
     }
@@ -90,18 +106,20 @@ public partial class HomeScreen : MarginContainer
         box.AddChild(Look.Text("Goblin", 20));
         foreach (var goblin in _data.Catalog.GoblinVariants.Values.OrderBy(goblin => goblin.Id))
         {
-            box.AddChild(Choice(
-                $"{goblin.DisplayName}: {goblin.HpMax} health, {goblin.SafeLoadKg:0.#} kg safe load",
+            var choice = Choice(
+                $"{goblin.DisplayName}:  {goblin.HpMax} health,  carries {goblin.SafeLoadKg:0.#} kg",
                 goblin.Id == _goblin,
                 () =>
                 {
                     _goblin = goblin.Id;
                     _packed.Clear();
-                }));
+                });
+            Look.Hint(choice, _perkText.Of(_data.Catalog.Perks[goblin.InnatePerkId]));
+            box.AddChild(choice);
         }
 
         var perks = _campaign.EquippedOn(_goblin);
-        box.AddChild(Look.Button($"Perks: {perks.Count} of {PerkLoadoutValidator.MaxEquippedSlots} equipped...", () =>
+        box.AddChild(Look.Button($"Perks: {perks.Count} / {PerkLoadoutValidator.MaxEquippedSlots}", () =>
         {
             _message = null;
             _showsPerks = true;
@@ -111,11 +129,13 @@ public partial class HomeScreen : MarginContainer
         foreach (var floor in _data.Catalog.Floors.Values.OrderBy(floor => floor.Index))
         {
             var open = floor.Index <= _campaign.DeepestTheme;
-            box.AddChild(Choice(
-                $"{floor.Name}, Floors {floor.FirstFloor} to {floor.LastFloor}{(open ? "" : " (locked)")}",
-                floor.Index == _theme,
-                () => _theme = floor.Index,
-                open));
+            var choice = Choice($"{floor.Name}:  Floors {floor.FirstFloor}-{floor.LastFloor}", floor.Index == _theme, () => _theme = floor.Index, open);
+            if (!open)
+            {
+                Look.Hint(choice, "Locked. Finish the last floor of the place above it first.");
+            }
+
+            box.AddChild(choice);
         }
 
         box.AddChild(new Control { CustomMinimumSize = new Vector2(0, 8) });
@@ -126,7 +146,7 @@ public partial class HomeScreen : MarginContainer
     private Control Stash()
     {
         var box = Column(620);
-        box.AddChild(Look.Text($"Stash: {_campaign.Stash.Count} items", 20));
+        box.AddChild(Look.Text($"Stash ({_campaign.Stash.Count})", 20));
         if (_campaign.Run is not null)
         {
             return Look.Box(box);
@@ -136,7 +156,7 @@ public partial class HomeScreen : MarginContainer
         {
             var unpacked = _campaign.Stash.Where(item => !_packed.Contains(item.InstanceId)).ToArray();
             box.AddChild(Look.Button(
-                $"Sell everything that is not packed ({unpacked.Length})",
+                $"Sell all unpacked ({unpacked.Length})",
                 () => Sell(unpacked.Select(item => item.InstanceId)),
                 unpacked.Length > 0));
         }
@@ -148,7 +168,7 @@ public partial class HomeScreen : MarginContainer
         foreach (var item in _campaign.Stash.OrderByDescending(_data.Worth))
         {
             var row = new HBoxContainer();
-            var name = Look.Text($"{_data.Name(item)}, {_data.Worth(item)} gold");
+            var name = Look.Text($"{_data.Name(item)},  {_data.Worth(item)} gold");
             name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             row.AddChild(name);
             row.AddChild(Look.Button(_packed.Contains(item.InstanceId) ? "Packed" : "Pack", () => TogglePack(item)));
@@ -181,7 +201,7 @@ public partial class HomeScreen : MarginContainer
         if (Pack() is null)
         {
             _packed.Clear();
-            _message = "The sack changed, so pack again.";
+            _message = "The sack changed. Pack again.";
         }
 
         Rebuild();
@@ -196,7 +216,7 @@ public partial class HomeScreen : MarginContainer
             if (Pack() is null)
             {
                 _packed.Remove(item.InstanceId);
-                _message = $"{_data.Name(item)} does not fit in this goblin's sack.";
+                _message = $"No room for {_data.Name(item)}.";
             }
         }
 
@@ -208,7 +228,7 @@ public partial class HomeScreen : MarginContainer
         string[] sold = [.. ids];
         _packed.ExceptWith(sold);
         var value = _campaign.Sell(sold, Tax);
-        _message = $"Sold for {value.NetGP} gold after {value.TaxRate:0%} tax.";
+        _message = $"+{value.NetGP} gold, after {value.TaxRate:0%} tax";
         Rebuild();
     }
 

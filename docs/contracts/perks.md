@@ -1,7 +1,8 @@
 # XP and perks
 
 Built in M1.11c, after Vinny approved the rules. The numbers are in `data/tuning/balance.json` (`xp.*`, `perk.*`) and
-`data/perks/perks.json`, and may still change. What the player reads about each perk is in `game/scripts/PerkText.cs`.
+`data/perks/perks.json`, and may still change. What the player reads about each perk is in `game/scripts/PerkText.cs`:
+one short line for the list, and the details, which show when the mouse rests on the perk.
 
 ## Earning XP
 
@@ -32,7 +33,7 @@ things the game does not have yet:
 | 18 Chain-Reaction Saboteur | hero morale |
 | 21 Trap Hijacker | pressure traps |
 
-To add one of these later, build it, take its number out of `PerkIds.Later`, and give it a text in `PerkText`.
+To add one of these later, build it, take its number out of `PerkIds.Later`, and give it a short line and its details in `PerkText`.
 
 ## What each perk does
 

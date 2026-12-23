@@ -1,7 +1,8 @@
 # Using items
 
 Built in M1.11b from rules Vinny approved on 2026-12-23. The numbers are in `data/tuning/balance.json` (`loot.*`,
-`use.*`, `monsters.poison.*`) and `data/items/items.json`, and may still change.
+`use.*`, `monsters.poison.*`) and `data/items/items.json`, and may still change. What the player reads about each item is one
+entry in `game/scripts/ItemText.cs`. An item with an entry gets a tip by itself, the first time it is in the sack.
 
 ## How it works
 

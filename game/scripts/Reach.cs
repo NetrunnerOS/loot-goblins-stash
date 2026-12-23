@@ -30,10 +30,10 @@ public sealed class Reach(GameData data, HeadlessRun run)
 
         options.AddRange(goblin.WaysToOpen().Select(way => new Option(way.ToString(), way switch
         {
-            OpeningMethod.SMASH => "smash the cracked wall (loud)",
-            OpeningMethod.PRY_BAR => "force the bolted door with the Pry-Bar",
-            OpeningMethod.ACID => "melt the bolted door (uses up the acid)",
-            _ => "force the bolted door",
+            OpeningMethod.SMASH => "smash the wall (loud)",
+            OpeningMethod.PRY_BAR => "force the door with the Pry-Bar",
+            OpeningMethod.ACID => "melt the door with acid",
+            _ => "force the door",
         }, null, new OpenPassage(way))));
 
         if (run.Play.Shop is not null)
@@ -48,11 +48,11 @@ public sealed class Reach(GameData data, HeadlessRun run)
 
         if (goblin.CanLeave(FloorExit.HOME))
         {
-            options.Add(new Option("home", "ride the dumbwaiter home", null, new Leave(FloorExit.HOME)));
+            options.Add(new Option("home", "go home", null, new Leave(FloorExit.HOME)));
         }
         else if (!goblin.DumbwaiterCalled && goblin.InReach(run.Floor.Population.WayHome.Tile))
         {
-            options.Add(new Option("call", "call the dumbwaiter (rings a bell)", null, new CallDumbwaiter()));
+            options.Add(new Option("call", "call the dumbwaiter", null, new CallDumbwaiter()));
         }
 
         return options;
@@ -62,7 +62,7 @@ public sealed class Reach(GameData data, HeadlessRun run)
     {
         var seconds = run.Play.Goblin.SecondsToTake(loot);
         return seconds > data.Tuning.Value("loot.pickUpSeconds")
-            ? $"pull {data.Name(loot.Item)} off the body ({seconds:0.#} s)"
+            ? $"strip {data.Name(loot.Item)} ({seconds:0.#} s)"
             : $"pick up {data.Name(loot.Item)}";
     }
 

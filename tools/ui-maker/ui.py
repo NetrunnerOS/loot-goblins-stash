@@ -399,6 +399,14 @@ def bar_fill(dark, middle, light):
     return picture
 
 
+def striped_fill():
+    """For a load that can tear the sack."""
+    picture = bar_fill("hobgoblin_ochre_dark", "royal_crimson", "hobgoblin_ochre_mid")
+    y, x = np.mgrid[:12, :48]
+    paint(picture, ((x + y) % 12 < 5) & (y > 1) & (y < 9), "torch_amber")
+    return picture
+
+
 def belt_slot(filled):
     size = 56
     far = depth(size, size)
@@ -461,6 +469,9 @@ PICTURES = {
     "bar/stamina": lambda: bar_fill("goblin_olive_mid", "alchemy_acid_green", "f3_ossuary_bone"),
     "bar/breathless": lambda: bar_fill("slate_shadow_deep", "slate_stone_mid", "slate_stone_light"),
     "bar/sack": woven_fill,
+    "bar/load": lambda: bar_fill("slate_stone_mid", "slate_stone_light", "steel_highlight"),
+    "bar/load-heavy": lambda: bar_fill("rusted_iron", "alkahest_amber", "torch_amber"),
+    "bar/load-tearing": striped_fill,
     "belt/slot": lambda: belt_slot(True),
     "belt/slot-empty": lambda: belt_slot(False),
     "scroll/track": scroll_track,

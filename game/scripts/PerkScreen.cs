@@ -8,6 +8,7 @@ namespace LGS.Game;
 public partial class PerkScreen : VBoxContainer
 {
     private const float SlotsWidth = 250;
+    private const float SlotHeight = 31;
     private const float NameWidth = 210;
     private const float TextWidth = 440;
 
@@ -67,7 +68,7 @@ public partial class PerkScreen : VBoxContainer
         title.AddThemeConstantOverride("separation", 24);
         title.AddChild(Look.Button("< Back", _close));
         title.AddChild(Look.Text("Perks", 30, Look.Amber));
-        title.AddChild(Look.Text($"{_campaign.Xp:N0} XP, shared by all your goblins", 20, Look.Gold));
+        title.AddChild(Look.Text($"{_campaign.Xp:N0} XP", 20, Look.Gold));
         _top.AddChild(title);
         // Always there, so that the list does not jump away from the mouse.
         _top.AddChild(Look.Text(_message, 16, Look.Gold));
@@ -79,20 +80,24 @@ public partial class PerkScreen : VBoxContainer
     {
         Look.Clear(_slots);
         _slots.AddChild(Look.Text(Goblin.DisplayName, 20));
-        _slots.AddChild(Look.Text("Starting perk", 13, Look.Bone));
         var own = _data.Catalog.Perks[Goblin.InnatePerkId];
         _slots.AddChild(Wrapped(own.Name, SlotsWidth));
-        _slots.AddChild(Wrapped(_text.Of(own), SlotsWidth, 14));
+        _slots.AddChild(Wrapped(_text.Short(own), SlotsWidth, 14));
         _slots.AddChild(new HSeparator());
-        _slots.AddChild(Look.Text($"On the next trip: {Equipped.Count} of {PerkLoadoutValidator.MaxEquippedSlots}", 13, Look.Bone));
+        _slots.AddChild(Look.Text($"Wears {Equipped.Count} / {PerkLoadoutValidator.MaxEquippedSlots}", 13, Look.Bone));
         foreach (var id in Equipped)
         {
-            _slots.AddChild(Look.Button($"{_data.Catalog.Perks[id].Name}   x", () => TakeOff(id)));
+            var perk = _data.Catalog.Perks[id];
+            var worn = Look.Button($"{perk.Name}   x", () => TakeOff(id));
+            Look.Hint(worn, _text.Of(perk));
+            _slots.AddChild(worn);
         }
 
         for (var i = Equipped.Count; i < PerkLoadoutValidator.MaxEquippedSlots; i++)
         {
-            _slots.AddChild(Look.Text("(free slot)", 16, Look.SlateLight));
+            var free = Look.Button("", () => { }, enabled: false);
+            free.CustomMinimumSize = new Vector2(0, SlotHeight);
+            _slots.AddChild(free);
         }
     }
 
@@ -102,9 +107,11 @@ public partial class PerkScreen : VBoxContainer
         var perks = _data.Catalog.Perks.Values.OrderBy(perk => perk.Tier).ThenBy(perk => perk.Id).ToArray();
         Section($"Only for the {Goblin.DisplayName}", perks.Where(perk => perk.Tree == OwnTree && Sold(perk)));
         Section("For any goblin", perks.Where(perk => perk.Tree == PerkTree.UNIVERSAL && Sold(perk)));
-        Section(
-            "Coming later",
-            perks.Where(perk => perk.Tree == OwnTree && perk.Tier != PerkTier.CORE && !Sold(perk)));
+        var later = perks.Where(perk => perk.Tree == OwnTree && perk.Tier != PerkTier.CORE && !Sold(perk)).ToArray();
+        if (later.Length > 0)
+        {
+            _list.AddChild(Wrapped($"Coming later: {string.Join(", ", later.Select(perk => perk.Name))}", TextWidth, 13));
+        }
 
         static bool Sold(PerkDef perk) => PerkIds.IsForSale(perk);
     }
@@ -120,24 +127,21 @@ public partial class PerkScreen : VBoxContainer
         _list.AddChild(Look.Text(title, 18, Look.Amber));
         foreach (var perk in shown)
         {
-            var row = new HBoxContainer();
+            var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Stop };
+            Look.Hint(row, _text.Of(perk));
             row.AddThemeConstantOverride("separation", 14);
-            var name = new VBoxContainer();
+            var name = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
             name.AddChild(Wrapped(perk.Name, NameWidth));
-            name.AddChild(Look.Text($"tier {(int)perk.Tier}", 13, Look.Bone));
+            name.AddChild(Look.Text($"Tier {(int)perk.Tier}", 13, Look.Bone));
             row.AddChild(name);
-            var text = Wrapped(_text.Of(perk), TextWidth, 14);
+            var text = Wrapped(_text.Short(perk), TextWidth, 14);
             text.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             text.SizeFlagsVertical = SizeFlags.ShrinkBegin;
             row.AddChild(text);
-            if (PerkIds.IsForSale(perk))
-            {
-                var button = Choice(perk);
-                button.CustomMinimumSize = new Vector2(130, 0);
-                button.SizeFlagsVertical = SizeFlags.ShrinkBegin;
-                row.AddChild(button);
-            }
-
+            var button = Choice(perk);
+            button.CustomMinimumSize = new Vector2(130, 0);
+            button.SizeFlagsVertical = SizeFlags.ShrinkBegin;
+            row.AddChild(button);
             _list.AddChild(row);
         }
     }
@@ -155,7 +159,7 @@ public partial class PerkScreen : VBoxContainer
         }
 
         var price = _campaign.PriceOf(perk);
-        return Look.Button($"Buy: {price:N0} XP", () => Buy(perk), price <= _campaign.Xp);
+        return Look.Button($"{price:N0} XP", () => Buy(perk), price <= _campaign.Xp);
     }
 
     private void Buy(PerkDef perk)
@@ -173,8 +177,8 @@ public partial class PerkScreen : VBoxContainer
         }
 
         _message = free
-            ? $"{perk.Name} is yours for good, and the {Goblin.DisplayName} wears it."
-            : $"{perk.Name} is yours for good. Take something off to equip it.";
+            ? $"{perk.Name}: bought and worn."
+            : $"{perk.Name}: bought. No free slot.";
         Rebuild();
     }
 

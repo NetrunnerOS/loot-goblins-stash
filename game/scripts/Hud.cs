@@ -6,7 +6,7 @@ using LGS.Headless;
 
 namespace LGS.Game;
 
-/// <summary>Health, stamina, load, sack wear, perks, the floor timer, messages and what the E key does.</summary>
+/// <summary>Health, stamina, sack wear, load, perks, the floor timer, messages and what the E key does.</summary>
 public partial class Hud : Control
 {
     private const double MessageSeconds = 6;
@@ -29,41 +29,42 @@ public partial class Hud : Control
 
     private static readonly (string Key, string Does)[] Keys =
     [
-        ("W A S D or arrows", "move"),
-        ("Hold Shift", "sprint, which uses stamina"),
-        ("Hold Ctrl", "crouch: slow, quiet and hard to see"),
-        ("E", "pick up, open, call the dumbwaiter, leave"),
-        ("Q", "choose something else in reach"),
-        ("1 to 5", "use an item: eat, drink, or throw it at the mouse"),
-        ("Tab", "sack: drag to move, R turns, drag out to drop"),
-        ("R", "flip a cursed hourglass"),
+        ("W A S D", "move"),
+        ("Shift", "sprint"),
+        ("Ctrl", "sneak"),
+        ("E", "use, pick up"),
+        ("Q", "next thing in reach"),
+        ("1 to 5", "use an item"),
+        ("Tab", "sack"),
         ("Space", "stab"),
+        ("B", "bribe or trade"),
         ("M", "mend the sack"),
-        ("B", "bribe a monster, or trade with Barnaby"),
+        ("R", "turn an item, flip the hourglass"),
     ];
 
     /// <summary>Only listed for a goblin that has the perk.</summary>
     private static readonly (int Perk, string Key, string Does)[] PerkKeys =
     [
-        (PerkIds.VelvetFingers, "E", "steal from a hero who rests or fights"),
+        (PerkIds.VelvetFingers, "E", "steal from a hero"),
         (PerkIds.SnuffDart, "F", "put out the Mage's light"),
         (PerkIds.PlayPossum, "X", "play dead"),
-        (PerkIds.VolatileRecycling, "C", "crush something shattered into dust, also with the sack closed"),
+        (PerkIds.VolatileRecycling, "C", "crush something shattered"),
     ];
 
     private static readonly (string Key, string Does)[] LastKeys =
     [
-        ("Mouse wheel", "zoom"),
+        ("Wheel", "zoom"),
         ("Esc", "pause"),
-        ("F1", "show or hide this list"),
+        ("F1", "this list"),
     ];
 
-    /// <summary>Stays hidden for the next runs once the player has closed it.</summary>
-    private static bool _showHelp = true;
+    /// <summary>Stays as it is for the next runs.</summary>
+    private static bool _showHelp;
 
     private readonly GameData _data = null!;
     private readonly HeadlessRun _run = null!;
     private readonly int _maxHp;
+    private readonly double _safeKg;
     private readonly double _overtime;
     private readonly double _known;
     private readonly double _maxStamina;
@@ -88,6 +89,7 @@ public partial class Hud : Control
         _data = data;
         _run = run;
         _maxHp = data.Catalog.GoblinVariants[run.Goblin].HpMax;
+        _safeKg = data.Catalog.GoblinVariants[run.Goblin].SafeLoadKg;
         _overtime = data.Tuning.Value("floor.overtimeSeconds");
         _known = data.Tuning.Value("floor.knownSeconds");
         _maxStamina = data.Tuning.Value("stamina.max");
@@ -98,7 +100,7 @@ public partial class Hud : Control
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Ignore;
-        Pin(_status, LayoutPreset.TopLeft, new Vector2(20, 88), new Vector2(420, 120));
+        Pin(_status, LayoutPreset.TopLeft, new Vector2(20, 112), new Vector2(420, 30));
         Pin(_timer, LayoutPreset.CenterTop, new Vector2(-300, 14), new Vector2(600, 40));
         _timer.HorizontalAlignment = HorizontalAlignment.Center;
         Pin(_messages, LayoutPreset.CenterTop, new Vector2(-300, 64), new Vector2(600, 130));
@@ -157,10 +159,15 @@ public partial class Hud : Control
             "Health",
             (double)run.Hp / _maxHp,
             poisoned ? "ui.bar.poison" : "ui.bar.health",
-            $"{run.Hp}" + (poisoned ? $"   poisoned, {Math.Ceiling(run.PoisonSeconds)} s" : ""));
+            $"{run.Hp}" + (poisoned ? $"   poison {Math.Ceiling(run.PoisonSeconds)} s" : ""));
         Bar(1, "Stamina", goblin.Stamina.Value / _maxStamina, goblin.Stamina.WornOut ? "ui.bar.breathless" : "ui.bar.stamina",
-            !goblin.Load.CanSprint ? "too loaded to sprint" : goblin.Stamina.WornOut ? "out of breath" : "Shift: sprint");
+            !goblin.Load.CanSprint ? "too heavy to sprint" : goblin.Stamina.WornOut ? "out of breath" : "");
         Bar(2, "Sack", run.SackDurability / run.Perks.NewSack, "ui.bar.sack", $"{run.SackDurability:0%}");
+
+        // Full at the safe load. Its colour tells how far above that the goblin is.
+        var load = goblin.Load.Ratio;
+        Bar(3, "Load", load, _tears.IsAtRisk(load, run.Perks.TearThresholdL) ? "ui.bar.load-tearing" : load > 1 ? "ui.bar.load-heavy" : "ui.bar.load",
+            $"{run.Sack.CarriedKg:0.0} / {_safeKg:0.#} kg");
     }
 
     public void ToggleHelp()
@@ -197,11 +204,11 @@ public partial class Hud : Control
         if (after.Floor != before.Floor)
         {
             _said.Clear();
-            Say($"Floor {after.Floor}. There is no way back up.");
+            Say($"Floor {after.Floor}");
             return;
         }
 
-        Tell(before.Poison == 0 && after.Poison > 0, "Vespera's bite poisons you! Antivenom Moss cures it.");
+        Tell(before.Poison == 0 && after.Poison > 0, "Poisoned!");
         Tell(before.Poison > 0 && after.Poison == 0, "The poison is gone.");
         var curses = ReferenceEquals(after.Curses, before.Curses) ? [] : after.Curses;
         var hurt = before.Hp - after.Hp - curses.Where(curse => curse.What == CurseHappening.DAMAGE).Sum(curse => curse.Amount);
@@ -211,18 +218,18 @@ public partial class Hud : Control
 
         // What a draught healed in the same moment.
         hurt += Math.Clamp(Math.Ceiling(before.Food.HealthLeft) - Math.Ceiling(after.Food.HealthLeft), 0, _maxHp - before.Hp);
-        Tell(hurt > 0, $"Ouch! {hurt:0} damage.");
+        Tell(hurt > 0, $"-{hurt:0} health");
         TellFood(before.Food, after.Food);
-        Tell(before.Food.HealthLeft == 0 && after.Food.HealthLeft == 0 && after.Hp > before.Hp, $"+{after.Hp - before.Hp} health.");
-        Tell(after.Wires < before.Wires, "Someone trips over your wire!");
+        Tell(before.Food.HealthLeft == 0 && after.Food.HealthLeft == 0 && after.Hp > before.Hp, $"+{after.Hp - before.Hp} health");
+        Tell(after.Wires < before.Wires, "Someone trips over your wire.");
         foreach (var curse in curses)
         {
             var name = _data.Def(curse.Item).Name;
             Say(curse.What switch
             {
-                CurseHappening.NOISE => $"The {name} makes a noise! Heard {curse.Amount:0} m away.",
-                CurseHappening.DAMAGE => $"The {name} takes {curse.Amount:0} health.",
-                _ => $"The {name} eats {curse.Amount:0} gold.",
+                CurseHappening.NOISE => $"{name}: a noise!",
+                CurseHappening.DAMAGE => $"{name}: -{curse.Amount:0} health",
+                _ => $"{name}: eats {curse.Amount:0} gold",
             });
         }
 
@@ -232,25 +239,25 @@ public partial class Hud : Control
         Tell(!before.Spotted && after.Spotted, "Spotted! They are after you.");
         Tell(!before.PassageSpotted && after.PassageSpotted, "You notice a hidden passage.");
         Tell(!before.PassageOpen && after.PassageOpen, "The passage is open.");
-        Tell(!before.Called && after.Called, "The bell rings. The dumbwaiter is on its way.");
-        Tell(!before.Here && after.Here, "The dumbwaiter has arrived.");
+        Tell(!before.Called && after.Called, "The dumbwaiter is coming.");
+        Tell(!before.Here && after.Here, "The dumbwaiter is here.");
         Tell(after.Charge > before.Charge, "You run a hero over!");
-        Tell(after.Frenzy > before.Frenzy, "A hero falls! You smell blood: sprint without a sound and strip bodies faster.");
-        Tell(after.Dust > before.Dust, "Dust covers the floor. Heroes who cross it slow down.");
+        Tell(after.Frenzy > before.Frenzy, "A hero falls! You smell blood.");
+        Tell(after.Dust > before.Dust, "Dust!");
         if (after.Stolen is { } stolen && stolen != before.Stolen)
         {
             Say(_run.Campaign.Run.Sack.Items.Any(item => item.Instance.InstanceId == stolen.InstanceId)
                 ? $"You steal {_data.Name(stolen)}."
-                : $"You steal {_data.Name(stolen)}, but it doesn't fit. It lies at your feet.");
+                : $"You steal {_data.Name(stolen)}. No room: it lies at your feet.");
         }
 
-        Tell(after.Squads > before.Squads, "Overtime! A second squad is searching every room.");
-        Tell(!before.Known && after.Known, "They know where you are now. Get out!");
+        Tell(after.Squads > before.Squads, "Overtime! A second squad is here.");
+        Tell(!before.Known && after.Known, "They know where you are!");
         if (after.Tear is { } tear && tear != before.Tear)
         {
             Say(tear.Spilled.Count == 0
                 ? "The sack tears with a crash!"
-                : $"The sack tears! It spills {string.Join(" and ", tear.Spilled.Select(_data.Name))}.");
+                : $"The sack tears! You lose {string.Join(" and ", tear.Spilled.Select(_data.Name))}.");
         }
 
         if (before.Task == GoblinTask.PICK_UP && after.Task is null && after.Items == before.Items &&
@@ -264,24 +271,7 @@ public partial class Hud : Control
     {
         var run = _run.Campaign.Run!;
         var goblin = _run.Play.Goblin;
-        var load = goblin.Load;
-        var safe = _data.Catalog.GoblinVariants[_run.Goblin].SafeLoadKg;
-        _status.Text = $"Load {run.Sack.CarriedKg:0.0} of {safe:0.#} kg safe: {load.Tier switch
-        {
-            LoadTier.NIMBLE => "nimble",
-            LoadTier.STANDARD => "fine",
-            LoadTier.HEAVY => "heavy, slower",
-            LoadTier.SEAM_STRAIN => _tears.IsAtRisk(load.Ratio, run.Perks.TearThresholdL) ? "straining, the sack can tear" : "straining",
-            _ => "pinned, barely moving",
-        }}\n{goblin.Stance switch
-        {
-            _ when goblin.PlayingDead => "Playing dead",
-            Stance.CROUCH => "Crouching",
-            Stance.WALK => "Walking",
-            Stance.SPRINT => "Sprinting",
-            _ => goblin.Crouched ? "Crouched" : "Standing",
-        }}, heard up to {goblin.Presence.NoiseRadiusM:0.#} m\nPurse {_run.Campaign.GoldGP} gold, Barnaby's credit {_run.Campaign.BarnabyCredit}";
-
+        _status.Text = $"{_run.Campaign.GoldGP} gold";
         _perks.Text = string.Join('\n', FoodLines().Concat(PerkLines()));
         var seconds = _run.Play.Seconds;
         _timer.Text = $"Floor {run.Floor}   " + (seconds < _overtime
@@ -294,7 +284,7 @@ public partial class Hud : Control
         var flip = run.Sack.Items.Select(item => CurseRules.SecondsToFlip(item.Def, item.Instance, run.Perks.CursePace)).Min();
         if (flip < FlipSoonSeconds)
         {
-            lines.Add($"R: flip the hourglass, {Math.Ceiling(flip.Value):0} s left!");
+            lines.Add($"R: flip the hourglass! {Math.Ceiling(flip.Value):0} s");
         }
 
         if (goblin.Task is not null)
@@ -303,7 +293,7 @@ public partial class Hud : Control
         }
         else if (option is not null)
         {
-            lines.Add($"E: {option.Text}" + (options > 1 ? $"     Q: something else ({options} in reach)" : ""));
+            lines.Add($"E: {option.Text}" + (options > 1 ? $"     Q: next of {options}" : ""));
         }
 
         if (goblin.DartSeconds == 0 && _run.Play.Tricks.LightTarget is { } lit)
@@ -336,8 +326,8 @@ public partial class Hud : Control
         Tell(after.HealthLeft > before.HealthLeft, "Your wounds start to close.");
         Tell(after.StaminaLeft > before.StaminaLeft, "Your breath comes back.");
         Tell(after.HasteSeconds > before.HasteSeconds, "Your feet are flying!");
-        Tell(after.ShroomSeconds > before.ShroomSeconds, "Your hands are itching to grab things.");
-        Tell(after.ShadowSeconds > before.ShadowSeconds, "You melt into the dark. Stay out of the Mage's light.");
+        Tell(after.ShroomSeconds > before.ShroomSeconds, "Quick hands!");
+        Tell(after.ShadowSeconds > before.ShadowSeconds, "You melt into the dark.");
         Tell(before.ShadowSeconds > 0 && after.ShadowSeconds == 0, "Heroes can see you again.");
     }
 
@@ -347,22 +337,22 @@ public partial class Hud : Control
         var food = _run.Campaign.Run!.Food;
         foreach (var (name, left, unit) in new[]
         {
-            ("Healing", food.HealthLeft, "health to come"),
-            ("Tonic", food.StaminaLeft, "stamina to come"),
-            ("Haste", food.HasteSeconds, "s"),
-            ("Quick hands", food.ShroomSeconds, "s"),
-            ("Hidden in shadow", food.ShadowSeconds, "s"),
+            ("Healing", food.HealthLeft, ""),
+            ("Tonic", food.StaminaLeft, ""),
+            ("Haste", food.HasteSeconds, " s"),
+            ("Quick hands", food.ShroomSeconds, " s"),
+            ("Unseen", food.ShadowSeconds, " s"),
         })
         {
             if (left > 0)
             {
-                yield return $"{name}: {Math.Ceiling(left)} {unit}";
+                yield return $"{name} {Math.Ceiling(left)}{unit}";
             }
         }
 
         if (_run.Play.Goblin.InStench)
         {
-            yield return "It stinks! You can't catch your breath";
+            yield return "Stench: no breath";
         }
     }
 
@@ -373,12 +363,12 @@ public partial class Hud : Control
         var perks = _run.Campaign.Run!.Perks;
         if (goblin.FrenzySeconds > 0)
         {
-            yield return $"Blood in the water: {Math.Ceiling(goblin.FrenzySeconds)} s";
+            yield return $"Smelling blood {Math.Ceiling(goblin.FrenzySeconds)} s";
         }
 
         foreach (var (perk, name, wait) in new[]
         {
-            (PerkIds.SnuffDart, "F  Put out a light", goblin.DartSeconds),
+            (PerkIds.SnuffDart, "F  Put out light", goblin.DartSeconds),
             (PerkIds.PlayPossum, "X  Play dead", goblin.PossumSeconds),
             (PerkIds.ShoulderCharge, "Shoulder charge", goblin.ChargeSeconds),
         })
