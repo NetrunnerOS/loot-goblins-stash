@@ -143,6 +143,7 @@ DetectionRules.Alert(Double meter) AlertLevel
 DetectionRules.Hears(Int32 heroLevel, Double noiseRadiusM, Double distanceM, Boolean blocked) Boolean
 DetectionRules.SightPerSecond(Int32 heroLevel, ViewZone zone, TileLight light, Double visibility, Double distanceM) Double
 DetectionRules.Step(Double meter, Double sightPerSecond, Double seconds) Double
+DetectionRules.StepBeforeHunt(Double meter, Double sightPerSecond, Int32 heroLevel, Double seconds) Double
 DetectionRules.Visibility(GoblinVariantDef variant, Posture posture) Double
 DetectionRules.Zone(Double degreesOffFacing) ViewZone
 DroppedItem new(ItemInstance Item, GridPoint Tile)

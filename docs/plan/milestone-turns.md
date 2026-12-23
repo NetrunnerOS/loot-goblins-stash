@@ -114,8 +114,8 @@ rectangular, L-shaped, round, collapsed or pillared. A vault, on Floors 3, 6, 9 
 | Turn | What it has to handle |
 |---|---|
 | M1.5b | No existing turn covers the goblin moving about. **Decide:** how close a goblin must be to spot a hidden passage, and how long and how loud opening each kind is. Calling the dumbwaiter takes 8 s and rings a bell (perk data already shortens and muffles it). |
-| M1.7a | A squad follows the main route, and `HeroSquad.Activity` never leaves `DELVE` yet. The Cleric's healing and the Vanguard's footing are only data so far. **Decide:** whether heroes ever search side rooms. |
-| M1.7b | Loops allow chases. Heroes chase and search already, but nothing happens when they reach the goblin. **Decide:** whether a squad splits up to cut a goblin off. |
+| M1.7a | A squad follows the main route, and `HeroSquad.Activity` never leaves `DELVE` yet. The Cleric's healing and the Vanguard's footing are only data so far. They only search side rooms when looking for the goblin. |
+| M1.7b | Loops allow chases. Heroes chase and search already, but nothing happens when they reach the goblin. From Floor 7, the Rogue goes the other way around a loop to cut it off. |
 | M1.7d | No existing turn covers monsters or trading. `Population` only gives each one a tile. **Decide:** how many are in a group, how far they roam, and whether they fight heroes who walk in. |
 | M2.3 | Tiles need inner and outer wall corners, pillars, rubble, vent and culvert mouths, cracked walls and bolted doors, all on the 64 x 32 grid. |
 | M2.3, M2.8 | Tilesets for Floors 7 to 9 and 10 to 12 are only listed in M2.8. |
@@ -145,3 +145,15 @@ stash, Heat, unlocked themes and the current `Run`. `LGS.Save` writes it to disk
 | M1.7 | Call `Run.MarkSpotted`, `Campaign.Hurt` and `Campaign.GetCaught`. Heroes are not in the save yet, so quitting would shake off a chase; add their state to `RunState`. |
 | M1.11 | Perks that change the tax pass a `TaxStatus`. The Royal curse's extra Heat is not counted yet. |
 | M2.4 | Raids change the stash and Heat, and need methods on `Campaign`. |
+
+## Agreed rules for M1.7
+
+Approved, but not to be built until asked for.
+
+1. **Fight:** heroes stop for about 30 seconds to fight monsters on their route. They get hurt, and notice a goblin half as fast.
+2. **Loot:** they take the best item in each main room they pass.
+3. **Camp:** if anyone is below 60% health, they rest for a minute at the camp. The Cleric heals everyone and one hero keeps watch.
+4. **Panic and leave:** when two heroes have fallen, the rest drop their loot and run. A fallen hero's loot stays with the body. Otherwise they leave at the end of the route.
+5. **Hits:** a hunting hero in reach hits every 2 seconds, for 30 (Vanguard), 25 (Mage, from up to 6 m), 20 (Rogue) or 15 (Cleric), and 15% harder per level.
+6. **Caught:** the goblin's health reaches 0, whatever the cause.
+7. **Timer:** 5 minutes per floor, with a fresh clock and squad on each. At 5 minutes a second squad, one level higher, searches every room. From 8 minutes, heroes always know where the goblin is.

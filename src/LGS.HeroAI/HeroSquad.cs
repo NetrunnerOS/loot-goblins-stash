@@ -147,7 +147,9 @@ public sealed class HeroSquad
             : 0;
         var heard = _detection.Hears(Level, goblin.NoiseRadiusM, distance, blocked: !clear);
 
-        hero.Meter = _detection.Step(hero.Meter, sight, seconds);
+        hero.Meter = hero.Alert == HeroState.GOBLIN_HUNT
+            ? _detection.Step(hero.Meter, sight, seconds)
+            : _detection.StepBeforeHunt(hero.Meter, sight, Level, seconds);
         if (heard)
         {
             hero.Meter = _detection.AfterHearing(hero.Meter);

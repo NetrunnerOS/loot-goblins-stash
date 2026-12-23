@@ -115,7 +115,8 @@ public sealed class HeroSquadTests
             hero.Blinded = false;
         }
 
-        squad.Run(3, goblin);
+        // Long enough for heroes searching with their backs turned to look round.
+        squad.Run(10, goblin);
         Assert.All(squad.Heroes, hero => Assert.Equal(HeroState.GOBLIN_HUNT, squad.StateOf(hero)));
     }
 
