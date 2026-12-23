@@ -56,6 +56,13 @@ public sealed class ArtValidator(Palette palette, ArtClasses classes, IReadOnlyD
             return problems;
         }
 
+        if (asset.Class.Slice is { } slice && (slice.Count != 4 || slice.Any(side => side < 0) ||
+            slice[0] + slice[2] >= image.Width || slice[1] + slice[3] >= image.Height))
+        {
+            Error("slice", $"The fixed edges ({string.Join(", ", slice)}) leave nothing in the middle to repeat.");
+            return problems;
+        }
+
         var visible = image.Pixels.Where(pixel => pixel.A > 0).ToArray();
         if (visible.Length == 0)
         {

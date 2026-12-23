@@ -73,11 +73,14 @@ public partial class RunScreen : Node
         _belt = new Belt(_data, _run);
         _pause = PauseMenu();
         _pause.Visible = false;
-        layer.AddChild(_hud);
-        layer.AddChild(_belt);
-        layer.AddChild(_sack);
-        layer.AddChild(_deals);
-        layer.AddChild(_pause);
+        var screen = new Control { Theme = _data.Skin.Theme, MouseFilter = Control.MouseFilterEnum.Ignore };
+        screen.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        layer.AddChild(screen);
+        foreach (var part in new Control[] { _hud, _belt, _sack, _deals, _pause })
+        {
+            screen.AddChild(part);
+        }
+
         Refresh();
         _camera.Position = _floor.GoblinAt;
     }

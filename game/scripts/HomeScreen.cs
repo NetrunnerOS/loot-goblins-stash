@@ -37,6 +37,7 @@ public partial class HomeScreen : MarginContainer
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        Theme = _data.Skin.Theme;
         foreach (var side in new[] { "left", "right", "top", "bottom" })
         {
             AddThemeConstantOverride($"margin_{side}", 40);
@@ -162,14 +163,15 @@ public partial class HomeScreen : MarginContainer
 
     private Button Choice(string text, bool chosen, Action choose, bool enabled = true) =>
         Look.Button(
-            (chosen ? "> " : "   ") + text,
+            text,
             () =>
             {
                 choose();
                 _message = null;
                 Rebuild();
             },
-            enabled);
+            enabled,
+            chosen);
 
     private void ClosePerks()
     {

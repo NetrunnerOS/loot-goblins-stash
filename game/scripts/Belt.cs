@@ -14,7 +14,7 @@ public partial class Belt : Control
 {
     public const int Keys = 5;
 
-    private const float Slot = 54;
+    private const float Slot = 56;
     private const float Gap = 10;
     private const float NameHeight = 16;
 
@@ -118,14 +118,13 @@ public partial class Belt : Control
         for (var key = 0; key < Keys; key++)
         {
             var frame = new Rect2(key * (Slot + Gap), 0, Slot, Slot);
-            DrawRect(frame, new Color(Look.Panel, 0.8f));
+            DrawStyleBox(_data.Skin.Frame(_kinds[key] is null ? "ui.belt.slot-empty" : "ui.belt.slot"), frame);
             if (_kinds[key] is { } kind)
             {
                 DrawKind(frame, kind);
             }
 
-            DrawRect(frame, _kinds[key] is null ? Look.Slate : Look.Burlap, false, 2);
-            Words(frame.Position + new Vector2(4, 15), $"{key + 1}", Look.Amber);
+            Words(frame.Position + new Vector2(5, 14), $"{key + 1}", Look.Amber);
         }
     }
 

@@ -69,6 +69,7 @@ manifests/art/                 Palette, art rules and the generated art manifest
 tools/art-validate/            Checks finished art against the palette and size rules
 tools/atlas-pack/              Packs art and placeholders into atlases
 tools/icon-maker/              Turns painted pictures into item icons, with their prompts
+tools/ui-maker/                Draws the frames, buttons and bars
 tools/gdd-import/              GDD → JSON converter and review overrides
 game/                          The game itself, in Godot. See game/README.md
 docs/design/                   Design summary, art bible and art spec
@@ -81,7 +82,8 @@ docs/adr/                      Architecture decision records
 
 ## Adding art
 
-The item icons are made with [tools/icon-maker](tools/icon-maker/README.md).
+The item icons are made with [tools/icon-maker](tools/icon-maker/README.md), and the frames, buttons and bars with
+[tools/ui-maker](tools/ui-maker/README.md).
 
 Put finished pictures in `game/assets/runtime/<batch>/`, named like
 `item/icon/001__rusted-squires-shortsword@1x.png`, then run:
@@ -102,6 +104,8 @@ them, run `atlas-pack` again after merging.
 - `art-validate --fix --batch <batch>` turns raw art in `game/assets/source/<batch>/`, already at
   its final size, into finished art: palette colours and a 2 px outline. It never replaces a
   finished picture unless `--overwrite` is given.
+- `slice` in `art-classes.json` makes a picture a frame that fits any size: the pixels at the left, top, right and
+  bottom that never repeat.
 - Sizes, pivots and tolerances live in `manifests/art/art-classes.json` and `palette.json`.
   Floor and wall tiles have no entry yet; they get one at M2.3a.
 

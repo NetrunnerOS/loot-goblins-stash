@@ -1,6 +1,7 @@
 # The game
 
-A first playable version in plain shapes (M1.10). It has no sound or final art yet.
+A first playable version (M1.10). Items, panels, buttons and bars have their art. Characters and rooms are still plain
+shapes, and there is no sound yet.
 
 ## Play it
 
@@ -33,7 +34,7 @@ You need Godot 4.8 or later, .NET edition, and the .NET 10 SDK.
 | F1 | Show or hide the keys |
 
 The ring around the goblin is how far it can be heard. The bar over a hero is their suspicion: "?" means they are
-suspicious and "!" means they are after you. The small ring at the mouse is where something you throw lands. The game goes on while the sack is open.
+suspicious and "!" means they are after you. The small ring at the mouse is where something you throw lands. The game goes on while the sack is open. Red stitches around the sack mean that it can tear.
 
 ## Perks
 
@@ -58,5 +59,7 @@ All rules stay in the `LGS.*` projects under `src/`. This folder only reads keys
 - `PerkScreen` buys and equips perks. `PerkText` says what each one does, with numbers from `data/`.
 - `RunScreen` steps `HeadlessRun` 30 times a second, and `Walker` draws the moves in between. `RunScreen.Do` is the only way anything changes.
 - `Belt` holds the keys 1 to 5. What the player puts on them is in `keys.json` next to the saves.
+- `Skin` turns the `ui.*` pictures into a Godot theme, which every button, panel and scroll bar follows. `Look` has the
+  colours and ready-made controls.
 - `FloorDrawing`, `Hud`, `SackPanel` and `DealPanel` show the state. `Reach` lists what E can do.
 - The game reads `data/` and `manifests/` from the folder above, or from next to an exported game.

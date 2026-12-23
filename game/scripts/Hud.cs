@@ -12,6 +12,8 @@ public partial class Hud : Control
     private const double MessageSeconds = 6;
     private const int MostMessages = 5;
     private const float BarWidth = 220;
+    private const float PlateTop = 8;
+    private const float PlatePad = 24;
     private const double SoonestLieSeconds = 25;
     private const double LatestLieSeconds = 60;
     private const double FlipSoonSeconds = 15;
@@ -73,6 +75,7 @@ public partial class Hud : Control
     private readonly Label _messages = Look.Text(size: 16);
     private readonly List<(string Text, double Until)> _said = [];
     private Control _help = null!;
+    private Rect2 _plate;
     private double _now;
     private double _untilLie = SoonestLieSeconds;
 
@@ -96,9 +99,9 @@ public partial class Hud : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Ignore;
         Pin(_status, LayoutPreset.TopLeft, new Vector2(20, 88), new Vector2(420, 120));
-        Pin(_timer, LayoutPreset.CenterTop, new Vector2(-300, 12), new Vector2(600, 40));
+        Pin(_timer, LayoutPreset.CenterTop, new Vector2(-300, 14), new Vector2(600, 40));
         _timer.HorizontalAlignment = HorizontalAlignment.Center;
-        Pin(_messages, LayoutPreset.CenterTop, new Vector2(-300, 56), new Vector2(600, 130));
+        Pin(_messages, LayoutPreset.CenterTop, new Vector2(-300, 64), new Vector2(600, 130));
         _messages.HorizontalAlignment = HorizontalAlignment.Center;
         Pin(_perks, LayoutPreset.BottomLeft, new Vector2(20, -230), new Vector2(420, 210));
         _perks.VerticalAlignment = VerticalAlignment.Bottom;
@@ -122,7 +125,7 @@ public partial class Hud : Control
             keys.AddChild(Look.Text(does, 14));
         }
 
-        _help = Look.Box(keys);
+        _help = Look.Box(keys, slim: true);
         _help.Visible = _showHelp;
         _help.MouseFilter = MouseFilterEnum.Ignore;
         AddChild(_help);
@@ -146,16 +149,18 @@ public partial class Hud : Control
             return;
         }
 
+        DrawStyleBox(_data.Skin.Frame("ui.panel.slim"), _plate);
+
         var poisoned = run.PoisonSeconds > 0;
         Bar(
             0,
             "Health",
             (double)run.Hp / _maxHp,
-            poisoned ? Look.Violet : Look.Red,
+            poisoned ? "ui.bar.poison" : "ui.bar.health",
             $"{run.Hp}" + (poisoned ? $"   poisoned, {Math.Ceiling(run.PoisonSeconds)} s" : ""));
-        Bar(1, "Stamina", goblin.Stamina.Value / _maxStamina, goblin.Stamina.WornOut ? Look.Slate : Look.Green,
+        Bar(1, "Stamina", goblin.Stamina.Value / _maxStamina, goblin.Stamina.WornOut ? "ui.bar.breathless" : "ui.bar.stamina",
             !goblin.Load.CanSprint ? "too loaded to sprint" : goblin.Stamina.WornOut ? "out of breath" : "Shift: sprint");
-        Bar(2, "Sack", run.SackDurability / run.Perks.NewSack, Look.Burlap, $"{run.SackDurability:0%}");
+        Bar(2, "Sack", run.SackDurability / run.Perks.NewSack, "ui.bar.sack", $"{run.SackDurability:0%}");
     }
 
     public void ToggleHelp()
@@ -281,8 +286,9 @@ public partial class Hud : Control
         var seconds = _run.Play.Seconds;
         _timer.Text = $"Floor {run.Floor}   " + (seconds < _overtime
             ? Clock(_overtime - seconds)
-            : seconds < _known ? $"OVERTIME   found in {Clock(_known - seconds)}" : "THEY KNOW WHERE YOU ARE");
+            : seconds < _known ? $"OVERTIME\nfound in {Clock(_known - seconds)}" : "\nTHEY KNOW WHERE YOU ARE");
         _timer.AddThemeColorOverride("font_color", seconds < _overtime ? Look.Ivory : Look.Amber);
+        FitPlate();
 
         var lines = new List<string>();
         var flip = run.Sack.Items.Select(item => CurseRules.SecondsToFlip(item.Def, item.Instance, run.Perks.CursePace)).Min();
@@ -312,6 +318,17 @@ public partial class Hud : Control
 
         _prompt.Text = string.Join('\n', lines);
         QueueRedraw();
+    }
+
+    /// <summary>Makes the plate behind the timer fit its words, and keeps the messages below it.</summary>
+    private void FitPlate()
+    {
+        // Every digit counts as a wide one, so that the plate does not tremble as the clock runs.
+        var words = string.Concat(_timer.Text.Select(letter => char.IsDigit(letter) ? '0' : letter));
+        var text = ThemeDB.FallbackFont.GetMultilineStringSize(words, fontSize: _timer.GetThemeFontSize("font_size"));
+        var size = new Vector2(Mathf.Ceil(text.X) + (PlatePad * 2), _timer.GetMinimumSize().Y + 12);
+        _plate = new Rect2(Mathf.Round((Size.X - size.X) / 2), PlateTop, size);
+        _messages.OffsetTop = _plate.End.Y + 6;
     }
 
     private void TellFood(FoodEffects before, FoodEffects after)
@@ -402,14 +419,12 @@ public partial class Hud : Control
         return $"{whole / 60}:{whole % 60:00}";
     }
 
-    private void Bar(int row, string name, double share, Color color, string value)
+    private void Bar(int row, string name, double share, string fill, string value)
     {
-        var frame = new Rect2(90, 18 + (row * 24), BarWidth, 16);
-        Words(new Vector2(20, frame.Position.Y + 14), name);
-        DrawRect(frame, Look.Panel);
-        DrawRect(frame with { Size = new Vector2(BarWidth * (float)Math.Clamp(share, 0, 1), 16) }, color);
-        DrawRect(frame, Look.Bone, false, 1);
-        Words(new Vector2(frame.End.X + 8, frame.Position.Y + 14), value);
+        var frame = new Rect2(90, 14 + (row * 24), BarWidth, Skin.BarHeight);
+        Words(new Vector2(20, frame.Position.Y + 16), name);
+        _data.Skin.DrawBar(this, frame, fill, share);
+        Words(new Vector2(frame.End.X + 8, frame.Position.Y + 16), value);
     }
 
     private void Words(Vector2 at, string words)
