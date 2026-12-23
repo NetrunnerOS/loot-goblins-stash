@@ -218,6 +218,31 @@ public sealed class LootTests
         Assert.Equal(Enum.GetValues<SecretBoon>(), seen.Order());
     }
 
+    [Theory]
+    [InlineData(49, 1)]
+    [InlineData(50, 1.15)]
+    [InlineData(80, 1.3)]
+    public void Heat_AddsGoldToTheVaultAlone(double heat, double multiplier)
+    {
+        for (var seed = 0; seed < 50; seed++)
+        {
+            var calm = Generator.Generate(DungeonSamples.Theme(3), seed);
+            var hot = Generator.Generate(DungeonSamples.Theme(3), seed, heat);
+
+            foreach (var (before, after) in calm.Zip(hot))
+            {
+                Assert.Equal(
+                    before.Dungeon.AllRooms.Select(room => room.Archetype == RoomArchetypeId.HIGH_SECURITY_VAULT
+                        ? (int)Math.Round(room.LootBudgetGP * multiplier)
+                        : room.LootBudgetGP),
+                    after.Dungeon.AllRooms.Select(room => room.LootBudgetGP));
+            }
+
+            var valueInVault = (RunFloor floor) => floor.Dungeon.Rooms[^1].LootBudgetGP;
+            Assert.Equal(multiplier > 1, valueInVault(hot[^1]) > valueInVault(calm[^1]));
+        }
+    }
+
     [Fact]
     public void SameSeed_GivesTheSameContents()
     {

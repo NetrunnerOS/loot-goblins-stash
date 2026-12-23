@@ -34,6 +34,7 @@ public sealed class CatalogLoaderTests
         AssertDuplicate(Sources(perks: $"[{TestData.Perk},{TestData.Perk},{TestData.HobgoblinInnatePerk}]"), "duplicate perk id");
         AssertDuplicate(Sources(denizens: $"[{TestData.Denizen},{TestData.Denizen}]"), "duplicate denizen id");
         AssertDuplicate(Sources(variants: $"[{TestData.Hobgoblin},{TestData.Hobgoblin}]"), "duplicate goblin variant id");
+        AssertDuplicate(Sources(heroes: $"[{TestData.Hero},{TestData.Hero}]"), "duplicate hero class id");
         AssertDuplicate(Sources(floors: $"[{TestData.Floor},{TestData.Floor}]"), "duplicate floor id");
     }
 
@@ -45,6 +46,7 @@ public sealed class CatalogLoaderTests
 
         Assert.Contains(error.Errors, entry => entry.Contains("catalog.items", StringComparison.Ordinal));
         Assert.Contains(error.Errors, entry => entry.Contains("exactly four floors", StringComparison.Ordinal));
+        Assert.Contains(error.Errors, entry => entry.Contains("missing hero class CLERIC", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -98,11 +100,13 @@ public sealed class CatalogLoaderTests
         string? perks = null,
         string? denizens = null,
         string? variants = null,
-        string? floors = null) =>
+        string? floors = null,
+        string? heroes = null) =>
         new(
             items ?? $"[{TestData.Item},{TestData.BribeItem}]",
             perks ?? $"[{TestData.Perk},{TestData.HobgoblinInnatePerk}]",
             denizens ?? $"[{TestData.Denizen}]",
             variants ?? $"[{TestData.Hobgoblin}]",
-            floors ?? $"[{TestData.Floor}]");
+            floors ?? $"[{TestData.Floor}]",
+            heroes ?? $"[{TestData.Hero}]");
 }

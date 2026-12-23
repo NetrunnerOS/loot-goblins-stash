@@ -95,6 +95,20 @@ internal static class TestData
         }
         """;
 
+    public const string Hero = """
+        {
+          "id": "ROGUE",
+          "displayName": "Rogue",
+          "health": 90,
+          "chaseSpeedPct": 145,
+          "sightMult": 1.25,
+          "canBeKnockedOver": true,
+          "seesThroughPlayingDead": true,
+          "carriesLight": false,
+          "healsAtCamp": false
+        }
+        """;
+
     public const string Floor = """
         {
           "id": "F1_SUNKEN_CISTERN",

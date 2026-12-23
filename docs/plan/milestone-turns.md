@@ -37,7 +37,7 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | M1.4 | ProcGen stages 4–5: aftermath simulation + socket weighting | ✅ |
 | M1.5 | ProcGen stage 6: extraction/broker placement + lair injection | ☐ |
 | M1.5b | *Proposed:* goblin movement, stances, finding and opening hidden passages | ☐ |
-| M1.6 | Hero squad model, detection meter, HFSM skeleton | ☐ |
+| M1.6 | Hero squad model, detection meter, HFSM skeleton | ✅ |
 | M1.7a | HFSM states 1–4 (Delve, Combat, Loot, Camp) | ☐ |
 | M1.7b | HFSM states 5–8 (Investigate, Hunt, Panic, Extract) | ☐ |
 | M1.7c | 15-minute Encounter Director + overtime | ☐ |
@@ -73,7 +73,7 @@ adds `LGS.ProcGen`: a fresh seed gives each run its own main route, and the same
 replays it. M1.3 adds vents, culverts and hidden dens that only goblins can
 use, and an 8% chance per floor of one hidden passage. One hidden passage in 100 leads to a
 super secret room with a boon. Opening hidden passages, and the
-monsters in them, still need rules in M1.5 and M1.6. There are 12 floors: each of
+monsters in them, still need rules in M1.5 and M1.5b. There are 12 floors: each of
 the four themes covers three floors in a row. A run covers
 three floors and loot is banked at home after it. The player can also leave for home early,
 and can never go back into a floor they have left, so M1.5 gives every floor a way home and a
@@ -83,6 +83,9 @@ odd-shaped rooms were added after M1.3. M1.4 fills a whole run at a time (`RunGe
 get bodies, broken gear and scorch marks, each kind of room has its own loot, and about half of the gold suits
 the theme. Only Floors 3, 6, 9 and 12 have a vault. On the others the main route ends in an ordinary hall, and
 side rooms hold about twice as much as main rooms.
+M1.6 adds `LGS.HeroAI`, built ahead of M1.5: a squad of four walks the main route, and each
+hero has their own suspicion, investigates, hunts, shouts, and rejoins the line. From 50 Heat, heroes gain a
+level and the vault holds more. Fights, camping, damage and catching a goblin still need M1.7.
 The next turn is **M1.5: exits, Barnaby and the lairs**. The M0 exit review is still open
 because its five exit criteria are not written down.
 
@@ -95,9 +98,8 @@ rectangular, L-shaped, round, collapsed or pillared. A vault, on Floors 3, 6, 9 
 |---|---|
 | M1.5 | Every floor needs a way home and a way down. Lairs suit side rooms, since they are off the heroes' route. Skeleton crews live in fights and vaults, so on Floors 7 and 8 they only have fights. **Decide:** where each exit goes, and which floor of a theme gets which lair. |
 | M1.5b | No existing turn covers the goblin moving about. **Decide:** how close a goblin must be to spot a hidden passage, and how long and how loud opening each kind is. |
-| M1.6 | Heroes find paths over floor tiles two tiles wide, not only along the route. Walls and pillars block sight. |
-| M1.7a | A squad follows the main route. **Decide:** whether heroes ever search side rooms. |
-| M1.7b | Loops allow chases. **Decide:** whether a squad splits up to cut a goblin off. |
+| M1.7a | A squad follows the main route, and `HeroSquad.Activity` never leaves `DELVE` yet. The Cleric's healing and the Vanguard's footing are only data so far. **Decide:** whether heroes ever search side rooms. |
+| M1.7b | Loops allow chases. Heroes chase and search already, but nothing happens when they reach the goblin. **Decide:** whether a squad splits up to cut a goblin off. |
 | M1.8 | Leaving a floor closes it for good. A save must record the seed, the floor and what was taken. The same seed gives every item the same id, so ids are enough. |
 | M2.3 | Tiles need inner and outer wall corners, pillars, rubble, vent and culvert mouths, cracked walls and bolted doors, all on the 64 x 32 grid. |
 | M2.3, M2.8 | Tilesets for Floors 7 to 9 and 10 to 12 are only listed in M2.8. |

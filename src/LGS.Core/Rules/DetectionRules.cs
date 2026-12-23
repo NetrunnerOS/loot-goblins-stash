@@ -39,6 +39,15 @@ public sealed class DetectionRules
         _ => throw new ArgumentOutOfRangeException(nameof(posture), posture, null),
     };
 
+    /// <param name="degreesOffFacing">Angle between where the hero faces and the goblin, 0 to 180.</param>
+    public ViewZone Zone(double degreesOffFacing)
+    {
+        RequireNotNegative(degreesOffFacing, nameof(degreesOffFacing));
+        return degreesOffFacing <= _tuning.Value("detection.view.centerDegrees") / 2 ? ViewZone.CENTER
+            : degreesOffFacing <= _tuning.Value("detection.view.fullDegrees") / 2 ? ViewZone.PERIPHERAL
+            : ViewZone.NONE;
+    }
+
     /// <summary>Meter gained per second from sight, before decay.</summary>
     public double SightPerSecond(int heroLevel, ViewZone zone, TileLight light, double visibility, double distanceM)
     {

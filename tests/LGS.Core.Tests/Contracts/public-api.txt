@@ -9,11 +9,12 @@ BribeCostMultiplierEffect type
 BribeCostMultiplierEffect.Factions get set IReadOnlyList<DenizenId>
 BribeCostMultiplierEffect.Value get set Double
 BribeCurrency enum HP_TITHE=0, DOG_TAGS=1, LEECHES=2
-CatalogBundle new(IReadOnlyDictionary<String, ItemDef> Items, IReadOnlyDictionary<Int32, PerkDef> Perks, IReadOnlyDictionary<DenizenId, DenizenDef> Denizens, IReadOnlyDictionary<GoblinVariantId, GoblinVariantDef> GoblinVariants, IReadOnlyDictionary<FloorId, FloorDef> Floors)
+CatalogBundle new(IReadOnlyDictionary<String, ItemDef> Items, IReadOnlyDictionary<Int32, PerkDef> Perks, IReadOnlyDictionary<DenizenId, DenizenDef> Denizens, IReadOnlyDictionary<GoblinVariantId, GoblinVariantDef> GoblinVariants, IReadOnlyDictionary<FloorId, FloorDef> Floors, IReadOnlyDictionary<HeroClassId, HeroClassDef> Heroes)
 CatalogBundle type
 CatalogBundle.Denizens get set IReadOnlyDictionary<DenizenId, DenizenDef>
 CatalogBundle.Floors get set IReadOnlyDictionary<FloorId, FloorDef>
 CatalogBundle.GoblinVariants get set IReadOnlyDictionary<GoblinVariantId, GoblinVariantDef>
+CatalogBundle.Heroes get set IReadOnlyDictionary<HeroClassId, HeroClassDef>
 CatalogBundle.Items get set IReadOnlyDictionary<String, ItemDef>
 CatalogBundle.Perks get set IReadOnlyDictionary<Int32, PerkDef>
 CatalogBundle.ThemeOf(Int32 floorNumber) FloorDef
@@ -24,14 +25,16 @@ CatalogSchemas type
 CatalogSchemas.Denizen get JsonSchemaValidator
 CatalogSchemas.Floor get JsonSchemaValidator
 CatalogSchemas.GoblinVariant get JsonSchemaValidator
+CatalogSchemas.Hero get JsonSchemaValidator
 CatalogSchemas.Item get JsonSchemaValidator
 CatalogSchemas.Perk get JsonSchemaValidator
 CatalogSchemas.Tuning get JsonSchemaValidator
-CatalogSources new(String Items, String Perks, String Denizens, String GoblinVariants, String Floors)
+CatalogSources new(String Items, String Perks, String Denizens, String GoblinVariants, String Floors, String Heroes)
 CatalogSources type
 CatalogSources.Denizens get set String
 CatalogSources.Floors get set String
 CatalogSources.GoblinVariants get set String
+CatalogSources.Heroes get set String
 CatalogSources.Items get set String
 CatalogSources.Perks get set String
 CleanseCost new(Nullable<Int32> DogTags, Nullable<Int32> HpTithe)
@@ -114,6 +117,7 @@ DetectionRules.Hears(Int32 heroLevel, Double noiseRadiusM, Double distanceM, Boo
 DetectionRules.SightPerSecond(Int32 heroLevel, ViewZone zone, TileLight light, Double visibility, Double distanceM) Double
 DetectionRules.Step(Double meter, Double sightPerSecond, Double seconds) Double
 DetectionRules.Visibility(GoblinVariantDef variant, Posture posture) Double
+DetectionRules.Zone(Double degreesOffFacing) ViewZone
 ExtractionValue new(Double GrossGP, Double TaxRate, Int32 NetGP)
 ExtractionValue type
 ExtractionValue.GrossGP get set Double
@@ -202,6 +206,25 @@ HeatRules.AfterExtraction(Double currentHeat, Int32 netGP, Int32 royalItems, Boo
 HeatRules.AfterRaid(RaidOutcome outcome) Double
 HeatRules.CountRoyal(IEnumerable<LootItem> loot) Int32
 HeatRules.Gain(Int32 netGP, Int32 royalItems, Boolean spotted) Double
+HeroClassDef new(HeroClassId Id, String DisplayName, Int32 Health, Double ChaseSpeedPct, Double SightMult, Boolean CanBeKnockedOver, Boolean SeesThroughPlayingDead, Boolean CarriesLight, Boolean HealsAtCamp)
+HeroClassDef type
+HeroClassDef.CanBeKnockedOver get set Boolean
+HeroClassDef.CarriesLight get set Boolean
+HeroClassDef.ChaseSpeedPct get set Double
+HeroClassDef.DisplayName get set String
+HeroClassDef.HealsAtCamp get set Boolean
+HeroClassDef.Health get set Int32
+HeroClassDef.Id get set HeroClassId
+HeroClassDef.SeesThroughPlayingDead get set Boolean
+HeroClassDef.SightMult get set Double
+HeroClassId enum VANGUARD=0, ROGUE=1, MAGE=2, CLERIC=3
+HeroRules new(Tuning tuning)
+HeroRules type
+HeroRules.ChaseMetresPerSecond(HeroClassDef hero) Double
+HeroRules.HeatBoost(Double heat) Int32
+HeroRules.Level(Int32 floorLevel, Double heat) Int32
+HeroRules.MaxHealth(HeroClassDef hero, Int32 level) Int32
+HeroRules.VaultGoldMultiplier(Double heat) Double
 HpDrainCurseEffect new(Int32 Damage, Double EverySeconds)
 HpDrainCurseEffect type
 HpDrainCurseEffect.Damage get set Int32
@@ -280,6 +303,10 @@ MoveSpeedMultiplierEffect new(MoveMode Mode, Double Value)
 MoveSpeedMultiplierEffect type
 MoveSpeedMultiplierEffect.Mode get set MoveMode
 MoveSpeedMultiplierEffect.Value get set Double
+MovementRules new(Tuning tuning)
+MovementRules type
+MovementRules.Sprint(LoadProfile load) Double
+MovementRules.Walk(LoadProfile load) Double
 NoiseMultiplierEffect new(NoiseScope Scope, Double Value)
 NoiseMultiplierEffect type
 NoiseMultiplierEffect.Scope get set NoiseScope

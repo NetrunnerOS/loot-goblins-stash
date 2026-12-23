@@ -8,14 +8,16 @@ public sealed record CatalogSources(
     string Perks,
     string Denizens,
     string GoblinVariants,
-    string Floors);
+    string Floors,
+    string Heroes);
 
 public sealed record CatalogBundle(
     IReadOnlyDictionary<string, ItemDef> Items,
     IReadOnlyDictionary<int, PerkDef> Perks,
     IReadOnlyDictionary<DenizenId, DenizenDef> Denizens,
     IReadOnlyDictionary<GoblinVariantId, GoblinVariantDef> GoblinVariants,
-    IReadOnlyDictionary<FloorId, FloorDef> Floors)
+    IReadOnlyDictionary<FloorId, FloorDef> Floors,
+    IReadOnlyDictionary<HeroClassId, HeroClassDef> Heroes)
 {
     /// <summary>The theme of a floor numbered 1 to 12, or null when there is no such floor.</summary>
     public FloorDef? ThemeOf(int floorNumber) => Floors.Values.FirstOrDefault(theme => theme.Covers(floorNumber));
@@ -32,12 +34,13 @@ public static class CatalogLoader
         var denizens = LoadDenizens(sources.Denizens, errors);
         var variants = LoadVariants(sources.GoblinVariants, errors);
         var floors = LoadFloors(sources.Floors, errors);
+        var heroes = LoadHeroes(sources.Heroes, errors);
 
         CrossValidate(items, perks, denizens, variants, errors);
 
         if (requireComplete)
         {
-            ValidateComplete(items, perks, denizens, variants, floors, errors);
+            ValidateComplete(items, perks, denizens, variants, floors, heroes, errors);
         }
 
         if (errors.Count > 0)
@@ -45,7 +48,7 @@ public static class CatalogLoader
             throw new DataValidationException("Catalog data is invalid.", errors);
         }
 
-        return new CatalogBundle(items, perks, denizens, variants, floors);
+        return new CatalogBundle(items, perks, denizens, variants, floors, heroes);
     }
 
     public static CatalogBundle LoadFromDirectory(string dataRoot) => Load(
@@ -54,7 +57,8 @@ public static class CatalogLoader
             ReadFile(Path.Combine(dataRoot, "perks", "perks.json")),
             ReadFile(Path.Combine(dataRoot, "denizens", "denizens.json")),
             ReadFile(Path.Combine(dataRoot, "variants", "goblins.json")),
-            ReadFile(Path.Combine(dataRoot, "floors", "floors.json"))),
+            ReadFile(Path.Combine(dataRoot, "floors", "floors.json")),
+            ReadFile(Path.Combine(dataRoot, "heroes", "heroes.json"))),
         requireComplete: true);
 
     private static string ReadFile(string path)
@@ -180,6 +184,20 @@ public static class CatalogLoader
         return result;
     }
 
+    private static Dictionary<HeroClassId, HeroClassDef> LoadHeroes(string json, List<string> errors)
+    {
+        var result = new Dictionary<HeroClassId, HeroClassDef>();
+        foreach (var (element, path) in ReadArray(json, "heroes", CatalogSchemas.Hero, errors))
+        {
+            if (Deserialize<HeroClassDef>(element, path, errors) is { } hero && !result.TryAdd(hero.Id, hero))
+            {
+                errors.Add($"{path}: duplicate hero class id '{hero.Id}'.");
+            }
+        }
+
+        return result;
+    }
+
     private static void CrossValidate(
         IReadOnlyDictionary<string, ItemDef> items,
         IReadOnlyDictionary<int, PerkDef> perks,
@@ -224,6 +242,7 @@ public static class CatalogLoader
         IReadOnlyDictionary<DenizenId, DenizenDef> denizens,
         IReadOnlyDictionary<GoblinVariantId, GoblinVariantDef> variants,
         IReadOnlyDictionary<FloorId, FloorDef> floors,
+        IReadOnlyDictionary<HeroClassId, HeroClassDef> heroes,
         List<string> errors)
     {
         if (items.Count != 108)
@@ -278,6 +297,11 @@ public static class CatalogLoader
         foreach (var id in Enum.GetValues<GoblinVariantId>().Except(variants.Keys))
         {
             errors.Add($"catalog.goblinVariants: missing variant {id}.");
+        }
+
+        foreach (var id in Enum.GetValues<HeroClassId>().Except(heroes.Keys))
+        {
+            errors.Add($"catalog.heroes: missing hero class {id}.");
         }
 
         errors.AddRange(FloorDefValidator.ValidateSet(floors.Values));
