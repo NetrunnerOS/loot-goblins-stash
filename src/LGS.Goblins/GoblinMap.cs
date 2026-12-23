@@ -87,7 +87,14 @@ public sealed class GoblinMap
     public bool CanSee(WorldPoint from, GridPoint tile) =>
         from.CanSee(WorldPoint.MiddleOf(tile), passed => passed == tile || _open.ContainsKey(passed));
 
-    public bool Fits(WorldPoint position)
+    /// <param name="vents">False for a goblin that a curse keeps out of vents.</param>
+    public bool Fits(WorldPoint position, bool vents = true) =>
+        TilesUnder(position).All(tile => _open.TryGetValue(tile, out var ground) && (vents || ground != Ground.VENT));
+
+    /// <summary>True when any part of the body is in a vent.</summary>
+    public bool IsInVent(WorldPoint position) => TilesUnder(position).Any(tile => _open.GetValueOrDefault(tile) == Ground.VENT);
+
+    private IEnumerable<GridPoint> TilesUnder(WorldPoint position)
     {
         var (left, right) = (TileAt(position.X - _halfBody), LastTileAt(position.X + _halfBody));
         var (top, bottom) = (TileAt(position.Y - _halfBody), LastTileAt(position.Y + _halfBody));
@@ -95,35 +102,31 @@ public sealed class GoblinMap
         {
             for (var x = left; x <= right; x++)
             {
-                if (!_open.ContainsKey(new GridPoint(x, y)))
-                {
-                    return false;
-                }
+                yield return new GridPoint(x, y);
             }
         }
-
-        return true;
     }
 
     /// <summary>Moves as far as walls allow. Walking into one at an angle slides along it.</summary>
-    public WorldPoint Move(WorldPoint origin, double dx, double dy)
+    /// <param name="vents">False for a goblin that a curse keeps out of vents.</param>
+    public WorldPoint Move(WorldPoint origin, double dx, double dy, bool vents = true)
     {
         // Short steps, so that nothing solid is ever skipped.
         var steps = Math.Max(1, (int)Math.Ceiling(Math.Max(Math.Abs(dx), Math.Abs(dy)) / (WorldPoint.TileM / 2)));
         var position = origin;
         for (var i = 0; i < steps; i++)
         {
-            position = Slide(position, dx / steps, alongX: true);
-            position = Slide(position, dy / steps, alongX: false);
+            position = Slide(position, dx / steps, alongX: true, vents);
+            position = Slide(position, dy / steps, alongX: false, vents);
         }
 
         return position;
     }
 
-    private WorldPoint Slide(WorldPoint origin, double by, bool alongX)
+    private WorldPoint Slide(WorldPoint origin, double by, bool alongX, bool vents)
     {
         var start = alongX ? origin.X : origin.Y;
-        if (Fits(At(start + by)))
+        if (Fits(At(start + by), vents))
         {
             return At(start + by);
         }
@@ -133,7 +136,7 @@ public sealed class GoblinMap
             ? Math.Floor((start + by + _halfBody) / WorldPoint.TileM) * WorldPoint.TileM
             : Math.Ceiling((start + by - _halfBody) / WorldPoint.TileM) * WorldPoint.TileM;
         var touching = At(by > 0 ? wall - _halfBody : wall + _halfBody);
-        return Fits(touching) ? touching : origin;
+        return Fits(touching, vents) ? touching : origin;
 
         WorldPoint At(double value) => alongX ? origin with { X = value } : origin with { Y = value };
     }

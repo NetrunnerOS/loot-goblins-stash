@@ -21,6 +21,7 @@ public sealed class AutoPlayer(HeadlessRun run, CatalogBundle catalog, Tuning tu
     private const double DangerSeconds = 60;
     private const double CloseEnoughM = 0.3;
     private const int MaxTicksPerSpot = 400;
+    private const double FlipSeconds = 40;
     private const int WaitTicks = 5;
     private const string RepairKitId = "100";
 
@@ -83,6 +84,12 @@ public sealed class AutoPlayer(HeadlessRun run, CatalogBundle catalog, Tuning tu
 
     private void Act()
     {
+        FlipHourglass();
+        if (run.Result is not null)
+        {
+            return;
+        }
+
         // A badly hurt goblin goes home early with what it has.
         var exit = Trip.OnLastFloor || Trip.Hp * 3 < _goblin.HpMax ? FloorExit.HOME : FloorExit.DOWN;
         WorldPoint[] heroes = [.. Heroes.Select(hero => hero.Position)];
@@ -126,6 +133,15 @@ public sealed class AutoPlayer(HeadlessRun run, CatalogBundle catalog, Tuning tu
         else
         {
             Scavenge(routes, exit);
+        }
+    }
+
+    private void FlipHourglass()
+    {
+        foreach (var item in Trip.Sack.Items.Where(
+            item => CurseRules.SecondsToFlip(item.Def, item.Instance) < FlipSeconds).ToArray())
+        {
+            run.Do(new Flip(item.Instance.InstanceId));
         }
     }
 
@@ -178,6 +194,8 @@ public sealed class AutoPlayer(HeadlessRun run, CatalogBundle catalog, Tuning tu
         .Select(loot => new LootOnFloor(loot.Item, loot.Tile))
         .Concat(Trip.Dropped.Select(dropped => new LootOnFloor(dropped.Item, dropped.Tile)))
         .Where(loot => !_refused.Contains(loot.Item.InstanceId) &&
+            // Its routes lead through vents.
+            CurseRules.Effect<VentLockCurseEffect>(catalog.Items[loot.Item.DefId], loot.Item) is null &&
             Trip.Sack.CarriedKg + catalog.Items[loot.Item.DefId].WeightKg <= maxLoad * _goblin.SafeLoadKg &&
             FindSpace(loot.Item) is not null);
 

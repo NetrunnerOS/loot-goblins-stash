@@ -36,7 +36,7 @@ public sealed class ValuationRules
             return instance.StackUnits;
         }
 
-        return ConditionedGP(def, instance) * AffixMultiplier(def, instance);
+        return (ConditionedGP(def, instance) * AffixMultiplier(def, instance)) + instance.BonusGP;
     }
 
     /// <summary>Untaxed trade credit from Barnaby, who only takes items with an active curse.</summary>
@@ -45,12 +45,12 @@ public sealed class ValuationRules
         var (def, instance) = item;
         RequireValid(def, instance);
 
-        if (def.Curse is null || !HasActiveCurse(instance))
+        if (def.Curse is null || !CurseRules.IsActive(def, instance))
         {
             throw new ArgumentException($"Barnaby only takes cursed items, not {def.Id}.", nameof(item));
         }
 
-        return ConditionedGP(def, instance) * def.Curse.BarnabyMultiplier;
+        return (ConditionedGP(def, instance) * def.Curse.BarnabyMultiplier) + instance.BonusGP;
     }
 
     public double TaxRate(TaxStatus status)
@@ -83,7 +83,7 @@ public sealed class ValuationRules
     {
         if (def.Curse is not null)
         {
-            return HasActiveCurse(instance)
+            return CurseRules.IsActive(def, instance)
                 ? _tuning.Value("valuation.affix.standardCursed")
                 : def.Curse.HexWeaverPurifiedMultiplier;
         }
@@ -98,9 +98,6 @@ public sealed class ValuationRules
         };
     }
 
-    // A cursed item with no recorded state has not been cleansed.
-    private static bool HasActiveCurse(ItemInstance instance) => instance.CurseState?.Active ?? true;
-
     private static void RequireValid(ItemDef def, ItemInstance instance)
     {
         if (instance.DefId != def.Id)
@@ -112,6 +109,11 @@ public sealed class ValuationRules
         {
             throw new ArgumentOutOfRangeException(
                 nameof(instance), instance.StackUnits, $"Invalid stack size for item {def.Id}.");
+        }
+
+        if (instance.BonusGP < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(instance), instance.BonusGP, "bonusGP cannot be negative.");
         }
     }
 }
