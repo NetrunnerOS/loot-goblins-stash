@@ -42,6 +42,17 @@ public sealed class Hero
     /// <summary>A blinded hero sees nothing, and one who carries the light loses it.</summary>
     public bool Blinded { get; set; }
 
+    /// <summary>Left the floor, by the end of the route or in a panic.</summary>
+    public bool Gone { get; internal set; }
+
+    /// <summary>Loot they have picked up.</summary>
+    public IReadOnlyList<ItemInstance> Carried => Loot.AsReadOnly();
+
+    internal List<ItemInstance> Loot { get; } = [];
+
+    /// <summary>Still on the floor and on their feet.</summary>
+    internal bool Active => !Fallen && !Gone;
+
     /// <summary>Struck off balance: they cannot move or hit until it passes.</summary>
     public bool Staggered => StaggeredSeconds > 0;
 
@@ -78,6 +89,8 @@ public sealed class Hero
         NextHitSeconds = NextHitSeconds,
         StaggeredSeconds = StaggeredSeconds,
         SteadySeconds = SteadySeconds,
+        Gone = Gone,
+        Carried = [.. Loot],
     };
 
     internal void Restore(HeroSnapshot saved)
@@ -95,5 +108,7 @@ public sealed class Hero
         NextHitSeconds = saved.NextHitSeconds;
         StaggeredSeconds = saved.StaggeredSeconds;
         SteadySeconds = saved.SteadySeconds;
+        Gone = saved.Gone;
+        Loot.AddRange(saved.Carried);
     }
 }

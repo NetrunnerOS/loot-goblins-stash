@@ -185,7 +185,9 @@ FloorExit enum HOME=0, DOWN=1
 FloorId enum F1_SUNKEN_CISTERN=0, F2_CLOCKWORK_RELIQUARY=1, F3_ASHFALL_OSSUARY=2, F4_SOVEREIGNS_VAULT=3
 FloorState new(IReadOnlyList<SquadSnapshot> Squads, HuntedGoblin Hunted)
 FloorState type
+FloorState.BeatenRooms get set IReadOnlyList<Int32>
 FloorState.Hunted get set HuntedGoblin
+FloorState.Seconds get set Double
 FloorState.Squads get set IReadOnlyList<SquadSnapshot>
 GoblinStanceProfile new(Double CrouchNoiseMult, Double VisibilityCrouch, Double VisibilityStand, Double VisibilityLimp)
 GoblinStanceProfile type
@@ -265,13 +267,16 @@ HeroRules.HeatBoost(Double heat) Int32
 HeroRules.HitDamage(HeroClassDef hero, Int32 level) Int32
 HeroRules.Level(Int32 floorLevel, Double heat) Int32
 HeroRules.MaxHealth(HeroClassDef hero, Int32 level) Int32
+HeroRules.MonsterDamage(Int32 level) Int32
 HeroRules.VaultGoldMultiplier(Double heat) Double
 HeroSnapshot new(HeroClassId Class, Int32 Health, WorldPoint Position, Double FacingDegrees, Double Meter)
 HeroSnapshot type
 HeroSnapshot.Alert get set Nullable<HeroState>
 HeroSnapshot.Blinded get set Boolean
+HeroSnapshot.Carried get set IReadOnlyList<ItemInstance>
 HeroSnapshot.Class get set HeroClassId
 HeroSnapshot.FacingDegrees get set Double
+HeroSnapshot.Gone get set Boolean
 HeroSnapshot.Health get set Int32
 HeroSnapshot.LastKnown get set Nullable<WorldPoint>
 HeroSnapshot.Meter get set Double
@@ -463,6 +468,8 @@ Run.Floor get Int32
 Run.FloorNow get FloorState
 Run.Goblin get GoblinVariantId
 Run.Heal(Int32 hp) Void
+Run.HeroDrops(ItemInstance item, GridPoint tile) Void
+Run.HeroTakes(ItemInstance loot) ItemInstance
 Run.Hp get Int32
 Run.KeepFloor(FloorState state) Void
 Run.MarkSpotted() Void
@@ -584,9 +591,13 @@ SpecialPerkEffect.Hook get set String
 SpecialPerkEffect.Params get set Nullable<JsonElement>
 SquadSnapshot new(Int32 Level, Double ProgressM, IReadOnlyList<HeroSnapshot> Heroes)
 SquadSnapshot type
+SquadSnapshot.Activity get set HeroState
+SquadSnapshot.ActivitySeconds get set Double
 SquadSnapshot.Heroes get set IReadOnlyList<HeroSnapshot>
 SquadSnapshot.Level get set Int32
+SquadSnapshot.NextRoom get set Int32
 SquadSnapshot.ProgressM get set Double
+SquadSnapshot.Searching get set Boolean
 StackProfile new(Int32 MaxUnits, StackUnit Unit)
 StackProfile type
 StackProfile.GoldPerCell get set Nullable<Int32>

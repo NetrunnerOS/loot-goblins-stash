@@ -190,6 +190,22 @@ public sealed class Run
         _changed();
     }
 
+    /// <summary>A hero picks up loot. <see cref="KeepFloor"/> saves it together with who carries it.</summary>
+    /// <returns>The item as it lay there.</returns>
+    public ItemInstance HeroTakes(ItemInstance loot)
+    {
+        var (item, dropped) = OnFloor(loot);
+        PickedUp(item, dropped);
+        return item;
+    }
+
+    /// <summary>A hero falls or panics. <see cref="KeepFloor"/> saves it.</summary>
+    public void HeroDrops(ItemInstance item, GridPoint tile)
+    {
+        RequireActive();
+        _dropped.Add(new DroppedItem(item, tile));
+    }
+
     /// <summary>Saves what the heroes are doing, so that quitting cannot shake off a chase.</summary>
     public void KeepFloor(FloorState state)
     {

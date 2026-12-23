@@ -1,4 +1,5 @@
 using LGS.Core.Data;
+using LGS.Core.Determinism;
 using LGS.Core.Model;
 using LGS.Core.Rules;
 using LGS.ProcGen;
@@ -16,7 +17,8 @@ public sealed record GoblinPresence(
 public sealed record HeroHit(HeroClassId By, int Damage);
 
 /// <summary>
-/// Four heroes, one of each class, who walk the main route in line. Each has their own suspicion.
+/// Four heroes, one of each class, who walk the main route in line. In each main room they fight, take the best
+/// item, and rest if it is the camp and they need it. Each has their own suspicion.
 /// A suspicious hero walks over to check the last place they noticed the goblin while the others carry on. A
 /// hunting hero chases it, hits it when it is in reach, and shouts once so that squadmates nearby come and look.
 /// </summary>
@@ -25,6 +27,8 @@ public sealed class HeroSquad
     private const double SlackM = 1e-6;
 
     private readonly HeroMap _map;
+    private readonly Dungeon _dungeon;
+    private readonly IHeroWorld? _world;
     private readonly Tuning _tuning;
     private readonly HeroRules _rules;
     private readonly DetectionRules _detection;
@@ -40,19 +44,30 @@ public sealed class HeroSquad
     private readonly double _wall;
     private readonly double _openAir;
     private readonly bool _canCutOff;
+    private int _nextRoom;
+    private double _activitySeconds;
+    private Hero? _looter;
+    private HeroLoot? _wanted;
 
     /// <param name="level">From <see cref="HeroRules.Level"/>.</param>
     /// <param name="startRoom">The main room whose middle the front of the line starts from.</param>
+    /// <param name="searching">Only looks for the goblin, in side rooms too, and never leaves.</param>
+    /// <param name="world">Null for heroes who find neither monsters nor loot.</param>
     public HeroSquad(
         Dungeon dungeon,
         IReadOnlyDictionary<HeroClassId, HeroClassDef> classes,
         int level,
         Tuning tuning,
-        int startRoom = 0)
+        int startRoom = 0,
+        IHeroWorld? world = null,
+        bool searching = false)
     {
+        Searching = searching;
+        _dungeon = dungeon;
+        _world = world;
         _tuning = tuning;
         _rules = new HeroRules(tuning);
-        _map = new HeroMap(dungeon);
+        _map = new HeroMap(dungeon, everyRoom: searching);
         _detection = new DetectionRules(tuning);
         _routeSpeed = tuning.Value("movement.walkMetresPerSecond") * tuning.Value("hero.routeSpeedPct") / 100;
         _spacing = tuning.Value("hero.spacingM");
@@ -79,6 +94,7 @@ public sealed class HeroSquad
             _rules.ChaseMetresPerSecond(classes[id]),
             _map.Route[0]))];
 
+        _nextRoom = startRoom;
         ProgressM = _routeM[_map.Stops[startRoom]];
         for (var i = 0; i < Heroes.Count; i++)
         {
@@ -89,10 +105,17 @@ public sealed class HeroSquad
 
     /// <summary>Carries on from a save.</summary>
     public HeroSquad(
-        Dungeon dungeon, IReadOnlyDictionary<HeroClassId, HeroClassDef> classes, SquadSnapshot saved, Tuning tuning)
-        : this(dungeon, classes, saved.Level, tuning)
+        Dungeon dungeon,
+        IReadOnlyDictionary<HeroClassId, HeroClassDef> classes,
+        SquadSnapshot saved,
+        Tuning tuning,
+        IHeroWorld? world = null)
+        : this(dungeon, classes, saved.Level, tuning, world: world, searching: saved.Searching)
     {
         ProgressM = Math.Min(saved.ProgressM, RouteLengthM);
+        Activity = saved.Activity;
+        _activitySeconds = saved.ActivitySeconds;
+        _nextRoom = Math.Min(saved.NextRoom, _map.Stops.Count - 1);
         foreach (var (hero, state) in Heroes.Zip(saved.Heroes))
         {
             hero.Restore(state);
@@ -105,25 +128,31 @@ public sealed class HeroSquad
 
     public int Level { get; }
 
+    public bool Searching { get; }
+
     /// <summary>In walking order.</summary>
     public IReadOnlyList<Hero> Heroes { get; }
 
     /// <summary>What heroes with nothing suspicious to check are doing.</summary>
-    public HeroState Activity { get; } = HeroState.DELVE;
+    public HeroState Activity { get; private set; } = HeroState.DELVE;
 
     /// <summary>How far the front of the line has got, in metres.</summary>
     public double ProgressM { get; private set; }
 
     public double RouteLengthM => _routeM[^1];
 
-    public bool IsHunting => Heroes.Any(hero => !hero.Fallen && hero.Alert == HeroState.GOBLIN_HUNT);
+    public bool IsHunting => Heroes.Any(hero => hero.Active && hero.Alert == HeroState.GOBLIN_HUNT);
 
     public HeroState StateOf(Hero hero) => hero.Alert ?? Activity;
 
+    /// <summary>True once nobody is left on the floor who can still walk.</summary>
+    public bool IsOver => !Heroes.Any(hero => hero.Active);
+
     /// <summary>Moves time forward. Use small, equal steps, such as 0.1 s.</summary>
     /// <param name="goblin">Null when there is no goblin on this floor.</param>
+    /// <param name="known">True when every hero knows where the goblin is, whatever they see or hear.</param>
     /// <returns>The hits that landed on the goblin during this step.</returns>
-    public IReadOnlyList<HeroHit> Step(double seconds, GoblinPresence? goblin)
+    public IReadOnlyList<HeroHit> Step(double seconds, GoblinPresence? goblin, bool known = false)
     {
         if (!double.IsFinite(seconds) || seconds <= 0)
         {
@@ -132,25 +161,26 @@ public sealed class HeroSquad
 
         // Everyone looks before anyone moves or shouts, so walking order gives no advantage.
         var light = goblin is null ? TileLight.DARK : LightAt(goblin.Position);
-        var noticed = Heroes.Select(hero => !hero.Fallen && Notice(hero, goblin, light, seconds)).ToArray();
+        var noticed = Heroes.Select(hero => hero.Active && Notice(hero, goblin, light, seconds)).ToArray();
         if (goblin is not null)
         {
+            if (known && Activity != HeroState.PANIC)
+            {
+                Reveal(goblin.Position, noticed);
+            }
+
             FollowCalls(goblin.Position, noticed);
         }
 
         for (var i = 0; i < noticed.Length; i++)
         {
-            if (!Heroes[i].Fallen)
+            if (Heroes[i].Active)
             {
                 UpdateAlert(Heroes[i], noticed[i], SlotM(i));
             }
         }
 
-        // The line only waits when nobody is left in it.
-        if (Heroes.Where((hero, index) => !hero.Fallen && hero.Alert is null && hero.OnRoute >= SlotM(index) - SlackM).Any())
-        {
-            ProgressM = Math.Min(ProgressM + (_routeSpeed * seconds), RouteLengthM);
-        }
+        Delve(seconds);
 
         var hits = new List<HeroHit>();
         for (var i = 0; i < Heroes.Count; i++)
@@ -158,7 +188,7 @@ public sealed class HeroSquad
             var hero = Heroes[i];
             hero.SteadySeconds = Math.Max(0, hero.SteadySeconds - seconds);
             hero.NextHitSeconds = Math.Max(0, hero.NextHitSeconds - seconds);
-            if (hero.Fallen)
+            if (!hero.Active)
             {
                 continue;
             }
@@ -171,7 +201,7 @@ public sealed class HeroSquad
 
             if (hero.Alert is null)
             {
-                FollowRoute(hero, SlotM(i), seconds);
+                Carry(hero, SlotM(i), seconds);
                 continue;
             }
 
@@ -195,7 +225,7 @@ public sealed class HeroSquad
     public Hero? Stab(WorldPoint from)
     {
         var hero = Heroes
-            .Where(hero => !hero.Fallen && IsInReach(hero, from, _tuning.Value("shiv.reachM")))
+            .Where(hero => hero.Active && IsInReach(hero, from, _tuning.Value("shiv.reachM")))
             .MinBy(hero => hero.Position.DistanceTo(from));
         if (hero is null)
         {
@@ -212,19 +242,32 @@ public sealed class HeroSquad
                 hero.SteadySeconds = _tuning.Value("shiv.staggerEverySeconds");
             }
 
-            hero.LastKnown = from;
-            hero.Meter = 100;
-            if (hero.Alert != HeroState.GOBLIN_HUNT)
+            if (Activity != HeroState.PANIC)
             {
-                StartHunt(hero);
+                hero.LastKnown = from;
+                hero.Meter = 100;
+                if (hero.Alert != HeroState.GOBLIN_HUNT)
+                {
+                    StartHunt(hero);
+                }
             }
+        }
+        else
+        {
+            Fall(hero);
         }
 
         Hear(from, _tuning.Value("shiv.noiseM"));
         return hero;
     }
 
-    public SquadSnapshot Snapshot() => new(Level, ProgressM, [.. Heroes.Select(hero => hero.Snapshot())]);
+    public SquadSnapshot Snapshot() => new(Level, ProgressM, [.. Heroes.Select(hero => hero.Snapshot())])
+    {
+        Activity = Activity,
+        ActivitySeconds = _activitySeconds,
+        NextRoom = _nextRoom,
+        Searching = Searching,
+    };
 
     /// <summary>
     /// A single sound that is not the goblin itself, such as the dumbwaiter's bell. Heroes who hear
@@ -232,7 +275,12 @@ public sealed class HeroSquad
     /// </summary>
     public void Hear(WorldPoint source, double radiusM)
     {
-        foreach (var hero in Heroes.Where(hero => !hero.Fallen && hero.Alert != HeroState.GOBLIN_HUNT))
+        if (Activity == HeroState.PANIC)
+        {
+            return;
+        }
+
+        foreach (var hero in Heroes.Where(hero => hero.Active && hero.Alert != HeroState.GOBLIN_HUNT))
         {
             var blocked = !_map.CanSee(hero.Position, source);
             if (_detection.Hears(Level, radiusM, hero.Position.DistanceTo(source), blocked))
@@ -248,7 +296,7 @@ public sealed class HeroSquad
     public TileLight LightAt(WorldPoint point)
     {
         var nearest = Heroes
-            .Where(hero => hero.Def.CarriesLight && !hero.Fallen && !hero.Blinded && _map.CanSee(hero.Position, point))
+            .Where(hero => hero.Def.CarriesLight && hero.Active && !hero.Blinded && _map.CanSee(hero.Position, point))
             .Select(hero => hero.Position.DistanceTo(point))
             .DefaultIfEmpty(double.PositiveInfinity)
             .Min();
@@ -258,7 +306,7 @@ public sealed class HeroSquad
     /// <returns>True when the hero noticed the goblin during this step.</returns>
     private bool Notice(Hero hero, GoblinPresence? goblin, TileLight light, double seconds)
     {
-        if (goblin is null)
+        if (goblin is null || Activity == HeroState.PANIC)
         {
             hero.Meter = _detection.Step(hero.Meter, 0, seconds);
             return false;
@@ -268,7 +316,7 @@ public sealed class HeroSquad
         var clear = _map.CanSee(hero.Position, goblin.Position);
         var fooled = goblin.PlayingDead && !hero.Def.SeesThroughPlayingDead && hero.Alert != HeroState.GOBLIN_HUNT;
         var sight = clear && !fooled && !hero.Blinded
-            ? hero.Def.SightMult * _detection.SightPerSecond(
+            ? Attention(hero) * hero.Def.SightMult * _detection.SightPerSecond(
                 Level, _detection.Zone(DegreesOffFacing(hero, goblin.Position)), light, goblin.Visibility, distance)
             : 0;
         var heard = _detection.Hears(Level, goblin.NoiseRadiusM, distance, blocked: !clear);
@@ -291,10 +339,28 @@ public sealed class HeroSquad
         return noticed;
     }
 
+    private void Reveal(WorldPoint goblin, bool[] noticed)
+    {
+        for (var i = 0; i < noticed.Length; i++)
+        {
+            var hero = Heroes[i];
+            if (!hero.Active)
+            {
+                continue;
+            }
+
+            hero.LastKnown = goblin;
+            hero.Meter = 100;
+            hero.Alert = HeroState.GOBLIN_HUNT;
+            hero.OnRoute = null;
+            noticed[i] = !hero.Blinded && _map.CanSee(hero.Position, goblin);
+        }
+    }
+
     /// <summary>A hero going around hears from the chasers where the goblin is, for as long as they know.</summary>
     private void FollowCalls(WorldPoint goblin, bool[] noticed)
     {
-        foreach (var hero in Heroes.Where(hero => hero.CuttingOff && !hero.Fallen))
+        foreach (var hero in Heroes.Where(hero => hero.CuttingOff && hero.Active))
         {
             if (Heroes.Where((other, index) => other != hero && noticed[index] && other.Alert == HeroState.GOBLIN_HUNT).Any())
             {
@@ -306,6 +372,11 @@ public sealed class HeroSquad
 
     private void UpdateAlert(Hero hero, bool noticed, double slotM)
     {
+        if (Activity == HeroState.PANIC)
+        {
+            return;
+        }
+
         var level = _detection.Alert(hero.Meter);
         if (hero.Alert == HeroState.GOBLIN_HUNT)
         {
@@ -350,13 +421,14 @@ public sealed class HeroSquad
     {
         var index = Array.FindLastIndex(_routeM, metres => metres <= slotM + SlackM);
         hero.RejoinAt = _routeM[index];
+        hero.PathGoal = null;
         SetPath(hero, _map.Route[index]);
     }
 
     private void Shout(Hero shouter)
     {
         foreach (var hero in Heroes.Where(
-            hero => !hero.Fallen && hero.Alert != HeroState.GOBLIN_HUNT && hero != shouter))
+            hero => hero.Active && hero.Alert != HeroState.GOBLIN_HUNT && hero != shouter))
         {
             var wall = _map.CanSee(shouter.Position, hero.Position) ? _openAir : _wall;
             if (shouter.Position.DistanceTo(hero.Position) * wall <= _shoutM)
@@ -385,6 +457,268 @@ public sealed class HeroSquad
         {
             hero.FacingDegrees = hero.Position.DirectionTo(goal);
         }
+    }
+
+    /// <summary>Walks the line on, and works through what there is to do in each main room.</summary>
+    private void Delve(double seconds)
+    {
+        // The line only waits when nobody is left in it.
+        if (!Heroes.Where((hero, index) =>
+                hero.Active && hero.Alert is null && hero.OnRoute >= SlotM(index) - SlackM).Any())
+        {
+            return;
+        }
+
+        switch (Activity)
+        {
+            case HeroState.DELVE:
+                WalkOn(_routeSpeed * seconds);
+                break;
+            case HeroState.COMBAT_ENGAGED:
+                Fight(seconds);
+                break;
+            case HeroState.CAMP_RECOVERY:
+                Rest(seconds);
+                break;
+            case HeroState.EXTRACT:
+                if (Heroes.Where((hero, index) => hero.Active &&
+                        (hero.Alert is not null || hero.OnRoute is not { } metres || metres < SlotM(index) - SlackM)).Any())
+                {
+                    break;
+                }
+
+                foreach (var hero in Heroes.Where(hero => hero.Active))
+                {
+                    hero.Gone = true;
+                }
+
+                break;
+        }
+    }
+
+    private void WalkOn(double metres)
+    {
+        while (metres > 0 && Activity == HeroState.DELVE)
+        {
+            var stop = Searching ? RouteLengthM : _routeM[_map.Stops[_nextRoom]];
+            var before = ProgressM;
+            ProgressM = Math.Min(before + metres, stop);
+            metres -= ProgressM - before;
+            if (Searching || ProgressM < stop)
+            {
+                return;
+            }
+
+            Start(HeroState.COMBAT_ENGAGED);
+        }
+    }
+
+    /// <summary>In each main room they fight, then loot, then rest. This skips what the room does not call for.</summary>
+    private void Start(HeroState activity)
+    {
+        _activitySeconds = 0;
+        if (activity == HeroState.COMBAT_ENGAGED && _world?.MonstersIn(_nextRoom) is null)
+        {
+            activity = HeroState.LOOT;
+        }
+
+        if (activity == HeroState.LOOT && (_wanted = _world?.BestLootIn(_nextRoom)) is null)
+        {
+            activity = HeroState.CAMP_RECOVERY;
+        }
+
+        if (activity == HeroState.CAMP_RECOVERY && !NeedsRest())
+        {
+            activity = _nextRoom == _map.Stops.Count - 1 ? HeroState.EXTRACT : HeroState.DELVE;
+            _nextRoom = Math.Min(_nextRoom + 1, _map.Stops.Count - 1);
+        }
+
+        Activity = activity;
+    }
+
+    private bool NeedsRest() =>
+        _dungeon.Rooms[_nextRoom].Archetype == RoomArchetypeId.CAMP_ALCOVE &&
+        Heroes.Any(hero => hero.Active && hero.Health < hero.MaxHealth * _tuning.Value("hero.camp.belowHealth"));
+
+    private void Fight(double seconds)
+    {
+        var every = _tuning.Value("hero.fight.hitSeconds");
+        var before = (int)((_activitySeconds + SlackM) / every);
+        _activitySeconds += seconds;
+        var after = (int)((_activitySeconds + SlackM) / every);
+        for (var hit = before; hit < after && Activity == HeroState.COMBAT_ENGAGED; hit++)
+        {
+            // A stream for each hit, so that loading a save never rolls one again.
+            var random = new RandomStream(_dungeon.Seed, $"floor{_dungeon.FloorNumber}.fight{_nextRoom}.{hit}");
+            var fighters = Heroes.Where(hero => hero.Active && hero.Alert is null).ToArray();
+            if (fighters.Length == 0)
+            {
+                break;
+            }
+
+            var hero = fighters[0].Def.Id == HeroClassId.VANGUARD && random.NextDouble() < _tuning.Value("hero.fight.vanguardShare")
+                ? fighters[0]
+                : fighters[random.Next(0, fighters.Length - 1)];
+            hero.Health = Math.Max(0, hero.Health - _rules.MonsterDamage(Level));
+            if (hero.Fallen)
+            {
+                Fall(hero);
+            }
+        }
+
+        if (Activity == HeroState.COMBAT_ENGAGED && _activitySeconds >= _tuning.Value("hero.fight.seconds") - SlackM)
+        {
+            _world!.Beat(_nextRoom);
+            Start(HeroState.LOOT);
+        }
+    }
+
+    private void Rest(double seconds)
+    {
+        _activitySeconds += seconds;
+        if (_activitySeconds < _tuning.Value("hero.camp.seconds") - SlackM)
+        {
+            return;
+        }
+
+        if (Heroes.Any(hero => hero.Active && hero.Def.HealsAtCamp))
+        {
+            foreach (var hero in Heroes.Where(hero => hero.Active))
+            {
+                hero.Health = hero.MaxHealth;
+            }
+        }
+
+        // Without the Cleric they are still hurt, but one rest is enough.
+        Activity = HeroState.DELVE;
+        _nextRoom++;
+        _activitySeconds = 0;
+    }
+
+    /// <summary>The first hero in line who is not the Cleric, who is busy.</summary>
+    private Hero? Watch => Heroes.Where(hero => hero.Active && hero.Alert is null).MinBy(hero => hero.Def.HealsAtCamp);
+
+    private double Attention(Hero hero) => (hero.Alert, Activity) switch
+    {
+        (null, HeroState.COMBAT_ENGAGED) => _tuning.Value("hero.fight.sightMult"),
+        (null, HeroState.CAMP_RECOVERY) => hero == Watch ? 1 : 0,
+        _ => 1,
+    };
+
+    /// <summary>Loot stays with the body. When too few are left, the rest drop theirs and run.</summary>
+    private void Fall(Hero fallen)
+    {
+        DropLoot(fallen);
+        if (Activity == HeroState.PANIC || Heroes.Count(hero => hero.Fallen) < _tuning.Value("hero.panicFallen"))
+        {
+            return;
+        }
+
+        Activity = HeroState.PANIC;
+        foreach (var hero in Heroes.Where(hero => hero.Active))
+        {
+            DropLoot(hero);
+            hero.Alert = null;
+            hero.OnRoute = null;
+            hero.CuttingOff = false;
+            hero.Meter = 0;
+            hero.PathGoal = null;
+        }
+    }
+
+    private void DropLoot(Hero hero)
+    {
+        foreach (var item in hero.Loot)
+        {
+            _world!.Drop(item, hero.Position.Tile);
+        }
+
+        hero.Loot.Clear();
+    }
+
+    /// <summary>Does this hero's part of what the squad is doing.</summary>
+    private void Carry(Hero hero, double slotM, double seconds)
+    {
+        if (Activity == HeroState.PANIC)
+        {
+            SetPath(hero, _map.Route[0]);
+            Walk(hero, hero.ChaseMetresPerSecond * seconds);
+            hero.Gone = hero.Path.Count == 0;
+            return;
+        }
+
+        if (Activity == HeroState.LOOT && IsLooter(hero))
+        {
+            FetchLoot(hero, slotM, seconds);
+            return;
+        }
+
+        FollowRoute(hero, slotM, seconds);
+        if (hero.OnRoute is null)
+        {
+            return;
+        }
+
+        if (Activity == HeroState.COMBAT_ENGAGED && _world!.MonstersIn(_nextRoom) is { } monsters && monsters != hero.Position)
+        {
+            hero.FacingDegrees = hero.Position.DirectionTo(monsters);
+        }
+        else if (Activity == HeroState.CAMP_RECOVERY && hero == Watch)
+        {
+            hero.FacingDegrees += 360 * seconds / _tuning.Value("hero.camp.watchTurnSeconds");
+        }
+    }
+
+    /// <summary>Another hero takes over when the one fetching the loot goes after the goblin.</summary>
+    private bool IsLooter(Hero hero)
+    {
+        if (_looter is not { Active: true, Alert: null })
+        {
+            _looter = hero;
+            _activitySeconds = 0;
+        }
+
+        return _looter == hero;
+    }
+
+    private void FetchLoot(Hero hero, double slotM, double seconds)
+    {
+        // The goblin may have been quicker.
+        var best = _world!.BestLootIn(_nextRoom);
+        if (best is not null)
+        {
+            if (best.Item.InstanceId != _wanted?.Item.InstanceId)
+            {
+                _wanted = best;
+                _activitySeconds = 0;
+            }
+
+            hero.RejoinAt = hero.OnRoute ?? hero.RejoinAt;
+            hero.OnRoute = null;
+            SetPath(hero, WorldPoint.MiddleOf(best.Tile));
+            Walk(hero, _routeSpeed * seconds);
+            if (hero.Path.Count > 0)
+            {
+                return;
+            }
+
+            _activitySeconds += seconds;
+            if (_activitySeconds < _tuning.Value("hero.loot.seconds") - SlackM)
+            {
+                return;
+            }
+
+            _world.Take(best.Item);
+            hero.Loot.Add(best.Item);
+        }
+
+        _looter = null;
+        if (hero.OnRoute is null)
+        {
+            StartReturn(hero, slotM);
+        }
+
+        Start(HeroState.CAMP_RECOVERY);
     }
 
     private void FollowRoute(Hero hero, double slotM, double seconds)
@@ -441,7 +775,7 @@ public sealed class HeroSquad
         }
 
         var chaser = Heroes
-            .Where(other => other != hero && !other.Fallen && other.Alert == HeroState.GOBLIN_HUNT)
+            .Where(other => other != hero && other.Active && other.Alert == HeroState.GOBLIN_HUNT)
             .MinBy(other => other.Position.DistanceTo(goal));
         // One who is closest to it already keeps chasing, until a longer way has begun.
         if (chaser is null ||

@@ -8,7 +8,7 @@ namespace LGS.Goblins;
 
 /// <summary>
 /// PROPOSED: one floor being played. It passes the goblin's noise and looks to the heroes, takes their hits
-/// from its health, marks the run as spotted, and saves the chase. Step it, stab and call the
+/// from its health, marks the run as spotted, sends a second squad when time runs out, and saves it all. Step it, stab and call the
 /// dumbwaiter here, and do everything else through <see cref="Goblin"/>. Make a new one for each floor.
 /// </summary>
 public sealed class FloorPlay
@@ -18,6 +18,10 @@ public sealed class FloorPlay
     private readonly Campaign _campaign;
     private readonly Run _run;
     private readonly TaxStatus _tax;
+    private readonly RunFloor _floor;
+    private readonly CatalogBundle _catalog;
+    private readonly Tuning _tuning;
+    private readonly HeroWorld _world;
     private readonly List<HeroSquad> _squads;
     private double _sinceKept;
 
@@ -29,23 +33,35 @@ public sealed class FloorPlay
         _campaign = campaign;
         _run = campaign.Run!;
         _tax = tax;
+        _floor = floor;
+        _catalog = catalog;
+        _tuning = tuning;
+        _world = new HeroWorld(_run, floor, catalog, tuning);
 
         if (_run.FloorNow is { } saved)
         {
-            _squads = [.. saved.Squads.Select(squad => new HeroSquad(floor.Dungeon, catalog.Heroes, squad, tuning))];
+            Seconds = saved.Seconds;
+            _squads = [.. saved.Squads.Select(
+                squad => new HeroSquad(floor.Dungeon, catalog.Heroes, squad, tuning, _world))];
         }
         else
         {
             // The heroes went in first, and are already in the second main room.
-            var level = new HeroRules(tuning).Level(
-                catalog.ThemeOf(_run.Floor)!.HeroLevelOn(_run.Floor), _run.StartHeat);
-            _squads = [new HeroSquad(floor.Dungeon, catalog.Heroes, level, tuning, startRoom: 1)];
+            _squads = [new HeroSquad(floor.Dungeon, catalog.Heroes, HeroLevel, tuning, startRoom: 1, _world)];
         }
     }
 
     public GoblinOnFloor Goblin { get; }
 
     public IReadOnlyList<HeroSquad> Squads => _squads.AsReadOnly();
+
+    /// <summary>Time since the goblin entered the floor.</summary>
+    public double Seconds { get; private set; }
+
+    public bool Overtime => Seconds >= _tuning.Value("floor.overtimeSeconds");
+
+    /// <summary>Heroes always know where the goblin is.</summary>
+    public bool Known => Seconds >= _tuning.Value("floor.knownSeconds");
 
     /// <summary>What came home when the goblin was caught, or null while it is free.</summary>
     public RunResult? Caught { get; private set; }
@@ -59,15 +75,26 @@ public sealed class FloorPlay
             throw new InvalidOperationException("The goblin has been caught.");
         }
 
-        var hunted = IsHunted;
+        var before = Milestones;
+        Seconds += seconds;
+        if (Overtime && !_squads.Exists(squad => squad.Searching))
+        {
+            _squads.Add(new HeroSquad(
+                _floor.Dungeon,
+                _catalog.Heroes,
+                HeroLevel + (int)_tuning.Value("floor.overtimeLevels"),
+                _tuning,
+                searching: true));
+        }
+
         if (Goblin.Step(seconds, input) is { } crash)
         {
             Hear(crash);
         }
 
         var presence = Goblin.Presence;
-        var hits = _squads.SelectMany(squad => squad.Step(seconds, presence)).ToArray();
-        AfterHeroes(hunted, seconds, hits);
+        var hits = _squads.SelectMany(squad => squad.Step(seconds, presence, Known)).ToArray();
+        AfterHeroes(before, seconds, hits);
         return hits;
     }
 
@@ -97,9 +124,19 @@ public sealed class FloorPlay
         return bell is not null;
     }
 
+    private int HeroLevel => new HeroRules(_tuning).Level(
+        _catalog.ThemeOf(_run.Floor)!.HeroLevelOn(_run.Floor), _run.StartHeat);
+
+    /// <summary>Saves when any of this changes, and otherwise now and then.</summary>
+    private (bool Hunted, int Squads, int Standing, int Changes) Milestones => (
+        IsHunted,
+        _squads.Count,
+        _squads.Sum(squad => squad.Heroes.Count(hero => !hero.Fallen && !hero.Gone)),
+        _world.Changes);
+
     private bool IsHunted => _squads.Exists(squad => squad.IsHunting);
 
-    private void AfterHeroes(bool wasHunted, double seconds, HeroHit[] hits)
+    private void AfterHeroes((bool, int, int, int) before, double seconds, HeroHit[] hits)
     {
         _sinceKept += seconds;
         if (IsHunted)
@@ -107,7 +144,7 @@ public sealed class FloorPlay
             Spotted();
         }
 
-        if (IsHunted != wasHunted || hits.Length > 0 || _sinceKept >= KeepEverySeconds)
+        if (Milestones != before || hits.Length > 0 || _sinceKept >= KeepEverySeconds)
         {
             Keep();
         }
@@ -131,7 +168,10 @@ public sealed class FloorPlay
         _sinceKept = 0;
         _run.KeepFloor(new FloorState(
             [.. _squads.Select(squad => squad.Snapshot())],
-            IsHunted ? new HuntedGoblin(Goblin.Position, Goblin.Stamina) : null));
+            IsHunted ? new HuntedGoblin(Goblin.Position, Goblin.Stamina) : null)
+        {
+            Seconds = Seconds, BeatenRooms = [.. _world.BeatenRooms],
+        });
     }
 
     private void Hear(FloorNoise noise)

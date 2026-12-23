@@ -20,7 +20,8 @@ public sealed class HeroSquadTests
 
             Assert.Equal(squad.RouteLengthM, squad.ProgressM);
             Assert.Equal(new HeroMap(dungeon).Route[^1], squad.Heroes[0].Position);
-            Assert.All(squad.Heroes, hero => Assert.Equal(HeroState.DELVE, squad.StateOf(hero)));
+            Assert.All(squad.Heroes, hero => Assert.Equal(HeroState.EXTRACT, squad.StateOf(hero)));
+            Assert.True(squad.IsOver);
             Assert.All(
                 squad.Heroes.Zip(squad.Heroes.Skip(1)),
                 pair => Assert.InRange(pair.First.Position.DistanceTo(pair.Second.Position), 1.4, 2.0001));
@@ -78,8 +79,9 @@ public sealed class HeroSquadTests
         Assert.Equal(new WorldPoint(26, 6), squad.Get(HeroClassId.VANGUARD).Position);
         Assert.True(squad.Get(HeroClassId.ROGUE).Position.X > 40);
 
+        // The others have reached the end by now, and wait there.
         squad.Run(2);
-        Assert.Equal(HeroState.DELVE, squad.State(HeroClassId.VANGUARD));
+        Assert.Equal(HeroState.EXTRACT, squad.State(HeroClassId.VANGUARD));
         squad.Run(10);
         Assert.Equal(50, squad.Get(HeroClassId.VANGUARD).Position.X, 6);
         Assert.Equal(48, squad.Get(HeroClassId.ROGUE).Position.X, 6);

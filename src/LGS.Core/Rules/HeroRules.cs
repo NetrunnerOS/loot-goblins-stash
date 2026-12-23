@@ -23,6 +23,9 @@ public sealed class HeroRules
     /// <summary>What one hit takes from a goblin.</summary>
     public int HitDamage(HeroClassDef hero, int level) => AtLevel(hero.HitDamage, level, "hero.hit.damagePerLevel");
 
+    /// <summary>What one hit by ordinary monsters takes from a hero.</summary>
+    public int MonsterDamage(int level) => AtLevel((int)_tuning.Value("hero.fight.hitDamage"), level, "hero.healthPerLevel");
+
     public double ChaseMetresPerSecond(HeroClassDef hero) =>
         _tuning.Value("movement.walkMetresPerSecond") * hero.ChaseSpeedPct / 100;
 

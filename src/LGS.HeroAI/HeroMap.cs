@@ -18,7 +18,8 @@ public sealed class HeroMap
     private readonly HashSet<GridPoint> _spotSet;
     private readonly HashSet<GridPoint>[] _corridors;
 
-    public HeroMap(Dungeon dungeon)
+    /// <param name="everyRoom">Also takes the route into each side room and back out.</param>
+    public HeroMap(Dungeon dungeon, bool everyRoom = false)
     {
         _open = dungeon.Rooms.Concat(dungeon.Branches).SelectMany(room => room.Floor)
             .Concat(dungeon.Corridors.SelectMany(corridor => corridor.Tiles))
@@ -30,11 +31,24 @@ public sealed class HeroMap
 
         var route = new List<WorldPoint> { ToWorld(dungeon.Rooms[0].Center) };
         var stops = new List<int> { 0 };
-        foreach (var (from, to) in dungeon.Rooms.Zip(dungeon.Rooms.Skip(1)))
+        foreach (var room in dungeon.Rooms)
         {
-            route.AddRange(FindPath(ToWorld(from.Center), ToWorld(to.Center)).Skip(1));
-            stops.Add(route.Count - 1);
+            if (room.Index > 0)
+            {
+                WalkTo(room);
+                stops.Add(route.Count - 1);
+            }
+
+            // The corridors after the main route's lead to each side room in turn.
+            foreach (var side in dungeon.Branches.Where((_, index) =>
+                everyRoom && dungeon.Corridors[dungeon.Rooms.Count - 1 + index].FromRoom == room.Index))
+            {
+                WalkTo(side);
+                WalkTo(room);
+            }
         }
+
+        void WalkTo(DungeonRoom room) => route.AddRange(FindPath(route[^1], ToWorld(room.Center)).Skip(1));
 
         Route = route;
         Stops = stops;

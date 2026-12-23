@@ -493,6 +493,19 @@ public sealed class CampaignTests
     }
 
     [Fact]
+    public void WhatHeroesTake_IsGone_AndWhatTheyDropLiesWhereTheyFell()
+    {
+        var campaign = NewGame();
+        var run = campaign.StartRun(GoblinVariantId.SNEAK, 1, 5);
+        var ring = run.HeroTakes(Item("a", Ring));
+        Assert.Throws<ArgumentException>(() => Take(run, ring));
+
+        run.HeroDrops(ring, Tile);
+        TakeOk(run, ring);
+        Assert.Empty(run.Dropped);
+    }
+
+    [Fact]
     public void BrokenHeroes_AreRefused()
     {
         var campaign = NewGame();
@@ -514,6 +527,12 @@ public sealed class CampaignTests
             floor with { Squads = [squad with { Heroes = null! }] },
             floor with { Squads = [squad with { Heroes = [null!] }] },
             floor with { Squads = [squad with { Heroes = [.. squad.Heroes.Skip(1)] }] },
+            floor with { Squads = [squad with { NextRoom = -1 }] },
+            floor with { Squads = [squad with { Activity = (HeroState)99 }] },
+            floor with { Seconds = double.NaN },
+            floor with { BeatenRooms = null! },
+            Vanguard(hero => hero with { Carried = null! }),
+            Vanguard(hero => hero with { Carried = [Item("a", "999")] }),
             Vanguard(hero => hero with { Health = -1 }),
             Vanguard(hero => hero with { Meter = 101 }),
             Vanguard(hero => hero with { Alert = HeroState.LOOT }),

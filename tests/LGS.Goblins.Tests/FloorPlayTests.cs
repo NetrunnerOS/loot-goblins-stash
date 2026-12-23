@@ -1,6 +1,7 @@
 using LGS.Core.Model;
 using LGS.Core.Rules;
 using LGS.HeroAI;
+using LGS.ProcGen;
 
 namespace LGS.Goblins.Tests;
 
@@ -47,7 +48,7 @@ public sealed class FloorPlayTests
         }
 
         var loaded = new Campaign(campaign.ToState(), Samples.Catalog, Samples.Balance);
-        var again = new FloorPlay(loaded, Samples.Floor(), Samples.Catalog, Samples.Balance, Tax);
+        var again = new FloorPlay(loaded, Busy(), Samples.Catalog, Samples.Balance, Tax);
 
         Assert.Equal(play.Goblin.Position, again.Goblin.Position);
         Assert.Equal(play.Goblin.Stamina, again.Goblin.Stamina);
@@ -73,7 +74,8 @@ public sealed class FloorPlayTests
         var loaded = new Campaign(campaign.ToState(), Samples.Catalog, Samples.Balance);
         var again = new FloorPlay(loaded, floor, Samples.Catalog, Samples.Balance, Tax);
         Assert.Equal(entrance, again.Goblin.Position);
-        Assert.InRange(again.Squads[0].ProgressM, before + 5, before + 12);
+        Assert.InRange(again.Seconds, 4.9, 5.2);
+        Assert.InRange(again.Squads[0].ProgressM, before, before + 12);
     }
 
     [Fact]
@@ -81,7 +83,7 @@ public sealed class FloorPlayTests
     {
         var (campaign, play) = Start();
         SneakUp(play);
-        Assert.Null(new GoblinOnFloor(campaign, Samples.Floor(), Samples.Catalog, Samples.Balance).Stab(play.Squads));
+        Assert.Null(new GoblinOnFloor(campaign, Busy(), Samples.Catalog, Samples.Balance).Stab(play.Squads));
 
         var struck = play.Stab();
 
@@ -111,7 +113,7 @@ public sealed class FloorPlayTests
     [Fact]
     public void TheBell_SendsHeroesToLook()
     {
-        var floor = Samples.Floor();
+        var floor = Busy();
         floor = floor with { Population = floor.Population with { WayHome = new(1, new GridPoint(31, 4)) } };
         var (_, play) = Start(floor: floor);
         Assert.False(play.CallDumbwaiter());
@@ -121,10 +123,97 @@ public sealed class FloorPlayTests
         Assert.Contains(play.Squads[0].Heroes, hero => play.Squads[0].StateOf(hero) == HeroState.INVESTIGATE);
     }
 
-    private static (Campaign Campaign, FloorPlay Play) Start(
-        GoblinVariantId goblin = GoblinVariantId.SNEAK, ProcGen.RunFloor? floor = null)
+    [Fact]
+    public void Heroes_TakeTheBestItem_WhichTheGoblinCanNoLongerPickUp()
     {
-        floor ??= Samples.Floor();
+        var floor = Samples.Floor(loot:
+        [
+            new PlacedLoot(new ItemInstance("ring", "046"), 1, new GridPoint(36, 6), false),
+            new PlacedLoot(new ItemInstance("dagger", "002"), 1, new GridPoint(32, 6), false),
+        ]);
+        var (campaign, play) = Start(floor: floor);
+        Assert.True(play.Goblin.WalkTo(new WorldPoint(40, 10)));
+        Assert.True(play.Goblin.WalkTo(new WorldPoint(72, 12)));
+        Assert.True(play.Goblin.PickUp("ring", SackArea.MAIN, new GridPoint(0, 0), 0));
+        while (!campaign.Run!.Taken.Contains("ring"))
+        {
+            foreach (var squad in play.Squads)
+            {
+                squad.Step(Samples.Tick, null);
+            }
+        }
+
+        play.Goblin.Run(1.2);
+        Assert.Null(play.Goblin.LastPickUp);
+        Assert.Empty(campaign.Run.Sack.Items);
+        Assert.Equal("ring", play.Squads[0].Heroes.SelectMany(hero => hero.Carried).Single().InstanceId);
+        Assert.DoesNotContain("dagger", campaign.Run.Taken);
+    }
+
+    [Fact]
+    public void BeatenMonsters_LootAndTheClock_SurviveAReload()
+    {
+        var floor = Busy(new PlacedLoot(new ItemInstance("ring", "046"), 1, new GridPoint(36, 6), false));
+        var (campaign, play) = Start(floor: floor);
+        Wait(play, 45);
+
+        var loaded = new Campaign(campaign.ToState(), Samples.Catalog, Samples.Balance);
+        var again = new FloorPlay(loaded, floor, Samples.Catalog, Samples.Balance, Tax);
+
+        Assert.InRange(again.Seconds, 39.9, 45.1);
+        Assert.Equal([1], loaded.Run!.FloorNow!.BeatenRooms);
+        Assert.Contains("ring", loaded.Run.Taken);
+        Assert.Single(again.Squads[0].Heroes.SelectMany(hero => hero.Carried));
+    }
+
+    [Fact]
+    public void Overtime_SendsAStrongerSquad_WhichLaterAlwaysKnowsWhereTheGoblinIs()
+    {
+        var (campaign, play) = Start();
+
+        // In the tunnel, out of everyone's reach.
+        Assert.True(play.Goblin.WalkTo(new WorldPoint(17, 3)));
+        Assert.True(play.Goblin.WalkTo(new WorldPoint(40, 3), Stance.CROUCH));
+        Wait(play, 299.9);
+        Assert.Single(play.Squads);
+        Assert.True(play.Squads[0].IsOver);
+
+        Wait(play, 0.2);
+        Assert.Equal(2, play.Squads.Count);
+        Assert.Equal(play.Squads[0].Level + 1, play.Squads[1].Level);
+        Wait(play, 179);
+        Assert.False(play.Squads[1].IsHunting);
+        Wait(play, 1);
+        Assert.All(play.Squads[1].Heroes, hero => Assert.Equal(HeroState.GOBLIN_HUNT, play.Squads[1].StateOf(hero)));
+        Wait(play, 30);
+        Assert.Equal(100, campaign.Run!.Hp);
+    }
+
+    private static void Wait(FloorPlay play, double seconds)
+    {
+        for (var i = 0; i < Math.Round(seconds / Samples.Tick); i++)
+        {
+            play.Step(Samples.Tick, GoblinInput.Wait);
+        }
+    }
+
+    /// <summary>Monsters keep the heroes in the second room for half a minute.</summary>
+    private static RunFloor Busy(params PlacedLoot[] loot)
+    {
+        var floor = Samples.Floor(loot: loot);
+        return floor with
+        {
+            Population = floor.Population with
+            {
+                Denizens = [new PlacedDenizen(DenizenId.ORC_BRUISER, 1, new GridPoint(38, 5))],
+            },
+        };
+    }
+
+    private static (Campaign Campaign, FloorPlay Play) Start(
+        GoblinVariantId goblin = GoblinVariantId.SNEAK, RunFloor? floor = null)
+    {
+        floor ??= Busy();
         var campaign = new Campaign(Samples.Catalog, Samples.Balance);
         campaign.StartRun(goblin, 1, floor.Dungeon.Seed);
         return (campaign, new FloorPlay(campaign, floor, Samples.Catalog, Samples.Balance, Tax));

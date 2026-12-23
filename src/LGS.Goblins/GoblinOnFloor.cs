@@ -125,7 +125,7 @@ public sealed class GoblinOnFloor
     /// <summary>How much of the task is done, from 0 to 1.</summary>
     public double TaskProgress => _work is null ? 0 : _work.Seconds / _work.TotalSeconds;
 
-    /// <summary>How the last finished pick-up went. A refused item stays on the floor.</summary>
+    /// <summary>How the last finished pick-up went. A refused item stays on the floor. Null when a hero took it first.</summary>
     public SackResult? LastPickUp { get; private set; }
 
     /// <summary>The last time the sack tore on this floor, or null.</summary>
@@ -387,7 +387,11 @@ public sealed class GoblinOnFloor
             return false;
         }
 
-        _work = new Work(GoblinTask.PICK_UP, _tuning.Value("loot.pickUpSeconds"), 0, () => LastPickUp = take(loot));
+        _work = new Work(GoblinTask.PICK_UP, _tuning.Value("loot.pickUpSeconds"), 0, () =>
+        {
+            // A hero may have been quicker.
+            LastPickUp = LootInReach.Any(left => left.Item.InstanceId == instanceId) ? take(loot) : null;
+        });
         return true;
     }
 
