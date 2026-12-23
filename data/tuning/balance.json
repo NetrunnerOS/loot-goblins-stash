@@ -101,6 +101,8 @@
     "hero.searchSeconds": { "value": 10, "gddRef": "GDD §11 PROPOSED, not in the GDD yet: how long a hero looks around where they saw or heard the goblin" },
     "hero.hit.seconds": { "value": 2, "gddRef": "GDD §11 PROPOSED, not in the GDD yet: time between two hits by the same hero" },
     "hero.hit.damagePerLevel": { "value": 0.15, "gddRef": "GDD §11 PROPOSED, not in the GDD yet: extra damage per hero level above 1" },
+    "hero.cutOff.firstFloor": { "value": 7, "gddRef": "GDD §11 PROPOSED, not in the GDD yet: first floor where the Rogue goes the other way around a loop to cut the goblin off" },
+    "hero.cutOff.maxM": { "value": 110, "gddRef": "GDD §11 PROPOSED, not in the GDD yet: longest way around the Rogue will take" },
     "shiv.damage": { "value": 8, "gddRef": "GDD §11 PROPOSED, not in the GDD yet: damage of a small goblin's shiv, its only attack" },
     "shiv.surpriseDamage": { "value": 16, "gddRef": "GDD §11 PROPOSED, not in the GDD yet: shiv damage to a hero who has noticed nothing" },
     "shiv.seconds": { "value": 1.5, "gddRef": "GDD §11 PROPOSED, not in the GDD yet: time between two shiv strikes" },

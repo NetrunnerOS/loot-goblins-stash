@@ -39,6 +39,7 @@ public sealed class HeroSquad
     private readonly double _decay;
     private readonly double _wall;
     private readonly double _openAir;
+    private readonly bool _canCutOff;
 
     /// <param name="level">From <see cref="HeroRules.Level"/>.</param>
     /// <param name="startRoom">The main room whose middle the front of the line starts from.</param>
@@ -63,6 +64,7 @@ public sealed class HeroSquad
         _decay = tuning.Value("detection.decayPerSecond");
         _wall = tuning.Value("noise.occlusion.closed");
         _openAir = tuning.Value("noise.occlusion.openAir");
+        _canCutOff = dungeon.FloorNumber >= tuning.Value("hero.cutOff.firstFloor");
 
         _routeM = new double[_map.Route.Count];
         for (var i = 1; i < _routeM.Length; i++)
@@ -131,6 +133,11 @@ public sealed class HeroSquad
         // Everyone looks before anyone moves or shouts, so walking order gives no advantage.
         var light = goblin is null ? TileLight.DARK : LightAt(goblin.Position);
         var noticed = Heroes.Select(hero => !hero.Fallen && Notice(hero, goblin, light, seconds)).ToArray();
+        if (goblin is not null)
+        {
+            FollowCalls(goblin.Position, noticed);
+        }
+
         for (var i = 0; i < noticed.Length; i++)
         {
             if (!Heroes[i].Fallen)
@@ -284,6 +291,19 @@ public sealed class HeroSquad
         return noticed;
     }
 
+    /// <summary>A hero going around hears from the chasers where the goblin is, for as long as they know.</summary>
+    private void FollowCalls(WorldPoint goblin, bool[] noticed)
+    {
+        foreach (var hero in Heroes.Where(hero => hero.CuttingOff && !hero.Fallen))
+        {
+            if (Heroes.Where((other, index) => other != hero && noticed[index] && other.Alert == HeroState.GOBLIN_HUNT).Any())
+            {
+                hero.LastKnown = goblin;
+                hero.Meter = 100;
+            }
+        }
+    }
+
     private void UpdateAlert(Hero hero, bool noticed, double slotM)
     {
         var level = _detection.Alert(hero.Meter);
@@ -322,6 +342,7 @@ public sealed class HeroSquad
         hero.Alert = HeroState.INVESTIGATE;
         hero.OnRoute = null;
         hero.SearchedSeconds = 0;
+        hero.CuttingOff = false;
     }
 
     /// <summary>Heads for where the line is now, to catch up along the route from there.</summary>
@@ -400,7 +421,9 @@ public sealed class HeroSquad
         }
 
         hero.PathGoal = goal;
-        hero.Path = new Queue<WorldPoint>(_map.FindPath(hero.Position, goal));
+        var around = WayAround(hero, goal);
+        hero.CuttingOff = around is not null;
+        hero.Path = new Queue<WorldPoint>(around ?? _map.FindPath(hero.Position, goal));
 
         // The path starts at the nearest spot, which may be a step back.
         if (hero.Path.Count > 1 && hero.Path.ElementAt(1) is var second &&
@@ -408,6 +431,30 @@ public sealed class HeroSquad
         {
             hero.Path.Dequeue();
         }
+    }
+
+    private IReadOnlyList<WorldPoint>? WayAround(Hero hero, WorldPoint goal)
+    {
+        if (!_canCutOff || !hero.Def.CutsOff || hero.Alert != HeroState.GOBLIN_HUNT)
+        {
+            return null;
+        }
+
+        var chaser = Heroes
+            .Where(other => other != hero && !other.Fallen && other.Alert == HeroState.GOBLIN_HUNT)
+            .MinBy(other => other.Position.DistanceTo(goal));
+        // One who is closest to it already keeps chasing, until a longer way has begun.
+        if (chaser is null ||
+            (!hero.CuttingOff && hero.Position.DistanceTo(goal) < chaser.Position.DistanceTo(goal)))
+        {
+            return null;
+        }
+
+        var path = _map.FindWayAround(hero.Position, goal, chaser.Position);
+        return path is not null && LengthM(path) <= _tuning.Value("hero.cutOff.maxM") ? path : null;
+
+        static double LengthM(IReadOnlyList<WorldPoint> path) =>
+            path.Zip(path.Skip(1)).Sum(step => step.First.DistanceTo(step.Second));
     }
 
     /// <returns>Metres left over at the end of the path.</returns>

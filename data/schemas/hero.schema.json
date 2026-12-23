@@ -4,7 +4,7 @@
   "title": "Loot Goblin's Stash hero class definition",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "displayName", "health", "chaseSpeedPct", "sightMult", "hitDamage", "hitReachM", "canBeKnockedOver", "seesThroughPlayingDead", "carriesLight", "healsAtCamp"],
+  "required": ["id", "displayName", "health", "chaseSpeedPct", "sightMult", "hitDamage", "hitReachM", "canBeKnockedOver", "seesThroughPlayingDead", "cutsOff", "carriesLight", "healsAtCamp"],
   "properties": {
     "id": { "enum": ["VANGUARD", "ROGUE", "MAGE", "CLERIC"] },
     "displayName": { "type": "string", "minLength": 1 },
@@ -15,6 +15,7 @@
     "hitReachM": { "type": "number", "exclusiveMinimum": 0 },
     "canBeKnockedOver": { "type": "boolean" },
     "seesThroughPlayingDead": { "type": "boolean" },
+    "cutsOff": { "type": "boolean" },
     "carriesLight": { "type": "boolean" },
     "healsAtCamp": { "type": "boolean" }
   }

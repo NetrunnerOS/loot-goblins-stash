@@ -106,6 +106,7 @@ internal static class TestData
           "hitReachM": 2,
           "canBeKnockedOver": true,
           "seesThroughPlayingDead": true,
+          "cutsOff": true,
           "carriesLight": false,
           "healsAtCamp": false
         }

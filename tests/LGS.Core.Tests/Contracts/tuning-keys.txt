@@ -28,6 +28,8 @@ heat.gpPerPoint
 heat.max
 heat.royalTagPerItem
 heat.spottedEscape
+hero.cutOff.firstFloor
+hero.cutOff.maxM
 hero.healthPerLevel
 hero.hit.damagePerLevel
 hero.hit.seconds

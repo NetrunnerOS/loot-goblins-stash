@@ -16,12 +16,15 @@ public sealed class HeroMap
     private readonly HashSet<GridPoint> _open;
     private readonly GridPoint[] _spots;
     private readonly HashSet<GridPoint> _spotSet;
+    private readonly HashSet<GridPoint>[] _corridors;
 
     public HeroMap(Dungeon dungeon)
     {
         _open = dungeon.Rooms.Concat(dungeon.Branches).SelectMany(room => room.Floor)
             .Concat(dungeon.Corridors.SelectMany(corridor => corridor.Tiles))
             .ToHashSet();
+        var rooms = dungeon.Rooms.Concat(dungeon.Branches).SelectMany(room => room.Floor).ToHashSet();
+        _corridors = [.. dungeon.Corridors.Select(corridor => corridor.Tiles.Except(rooms).ToHashSet())];
         _spots = [.. _open.Where(Fits).OrderBy(tile => tile.Y).ThenBy(tile => tile.X)];
         _spotSet = [.. _spots];
 
@@ -47,7 +50,34 @@ public sealed class HeroMap
     public bool CanSee(WorldPoint from, WorldPoint to) => from.CanSee(to, _open.Contains);
 
     /// <summary>The shortest walk to the spot nearest <paramref name="to"/>, starting with the spot nearest <paramref name="from"/>.</summary>
-    public IReadOnlyList<WorldPoint> FindPath(WorldPoint from, WorldPoint to)
+    public IReadOnlyList<WorldPoint> FindPath(WorldPoint from, WorldPoint to) =>
+        FindPath(from, to, _ => false)
+        ?? throw new InvalidOperationException("Heroes cannot reach every part of this floor.");
+
+    /// <summary>
+    /// The shortest walk that comes at <paramref name="to"/> from another side than a chaser does: it stays out
+    /// of the last corridor the chaser will run through.
+    /// </summary>
+    /// <returns>Null when there is no other way, or no corridor between the chaser and the goal.</returns>
+    public IReadOnlyList<WorldPoint>? FindWayAround(WorldPoint from, WorldPoint to, WorldPoint chaser)
+    {
+        var goal = NearestSpot(to);
+        var chase = FindPath(chaser, to).Select(NearestSpot).ToArray();
+        var last = chase.Select(spot => Array.FindIndex(_corridors, corridor => corridor.Contains(spot)))
+            .LastOrDefault(index => index >= 0, -1);
+        if (last < 0)
+        {
+            return null;
+        }
+
+        // The goal itself stays open, for a goblin caught between two hunters in one corridor.
+        var closed = chase.Where(spot => _corridors[last].Contains(spot) && Apart(spot, goal) > 1).ToArray();
+        return closed.Length == 0 ? null : FindPath(from, to, spot => closed.Any(taken => Apart(spot, taken) <= 1) && Apart(spot, goal) > 0);
+
+        static int Apart(GridPoint a, GridPoint b) => Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));
+    }
+
+    private List<WorldPoint>? FindPath(WorldPoint from, WorldPoint to, Func<GridPoint, bool> isClosed)
     {
         var start = NearestSpot(from);
         var goal = NearestSpot(to);
@@ -68,7 +98,7 @@ public sealed class HeroMap
             {
                 var next = new GridPoint(spot.X + direction.X, spot.Y + direction.Y);
                 var diagonal = direction.X != 0 && direction.Y != 0;
-                if (!_spotSet.Contains(next) ||
+                if (!_spotSet.Contains(next) || isClosed(next) ||
                     (diagonal && (!_spotSet.Contains(new(next.X, spot.Y)) || !_spotSet.Contains(new(spot.X, next.Y)))))
                 {
                     continue;
@@ -88,9 +118,12 @@ public sealed class HeroMap
         var path = new List<WorldPoint> { ToWorld(goal) };
         for (var spot = goal; spot != start;)
         {
-            spot = cameFrom.TryGetValue(spot, out var previous)
-                ? previous
-                : throw new InvalidOperationException("Heroes cannot reach every part of this floor.");
+            if (!cameFrom.TryGetValue(spot, out var previous))
+            {
+                return null;
+            }
+
+            spot = previous;
             path.Add(ToWorld(spot));
         }
 

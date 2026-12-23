@@ -8,6 +8,7 @@ public enum HeroClassId { VANGUARD, ROGUE, MAGE, CLERIC }
 /// <param name="SightMult">How fast this class notices a goblin, compared with other heroes.</param>
 /// <param name="HitDamage">At level 1. Higher levels add to it.</param>
 /// <param name="CanBeKnockedOver">False for heroes who never lose their footing.</param>
+/// <param name="CutsOff">On deep floors, runs the other way around a loop to meet a hunted goblin.</param>
 /// <param name="CarriesLight">Lights up the floor around them.</param>
 public sealed record HeroClassDef(
     HeroClassId Id,
@@ -19,5 +20,6 @@ public sealed record HeroClassDef(
     double HitReachM,
     bool CanBeKnockedOver,
     bool SeesThroughPlayingDead,
+    bool CutsOff,
     bool CarriesLight,
     bool HealsAtCamp);

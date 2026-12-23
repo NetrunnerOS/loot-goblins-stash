@@ -243,11 +243,12 @@ HeatRules.AfterExtraction(Double currentHeat, Int32 netGP, Int32 royalItems, Boo
 HeatRules.AfterRaid(RaidOutcome outcome) Double
 HeatRules.CountRoyal(IEnumerable<LootItem> loot) Int32
 HeatRules.Gain(Int32 netGP, Int32 royalItems, Boolean spotted) Double
-HeroClassDef new(HeroClassId Id, String DisplayName, Int32 Health, Double ChaseSpeedPct, Double SightMult, Int32 HitDamage, Double HitReachM, Boolean CanBeKnockedOver, Boolean SeesThroughPlayingDead, Boolean CarriesLight, Boolean HealsAtCamp)
+HeroClassDef new(HeroClassId Id, String DisplayName, Int32 Health, Double ChaseSpeedPct, Double SightMult, Int32 HitDamage, Double HitReachM, Boolean CanBeKnockedOver, Boolean SeesThroughPlayingDead, Boolean CutsOff, Boolean CarriesLight, Boolean HealsAtCamp)
 HeroClassDef type
 HeroClassDef.CanBeKnockedOver get set Boolean
 HeroClassDef.CarriesLight get set Boolean
 HeroClassDef.ChaseSpeedPct get set Double
+HeroClassDef.CutsOff get set Boolean
 HeroClassDef.DisplayName get set String
 HeroClassDef.HealsAtCamp get set Boolean
 HeroClassDef.Health get set Int32

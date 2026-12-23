@@ -60,6 +60,9 @@ public sealed class Hero
     /// <summary>Where <see cref="OnRoute"/> will be once <see cref="Path"/> is walked back to the route.</summary>
     internal double RejoinAt { get; set; }
 
+    /// <summary>Taking another way to the goblin than the squadmate who chases it, and relying on their calls.</summary>
+    public bool CuttingOff { get; internal set; }
+
     internal Queue<WorldPoint> Path { get; set; } = new();
 
     internal WorldPoint? PathGoal { get; set; }

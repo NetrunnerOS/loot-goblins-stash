@@ -9,6 +9,7 @@
         "hitReachM": 2,
         "canBeKnockedOver": false,
         "seesThroughPlayingDead": false,
+        "cutsOff": false,
         "carriesLight": false,
         "healsAtCamp": false
     },
@@ -22,6 +23,7 @@
         "hitReachM": 2,
         "canBeKnockedOver": true,
         "seesThroughPlayingDead": true,
+        "cutsOff": true,
         "carriesLight": false,
         "healsAtCamp": false
     },
@@ -35,6 +37,7 @@
         "hitReachM": 6,
         "canBeKnockedOver": true,
         "seesThroughPlayingDead": false,
+        "cutsOff": false,
         "carriesLight": true,
         "healsAtCamp": false
     },
@@ -48,6 +51,7 @@
         "hitReachM": 2,
         "canBeKnockedOver": true,
         "seesThroughPlayingDead": false,
+        "cutsOff": false,
         "carriesLight": false,
         "healsAtCamp": true
     }

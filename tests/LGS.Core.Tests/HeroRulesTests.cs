@@ -47,6 +47,7 @@ public sealed class HeroRulesTests
     {
         Assert.Equal([HeroClassId.VANGUARD], Only(hero => !hero.CanBeKnockedOver));
         Assert.Equal([HeroClassId.ROGUE], Only(hero => hero.SeesThroughPlayingDead));
+        Assert.Equal([HeroClassId.ROGUE], Only(hero => hero.CutsOff));
         Assert.Equal([HeroClassId.ROGUE], Only(hero => hero.SightMult == 1.25));
         Assert.Equal([HeroClassId.MAGE], Only(hero => hero.CarriesLight));
         Assert.Equal([HeroClassId.MAGE], Only(hero => hero.HitReachM > 2));
