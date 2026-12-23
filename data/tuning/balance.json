@@ -192,7 +192,7 @@
     "raid.morale.chainMult": { "value": 1.5, "gddRef": "GDD §10 PROPOSED, not in the GDD yet: morale lost to a trap that follows another at once" },
     "raid.trap.goldPerTheme": { "value": 40, "gddRef": "GDD §10 PROPOSED, not in the GDD yet: gold price of a trap without its part, for each theme reached" },
     "raid.trap.setSeconds": { "value": 5, "gddRef": "GDD §10 PROPOSED, not in the GDD yet: time to set a trap during a raid, standing still" },
-    "raid.trap.radiusM": { "value": 3.5, "gddRef": "GDD §10 PROPOSED, not in the GDD yet: how far from its middle a trap catches raiders" },
+    "raid.trap.radiusM": { "value": 4, "gddRef": "GDD §10 PROPOSED, not in the GDD yet: how far from its middle a trap catches raiders" },
     "raid.bootleg.damage": { "value": 35, "gddRef": "GDD §10 PROPOSED, not in the GDD yet: damage of a Crispy Bootleg" },
     "raid.bootleg.slipSeconds": { "value": 2, "gddRef": "GDD §10 PROPOSED, not in the GDD yet: how long raiders who slip on a Crispy Bootleg stay down" },
     "raid.bootleg.morale": { "value": 8, "gddRef": "GDD §10 PROPOSED, not in the GDD yet: morale lost for each raider a Crispy Bootleg catches" },

@@ -33,12 +33,12 @@ public static class Burrow
         Room(RaiderSquad.TrueHoard, 37, 4, 10, 10),
     ];
 
-    /// <summary>In the order raiders reach them.</summary>
+    /// <summary>In the order raiders reach them. The last one also catches the two who work on the hidden door.</summary>
     public static readonly IReadOnlyList<TrapPlace> Places =
     [
         new(0, Corner(10, 9), new GridPoint(9, 5)),
         new(1, Corner(23, 9), new GridPoint(23, TunnelRow)),
-        new(2, Corner(30, 9), new GridPoint(30, TunnelRow)),
+        new(2, Corner(32, 9), new GridPoint(32, TunnelRow)),
     ];
 
     /// <summary>Spots for bait around the two trap places of the False Vault, the best ones first.</summary>
@@ -48,7 +48,7 @@ public static class Burrow
             {
                 (-1, -1), (0, 0), (0, -1), (-1, 0), (-2, -1), (1, 0), (1, -1), (-2, 0), (-1, -2), (0, 1), (0, -2), (-1, 1),
             }
-            .SelectMany(by => new[] { new GridPoint(23 + by.X, 9 + by.Y), new GridPoint(30 + by.X, 9 + by.Y) }),
+            .SelectMany(by => new[] { new GridPoint(23 + by.X, 9 + by.Y), new GridPoint(32 + by.X, 9 + by.Y) }),
     ];
 
     /// <summary>The goblin starts at the first rope.</summary>
@@ -66,7 +66,7 @@ public static class Burrow
         },
         Corner(1, 9),
         [Corner(22, 5), Corner(31, 5), Corner(22, 13), Corner(31, 13)],
-        [Corner(33, 8), Corner(33, 10), Corner(33, 6), Corner(33, 12)],
+        [Corner(33, 8), Corner(33, 10), Corner(31, 9), Corner(33, 12)],
         DoorM: (33 - 27) * WorldPoint.TileM);
 
     /// <summary>The burrow as the goblin knows it.</summary>

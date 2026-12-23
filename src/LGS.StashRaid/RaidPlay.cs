@@ -84,7 +84,7 @@ public sealed class RaidPlay
     /// <summary>With no health left it is out for the rest of the raid, which goes on without it.</summary>
     public bool GoblinIsOut => _raid.Defender.Hp == 0;
 
-    /// <summary>Traps that went off since the last step began.</summary>
+    /// <summary>Every trap that has gone off since the raid was started or loaded, the oldest first.</summary>
     public IReadOnlyList<SprungTrap> Sprung => _sprung.AsReadOnly();
 
     /// <summary>How the raid ended, or null while it goes on.</summary>
@@ -99,7 +99,6 @@ public sealed class RaidPlay
     public IReadOnlyList<HeroHit> Step(double seconds, GoblinInput input)
     {
         RequireGoingOn();
-        _sprung.Clear();
         var before = Milestones;
         Seconds += seconds;
         Fight = Fight with { SinceTrapSeconds = Fight.SinceTrapSeconds + seconds };
@@ -194,13 +193,8 @@ public sealed class RaidPlay
             return TrapResult.NOT_AT_A_ROPE;
         }
 
-        if (kind == RaidTrapKind.MIMIC_ROULETTE && Raiders.ChestsOpened)
-        {
-            return TrapResult.TOO_LATE;
-        }
-
         var order = new TrapOrder(place.Index, kind, withGold);
-        var result = _campaign.CanArmTrap(order);
+        var result = CanSet(place, kind, withGold);
         if (result == TrapResult.OK)
         {
             Goblin.Start(GoblinTask.SET_TRAP, _tuning.Value("raid.trap.setSeconds"), () =>
@@ -214,6 +208,12 @@ public sealed class RaidPlay
 
         return result;
     }
+
+    /// <summary>OK, or why this trap cannot be set at a place now, wherever the goblin is.</summary>
+    public TrapResult CanSet(TrapPlace place, RaidTrapKind kind, bool withGold = false) =>
+        kind == RaidTrapKind.MIMIC_ROULETTE && Raiders.ChestsOpened
+            ? TrapResult.TOO_LATE
+            : _campaign.CanArmTrap(new TrapOrder(place.Index, kind, withGold));
 
     /// <summary>Raiders a trap would catch if it went off now.</summary>
     public IReadOnlyList<Hero> InTrap(TrapPlace place) =>
