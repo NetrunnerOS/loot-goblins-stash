@@ -9,11 +9,11 @@ public sealed class TuningLoaderTests
         """;
 
     [Fact]
-    public void BalanceV01_Loads286Constants_AllWithGddRefs()
+    public void BalanceV01_Loads325Constants_AllWithGddRefs()
     {
         var tuning = Balance();
 
-        Assert.Equal(286, tuning.Count);
+        Assert.Equal(325, tuning.Count);
         Assert.All(tuning.Keys, key => Assert.False(string.IsNullOrWhiteSpace(tuning[key].GddRef)));
         Assert.Equal(0.50, tuning.Value("load.tier.nimble.maxL"));
         Assert.Equal(0.70, tuning.Value("noise.stance.crouchHobgoblin"));

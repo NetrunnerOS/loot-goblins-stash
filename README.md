@@ -38,6 +38,7 @@ dotnet run --project src/LGS.Cli -c Release -- play sneak 1 42 my.replay
 dotnet run --project src/LGS.Cli -c Release -- replay my.replay
 dotnet run --project src/LGS.Cli -c Release -- play hoarder 2 x20
 dotnet run --project src/LGS.Cli -c Release -- check 1000
+dotnet run --project src/LGS.Cli -c Release -- raid 1 x100
 ```
 
 Play a saved game by typed steps (run `game` with no arguments for the list):

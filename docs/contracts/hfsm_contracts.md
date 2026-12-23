@@ -9,7 +9,7 @@ Make one `FloorPlay` per floor and call `Step` with small, equal steps, such as 
 every squad, takes hits from the goblin's health, marks the run as spotted, runs the clock and saves. `Stab`,
 `Bribe` and `CallDumbwaiter` go through it too. Everything else goes through `FloorPlay.Goblin`. Stop when `Caught` is set.
 
-## The eight states
+## The states
 
 A squad shares one `Activity`. A hero's own suspicion overrides it. `HeroSquad.StateOf` gives the result.
 
@@ -23,6 +23,7 @@ A squad shares one `Activity`. A hero's own suspicion overrides it. `HeroSquad.S
 | `GOBLIN_HUNT` | Suspicion of 100, a stab, or 8 minutes on the clock | 5 s without seeing or hearing the goblin |
 | `PANIC` | Two fallen heroes. The rest drop their loot | Reaching the entrance, where they leave |
 | `EXTRACT` | The end of the route | Everyone is back in line. They leave with their loot |
+| `BREAK_IN` | Only raiders in the goblin's burrow, see the [raid contract](raid_contracts.md) | The hidden door is broken |
 
 ## What is guaranteed
 
@@ -54,6 +55,6 @@ The game wins, by Vinny's decision on 2026-12-23. The design column comes from V
 
 | Subject | Design | Game |
 |---|---|---|
-| State names | `DELVE_PATROL`, `SUSPICIOUS_INVESTIGATE`, `GOBLIN_HUNT`, `COMBAT_ENGAGED`, `LOOT_AFTERMATH`, `CAMP_RECOVERY`, `PANIC_FRACTURE`, `FLOOR_EXTRACT` | The same eight, with shorter names |
+| State names | `DELVE_PATROL`, `SUSPICIOUS_INVESTIGATE`, `GOBLIN_HUNT`, `COMBAT_ENGAGED`, `LOOT_AFTERMATH`, `CAMP_RECOVERY`, `PANIC_FRACTURE`, `FLOOR_EXTRACT` | The same eight, with shorter names, and `BREAK_IN` for raids |
 | Clock | 15 minutes for a run | 5 minutes for each of its three floors |
 | Overtime | Sweep-Wardens every 90 s, without end | One stronger squad, then every hero knows where the goblin is |

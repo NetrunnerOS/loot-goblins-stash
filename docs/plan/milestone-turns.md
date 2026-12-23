@@ -62,7 +62,7 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | M2.3a | Floors 1–3 tileset swap (Sunken Cistern) | ☐ |
 | M2.3b | Floors 4–6 tileset swap (Clockwork Reliquary) | ☐ |
 | M2.3c | Sneak animation set. Then write and freeze the art contract, `docs/contracts/art_manifest_contract.md` | ☐ |
-| M2.4 | Stash Raid simulation: 3 zones, traps, morale/greed. Then write and freeze the raid contract, `docs/contracts/raid_contracts.md` | ☐ |
+| M2.4 | Stash Raid simulation: 3 zones, traps, morale/greed. Then write and freeze the raid contract, `docs/contracts/raid_contracts.md` | ✅ |
 | M2.5 | Raid debug play + four upgrade tiers | ☐ |
 | M2.6 | Hobgoblin rules: vents, stance, bribe, combat hand, parry/sap | ☐ |
 | M2.7 | Unlock persistence + save migration | ☐ |
@@ -109,6 +109,8 @@ all five goblins can be picked for now.
 After Vinny's first playtest on 2026-12-23 everyone moves 33% faster (`movement.walkMetresPerSecond`). `HeadlessRun` takes
 30 steps a second instead of 10, goblins keep their speed along walls and slip into openings beside them, and `Walker`
 draws bodies that step and lean.
+M2.4 adds `LGS.StashRaid`: `RaidPlay` runs a raid on the goblin's burrow, with traps, morale and three endings. `Campaign` starts and
+ends it, and `RaidDefender` in `LGS.Headless` is a test player for it. No screen shows raids yet.
 Next come the treasures and gifts that do nothing yet, such as the compass and the trophy helm, once their rules are approved.
 Milestone 0 is closed.
 Its follow-ups are below.
@@ -123,8 +125,8 @@ document (GDD) is not in this repo. [Vinny's summary of it](../design/design-sum
 | **Catalog and math tests:** all GDD tables as automated tests, including the §2.7 golden vectors, and at least 95% branch coverage on the math modules | **Met for the vectors and coverage.** All 18 golden vectors are tests. Four of them (seam tear, Heat) expect the game's value, by Vinny's decision, see [math contract](../contracts/math_contracts.md). **Follow-up:** the other GDD tables can't be compared until Vinny shares the GDD. CI fails below 95% branch coverage. |
 | **Engine-agnostic core:** no engine, rendering, audio or input references in `LGS.Core` | **Met.** Enforced by `LGS.Architecture.Tests`. |
 | **Ambiguity sign-off:** at least D1–D5, D13 and D18 | **Met.** Vinny signed off all 18 on 2026-12-23, as the game works today. See the [register](ambiguity-register.md). |
-| **Frozen contracts:** `docs/contracts/*` frozen at v0.1, with golden random seeds passing | **Met for what is built.** Public API, tuning keys, golden seeds and golden runs are locked by tests. The data, math and dungeon contracts are frozen at v0.1. **Follow-up:** the hero contract came with M1.7c, art comes with M2.3c and raids with M2.4. |
-| **Tuning traceability:** every constant in `balance.json` has a `gddRef`, verified by gdd-anchor-check | **Met as far as the repo can show.** `GddAnchorCheckTests` checks all 286 against `docs/contracts/gdd-anchors.txt`. 173 are marked as proposals. **Follow-up:** compare the anchor list with the GDD. |
+| **Frozen contracts:** `docs/contracts/*` frozen at v0.1, with golden random seeds passing | **Met for what is built.** Public API, tuning keys, golden seeds and golden runs are locked by tests. The data, math and dungeon contracts are frozen at v0.1. **Follow-up:** the hero contract came with M1.7c and raids with M2.4. Art comes with M2.3c. |
+| **Tuning traceability:** every constant in `balance.json` has a `gddRef`, verified by gdd-anchor-check | **Met as far as the repo can show.** `GddAnchorCheckTests` checks all 325 against `docs/contracts/gdd-anchors.txt`. 173 are marked as proposals. **Follow-up:** compare the anchor list with the GDD. |
 
 ## What the dungeon layouts need from later turns
 
@@ -163,7 +165,8 @@ stash, Heat, unlocked themes and the current `Run`. `LGS.Save` writes it to disk
 |---|---|
 | All | Rebuild a loaded run with `RunGenerator.Generate(theme, Run.Seed, Run.StartHeat)`, leave out the ids in `Run.Taken` and add `Run.Dropped`. |
 | M1.11 | Six perks wait for things that are not in the game, see [perks](../contracts/perks.md). Take them out of `PerkIds.Later` when they work. The Royal curse's extra Heat is not counted yet. |
-| M2.4 | Raids change the stash and Heat, and need methods on `Campaign`. Until then no raid starts when Heat reaches 100. |
+| M2.5 | Trips are not blocked at 100 Heat yet, because no screen shows a raid. Block `StartRun` while `Campaign.RaidIsDue`, then follow the [raid contract](../contracts/raid_contracts.md). Ask Vinny how Cogs are earned. |
+| M2.7 | The first raid unlocks the Hobgoblin: go by `Campaign.RaidsSurvived`. |
 
 ## Agreed rules for M1.7
 
