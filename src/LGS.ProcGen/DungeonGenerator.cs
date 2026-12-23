@@ -16,6 +16,7 @@ public sealed class DungeonGenerator
 
     private const int MaxAttempts = 500;
 
+    private readonly CatalogBundle _catalog;
     private readonly int _plot;
     private readonly int _minRoom;
     private readonly int _maxRoom;
@@ -39,8 +40,9 @@ public sealed class DungeonGenerator
     private readonly double _hiddenChance;
     private readonly double _secretRoomChance;
 
-    public DungeonGenerator(Tuning tuning)
+    public DungeonGenerator(CatalogBundle catalog, Tuning tuning)
     {
+        _catalog = catalog;
         _plot = (int)tuning.Value("procgen.room.cellTiles");
         _minRoom = (int)tuning.Value("procgen.room.minTiles");
         _maxRoom = (int)tuning.Value("procgen.room.maxTiles");
@@ -95,17 +97,27 @@ public sealed class DungeonGenerator
         var streams = new Streams(
             Stream("layout"), Stream("dens"), Stream("loot"), Stream("tunnels"), Stream("hidden"), Stream("secret"));
         var hiddenKind = RollHiddenPassage(theme, streams.Hidden);
+        RoomArchetypeId? lair = RunPlan.For(_catalog, theme, seed).Lairs.TryGetValue(floorNumber, out var found)
+            ? found
+            : null;
+
+        // Where the vault counts as a lair itself, the other lair guards the room outside it.
+        // Everywhere else a lair is one more side room.
+        var guardsVault = lair is not null && theme.SpecialistLairs.Contains(RoomArchetypeId.HIGH_SECURITY_VAULT);
         var plan = new Plan(
             theme,
+            lair,
+            guardsVault,
             streams.Layout.Next(theme.MinRooms, theme.MaxRooms),
-            streams.Layout.Next(_minBranches, _maxBranches),
+            streams.Layout.Next(_minBranches, _maxBranches) + (lair is null || guardsVault ? 0 : 1),
             streams.Layout.Next(1, _maxLoops),
             streams.Dens.Next(_minDens, _maxDens),
             hiddenKind,
             HasVault: theme.HasVault(floorNumber),
             HasSecretRoom: streams.Secret.NextDouble() < _secretRoomChance && hiddenKind is not null);
 
-        // A walk that never turns has no room for a loop, and now and then a loop walls off a den.
+        // A walk that never turns has no room for a loop, now and then a loop walls off a den, and
+        // sometimes no room is far enough from the entrance for the way home.
         // The counts above stay as rolled, so trying again does not favour smaller floors.
         for (var attempt = 0; attempt < MaxAttempts; attempt++)
         {
@@ -130,6 +142,8 @@ public sealed class DungeonGenerator
 
     private sealed record Plan(
         FloorDef Theme,
+        RoomArchetypeId? Lair,
+        bool LairGuardsVault,
         int RoomCount,
         int BranchCount,
         int LoopCount,
@@ -174,7 +188,7 @@ public sealed class DungeonGenerator
         var (left, top) = (plots.Min(plot => plot.X), plots.Min(plot => plot.Y));
         plots = [.. plots.Select(plot => new GridPoint(plot.X - left, plot.Y - top))];
 
-        var archetypes = Archetypes(count, plan.BranchCount, plan.HasVault, layout);
+        var archetypes = Archetypes(plan, layout);
         var denLoot = Split((int)Math.Round(theme.LootBudgetGP * _denLoot), plan.DenCount, streams.Loot);
         var roomLoot = RoomLoot(plan, theme.LootBudgetGP - denLoot.Sum(), streams.Loot);
         var rooms = Enumerable.Range(0, firstDen)
@@ -213,8 +227,9 @@ public sealed class DungeonGenerator
             ? DigHiddenPassage(
                 kind, size, roomsAndDens, secretRoom, [.. corridors, .. tunnels], count, joined, streams.Hidden)
             : null;
-        return new Dungeon(
+        var dungeon = new Dungeon(
             seed, floorNumber, theme.Id, size, rooms[..count], rooms[count..], dens, corridors, tunnels, hidden);
+        return Populator.WaysHome(dungeon).Count > 0 ? dungeon : null;
     }
 
     /// <summary>One roll per floor. When it succeeds, the kind is random too.</summary>
@@ -420,22 +435,33 @@ public sealed class DungeonGenerator
         }
     }
 
-    private RoomArchetypeId[] Archetypes(int count, int branchCount, bool hasVault, RandomStream random)
+    private RoomArchetypeId[] Archetypes(Plan plan, RandomStream random)
     {
-        var last = count - 1;
-        var campFrom = Math.Clamp((int)Math.Ceiling(last * _campMin), 2, last - 1);
-        var campTo = Math.Clamp((int)Math.Floor(last * _campMax), campFrom, last - 1);
+        var last = plan.RoomCount - 1;
+        var guard = plan.LairGuardsVault ? last - 1 : last;
+
+        // A vault floor keeps a room between the camp and the vault, for the way home.
+        var campLimit = plan.HasVault ? guard - 2 : last - 1;
+        var campFrom = Math.Clamp((int)Math.Ceiling(last * _campMin), 2, campLimit);
+        var campTo = Math.Clamp((int)Math.Floor(last * _campMax), campFrom, campLimit);
         var camp = random.Next(campFrom, campTo);
 
         // Room 1 is always a fight, so heroes have a reason to need the camp.
-        var route = Enumerable.Range(0, count).Select(index =>
-            index == last ? (hasVault ? RoomArchetypeId.HIGH_SECURITY_VAULT : RoomArchetypeId.HERO_SPINE_HUB)
+        var route = Enumerable.Range(0, plan.RoomCount).Select(index =>
+            index == last ? (plan.HasVault ? RoomArchetypeId.HIGH_SECURITY_VAULT : RoomArchetypeId.HERO_SPINE_HUB)
+            : index == guard ? plan.Lair!.Value
             : index == camp ? RoomArchetypeId.CAMP_ALCOVE
             : index == 0 ? RoomArchetypeId.HERO_SPINE_HUB
             : index == 1 || random.Next(0, 1) == 0 ? RoomArchetypeId.SKIRMISH
-            : RoomArchetypeId.HERO_SPINE_HUB);
-        var branches = Enumerable.Range(0, branchCount).Select(_ =>
-            random.Next(0, 1) == 0 ? RoomArchetypeId.SKIRMISH : RoomArchetypeId.STOREROOM);
+            : RoomArchetypeId.HERO_SPINE_HUB).ToArray();
+        if (plan.HasVault)
+        {
+            route[random.Next(camp + 1, guard - 1)] = RoomArchetypeId.HERO_SPINE_HUB;
+        }
+
+        var branches = Enumerable.Range(0, plan.BranchCount).Select(index =>
+            index == plan.BranchCount - 1 && plan.Lair is { } lair && !plan.LairGuardsVault ? lair
+            : random.Next(0, 1) == 0 ? RoomArchetypeId.SKIRMISH : RoomArchetypeId.STOREROOM);
         return [.. route, .. branches];
     }
 

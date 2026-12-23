@@ -88,13 +88,26 @@ public static class DungeonCommand
             map[room.Center.Y][room.Center.X] = room == secret?.Room ? 'S' : Symbol(room);
         }
 
+        var population = floor.Population;
+        foreach (var denizen in population.Denizens)
+        {
+            map[denizen.Tile.Y][denizen.Tile.X] = denizen.Id == DenizenId.BARNABY ? '@' : 'm';
+        }
+
+        map[population.WayHome.Tile.Y][population.WayHome.Tile.X] = '^';
+        if (population.WayDown is { } down)
+        {
+            map[down.Tile.Y][down.Tile.X] = '>';
+        }
+
         output.WriteLine($"Floor {dungeon.FloorNumber}, {themeName}, seed {dungeon.Seed}, {dungeon.Rooms.Count} rooms, {dungeon.Branches.Count} side rooms, {dungeon.Dens.Count} dens");
         foreach (var row in map.Select(row => new string(row).TrimEnd()).SkipWhile(row => row.Length == 0))
         {
             output.WriteLine(row);
         }
 
-        output.WriteLine("E entrance, F fight, H hall, C camp, V vault, B storeroom, D den, + corridor, = culvert, - vent, ? hidden, $ loot, x signs of a fight");
+        output.WriteLine("E entrance, F fight, H hall, C camp, V vault, B storeroom, L lair, D den, + corridor, = culvert, - vent, ? hidden, $ loot, x signs of a fight, m monster, @ Barnaby, ^ dumbwaiter home, > stairs down");
+        output.WriteLine($"Monsters: {string.Join(", ", population.Denizens.Select(denizen => denizen.Id))}");
         if (dungeon.HiddenPassage is not null)
         {
             output.WriteLine($"Hidden passage: {dungeon.HiddenPassage.Kind}");
@@ -139,6 +152,7 @@ public static class DungeonCommand
         { Archetype: RoomArchetypeId.SKIRMISH } => 'F',
         { Archetype: RoomArchetypeId.CAMP_ALCOVE } => 'C',
         { Archetype: RoomArchetypeId.HIGH_SECURITY_VAULT } => 'V',
-        _ => 'H',
+        { Archetype: RoomArchetypeId.HERO_SPINE_HUB } => 'H',
+        _ => 'L',
     };
 }

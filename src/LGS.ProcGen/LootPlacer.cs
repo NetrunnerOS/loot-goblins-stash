@@ -39,7 +39,9 @@ public sealed class LootPlacer
     /// <param name="timesSeen">
     /// How often each item has turned up in this run so far. Updated with this floor's loot.
     /// </param>
-    public DungeonContents Fill(Dungeon dungeon, FloorDef theme, IDictionary<string, int> timesSeen)
+    /// <param name="population">Already placed, so loot and mess keep off their tiles.</param>
+    public DungeonContents Fill(
+        Dungeon dungeon, FloorDef theme, DungeonPopulation population, IDictionary<string, int> timesSeen)
     {
         var random = new RandomStream(dungeon.Seed, $"floor{dungeon.FloorNumber}.items");
         var messRandom = new RandomStream(dungeon.Seed, $"floor{dungeon.FloorNumber}.mess");
@@ -47,6 +49,11 @@ public sealed class LootPlacer
         foreach (var room in dungeon.AllRooms)
         {
             var spots = new RoomSpots(room, dungeon);
+            foreach (var taken in population.Tiles.Where(tile => room.Contains(tile)))
+            {
+                spots.Remove(taken);
+            }
+
             if (room.Archetype == RoomArchetypeId.SKIRMISH)
             {
                 PlaceMess(contents, room, spots, dungeon.FloorNumber, messRandom);
@@ -254,48 +261,5 @@ public sealed class LootPlacer
 
         public void Add(ItemInstance item, DungeonRoom room, GridPoint tile, bool bonus = false) =>
             Loot.Add(new PlacedLoot(item with { InstanceId = $"{_prefix}-{Loot.Count + 1}" }, room.Index, tile, bonus));
-    }
-
-    /// <summary>Free floor tiles of one room, leaving out the ones that would block a way in.</summary>
-    private sealed class RoomSpots
-    {
-        private readonly List<GridPoint> _free;
-        private readonly HashSet<GridPoint> _preferred = [];
-
-        public RoomSpots(DungeonRoom room, Dungeon dungeon)
-        {
-            var hidden = dungeon.HiddenPassage is null ? [] : new[] { dungeon.HiddenPassage.Route };
-            var outside = dungeon.Corridors.Concat(dungeon.Tunnels).Concat(hidden)
-                .Where(passage => passage.FromRoom == room.Index || passage.ToRoom == room.Index)
-                .SelectMany(passage => passage.Tiles)
-                .Where(tile => !room.Contains(tile))
-                .ToHashSet();
-            _free = [.. room.Floor
-                .Where(tile => !Beside(tile).Any(outside.Contains))
-                .OrderBy(tile => tile.Y)
-                .ThenBy(tile => tile.X)];
-        }
-
-        /// <summary>Later things land beside this tile while there is room, like gear by a body.</summary>
-        public void PreferBeside(GridPoint tile) => _preferred.UnionWith(Beside(tile));
-
-        public void Remove(GridPoint tile) => _free.Remove(tile);
-
-        public GridPoint? Take(RandomStream random)
-        {
-            var near = _free.Where(_preferred.Contains).ToArray();
-            IReadOnlyList<GridPoint> pool = near.Length > 0 ? near : _free;
-            if (pool.Count == 0)
-            {
-                return null;
-            }
-
-            var tile = pool[random.Next(0, pool.Count - 1)];
-            _free.Remove(tile);
-            return tile;
-        }
-
-        private static GridPoint[] Beside(GridPoint tile) =>
-            [new(tile.X + 1, tile.Y), new(tile.X - 1, tile.Y), new(tile.X, tile.Y + 1), new(tile.X, tile.Y - 1)];
     }
 }

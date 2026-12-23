@@ -11,12 +11,14 @@ namespace LGS.ProcGen;
 public sealed class RunGenerator
 {
     private readonly DungeonGenerator _dungeons;
+    private readonly Populator _populator;
     private readonly LootPlacer _loot;
     private readonly HeroRules _heroes;
 
     public RunGenerator(CatalogBundle catalog, Tuning tuning)
     {
-        _dungeons = new DungeonGenerator(tuning);
+        _dungeons = new DungeonGenerator(catalog, tuning);
+        _populator = new Populator(catalog, tuning);
         _loot = new LootPlacer(catalog, tuning);
         _heroes = new HeroRules(tuning);
     }
@@ -32,7 +34,8 @@ public sealed class RunGenerator
         for (var number = theme.FirstFloor; number <= theme.LastFloor; number++)
         {
             var dungeon = EnrichVault(_dungeons.Generate(theme, number, seed), _heroes.VaultGoldMultiplier(heat));
-            floors.Add(new RunFloor(dungeon, _loot.Fill(dungeon, theme, timesSeen)));
+            var population = _populator.Fill(dungeon, theme);
+            floors.Add(new RunFloor(dungeon, population, _loot.Fill(dungeon, theme, population, timesSeen)));
         }
 
         return floors;

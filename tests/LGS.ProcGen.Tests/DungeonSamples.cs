@@ -11,9 +11,9 @@ public static class DungeonSamples
     public const int Seeds = 1000;
 
     public static readonly string DataRoot = Path.Combine(Root(), "data");
-    public static readonly DungeonGenerator Generator = new(
-        TuningLoader.LoadFromFile(Path.Combine(DataRoot, "tuning", "balance.json")));
     public static readonly CatalogBundle Catalog = CatalogLoader.LoadFromDirectory(DataRoot);
+    public static readonly DungeonGenerator Generator = new(
+        Catalog, TuningLoader.LoadFromFile(Path.Combine(DataRoot, "tuning", "balance.json")));
 
     public static TheoryData<int> AllFloors
     {
@@ -37,7 +37,8 @@ public static class DungeonSamples
     public static Dungeon[] Many(int number) => Generated.GetOrAdd(number, floor => new Lazy<Dungeon[]>(() =>
         [.. Enumerable.Range(0, Seeds).Select(seed => Generator.Generate(Theme(floor), floor, seed))])).Value;
 
-    public static DungeonGenerator WithTuning(params (string Key, double Value)[] changes) => new(ChangedTuning(changes));
+    public static DungeonGenerator WithTuning(params (string Key, double Value)[] changes) =>
+        new(Catalog, ChangedTuning(changes));
 
     public static Tuning ChangedTuning(params (string Key, double Value)[] changes)
     {
@@ -49,6 +50,11 @@ public static class DungeonSamples
 
         return TuningLoader.Load(json.ToJsonString());
     }
+
+    /// <summary>The rooms of a floor that belong to a special monster.</summary>
+    public static DungeonRoom[] Lairs(Dungeon dungeon) => [.. dungeon.AllRooms.Where(room =>
+        room.Archetype is { } archetype && archetype != RoomArchetypeId.HIGH_SECURITY_VAULT &&
+        Theme(dungeon.FloorNumber).SpecialistLairs.Contains(archetype))];
 
     public static DungeonRoom[] AllRooms(Dungeon dungeon) => [.. dungeon.AllRooms];
 

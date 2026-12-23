@@ -582,7 +582,7 @@ $denizenMeta = @{
     'CRUCIBLE_OOZE'           = @{ Name = 'Crucible Ooze';               Role = 'ANOMALY';            Floors = @('F1_SUNKEN_CISTERN','F2_CLOCKWORK_RELIQUARY','F3_ASHFALL_OSSUARY'); Rooms = @('SKIRMISH'); Chance = 0.15 }
     'HEX_WEAVER'              = @{ Name = 'Weeping Hex-Weaver';          Role = 'SPECIALIST_MONSTER'; Floors = @('F3_ASHFALL_OSSUARY'); Rooms = @('HEX_WEAVER_SHRINE'); Guaranteed = @(9) }
     'SKITTER_QUEEN_VESPERA'   = @{ Name = 'Skitter-Queen Vespera';       Role = 'SPECIALIST_MONSTER'; Floors = @('F1_SUNKEN_CISTERN','F2_CLOCKWORK_RELIQUARY','F3_ASHFALL_OSSUARY'); Rooms = @('SILK_VAULT_CAVERN') }
-    'CLOCKWORK_TAX_CUSTODIAN' = @{ Name = 'Clockwork Tax-Custodian';     Role = 'AUTOMATON';          Floors = @('F2_CLOCKWORK_RELIQUARY','F4_SOVEREIGNS_VAULT'); Rooms = @('GRAND_HALL') }
+    'CLOCKWORK_TAX_CUSTODIAN' = @{ Name = 'Clockwork Tax-Custodian';     Role = 'AUTOMATON';          Floors = @('F2_CLOCKWORK_RELIQUARY','F4_SOVEREIGNS_VAULT'); Rooms = @('GRAND_HALL'); Guaranteed = @(12) }
     'CARRION_ROOKS'           = @{ Name = 'Gristle-Beak Carrion Rooks';  Role = 'RIVAL_SCAVENGER';    Floors = @('F2_CLOCKWORK_RELIQUARY','F3_ASHFALL_OSSUARY'); Rooms = @('CARRION_RAFTERS') }
     'SUMP_WARDEN_MURK'        = @{ Name = 'Sump-Warden Murk';            Role = 'SPECIALIST_MONSTER'; Floors = @('F1_SUNKEN_CISTERN'); Rooms = @('MURK_CANAL','SUMP_SLUICE_BASIN'); Guaranteed = @(3) }
 }

@@ -103,8 +103,9 @@ public sealed class DungeonLayoutTests
         var loopCounts = new HashSet<int>();
         foreach (var dungeon in Many(number))
         {
-            branchCounts.Add(dungeon.Branches.Count);
-            Assert.All(dungeon.Branches, room => Assert.Contains(
+            var ordinary = dungeon.Branches.Except(Lairs(dungeon)).ToArray();
+            branchCounts.Add(ordinary.Length);
+            Assert.All(ordinary, room => Assert.Contains(
                 room.Archetype, new RoomArchetypeId?[] { RoomArchetypeId.SKIRMISH, RoomArchetypeId.STOREROOM }));
 
             var pairs = dungeon.Corridors.Select(corridor => (corridor.FromRoom, corridor.ToRoom)).ToArray();

@@ -13,7 +13,7 @@ internal static class Samples
     public static readonly string DataRoot = Path.Combine(Root(), "data");
     public static readonly Tuning Balance = WithTuning();
     public static readonly CatalogBundle Catalog = CatalogLoader.LoadFromDirectory(DataRoot);
-    public static readonly DungeonGenerator Generator = new(Balance);
+    public static readonly DungeonGenerator Generator = new(Catalog, Balance);
 
     /// <summary>
     /// Two rooms, 10 x 6 tiles, joined by a corridor of 10 tiles. The route runs straight along

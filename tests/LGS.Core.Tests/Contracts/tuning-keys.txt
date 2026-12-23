@@ -75,6 +75,8 @@ loot.secret.hoardShare
 loot.themeChance
 loot.valuePull.other
 loot.valuePull.vault
+monsters.groupsMax
+monsters.groupsMin
 movement.sprintPct
 movement.walkMetresPerSecond
 noise.clinkCoefficient

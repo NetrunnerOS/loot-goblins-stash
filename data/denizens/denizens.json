@@ -297,7 +297,10 @@
                   },
         "signatureExploit":  "Frame heroes with planted Royal loot to trigger beatdowns",
         "spawn":  {
-                      "baseChance":  1
+                      "baseChance":  1,
+                      "guaranteedFloors":  [
+                                               12
+                                           ]
                   },
         "relations":  {
                           "HERO_PARTY":  "HOSTILE",

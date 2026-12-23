@@ -37,7 +37,7 @@ public static class SquadCommand
             return 2;
         }
 
-        var dungeon = new DungeonGenerator(tuning).Generate(theme, number, seed);
+        var dungeon = new DungeonGenerator(catalog, tuning).Generate(theme, number, seed);
         var level = new HeroRules(tuning).Level(theme.HeroLevelOn(number), heat);
         Print(dungeon, new HeroSquad(dungeon, catalog.Heroes, level, tuning), catalog, output);
         return 0;

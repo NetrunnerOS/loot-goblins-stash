@@ -10,7 +10,21 @@ public enum FightMessKind { BODY, BROKEN_GEAR, SCORCH_MARK }
 /// <summary>A sign of an earlier fight. Scenery only: the loot beside it is separate.</summary>
 public sealed record FightMess(FightMessKind Kind, int RoomIndex, GridPoint Tile);
 
-/// <summary>What lies on one floor. No two things share a tile, and none blocks a doorway.</summary>
+/// <summary>Loot and mess on one floor. No two things share a tile, and none blocks a doorway.</summary>
 public sealed record DungeonContents(IReadOnlyList<PlacedLoot> Loot, IReadOnlyList<FightMess> Mess);
 
-public sealed record RunFloor(Dungeon Dungeon, DungeonContents Contents);
+public sealed record ExitSpot(int RoomIndex, GridPoint Tile);
+
+/// <summary>A monster or trader, or one group of ordinary monsters.</summary>
+public sealed record PlacedDenizen(DenizenId Id, int RoomIndex, GridPoint Tile);
+
+/// <param name="WayHome">The dumbwaiter. Every floor has one.</param>
+/// <param name="WayDown">The stairs. Null on a theme's third floor, which ends the run.</param>
+public sealed record DungeonPopulation(ExitSpot WayHome, ExitSpot? WayDown, IReadOnlyList<PlacedDenizen> Denizens)
+{
+    public IEnumerable<GridPoint> Tiles => Denizens.Select(denizen => denizen.Tile)
+        .Append(WayHome.Tile)
+        .Concat(WayDown is null ? [] : [WayDown.Tile]);
+}
+
+public sealed record RunFloor(Dungeon Dungeon, DungeonPopulation Population, DungeonContents Contents);

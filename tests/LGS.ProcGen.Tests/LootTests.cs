@@ -312,10 +312,17 @@ public sealed class LootTests
 
     private static void AssertPlacedWell(RunFloor floor)
     {
-        var (dungeon, contents) = floor;
+        var (dungeon, population, contents) = floor;
         var placed = contents.Loot.Select(loot => (loot.RoomIndex, loot.Tile))
             .Concat(contents.Mess.Select(mess => (mess.RoomIndex, mess.Tile)))
+            .Concat(population.Denizens.Select(denizen => (denizen.RoomIndex, denizen.Tile)))
+            .Append((population.WayHome.RoomIndex, population.WayHome.Tile))
             .ToArray();
+        if (population.WayDown is { } down)
+        {
+            placed = [.. placed, (down.RoomIndex, down.Tile)];
+        }
+
         Assert.Equal(placed.Length, placed.Select(thing => thing.Tile).Distinct().Count());
 
         DungeonRoom[] secret = dungeon.HiddenPassage?.SecretRoom is { } found ? [found.Room] : [];

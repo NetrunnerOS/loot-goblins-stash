@@ -22,5 +22,5 @@ Outputs:
 
 Known drafts to review:
 
-- Each theme covers three floors. Loot per floor is a third of 1.33 times the old theme budgets (1,200 / 2,967 / 4,733 / 6,500 GP). Room counts, hero levels and the floors where Murk and the Hex-Weaver are guaranteed are set in the script.
+- Each theme covers three floors. Loot per floor is a third of 1.33 times the old theme budgets (1,200 / 2,967 / 4,733 / 6,500 GP). Room counts, hero levels and the floors where Murk, the Hex-Weaver and the Tax-Custodian are guaranteed are set in the script.
 - 23 perk effects currently fall back to `SPECIAL` drafts; `perks-notes.md` lists the original GDD text for each.

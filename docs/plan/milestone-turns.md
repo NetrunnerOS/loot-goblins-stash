@@ -35,7 +35,7 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | M1.2 | ProcGen stages 1–2: seed/budget + macro Hero Spine | ✅ |
 | M1.3 | ProcGen stage 3: capillary sub-grid | ✅ |
 | M1.4 | ProcGen stages 4–5: aftermath simulation + socket weighting | ✅ |
-| M1.5 | ProcGen stage 6: extraction/broker placement + lair injection | ☐ |
+| M1.5 | ProcGen stage 6: extraction/broker placement + lair injection | ✅ |
 | M1.5b | *Proposed:* goblin movement, stances, finding and opening hidden passages | ☐ |
 | M1.6 | Hero squad model, detection meter, HFSM skeleton | ✅ |
 | M1.7a | HFSM states 1–4 (Delve, Combat, Loot, Camp) | ☐ |
@@ -44,6 +44,7 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | M1.8 | Extraction, valuation, Heat, save/load | ✅ |
 | M1.9 | Headless simulation harness + deterministic replay hash | ☐ |
 | M1.10 | Godot greybox debug slice | ☐ |
+| M1.7d | *Proposed:* monster behaviour, bribes and Barnaby's shop | ☐ |
 | M1.11 | *Proposed:* remaining perk, curse and special item effects | ☐ |
 
 ## Milestone 2 — Art swap + first raid / Hobgoblin unlock
@@ -73,11 +74,10 @@ adds `LGS.ProcGen`: a fresh seed gives each run its own main route, and the same
 replays it. M1.3 adds vents, culverts and hidden dens that only goblins can
 use, and an 8% chance per floor of one hidden passage. One hidden passage in 100 leads to a
 super secret room with a boon. Opening hidden passages, and the
-monsters in them, still need rules in M1.5 and M1.5b. There are 12 floors: each of
+monsters in them, still need rules in M1.5b. There are 12 floors: each of
 the four themes covers three floors in a row. A run covers
 three floors and loot is banked at home after it. The player can also leave for home early,
-and can never go back into a floor they have left, so M1.5 gives every floor a way home and a
-way down.
+and can never go back into a floor they have left.
 Side rooms, loops and
 odd-shaped rooms were added after M1.3. M1.4 fills a whole run at a time (`RunGenerator`): fight rooms
 get bodies, broken gear and scorch marks, each kind of room has its own loot, and about half of the gold suits
@@ -86,7 +86,11 @@ side rooms hold about twice as much as main rooms.
 M1.6 adds `LGS.HeroAI`, built ahead of M1.5: a squad of four walks the main route, and each
 hero has their own suspicion, investigates, hunts, shouts, and rejoins the line. From 50 Heat, heroes gain a
 level and the vault holds more. Fights, camping, damage and catching a goblin still need M1.7.
-The next turn is **M1.5: exits, Barnaby and the lairs**. The M0 exit review is still open
+M1.5 adds `RunFloor.Population`: a dumbwaiter home on every floor, stairs down in the last room of floors
+without a vault, one lair at most per floor, Barnaby once per run before the vault floor, and one or two groups of
+ordinary monsters. On vault floors the dumbwaiter is past the camp and at least three rooms from the entrance.
+It only says where things are.
+The next turns are **M1.5b** (proposed) and **M1.7a**. The M0 exit review is still open
 because its five exit criteria are not written down.
 
 ## What the dungeon layouts need from later turns
@@ -96,16 +100,16 @@ rectangular, L-shaped, round, collapsed or pillared. A vault, on Floors 3, 6, 9 
 
 | Turn | What it has to handle |
 |---|---|
-| M1.5 | Every floor needs a way home and a way down. Lairs suit side rooms, since they are off the heroes' route. Skeleton crews live in fights and vaults, so on Floors 7 and 8 they only have fights. **Decide:** where each exit goes, and which floor of a theme gets which lair. |
-| M1.5b | No existing turn covers the goblin moving about. **Decide:** how close a goblin must be to spot a hidden passage, and how long and how loud opening each kind is. |
+| M1.5b | No existing turn covers the goblin moving about. **Decide:** how close a goblin must be to spot a hidden passage, and how long and how loud opening each kind is. Calling the dumbwaiter takes 8 s and rings a bell (perk data already shortens and muffles it). |
 | M1.7a | A squad follows the main route, and `HeroSquad.Activity` never leaves `DELVE` yet. The Cleric's healing and the Vanguard's footing are only data so far. **Decide:** whether heroes ever search side rooms. |
 | M1.7b | Loops allow chases. Heroes chase and search already, but nothing happens when they reach the goblin. **Decide:** whether a squad splits up to cut a goblin off. |
+| M1.7d | No existing turn covers monsters or trading. `Population` only gives each one a tile. **Decide:** how many are in a group, how far they roam, and whether they fight heroes who walk in. |
 | M2.3 | Tiles need inner and outer wall corners, pillars, rubble, vent and culvert mouths, cracked walls and bolted doors, all on the 64 x 32 grid. |
 | M2.3, M2.8 | Tilesets for Floors 7 to 9 and 10 to 12 are only listed in M2.8. |
 
 ## Going home, the stash and saving (M1.8)
 
-Built ahead of M1.5, so nothing in a dungeon calls it yet. `Campaign` is the whole game: the
+Built ahead of M1.5, and nothing in a dungeon calls it yet. `Campaign` is the whole game: the
 stash, Heat, unlocked themes and the current `Run`. `LGS.Save` writes it to disk.
 
 - A run is the three floors of one theme. Going home from the first or second floor ends it early with
@@ -122,7 +126,7 @@ stash, Heat, unlocked themes and the current `Run`. `LGS.Save` writes it to disk
 | Turn | What it has to connect |
 |---|---|
 | All | Rebuild a loaded run with `RunGenerator.Generate(theme, Run.Seed, Run.StartHeat)`, leave out the ids in `Run.Taken` and add `Run.Dropped`. |
-| M1.5 | The way home calls `Campaign.Leave(FloorExit.HOME)` and the way down `Leave(FloorExit.DOWN)`. The third floor of a theme needs only a way home, which should be hard enough to reach that finishing means something. |
+| M1.5b | Using the dumbwaiter calls `Campaign.Leave(FloorExit.HOME)` and using the stairs calls `Leave(FloorExit.DOWN)`. |
 | M1.7 | Call `Run.MarkSpotted`, `Campaign.Hurt` and `Campaign.GetCaught`. Heroes are not in the save yet, so quitting would shake off a chase; add their state to `RunState`. |
 | M1.11 | Perks that change the tax pass a `TaxStatus`. The Royal curse's extra Heat is not counted yet. |
 | M2.4 | Raids change the stash and Heat, and need methods on `Campaign`. |
