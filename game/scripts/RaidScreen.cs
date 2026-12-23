@@ -52,6 +52,9 @@ public partial class RaidScreen : StageScreen
         ? ("Stop practising", "Nothing here was real.")
         : ("Save and leave", "Later the raid goes on from here.");
 
+    /// <summary>Whoever joins during practice does not join the real game.</summary>
+    protected override IEnumerable<GoblinVariantId> Joined => _practice ? [] : base.Joined;
+
     private (HeroState, bool, bool, int) Now =>
         (_raid.Play.Raiders.Activity, _raid.Play.Raiders.DoorBroken, _raid.Play.GoblinIsOut, _raid.Play.Sprung.Count);
 
@@ -115,7 +118,7 @@ public partial class RaidScreen : StageScreen
     {
         Stop();
         Refresh();
-        _end = new RaidResultPanel(Data, _raid, _heatBefore, _practice, () => Finish(null), () => Again?.Invoke());
+        _end = new RaidResultPanel(Data, _raid, _heatBefore, _practice ? null : [.. Joined], () => Finish(null), () => Again?.Invoke());
         ShowOnTop(_end);
     }
 

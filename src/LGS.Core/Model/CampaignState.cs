@@ -67,6 +67,9 @@ public sealed record RunState(
     /// <summary>Floors already left on which no hero hunted the goblin.</summary>
     public int UnseenFloors { get; init; }
 
+    /// <summary>Tunnels on the current floor that the goblin has crawled from end to end, by their index.</summary>
+    public IReadOnlyList<int> Crawled { get; init; } = [];
+
     /// <summary>Null on a floor nothing has happened on yet, and in older saves.</summary>
     public FloorState? FloorNow { get; init; }
 }
@@ -102,6 +105,12 @@ public sealed record CampaignState(
 
     /// <summary>True on the trip after a Debt Ledger was sold, and for sales after that trip.</summary>
     public bool LedgerCounts { get; init; }
+
+    /// <summary>Goblins that were earned. They stay, even when what it takes to earn them changes later.</summary>
+    public IReadOnlyList<GoblinVariantId> Unlocked { get; init; } = [];
+
+    /// <summary>Different tunnels crawled from end to end, over all trips.</summary>
+    public int TunnelsCrawled { get; init; }
 
     /// <summary>Null when no raid is under way.</summary>
     public RaidState? Raid { get; init; }

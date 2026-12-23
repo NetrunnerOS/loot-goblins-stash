@@ -35,6 +35,7 @@ internal static class Samples
         {
             RaidLevel = level,
             BurrowLevel = burrowLevel,
+            Unlocked = [.. Catalog.GoblinVariants.Keys],
         },
         Catalog,
         Balance);

@@ -207,7 +207,9 @@ public partial class Hud : Control
             _stage.Play.Supplies.Hazards.Count(hazard => hazard.Kind == HazardKind.WIRE),
             _stage.Play.Monsters.Count(monster => monster.Prey is not null),
             _stage.Play.Monsters.Count(monster => monster.Mood == MonsterMood.ASLEEP),
-            _stage.Campaign.Cogs);
+            _stage.Campaign.Cogs,
+            _stage.Campaign.TunnelsCrawled,
+            [.. _stage.Campaign.Unlocked]);
     }
 
     public void After(Snapshot before)
@@ -253,7 +255,8 @@ public partial class Hud : Control
 
         Tell(!before.Spotted && after.Spotted, "Spotted! They are after you.");
         Tell(!before.PassageSpotted && after.PassageSpotted, "You notice a hidden passage.");
-        Tell(!before.PassageOpen && after.PassageOpen, "The passage is open.");
+        Tell(Dungeon is not null && !before.PassageOpen && after.PassageOpen, "The passage is open.");
+        TellTunnels(before, after);
         Tell(!before.Called && after.Called, "The dumbwaiter is coming.");
         Tell(!before.Here && after.Here, "The dumbwaiter is here.");
         Tell(after.Charge > before.Charge, "You run a hero over!");
@@ -340,6 +343,20 @@ public partial class Hud : Control
         var size = new Vector2(Mathf.Ceil(text.X) + (PlatePad * 2), _timer.GetMinimumSize().Y + 12);
         _plate = new Rect2(Mathf.Round((Size.X - size.X) / 2), PlateTop, size);
         _messages.OffsetTop = _plate.End.Y + 6;
+    }
+
+    /// <summary>Counts tunnels until they have unlocked someone.</summary>
+    private void TellTunnels(Snapshot before, Snapshot after)
+    {
+        var campaign = _stage.Campaign;
+        foreach (var goblin in after.Unlocked.Except(before.Unlocked))
+        {
+            Say(_data.Joins(goblin));
+        }
+
+        var counts = _data.Catalog.GoblinVariants.Values.Any(
+            goblin => goblin.Unlock.Kind == GoblinUnlockKind.MILESTONE && !campaign.IsUnlocked(goblin.Id));
+        Tell(counts && after.Tunnels > before.Tunnels, $"Tunnel {after.Tunnels} / {campaign.TunnelsToUnlock}");
     }
 
     private void TellFood(FoodEffects before, FoodEffects after)
@@ -478,5 +495,7 @@ public partial class Hud : Control
         int Wires,
         int Framed,
         int Asleep,
-        int Cogs);
+        int Cogs,
+        int Tunnels,
+        IReadOnlyList<GoblinVariantId> Unlocked);
 }

@@ -114,7 +114,7 @@ public partial class RaidSetupScreen : MarginContainer
     {
         Look.Clear(_left);
         var goblins = Row(_left);
-        foreach (var goblin in _data.Catalog.GoblinVariants.Values.OrderBy(goblin => goblin.Id))
+        foreach (var goblin in _data.Catalog.GoblinVariants.Values.Where(goblin => _campaign.IsUnlocked(goblin.Id)).OrderBy(goblin => goblin.Id))
         {
             var choice = Look.Button(goblin.DisplayName, () => Choose(goblin.Id), chosen: goblin.Id == _plan.Goblin);
             Look.Hint(choice, $"{goblin.HpMax} health. {_perkText.Of(_data.Catalog.Perks[goblin.InnatePerkId])}");

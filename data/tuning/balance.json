@@ -177,6 +177,7 @@
     "hidden.acid.noiseM": { "value": 0, "gddRef": "GDD §6 PROPOSED, not in the GDD yet: noise radius of Lock-Melting Acid" },
     "sack.kit.seconds": { "value": 5, "gddRef": "GDD §6 PROPOSED, not in the GDD yet: time to mend the sack with a Sinew-and-Needle Kit" },
     "sack.kit.mend": { "value": 0.45, "gddRef": "GDD §7 Item #100 Sinew-and-Needle Kit (repairs 0.45 sack durability)" },
+    "unlock.tunnels": { "value": 15, "gddRef": "GDD §5 PROPOSED, not in the GDD yet: different tunnels crawled end to end, over all trips, that unlock the Pry-Rat" },
     "raid.maxLevel": { "value": 5, "gddRef": "GDD §10 PROPOSED, not in the GDD yet: highest level of raiders; every Total Repel raises it by one" },
     "raid.lockbox.squares": { "value": 6, "gddRef": "GDD §10 PROPOSED, not in the GDD yet: sack squares that fit in the lockbox" },
     "raid.lockbox.goldPerSquare": { "value": 150, "gddRef": "GDD §10 PROPOSED, not in the GDD yet: gold that fits in one square of the lockbox" },

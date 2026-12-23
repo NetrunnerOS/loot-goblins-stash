@@ -41,10 +41,14 @@ internal static class Samples
             new DungeonContents(loot, []));
     }
 
+    /// <summary>A new game in which every goblin may go out.</summary>
+    public static Campaign NewGame(int gold = 0, params int[] perks) => new(
+        new CampaignState(gold, 0, 0, 1, [], null) { Perks = perks, Unlocked = [.. Catalog.GoblinVariants.Keys] }, Catalog, Balance);
+
     public static (Campaign Campaign, GoblinOnFloor Goblin) Start(
         RunFloor floor, GoblinVariantId variant = GoblinVariantId.SNEAK, params string[] carried)
     {
-        var campaign = new Campaign(Catalog, Balance);
+        var campaign = NewGame();
         var run = campaign.StartRun(variant, 1, floor.Dungeon.Seed);
         for (var i = 0; i < carried.Length; i++)
         {

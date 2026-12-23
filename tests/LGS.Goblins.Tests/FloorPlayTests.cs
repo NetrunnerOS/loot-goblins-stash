@@ -214,7 +214,7 @@ public sealed class FloorPlayTests
         GoblinVariantId goblin = GoblinVariantId.SNEAK, RunFloor? floor = null)
     {
         floor ??= Busy();
-        var campaign = new Campaign(Samples.Catalog, Samples.Balance);
+        var campaign = Samples.NewGame();
         campaign.StartRun(goblin, 1, floor.Dungeon.Seed);
         return (campaign, new FloorPlay(campaign, floor, Samples.Catalog, Samples.Balance, Tax));
     }

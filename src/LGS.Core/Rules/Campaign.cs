@@ -33,7 +33,7 @@ public sealed record RunResult(
 public enum PerkPurchase { OK, NOT_FOR_SALE, OWNED, NOT_ENOUGH_XP }
 
 /// <summary>
-/// A player's whole game: the stash at home, Heat, unlocked themes, XP, perks and the current run. Loot is
+/// A player's whole game: the stash at home, Heat, unlocked themes and goblins, XP, perks and the current run. Loot is
 /// only safe once it is home. Getting caught loses the sack but not the secret pocket.
 /// </summary>
 public sealed partial class Campaign
@@ -97,6 +97,8 @@ public sealed partial class Campaign
         TaxFree = state.TaxFree;
         Cogs = state.Cogs;
         BurrowLevel = state.BurrowLevel;
+        _unlocked = [.. state.Unlocked];
+        TunnelsCrawled = state.TunnelsCrawled;
         _perks = [.. state.Perks];
         foreach (var (goblin, perks) in state.Equipped)
         {
@@ -222,7 +224,9 @@ public sealed partial class Campaign
     /// <summary>Starts on the theme's first floor with full health, carrying only what is packed.</summary>
     /// <param name="seed">Use a fresh seed for every run, so that no two are the same.</param>
     /// <param name="pack">Stash items to bring. They take up sack space and can be lost like any other loot.</param>
-    /// <exception cref="ArgumentException">Something in the pack is not in the stash or does not fit. No run starts.</exception>
+    /// <exception cref="ArgumentException">
+    /// The goblin is locked, or something in the pack is not in the stash or does not fit. No run starts.
+    /// </exception>
     /// <exception cref="InvalidOperationException">The goblin is out already, or <see cref="RaidIsDue"/>.</exception>
     public Run StartRun(GoblinVariantId goblin, int theme, long seed, IReadOnlyList<PackedLoot>? pack = null)
     {
@@ -237,6 +241,7 @@ public sealed partial class Campaign
             throw new ArgumentOutOfRangeException(nameof(theme), theme, "This theme is not unlocked.");
         }
 
+        RequireUnlocked(goblin, nameof(goblin));
         var def = _catalog.GoblinVariants[goblin];
         var perks = PerksOf(goblin);
         var sack = PackSack(def, perks, pack ?? []);
@@ -336,6 +341,8 @@ public sealed partial class Campaign
             DodgesTax = DodgesTax,
             LedgerSold = LedgerSold,
             LedgerCounts = LedgerCounts,
+            Unlocked = [.. _unlocked],
+            TunnelsCrawled = TunnelsCrawled,
             Raid = Raid?.ToState(),
             RaidLevel = RaidLevel,
             RaidsSurvived = RaidsSurvived,
@@ -519,6 +526,13 @@ public sealed partial class Campaign
             state.Equipped.All(entry => IsLoadout(entry.Goblin, entry.PerkIds)),
             "equipped is invalid.");
 
+        Require(
+            state.Unlocked is not null && state.Unlocked.Distinct().Count() == state.Unlocked.Count &&
+            state.Unlocked.All(_catalog.GoblinVariants.ContainsKey),
+            "unlocked is invalid.");
+        Require(state.TunnelsCrawled >= 0, "tunnelsCrawled cannot be negative.");
+
+        // The goblin on a run is not checked, because a trip that has begun may always be finished.
         if (state.Run is { } run)
         {
             // Finishing a theme unlocks the next, so no run can be deeper than that.
@@ -578,6 +592,9 @@ public sealed partial class Campaign
             Require(run.Restocks >= 0, $"{path}.restocks cannot be negative.");
             Require(IsLoadout(run.Goblin, run.Perks), $"{path}.perks is invalid.");
             Require(run.UnseenFloors is >= 0 and < FloorDef.FloorsPerTheme, $"{path}.unseenFloors is out of range.");
+            Require(
+                run.Crawled is not null && run.Crawled.All(tunnel => tunnel >= 0) && run.Crawled.Distinct().Count() == run.Crawled.Count,
+                $"{path}.crawled is invalid.");
             CheckItems(run.SentHome, $"{path}.sentHome");
             CheckItems(run.Dropped?.Select(entry => entry?.Item), $"{path}.dropped");
             CheckItems(run.Carried?.Select(entry => entry?.Item), $"{path}.carried");

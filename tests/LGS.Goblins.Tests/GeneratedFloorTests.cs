@@ -52,7 +52,7 @@ public sealed class GeneratedFloorTests
     {
         for (var seed = 0; seed < 15; seed++)
         {
-            var campaign = new Campaign(Samples.Catalog, Samples.Balance);
+            var campaign = Samples.NewGame();
             campaign.StartRun(id, 1, seed);
             foreach (var floor in Samples.Generator.Generate(Theme(1), seed))
             {

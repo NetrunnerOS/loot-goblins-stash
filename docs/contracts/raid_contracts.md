@@ -91,7 +91,8 @@ What leaves the burrow decides.
 - Gear is T2 from raiders of level 1 or 2, T3 from 3 or 4, and T4 from level 5.
 - Bait and supplies that are left go back on the shelves.
 - Without tax means the next two trips, and everything sold until the first taxed trip begins.
-- `Campaign.RaidsSurvived` counts raids with any ending. The Hobgoblin unlock (M2.7) goes by it.
+- `Campaign.RaidsSurvived` counts raids with any ending. The first one unlocks the Hobgoblin, see [unlocks](unlocks.md). Until raids are on
+  the screen (`RaidRules.ArePlayable`), everyone can play it.
 
 ## What is guaranteed
 
@@ -113,4 +114,4 @@ The design column comes from [Vinny's summary](../design/design-summary.md). The
 | Sanctum Breach | 20 to 30% of loose gold | 20 to 30% of loot and gold |
 | Data files | `data/raid/traps.json`, `data/raid/upgrades.json` | Numbers are in `balance.json`. Upgrades come with M2.5 |
 | Upgrades | 15/30/50/75 Cogs | Not built. The game has no Cogs yet, so M2.5 must ask Vinny how they are earned |
-| Hobgoblin | Unlocked for good by the first raid | The raid is counted. The unlock comes with M2.7 |
+| Hobgoblin | Unlocked for good by the first raid | The same, see [unlocks](unlocks.md) |

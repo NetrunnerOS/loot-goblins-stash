@@ -76,6 +76,9 @@ public abstract partial class StageScreen : Node
 
     protected FloorDrawing Drawing => _floor;
 
+    /// <summary>Goblins that were unlocked since this began.</summary>
+    protected virtual IEnumerable<GoblinVariantId> Joined => _stage.Campaign.Unlocked.Except(_stage.Start.Unlocked);
+
     /// <summary>What the middle of the screen shows.</summary>
     protected virtual Vector2 Watched => _floor.GoblinAt;
 
@@ -648,7 +651,8 @@ public abstract partial class StageScreen : Node
     protected void Finish(string? news)
     {
         Stop();
-        Left?.Invoke(news);
+        string[] told = [.. Joined.Select(_data.Joins), .. news is null ? Array.Empty<string>() : [news]];
+        Left?.Invoke(told.Length > 0 ? string.Join('\n', told) : null);
     }
 
     /// <summary>Stops playing. The last picture stays.</summary>

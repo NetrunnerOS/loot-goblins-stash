@@ -19,7 +19,7 @@ public partial class RaidResultPanel : CenterContainer
     private readonly GameData _data = null!;
     private readonly HeadlessRaid _raid = null!;
     private readonly double _heatBefore;
-    private readonly bool _practice;
+    private readonly IReadOnlyList<GoblinVariantId>? _joined;
     private readonly Action _home = null!;
     private readonly Action _again = null!;
     private ulong _since;
@@ -28,12 +28,14 @@ public partial class RaidResultPanel : CenterContainer
     {
     }
 
-    public RaidResultPanel(GameData data, HeadlessRaid raid, double heatBefore, bool practice, Action home, Action again)
+    /// <param name="joined">Goblins that this raid has unlocked, or null after practice.</param>
+    public RaidResultPanel(
+        GameData data, HeadlessRaid raid, double heatBefore, IReadOnlyList<GoblinVariantId>? joined, Action home, Action again)
     {
         _data = data;
         _raid = raid;
         _heatBefore = heatBefore;
-        _practice = practice;
+        _joined = joined;
         _home = home;
         _again = again;
     }
@@ -93,14 +95,19 @@ public partial class RaidResultPanel : CenterContainer
                 ? $"\nThe next *{campaign.TaxFreeTrips}* trips are free of tax.\nThe next raiders are *level {campaign.RaidLevel}*."
                 : ""),
             TextWidth));
-        if (_practice)
+        foreach (var goblin in _joined ?? [])
+        {
+            list.AddChild(Look.Text(_data.Joins(goblin), 20, Look.Green));
+        }
+
+        if (_joined is null)
         {
             list.AddChild(Look.Text("Only practice. Nothing was lost or won.", 16, Look.Green));
         }
 
         var buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End };
         buttons.AddThemeConstantOverride("separation", 10);
-        if (_practice)
+        if (_joined is null)
         {
             buttons.AddChild(Look.Button("Practise again", _again));
         }

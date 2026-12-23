@@ -103,6 +103,7 @@ public sealed partial class Campaign
             throw new ArgumentException($"{setup.Traps[bad.Index].Kind} cannot be set: {bad.Item}.", nameof(setup));
         }
 
+        RequireUnlocked(setup.Goblin, nameof(setup));
         var goblin = _catalog.GoblinVariants[setup.Goblin];
         var perks = PerksOf(setup.Goblin);
         var worth = WorthOf(setup, stash, bait, gold);
@@ -231,6 +232,7 @@ public sealed partial class Campaign
 
         Heat = _heat.AfterRaid(outcome);
         RaidsSurvived++;
+        Unlock(GoblinUnlockKind.RAID_SURVIVAL);
         raid.Defender.End();
         Raid = null;
         OnChanged();
