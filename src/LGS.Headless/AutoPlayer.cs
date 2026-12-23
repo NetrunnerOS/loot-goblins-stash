@@ -1,0 +1,272 @@
+using LGS.Core.Data;
+using LGS.Core.Model;
+using LGS.Core.Rules;
+using LGS.Goblins;
+using LGS.HeroAI;
+
+namespace LGS.Headless;
+
+/// <summary>
+/// A simple stand-in for a player, to try out whole runs. It knows the whole floor and where the heroes
+/// are, so it is a test tool and not a measure of how hard the game is. It takes the most valuable loot
+/// for the time it costs, keeps away from heroes, hides in a tunnel when hunted, and leaves before overtime.
+/// </summary>
+/// <param name="maxLoad">How full it packs the sack, as a share of the safe load. Above 1.35 the sack can tear.</param>
+/// <param name="staySeconds">With nothing left to take, it hides on each floor until then. Up to 270.</param>
+public sealed class AutoPlayer(HeadlessRun run, CatalogBundle catalog, Tuning tuning, double maxLoad = 1, double staySeconds = 0)
+{
+    private const double StuckSeconds = 1200;
+    private const double LeaveSeconds = 270;
+    private const double KeepAwayM = 10;
+    private const double DangerSeconds = 60;
+    private const double CloseEnoughM = 0.3;
+    private const int MaxTicksPerSpot = 400;
+    private const int WaitTicks = 5;
+    private const string RepairKitId = "100";
+
+    private readonly GoblinVariantDef _goblin = catalog.GoblinVariants[run.Setup.Goblin];
+    private readonly ValuationRules _valuation = new(tuning);
+    private readonly HashSet<string> _refused = [];
+    private FloorGraph _graph = null!;
+    private WorldPoint[] _hiding = [];
+
+    private GoblinOnFloor Goblin => run.Play.Goblin;
+
+    private Run Trip => run.Campaign.Run!;
+
+    private bool Hunted => run.Play.Squads.Any(squad => squad.IsHunting);
+
+    private bool TimeToGo => run.Play.Seconds >= LeaveSeconds || Trip.Hp * 3 < _goblin.HpMax;
+
+    /// <exception cref="InvalidOperationException">The goblin got stuck, which means the floor or the game is broken.</exception>
+    public RunResult PlayToEnd()
+    {
+        while (run.Result is null)
+        {
+            PlayFloor();
+        }
+
+        return run.Result;
+    }
+
+    private void PlayFloor()
+    {
+        var floor = run.Floor;
+        Look();
+        while (run.Result is null && run.Floor == floor)
+        {
+            if (run.Play.Seconds > StuckSeconds)
+            {
+                throw new InvalidOperationException(
+                    $"Stuck at {Goblin.Position} on floor {floor.Dungeon.FloorNumber}, seed {run.Setup.Seed}.");
+            }
+
+            var opened = Goblin.PassageOpen;
+            Act();
+            if (run.Result is null && run.Floor == floor && Goblin.PassageOpen != opened)
+            {
+                Look();
+            }
+        }
+    }
+
+    private void Look()
+    {
+        _graph = new FloorGraph(run.Floor, _goblin, tuning, Goblin.PassageOpen);
+
+        // Deep enough in a tunnel that a hero at its mouth cannot hit the goblin.
+        var tunnels = _graph.Spots.Where(spot => _graph.GroundAt(spot) is Ground.VENT or Ground.CULVERT).ToArray();
+        var open = _graph.Spots.Except(tunnels).ToArray();
+        var reach = catalog.Heroes.Values.Max(hero => hero.HitReachM) + WorldPoint.TileM;
+        _hiding = [.. tunnels.Where(spot => open.All(other => other.DistanceTo(spot) > reach))];
+    }
+
+    private void Act()
+    {
+        // A badly hurt goblin goes home early with what it has.
+        var exit = Trip.OnLastFloor || Trip.Hp * 3 < _goblin.HpMax ? FloorExit.HOME : FloorExit.DOWN;
+        WorldPoint[] heroes = [.. Heroes.Select(hero => hero.Position)];
+        var routes = _graph.From(_graph.Nearest(Goblin.Position), spot => Danger(spot, heroes));
+        if (Hunted)
+        {
+            if (Goblin.CanLeave(exit))
+            {
+                run.Do(new Leave(exit));
+            }
+            else if (run.Do(new Stab()))
+            {
+                run.Do(Go.Wait(1));
+            }
+            else if (!TimeToGo && routes.Cheapest(_hiding) is { } hole)
+            {
+                MoveTo(routes, hole.Spot, Stance.SPRINT);
+            }
+            else
+            {
+                GoOut(routes, exit, Stance.SPRINT);
+            }
+
+            return;
+        }
+
+        if (TimeToGo)
+        {
+            GoOut(routes, exit, Stance.WALK);
+        }
+        else if (Goblin.WaysToOpen() is [var way, ..])
+        {
+            run.Do(new OpenPassage(way));
+            Work();
+        }
+        else if (Trip.SackDurability < 0.6 && Trip.Sack.Items.Any(item => item.Def.Id == RepairKitId))
+        {
+            run.Do(new MendSack());
+            Work();
+        }
+        else
+        {
+            Scavenge(routes, exit);
+        }
+    }
+
+    private void Scavenge(Routes routes, FloorExit exit)
+    {
+        var best = Loot()
+            .Select(loot => (Loot: loot, Way: routes.Cheapest(_graph.SpotsNear(loot.Tile))))
+            .Where(target => target.Way is not null)
+            .OrderByDescending(target => Value(target.Loot.Item) / (target.Way!.Value.Cost + 5))
+            .ToArray();
+
+        // Loot near heroes can wait until they have moved on.
+        var (item, at) = best.FirstOrDefault(target => target.Way!.Value.Cost < DangerSeconds);
+        if (item is null)
+        {
+            if (best.Length > 0)
+            {
+                run.Do(Go.Wait(WaitTicks));
+            }
+            else if (run.Play.Seconds < staySeconds && routes.Cheapest(_hiding) is { } hole)
+            {
+                MoveTo(routes, hole.Spot, Stance.WALK);
+            }
+            else
+            {
+                GoOut(routes, exit, Stance.WALK);
+            }
+
+            return;
+        }
+
+        if (!Goblin.LootInReach.Any(near => near.Item.InstanceId == item.Item.InstanceId))
+        {
+            MoveTo(routes, at!.Value.Spot, Stance.WALK);
+            return;
+        }
+
+        if (FindSpace(item.Item) is not { } pick || !run.Do(pick))
+        {
+            _refused.Add(item.Item.InstanceId);
+            return;
+        }
+
+        Work();
+    }
+
+    /// <summary>Loot that still fits in the sack, by weight and by shape.</summary>
+    private IEnumerable<LootOnFloor> Loot() => run.Floor.Contents.Loot
+        .Where(loot => !Trip.Taken.Contains(loot.Item.InstanceId))
+        .Select(loot => new LootOnFloor(loot.Item, loot.Tile))
+        .Concat(Trip.Dropped.Select(dropped => new LootOnFloor(dropped.Item, dropped.Tile)))
+        .Where(loot => !_refused.Contains(loot.Item.InstanceId) &&
+            Trip.Sack.CarriedKg + catalog.Items[loot.Item.DefId].WeightKg <= maxLoad * _goblin.SafeLoadKg &&
+            FindSpace(loot.Item) is not null);
+
+    private double Value(ItemInstance item) => _valuation.GrossGP(new LootItem(catalog.Items[item.DefId], item));
+
+    /// <summary>The first free place, in the secret pocket if the item may go there.</summary>
+    private PickUp? FindSpace(ItemInstance item)
+    {
+        var copy = new Sack(_goblin, catalog.Items);
+        foreach (var packed in Trip.Sack.Items)
+        {
+            copy.Place(packed.Instance, packed.Area, packed.Placement.Origin, packed.Placement.Rotation);
+        }
+
+        return (
+            from area in new[] { SackArea.SECRET_POCKET, SackArea.MAIN }
+            let grid = area == SackArea.MAIN ? copy.MainGrid : copy.PocketGrid
+            from rotation in new[] { 0, 90 }
+            from y in Enumerable.Range(0, grid.Height)
+            from x in Enumerable.Range(0, grid.Width)
+            where copy.Place(item, area, new GridPoint(x, y), rotation) == SackResult.OK
+            select new PickUp(item.InstanceId, area, x, y, rotation)).FirstOrDefault();
+    }
+
+    private void GoOut(Routes routes, FloorExit exit, Stance stance)
+    {
+        var tile = exit == FloorExit.HOME ? run.Floor.Population.WayHome.Tile : run.Floor.Population.WayDown!.Tile;
+        if (run.Do(new Leave(exit)))
+        {
+            return;
+        }
+
+        var (spot, _) = routes.Cheapest(_graph.SpotsNear(tile))
+            ?? throw new InvalidOperationException($"No way out of floor {Trip.Floor}, seed {run.Setup.Seed}.");
+        if (exit == FloorExit.HOME && !Goblin.DumbwaiterCalled && run.Do(new CallDumbwaiter()))
+        {
+            return;
+        }
+
+        MoveTo(routes, spot, stance);
+    }
+
+    /// <summary>Stands still until a task is done or a hero starts to hunt.</summary>
+    private void Work()
+    {
+        while (run.Result is null && Goblin.Task is not null && !Hunted)
+        {
+            run.Do(Go.Wait(WaitTicks));
+        }
+    }
+
+    /// <summary>Goes one spot further, or waits when already there.</summary>
+    private void MoveTo(Routes routes, WorldPoint goal, Stance stance)
+    {
+        var next = routes.FirstStepTo(goal);
+        var (dx, dy) = (next.X - Goblin.Position.X, next.Y - Goblin.Position.Y);
+        if (Goblin.Position.DistanceTo(next) <= CloseEnoughM)
+        {
+            run.Do(Go.Wait(WaitTicks));
+            return;
+        }
+
+        if (stance == Stance.WALK && Heroes.Any(hero => hero.Position.DistanceTo(Goblin.Position) < 2 * KeepAwayM))
+        {
+            stance = Stance.CROUCH;
+        }
+
+        // Straight there in one direction, which also keeps the recording short.
+        for (var i = 0; i < MaxTicksPerSpot && run.Result is null; i++)
+        {
+            var before = Goblin.Position.DistanceTo(next);
+            if (before <= CloseEnoughM)
+            {
+                return;
+            }
+
+            run.Do(new Go(dx, dy, stance, 1));
+            if (Goblin.Position.DistanceTo(next) >= before)
+            {
+                return;
+            }
+        }
+    }
+
+    private IEnumerable<Hero> Heroes =>
+        run.Play.Squads.SelectMany(squad => squad.Heroes).Where(hero => !hero.Fallen && !hero.Gone);
+
+    private double Danger(WorldPoint spot, WorldPoint[] heroes) =>
+        Array.Exists(heroes, hero => hero.DistanceTo(spot) < KeepAwayM) && _graph.GroundAt(spot) is not (Ground.VENT or Ground.CULVERT)
+            ? DangerSeconds
+            : 0;
+}

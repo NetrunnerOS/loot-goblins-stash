@@ -19,6 +19,7 @@ return args switch
 {
     ["dungeon", ..] => DungeonCommand.Run(args[1..], dataRoot, Console.Out),
     ["squad", ..] => SquadCommand.Run(args[1..], dataRoot, Console.Out),
+    ["play" or "replay" or "check", ..] => RunCommand.Run(args, dataRoot, Console.Out),
     ["game", ..] => GameCommand.Run(args[1..], dataRoot, Console.Out),
     _ => SackCommand.Run(args, dataRoot, Console.Out),
 };

@@ -1,6 +1,6 @@
 # Frozen contracts, v0.1
 
-`ContractFreezeTests`, `GddAnchorCheckTests` and `GoldenRunTests` fail when the code or data no longer matches the `.txt` files.
+`ContractFreezeTests`, `GddAnchorCheckTests`, `GoldenRunTests` and `GoldenReplayTests` fail when the code or data no longer matches the `.txt` files.
 `data_schemas.md`, `math_contracts.md`, `procgen_contracts.md` and `hfsm_contracts.md` describe the rules in words, and where the
 design differs. Contracts for art (M2.3c) and raids (M2.4) come with those turns.
 
@@ -10,8 +10,9 @@ design differs. Contracts for art (M2.3c) and raids (M2.4) come with those turns
 | `tuning-keys.txt` | The names of the constants in `data/tuning/balance.json`. Their values can still change |
 | `gdd-anchors.txt` | The design document headings that a `gddRef` may point at (the gdd-anchor-check) |
 | `golden-runs.txt` | A fingerprint of every floor in 16 generated runs, see `procgen_contracts.md` |
+| `golden-replays.txt` | How six whole runs end when `AutoPlayer` plays them. Any change to rules, numbers or dungeons shows up here |
 | `rng-golden-seeds.txt` | Per line: seed, stream name, then the first eight `RandomStream.Next(1, 1000000)` rolls |
 
-Later turns may change `public-api.txt`, `tuning-keys.txt` and `golden-runs.txt` on purpose: run the tests once with `LGS_UPDATE_CONTRACTS=1` and
+Later turns may change `public-api.txt`, `tuning-keys.txt`, `golden-runs.txt` and `golden-replays.txt` on purpose: run the tests once with `LGS_UPDATE_CONTRACTS=1` and
 commit the result. Never regenerate the golden seeds. A change there breaks every shared seed
 and saved game. They were computed with a separate SplitMix64 and FNV-1a implementation, not with this code.

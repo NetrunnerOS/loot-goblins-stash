@@ -1,0 +1,162 @@
+using LGS.Core.Data;
+using LGS.Core.Model;
+using LGS.Core.Rules;
+using LGS.Goblins;
+using LGS.ProcGen;
+
+namespace LGS.Headless;
+
+/// <summary>What a run starts from. The goblin brings nothing along.</summary>
+/// <param name="Theme">1 to 4.</param>
+public sealed record RunSetup(GoblinVariantId Goblin, int Theme, long Seed, double Heat = 0);
+
+/// <summary>
+/// Plays one whole run with no screen, in fixed ticks. Every action goes through <see cref="Do"/>, which
+/// records it, so any run can be turned into a <see cref="Replay"/>.
+/// </summary>
+public sealed class HeadlessRun
+{
+    public const double TickSeconds = 0.1;
+
+    /// <summary>10 s between fingerprints, so that a replay that goes wrong shows about when it did.</summary>
+    public const int TicksPerFingerprint = 100;
+
+    private static readonly TaxStatus Tax = new();
+
+    private readonly CatalogBundle _catalog;
+    private readonly Tuning _tuning;
+    private readonly IReadOnlyList<RunFloor> _floors;
+    private readonly List<PlayerAction> _actions = [];
+    private readonly List<string> _fingerprints = [];
+
+    public HeadlessRun(CatalogBundle catalog, Tuning tuning, RunSetup setup)
+    {
+        _catalog = catalog;
+        _tuning = tuning;
+        Setup = setup;
+        Campaign = new Campaign(new CampaignState(0, setup.Heat, setup.Theme - 1, 1, [], null), catalog, tuning);
+        var run = Campaign.StartRun(setup.Goblin, setup.Theme, setup.Seed);
+        _floors = new RunGenerator(catalog, tuning).Generate(catalog.ThemeOf(run.Floor)!, setup.Seed, setup.Heat);
+        Enter(run.Floor);
+    }
+
+    public RunSetup Setup { get; }
+
+    public Campaign Campaign { get; }
+
+    public RunFloor Floor { get; private set; } = null!;
+
+    /// <summary>The floor being played. Change it only through <see cref="Do"/>.</summary>
+    public FloorPlay Play { get; private set; } = null!;
+
+    /// <summary>Null until the run is over.</summary>
+    public RunResult? Result { get; private set; }
+
+    /// <summary>Time played over all floors, in ticks.</summary>
+    public int Ticks { get; private set; }
+
+    /// <summary>One for every 10 s played and one for the end. Each also depends on all before it.</summary>
+    public IReadOnlyList<string> Fingerprints => _fingerprints.AsReadOnly();
+
+    public Replay ToReplay() => new(Replay.CurrentVersion, Setup, [.. _actions], [.. _fingerprints]);
+
+    /// <returns>False when the game refused the action. The run then goes on unchanged.</returns>
+    public bool Do(PlayerAction action)
+    {
+        if (Result is not null)
+        {
+            throw new InvalidOperationException("This run is over.");
+        }
+
+        Record(action);
+        var goblin = Play.Goblin;
+        switch (action)
+        {
+            case Go go:
+                Move(go);
+                return true;
+            case PickUp pick:
+                return goblin.PickUp(pick.Item, pick.Area, new GridPoint(pick.X, pick.Y), pick.Rotation);
+            case PickUpOnto pick:
+                return goblin.PickUpOnto(pick.Item, pick.Into);
+            case Drop drop:
+                return Campaign.Run!.Drop(drop.Item, goblin.Position.Tile) == SackResult.OK;
+            case OpenPassage open:
+                return goblin.Open(open.Method);
+            case MendSack:
+                return goblin.MendSack();
+            case Stab:
+                return Play.Stab() is not null;
+            case CallDumbwaiter:
+                return Play.CallDumbwaiter();
+            case Leave leave:
+                return LeaveFloor(leave.Exit);
+            default:
+                throw new ArgumentOutOfRangeException(nameof(action), action, null);
+        }
+    }
+
+    /// <summary>Joins equal moves in a row into one.</summary>
+    private void Record(PlayerAction action)
+    {
+        if (action is Go go && _actions is [.., Go last] && last with { Ticks = go.Ticks } == go)
+        {
+            _actions[^1] = last with { Ticks = last.Ticks + go.Ticks };
+            return;
+        }
+
+        _actions.Add(action);
+    }
+
+    private void Move(Go go)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(go.Ticks);
+        for (var i = 0; i < go.Ticks && Result is null; i++)
+        {
+            Play.Step(TickSeconds, new GoblinInput(go.X, go.Y, go.Stance));
+            Ticks++;
+            if (Play.Caught is not null)
+            {
+                End(Play.Caught);
+            }
+            else if (Ticks % TicksPerFingerprint == 0)
+            {
+                TakeFingerprint();
+            }
+        }
+    }
+
+    private bool LeaveFloor(FloorExit exit)
+    {
+        if (!Play.Goblin.CanLeave(exit))
+        {
+            return false;
+        }
+
+        if (Play.Goblin.Leave(exit, Tax) is { } result)
+        {
+            End(result);
+        }
+        else
+        {
+            Enter(Campaign.Run!.Floor);
+        }
+
+        return true;
+    }
+
+    private void Enter(int number)
+    {
+        Floor = _floors.Single(floor => floor.Dungeon.FloorNumber == number);
+        Play = new FloorPlay(Campaign, Floor, _catalog, _tuning, Tax);
+    }
+
+    private void End(RunResult result)
+    {
+        Result = result;
+        TakeFingerprint();
+    }
+
+    private void TakeFingerprint() =>
+        _fingerprints.Add(Fingerprint.Of(_fingerprints.LastOrDefault(""), Campaign, Play, Ticks));
+}
