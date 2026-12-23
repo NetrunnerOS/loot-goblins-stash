@@ -7,6 +7,7 @@ public static class SupplyIds
     public const string StaminaTonic = "078";
     public const string BatGrease = "079";
     public const string SmokeBomb = "080";
+    public const string LockAcid = "081";
     public const string FlashEgg = "082";
     public const string StenchGourd = "083";
     public const string HolyWater = "084";
@@ -18,8 +19,48 @@ public static class SupplyIds
     public const string MuffleWax = "090";
     public const string AntivenomMoss = "091";
     public const string ElixirOfHaste = "092";
+    public const string BoarRibs = "093";
+    public const string TrophyHelm = "094";
     public const string PianoWire = "098";
+    public const string PryBar = "099";
+    public const string ChalkStub = "102";
+    public const string TongueJerky = "104";
     public const string SilkWrap = "105";
+    public const string EffigyHex = "106";
+}
+
+/// <summary>Catalog ids of weapons, armour and treasure that do more than sell.</summary>
+public static class TreasureIds
+{
+    public const string SnappedCrossbow = "005";
+    public const string SilveredRapier = "009";
+    public const string PairedStilettos = "011";
+    public const string Runehammer = "013";
+    public const string ClockworkChakram = "015";
+    public const string RibWand = "016";
+    public const string KettleHelm = "023";
+    public const string DogTags = "043";
+    public const string GoldTeeth = "044";
+    public const string RoyalWrit = "051";
+    public const string StarCompass = "055";
+    public const string WispLantern = "057";
+    public const string DebtLedger = "058";
+
+    /// <summary>Only while it is whole.</summary>
+    public const string JadeSerpent = "048";
+}
+
+/// <summary>What a Bottled Effigy Hex does to a group of heroes. The player picks one.</summary>
+public enum HexKind
+{
+    /// <summary>A body twitches, and they go and look.</summary>
+    CORPSE_TWITCH,
+
+    /// <summary>They walk and run slower.</summary>
+    LEAD_MARROW,
+
+    /// <summary>They hit each other.</summary>
+    RED_MIST,
 }
 
 /// <summary>What the goblin ate or drank and still feels. It goes on when the goblin leaves the floor.</summary>

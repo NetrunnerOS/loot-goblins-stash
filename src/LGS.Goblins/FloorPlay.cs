@@ -175,12 +175,38 @@ public sealed class FloorPlay
     /// <summary>The deals a monster still offers.</summary>
     public static IReadOnlyList<MonsterDeal> DealsWith(Monster monster) => MonstersOnFloor.DealsWith(monster);
 
-    /// <summary>Everyone but the Rooks takes gold instead of an item.</summary>
-    public static bool TakesGold(Monster monster) => MonstersOnFloor.TakesGold(monster);
+    /// <summary>True when gold will do instead of an item.</summary>
+    public static bool TakesGold(Monster monster, MonsterDeal deal) => MonstersOnFloor.TakesGold(monster, deal);
 
     /// <summary>The items a monster takes for a deal.</summary>
     public static IReadOnlyList<string> Accepts(Monster monster, MonsterDeal deal) =>
         MonstersOnFloor.Accepts(monster, deal);
+
+    /// <summary>True while the goblin carries a Rib-Wand that can still send skeletons at the heroes on this floor.</summary>
+    public bool WandReady => _monsters.WandReady;
+
+    /// <summary>What a monster in talking distance pays for a carried item, or null when it does not want it.</summary>
+    public int? OfferFor(Monster monster, string instanceId) => _monsters.OfferFor(monster, instanceId, Goblin);
+
+    /// <summary>Sells a carried item to a monster. This is not its deal for the floor. The gold is safe at once.</summary>
+    /// <returns>False when it does not want the item.</returns>
+    public bool SellTo(Monster monster, string instanceId) =>
+        OfferFor(monster, instanceId) is { } gold && _campaign.SellCarried(instanceId, gold);
+
+    /// <summary>True when dropping a carried item here would frame a hero.</summary>
+    public bool CanFrame(string instanceId) => _monsters.FallsFor(instanceId, Goblin.Position, _squads) is not null;
+
+    /// <summary>Drops a carried item at the goblin's feet. A Royal Writ dropped next to a hero can frame them.</summary>
+    public SackResult Drop(string instanceId)
+    {
+        if (!_monsters.Frame(instanceId, Goblin.Position, _squads))
+        {
+            return _run.Drop(instanceId, Goblin.Position.Tile);
+        }
+
+        Keep();
+        return SackResult.OK;
+    }
 
     /// <summary>Pays a monster to calm down and do its deal. A refusal costs nothing.</summary>
     /// <param name="forItems">What the deal is for: one item to improve or free of its curse, or the loot to ferry.</param>
@@ -294,6 +320,8 @@ public sealed class FloorPlay
             Traps = [.. _monsters.Traps],
             Dust = [.. Tricks.Dust],
             Hazards = [.. Supplies.Hazards],
+            Marks = [.. Supplies.Marks],
+            WandUsed = _monsters.WandUsed,
         });
     }
 

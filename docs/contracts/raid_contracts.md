@@ -49,11 +49,11 @@ A squad has 100. It counts for everyone together.
 | Event | Morale lost |
 |---|---|
 | A trap | As in the table below. Half as much again within 5 s of the last trap that caught someone |
-| Something the goblin throws or lays blinds, trips or holds a raider | 4 for each |
+| Something the goblin throws, lays or slams blinds, trips or holds a raider | 4 for each |
 | A raider falls | 25 |
 
 A raider who holds bait or a bag loses half as much to traps and bombs. Each level above 1 makes the squad 10% harder to scare. A trap that
-catches nobody is wasted, and does not start a chain.
+catches nobody is wasted, and does not start a chain. Gold teeth and hexes stop, slow or hurt raiders as anywhere else, but don't scare them.
 
 ## Traps
 

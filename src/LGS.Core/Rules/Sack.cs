@@ -350,9 +350,12 @@ public sealed class Sack
         return (gapX == 0 && gapY < 0) || (gapY == 0 && gapX < 0);
     }
 
-    private bool IsPaddedMetal(SackItem item) => _perks is not null &&
-        item.Def.Category is ItemCategory.A or ItemCategory.B or ItemCategory.C && item.Def.Clink > 0 &&
+    /// <summary>True for an item that shares a side with something soft, which has the PAD tag.</summary>
+    public bool TouchesCloth(SackItem item) =>
         _items.Any(other => other.Area == item.Area && other.Def.Tags.Contains(ItemTag.PAD) && Touch(item, other));
+
+    private bool IsPaddedMetal(SackItem item) => _perks is not null &&
+        item.Def.Category is ItemCategory.A or ItemCategory.B or ItemCategory.C && item.Def.Clink > 0 && TouchesCloth(item);
 
     private bool TouchesEdge(SackItem item)
     {

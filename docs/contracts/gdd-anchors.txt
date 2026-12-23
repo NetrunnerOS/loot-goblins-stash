@@ -18,6 +18,7 @@ GDD §6 M_affix range 1.40–2.80
 GDD §6 Seam-Tear Probability
 GDD §6 Stance Multipliers (M_stance)
 GDD §6 Syndicate Tax (T_syndicate)
+GDD §7 Item #005 Crossbow with Snapped String
 GDD §7 Item #058 Guildmaster’s Debt Ledger
 GDD §7 Item #077 Half-Drunk Healing Draught
 GDD §7 Item #078 Cracked Stamina Tonic
@@ -32,6 +33,7 @@ GDD §7 Item #087 Spiced Rat-Jerky Rations
 GDD §7 Item #088 Caffeinated Cave-Shroom
 GDD §7 Item #089 Spark-Flint Decoy Cracker
 GDD §7 Item #092 Sovereign Elixir of Haste
+GDD §7 Item #099 Heavy Iron Pry-Bar
 GDD §7 Item #100 Sinew-and-Needle Kit
 GDD §8 Perk #10 Shoulder Charge
 GDD §8 Perk #12 Greed Momentum

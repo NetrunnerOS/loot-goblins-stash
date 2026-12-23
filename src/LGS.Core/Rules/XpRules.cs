@@ -9,7 +9,10 @@ namespace LGS.Core.Rules;
 /// <param name="Unseen">For floors finished without a hero hunting the goblin.</param>
 public sealed record EarnedXp(int Loot, int Overload, int Unseen)
 {
-    public int Total => checked(Loot + Overload + Unseen);
+    /// <summary>For Guild Dog-Tags on the shelf at home.</summary>
+    public int DogTags { get; init; }
+
+    public int Total => checked(Loot + Overload + Unseen + DogTags);
 }
 
 /// <summary>PROPOSED: how trips earn XP and what perks cost. All goblins share one pot of XP.</summary>
@@ -20,17 +23,23 @@ public sealed class XpRules(Tuning tuning)
 
     /// <param name="netGP">From <see cref="RunResult.NetGP"/>.</param>
     /// <param name="loadRatio">0 when no bonus is due, such as for a goblin that was caught.</param>
-    public EarnedXp Earn(int netGP, double loadRatio, int unseenFloors)
+    /// <param name="dogTags">Guild Dog-Tags on the shelf at home. Each adds a little to everything else.</param>
+    public EarnedXp Earn(int netGP, double loadRatio, int unseenFloors, int dogTags = 0)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(netGP);
         ArgumentOutOfRangeException.ThrowIfNegative(loadRatio);
         ArgumentOutOfRangeException.ThrowIfNegative(unseenFloors);
+        ArgumentOutOfRangeException.ThrowIfNegative(dogTags);
         var overload = loadRatio > tuning.Value("xp.overload.highAboveL") + Tolerance ? tuning.Value("xp.overload.highShare")
             : loadRatio > 1 + Tolerance ? tuning.Value("xp.overload.share")
             : 0;
-        return new EarnedXp(netGP, Share(overload), Share(tuning.Value("xp.unseenFloorShare") * unseenFloors));
+        var earned = new EarnedXp(netGP, Share(netGP, overload), Share(netGP, tuning.Value("xp.unseenFloorShare") * unseenFloors));
+        return earned with
+        {
+            DogTags = Share(earned.Total, Math.Min(tuning.Value("xp.dogTags.most"), tuning.Value("xp.dogTags.share") * dogTags)),
+        };
 
-        int Share(double share) => checked((int)Math.Floor((netGP * share) + Tolerance));
+        static int Share(int xp, double share) => checked((int)Math.Floor((xp * share) + Tolerance));
     }
 
     public int Price(PerkTier tier) => (int)tuning.Value(tier switch

@@ -14,6 +14,9 @@ public partial class FloorDrawing : Node2D
 {
     private const float WallHeight = 26;
     private const float LegHeight = 5;
+
+    /// <summary>How far the Wisp-Lantern's glow is drawn. Heroes notice it from anywhere they could see the goblin.</summary>
+    private const double GlowM = 3;
     private const double BurstMilliseconds = 700;
 
     /// <summary>What is on the floor fades out during its last seconds.</summary>
@@ -256,7 +259,32 @@ public partial class FloorDrawing : Node2D
                 case SupplyIds.HolyWater:
                     DrawColoredPolygon(Shape(lands, _data.Tuning.Value("use.holy.radiusM")), new Color(Look.Steel, 0.7f * left));
                     break;
+                case SupplyIds.LockAcid:
+                    DrawColoredPolygon(Shape(lands, _data.Tuning.Value("use.acid.radiusM")), new Color(Look.Green, 0.7f * left));
+                    break;
+                case TreasureIds.GoldTeeth:
+                    DrawTeeth(Look.ToScreen(lands), 34 * (1 - left), left);
+                    break;
+                case TreasureIds.Runehammer:
+                    DrawColoredPolygon(Shape(from, _data.Tuning.Value("use.slam.radiusM")), new Color(Look.Bone, 0.6f * left));
+                    DrawPolyline(
+                        Circle(Look.ToScreen(from), (float)_data.Tuning.Value("use.slam.noiseM") * (1 - left)), new Color(Look.Amber, left), 3);
+                    break;
+                case SupplyIds.EffigyHex:
+                    DrawPolyline(Circle(Look.ToScreen(from), 6 * (1 - left)), new Color(Look.Violet, left), 5);
+                    break;
             }
+        }
+    }
+
+    private void DrawTeeth(Vector2 middle, float spread, float strength)
+    {
+        for (var i = 0; i < 7; i++)
+        {
+            var (sin, cos) = MathF.SinCos(i * 2.4f);
+            var at = middle + new Vector2(cos * spread * (0.5f + (0.07f * i)), sin * spread * 0.5f);
+            DrawCircle(at, 3, new Color(Look.Ink, strength));
+            DrawCircle(at, 2, new Color(Look.Gold, strength));
         }
     }
 
@@ -343,6 +371,12 @@ public partial class FloorDrawing : Node2D
             return;
         }
 
+        if (goblin.Glows)
+        {
+            DrawColoredPolygon(Shape(goblin.Position, GlowM), new Color(Look.Gold, 0.07f));
+            DrawColoredPolygon(Shape(goblin.Position, GlowM / 2), new Color(Look.Gold, 0.09f));
+        }
+
         var food = _run.Campaign.Run!.Food;
         var color = new Color(big ? Look.Hobgoblin : Look.Goblin, food.ShadowSeconds > 0 ? 0.35f : 1);
         var height = (big ? 40 : 28) * (goblin.Crouched ? 0.65f : 1);
@@ -388,7 +422,7 @@ public partial class FloorDrawing : Node2D
 
         var facing = WalkerOf(hero).FacingAt(_between) * Math.PI / 180;
         DrawLine(at, at + (Look.ToScreen(new WorldPoint(Math.Cos(facing), Math.Sin(facing))) * 1.2f), color, 4);
-        DrawBody(at, color, 44, 11, hero.Def.DisplayName, PoseOf(hero));
+        DrawBody(at, hero.Raging ? color.Lerp(Look.Red, 0.7f) : color, 44, 11, hero.Def.DisplayName, PoseOf(hero));
         if (hero.Def.CarriesLight && !hero.LightOut && !hero.Blinded)
         {
             DrawCircle(at + new Vector2(16, -34), 9, new Color(Look.Amber, 0.35f));
@@ -413,6 +447,11 @@ public partial class FloorDrawing : Node2D
         if (hero.SlowSeconds > 0)
         {
             DrawEllipse(at, 17, 8, new Color(Look.Bone, 0.6f));
+        }
+
+        if (hero.Baited)
+        {
+            DrawTeeth(at, 24, 1);
         }
 
         var top = at + new Vector2(0, -70);
@@ -440,6 +479,14 @@ public partial class FloorDrawing : Node2D
         if (monster.Mood == MonsterMood.BEATEN)
         {
             DrawEllipse(at, 18, 8, Look.BurlapDark);
+            return;
+        }
+
+        if (monster.Mood == MonsterMood.ASLEEP)
+        {
+            DrawEllipse(at, 26, 11, Look.Hobgoblin.Darkened(0.25f));
+            DrawEllipse(at + new Vector2(0, -4), 20, 8, Look.Hobgoblin);
+            DrawWords(at + new Vector2(0, -22), $"{monster.Def.DisplayName}, asleep", Look.Bone);
             return;
         }
 
@@ -626,6 +673,15 @@ public partial class FloorDrawing : Node2D
             foreach (var hazard in _owner._run.Play.Supplies.Hazards)
             {
                 DrawHazard(hazard);
+            }
+
+            var marks = _owner._run.Play.Supplies.Marks;
+            for (var i = 0; i < marks.Count; i++)
+            {
+                // The arrow points at the newest one, which is the brightest.
+                var (at, color) = (Look.ToScreen(marks[i]), new Color(Look.Ivory, i == marks.Count - 1 ? 0.95f : 0.5f));
+                DrawLine(at + new Vector2(-14, -7), at + new Vector2(14, 7), color, 4);
+                DrawLine(at + new Vector2(-14, 7), at + new Vector2(14, -7), color, 4);
             }
 
             foreach (var trap in _owner._run.Play.Traps)

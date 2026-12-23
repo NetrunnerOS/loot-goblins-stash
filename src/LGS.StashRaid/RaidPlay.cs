@@ -407,6 +407,7 @@ public sealed class RaidPlay
             Seconds = Seconds,
             Dust = [.. Tricks.Dust],
             Hazards = [.. Supplies.Hazards],
+            Marks = [.. Supplies.Marks],
         });
     }
 

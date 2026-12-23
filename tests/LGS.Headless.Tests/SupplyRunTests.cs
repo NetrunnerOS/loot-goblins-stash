@@ -20,7 +20,7 @@ public sealed class SupplyRunTests
     public void Supplies_ReplayExactly_AndKeepEveryoneOnTheFloor()
     {
         var used = new HashSet<string>();
-        for (var seed = 1; seed <= 14; seed++)
+        for (var seed = 1; seed <= 18; seed++)
         {
             var run = Play((GoblinVariantId)(seed % 4), seed, used);
             var check = Replay.FromJson(run.ToReplay().ToJson()).Check(Samples.Catalog, Samples.Balance);
@@ -28,11 +28,12 @@ public sealed class SupplyRunTests
             Assert.Equal(Json(run.Campaign.ToState()), Json(check.Run.Campaign.ToState()));
         }
 
-        // The moss only works on a poisoned goblin, which few of them stay for long.
-        Assert.Empty(Samples.Catalog.Items.Keys.Where(IsSupply).Except(used).Except([SupplyIds.AntivenomMoss]));
+        // The moss only works on a poisoned goblin, which few of them stay for long, and acid only near an Ooze.
+        Assert.Empty(Samples.Catalog.Items.Keys.Where(IsSupply).Except(used).Except([SupplyIds.AntivenomMoss, SupplyIds.LockAcid]));
     }
 
-    private static bool IsSupply(string id) => FoodRules.IsFood(id) || Supplies.IsThrown(id) || Supplies.IsPutOn(id);
+    private static bool IsSupply(string id) => FoodRules.IsFood(id) || Supplies.IsThrown(id) || Supplies.IsPutOn(id) ||
+        Supplies.IsUsedInPlace(id) || id is SupplyIds.EffigyHex or TreasureIds.RoyalWrit;
 
     private static HeadlessRun Play(GoblinVariantId goblin, int seed, HashSet<string> used)
     {
@@ -77,7 +78,8 @@ public sealed class SupplyRunTests
         var id = item.Instance.InstanceId;
         var at = Nearest(run)?.Position ?? run.Play.Goblin.Position;
         var other = carried[random.Next(0, carried.Length - 1)].Instance.InstanceId;
-        var done = run.Do(new UseOn(id, other)) || run.Do(new Use(id, at.X, at.Y));
+        var done = run.Do(new UseOn(id, other)) || run.Do(new Use(id, at.X, at.Y)) ||
+            run.Do(new CastHex(id, (HexKind)random.Next(0, 2))) || (item.Def.Id == TreasureIds.RoyalWrit && run.Do(new Drop(id)));
         if (!done && run.Do(new Consume(id)))
         {
             run.Do(Go.Wait(HeadlessRun.TicksPerSecond + 1));

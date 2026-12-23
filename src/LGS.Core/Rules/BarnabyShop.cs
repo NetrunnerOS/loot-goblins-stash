@@ -17,7 +17,7 @@ public sealed class BarnabyShop
     private readonly Run _run;
     private readonly ValuationRules _valuation;
     private readonly Tuning _tuning;
-    private readonly ShopItem[] _stock;
+    private readonly ItemDef[] _supplies;
 
     public BarnabyShop(Campaign campaign, CatalogBundle catalog, Tuning tuning)
     {
@@ -26,15 +26,22 @@ public sealed class BarnabyShop
         _valuation = new ValuationRules(tuning);
         _tuning = tuning;
 
-        var supplies = catalog.Items.Values.Where(item => item.Tier == ItemTier.UTIL)
-            .OrderBy(item => item.Id, StringComparer.Ordinal).ToArray();
-        new RandomStream(_run.Seed, "run.barnaby.stock").Shuffle(supplies);
-        _stock = [.. supplies.Take(_run.Perks.ShopStock).Select((item, slot) => new ShopItem(
-            slot, item, (int)Math.Round(item.BaseGP * tuning.Value("barnaby.markup"), MidpointRounding.AwayFromZero)))];
+        // Not his jerky: that is a gift for him.
+        _supplies = [.. catalog.Items.Values.Where(item => item.Tier == ItemTier.UTIL && item.Id != SupplyIds.TongueJerky)
+            .OrderBy(item => item.Id, StringComparer.Ordinal)];
+        new RandomStream(_run.Seed, "run.barnaby.stock").Shuffle(_supplies);
     }
 
-    /// <summary>What he still has. The same run always has the same stock.</summary>
-    public IReadOnlyList<ShopItem> Stock => [.. _stock.Where(item => !_run.Sold.Contains(item.Slot))];
+    /// <summary>What he still has. The same run always has the same stock, and the same one after each jerky.</summary>
+    public IReadOnlyList<ShopItem> Stock =>
+    [
+        .. Enumerable.Range(0, _run.Perks.ShopStock).Where(slot => !_run.Sold.Contains(slot)).Select(slot =>
+        {
+            // Carries on where the last stock ended, so that nothing comes back before he has had everything.
+            var item = _supplies[((_run.Restocks * _run.Perks.ShopStock) + slot) % _supplies.Length];
+            return new ShopItem(slot, item, (int)Math.Round(item.BaseGP * _tuning.Value("barnaby.markup"), MidpointRounding.AwayFromZero));
+        }),
+    ];
 
     /// <summary>0 for a sack with no wear.</summary>
     public int MendPriceGP => (int)Math.Ceiling(
@@ -62,6 +69,19 @@ public sealed class BarnabyShop
 
         _run.Sack.Remove(instanceId, out _);
         _campaign.Trade(credit, gold: 0);
+        return true;
+    }
+
+    /// <summary>Gives him Tongue-Jerky, and he puts out new things for sale.</summary>
+    /// <returns>False for anything else.</returns>
+    public bool GiveJerky(string instanceId)
+    {
+        if (Carried(instanceId).Def.Id != SupplyIds.TongueJerky)
+        {
+            return false;
+        }
+
+        _run.Restock(instanceId);
         return true;
     }
 

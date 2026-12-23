@@ -17,6 +17,7 @@ public sealed class GoblinSight
     private readonly Run _run;
     private readonly RunFloor _floor;
     private readonly double _passageM;
+    private readonly double _lanternMult;
     private readonly int _peekTiles;
     private readonly List<(GridPoint[] Grate, DungeonRoom Room)> _grates = [];
     private readonly Dictionary<GridPoint, DungeonRoom> _roomAt = [];
@@ -30,6 +31,7 @@ public sealed class GoblinSight
         _run = run;
         _floor = floor;
         _passageM = tuning.Value("view.passageM");
+        _lanternMult = tuning.Value("carry.lantern.viewMult");
         IEnumerable<DungeonRoom> rooms = floor.Dungeon.AllRooms;
         if (floor.Dungeon.HiddenPassage?.SecretRoom is { } secret)
         {
@@ -61,6 +63,10 @@ public sealed class GoblinSight
     /// <summary>Loot in explored places, where the goblin last saw it.</summary>
     public IReadOnlyCollection<LootOnFloor> Loot => _loot.Values;
 
+    /// <summary>Where a carried Astral Compass points: at the dumbwaiter, even before the goblin has found it. Null without one.</summary>
+    public GridPoint? CompassPoint =>
+        _run.Sack.Items.Any(item => item.Def.Id == TreasureIds.StarCompass) ? _floor.Population.WayHome.Tile : null;
+
     /// <summary>Null in a corridor, a tunnel or a hidden passage.</summary>
     public DungeonRoom? RoomAt(GridPoint tile) => _roomAt.GetValueOrDefault(tile);
 
@@ -81,11 +87,12 @@ public sealed class GoblinSight
         }
 
         _inSight.Clear();
+        var passageM = _passageM * (_goblin.Glows ? _lanternMult : 1);
         foreach (var tile in _goblin.Map.Tiles)
         {
             var known = _explored.Contains(tile);
             if (!known && (_roomAt.ContainsKey(tile) ||
-                _goblin.Position.DistanceTo(WorldPoint.MiddleOf(tile)) > _passageM))
+                _goblin.Position.DistanceTo(WorldPoint.MiddleOf(tile)) > passageM))
             {
                 continue;
             }

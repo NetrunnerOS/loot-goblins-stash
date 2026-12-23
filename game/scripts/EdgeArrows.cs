@@ -1,0 +1,91 @@
+using Godot;
+using LGS.Core.Model;
+using LGS.Headless;
+using LGS.HeroAI;
+
+namespace LGS.Game;
+
+/// <summary>Arrows to places the goblin can find without seeing them: the dumbwaiter by compass, and its newest chalk mark.</summary>
+public partial class EdgeArrows : Control
+{
+    /// <summary>How far inside the screen the arrows stay, which keeps them clear of the bars and the number keys.</summary>
+    private const float Side = 60;
+    private const float Top = 130;
+    private const float Bottom = 120;
+    private const float IconSize = 30;
+
+    private readonly GameData _data = null!;
+    private readonly HeadlessRun _run = null!;
+    private readonly FloorDrawing _floor = null!;
+
+    public EdgeArrows()
+    {
+    }
+
+    public EdgeArrows(GameData data, HeadlessRun run, FloorDrawing floor)
+    {
+        _data = data;
+        _run = run;
+        _floor = floor;
+        MouseFilter = MouseFilterEnum.Ignore;
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+    }
+
+    public override void _Process(double delta) => QueueRedraw();
+
+    public override void _Draw()
+    {
+        if (_run.Campaign.Run is null)
+        {
+            return;
+        }
+
+        if (_floor.Sight.CompassPoint is { } home)
+        {
+            Point(TreasureIds.StarCompass, WorldPoint.MiddleOf(home), Look.Gold, known: _floor.Sight.Explored.Contains(home));
+        }
+
+        if (_run.Play.Supplies.Marks is [.., var mark])
+        {
+            Point(SupplyIds.ChalkStub, mark, Look.Ivory, known: true);
+        }
+    }
+
+    /// <summary>An arrow at the edge of the screen. A place on the screen only needs one when the player can't see what is there.</summary>
+    private void Point(string item, WorldPoint place, Color color, bool known)
+    {
+        var target = GetGlobalTransformWithCanvas().AffineInverse() * (_floor.GetGlobalTransformWithCanvas() * Look.ToScreen(place));
+        var inside = new Rect2(Side, Top, Size.X - (2 * Side), Size.Y - Top - Bottom);
+        var onScreen = new Rect2(Vector2.Zero, Size).HasPoint(target);
+        if (onScreen && known)
+        {
+            return;
+        }
+
+        var middle = inside.GetCenter();
+        var away = target - middle;
+        if (away.LengthSquared() < 1)
+        {
+            return;
+        }
+
+        var direction = away.Normalized();
+        var tip = target;
+        if (!inside.HasPoint(target))
+        {
+            var share = Math.Min(
+                away.X == 0 ? float.MaxValue : inside.Size.X / 2 / Math.Abs(away.X),
+                away.Y == 0 ? float.MaxValue : inside.Size.Y / 2 / Math.Abs(away.Y));
+            tip = middle + (away * share);
+        }
+
+        var side = direction.Orthogonal();
+        Vector2[] arrow = [tip, tip - (direction * 20) + (side * 11), tip - (direction * 14), tip - (direction * 20) - (side * 11)];
+        DrawColoredPolygon(arrow, color);
+        DrawPolyline([.. arrow, tip], Look.Ink, 2, antialiased: true);
+
+        var (atlas, region) = _data.Picture($"item.icon.{item}");
+        var size = region.Size * Math.Min(1, IconSize / Math.Max(region.Size.X, region.Size.Y));
+        DrawTextureRectRegion(atlas, new Rect2(tip - (direction * 42) - (size / 2), size), region);
+    }
+}

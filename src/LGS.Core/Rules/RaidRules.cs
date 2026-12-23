@@ -18,8 +18,6 @@ public sealed class RaidRules
     private const double Tolerance = 1e-6;
 
     private const string OozeJarId = "108";
-    private const string AcidId = "081";
-    private const string GoldTeethId = "044";
 
     private readonly Tuning _tuning;
 
@@ -44,9 +42,9 @@ public sealed class RaidRules
     {
         RaidTrapKind.CRISPY_BOOTLEG => item.Def.Id == SupplyIds.BatGrease,
         RaidTrapKind.OOZE_GRATE => item.Def.Id == OozeJarId,
-        RaidTrapKind.RUST_AND_RUIN => item.Def.Id == AcidId,
+        RaidTrapKind.RUST_AND_RUIN => item.Def.Id == SupplyIds.LockAcid,
         RaidTrapKind.MIMIC_ROULETTE => CurseRules.IsCursed(item.Def, item.Instance),
-        RaidTrapKind.ROOK_NEST_CHANDELIER => item.Def.Id == GoldTeethId,
+        RaidTrapKind.ROOK_NEST_CHANDELIER => item.Def.Id == TreasureIds.GoldTeeth,
         _ => false,
     };
 

@@ -79,7 +79,8 @@ public sealed class RaiderSquad : HeroSquad
 
     private protected override void Delve(double seconds)
     {
-        if (!Heroes.Any(IsCalm))
+        // Everyone waits for a brawl.
+        if (!Heroes.Any(IsCalm) || Heroes.Any(hero => hero.Active && hero.Raging))
         {
             return;
         }
@@ -139,7 +140,7 @@ public sealed class RaiderSquad : HeroSquad
         _activitySeconds += seconds;
         if (ChestsOpened && !before)
         {
-            JustOpened = [.. Heroes.Where(hero => IsCalm(hero) && !hero.Staggered)];
+            JustOpened = [.. Heroes.Where(hero => IsCalm(hero) && !hero.Staggered && !hero.Baited)];
         }
 
         if (_world.IsEnough(Heroes.Where(hero => hero.Active).SelectMany(hero => hero.Loot)))
@@ -155,7 +156,7 @@ public sealed class RaiderSquad : HeroSquad
     /// <summary>They only get on with it while someone stands at the wall.</summary>
     private void BreakIn(double seconds)
     {
-        if (!Heroes.Where((hero, index) => IsCalm(hero) && !hero.Staggered && !hero.Stuck &&
+        if (!Heroes.Where((hero, index) => IsCalm(hero) && !hero.Staggered && !hero.Stuck && !hero.Baited &&
             hero.Position.DistanceTo(_plan.DoorSpots[index]) <= AtWorkM).Any())
         {
             return;

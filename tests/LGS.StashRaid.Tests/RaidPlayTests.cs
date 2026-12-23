@@ -7,8 +7,7 @@ namespace LGS.StashRaid.Tests;
 
 public sealed class RaidPlayTests
 {
-    private const string Grease = "079";
-    private const string GoldTeeth = "044";
+    private const string GoldTeeth = TreasureIds.GoldTeeth;
 
     private static readonly RaidSetup Bare = new(GoblinVariantId.SNEAK);
 
@@ -54,7 +53,7 @@ public sealed class RaidPlayTests
     [Fact]
     public void ARope_CatchesWhoeverStandsThere_AndTheTrapIsGone()
     {
-        var raid = Samples.Raid(Samples.Due(extra: [Grease]), Bare with { Traps = [new TrapOrder(0, RaidTrapKind.CRISPY_BOOTLEG)] });
+        var raid = Samples.Raid(Samples.Due(extra: [SupplyIds.BatGrease]), Bare with { Traps = [new TrapOrder(0, RaidTrapKind.CRISPY_BOOTLEG)] });
         WaitForAll(raid, 0);
         Assert.True(raid.PullRope());
 
@@ -207,6 +206,56 @@ public sealed class RaidPlayTests
         Assert.Equal(100 - (4 * stuck), raid.Fight.Morale, 6);
         raid.Step(Samples.Tick, GoblinInput.Wait);
         Assert.True(raid.Fight.Morale >= 84);
+    }
+
+    [Fact]
+    public void ARedMist_StopsTheWork_UntilTheyComeToTheirSenses()
+    {
+        var campaign = Samples.Due(extra: [SupplyIds.EffigyHex]);
+        var raid = Samples.Raid(campaign, Bare with { Pack = [new PackedLoot("x0", SackArea.MAIN, new GridPoint(0, 0), 0)] });
+        Assert.True(raid.WaitUntil(() => raid.Raiders.Activity == HeroState.BREAK_IN && raid.InTrap(Burrow.Places[2]).Count == 3));
+        Assert.True(raid.Supplies.CastHex("x0", HexKind.RED_MIST));
+        raid.WaitUntil(() => false, 5);
+        Assert.False(raid.Raiders.DoorBroken);
+        Assert.True(raid.Raiders.Heroes.Sum(hero => hero.Health) < 430);
+
+        // Only a raider who falls costs them morale.
+        Assert.Equal(100 - (25 * raid.Raiders.Heroes.Count(hero => hero.Fallen)), raid.Fight.Morale);
+        Assert.False(raid.WaitUntil(() => raid.Raiders.Activity == HeroState.PANIC));
+        Assert.Equal(RaidOutcome.SANCTUM_BREACH, raid.Result?.Outcome);
+    }
+
+    [Fact]
+    public void GoldTeeth_AreABombToo_AndChalkMarksAreSaved()
+    {
+        var campaign = Samples.Due(extra: [GoldTeeth, SupplyIds.ChalkStub]);
+        var raid = Samples.Raid(
+            campaign,
+            Bare with
+            {
+                Pack = [new PackedLoot("x0", SackArea.MAIN, new GridPoint(0, 0), 0), new PackedLoot("x1", SackArea.MAIN, new GridPoint(1, 0), 0)],
+            });
+        Assert.True(raid.Supplies.Use("x1", raid.Goblin.Position));
+        raid.WaitUntil(() => false, 1.5);
+        Assert.Equal(raid.Supplies.Marks, new RaidPlay(Load(campaign.ToState()), Samples.Catalog, Samples.Balance).Supplies.Marks);
+
+        raid.Walk(Stance.WALK, new WorldPoint(20, 13));
+        Assert.True(raid.WaitUntil(() => raid.InTrap(Burrow.Places[0]).Count >= 2));
+        Assert.True(raid.Supplies.Use("x0", new WorldPoint(20, 18)));
+        Assert.Equal(2, raid.Raiders.Heroes.Count(hero => hero.Baited));
+        Assert.Equal(100, raid.Fight.Morale);
+    }
+
+    [Fact]
+    public void AGoblinWithGreedyPerks_CanDefend()
+    {
+        var state = Samples.Due().ToState();
+        var campaign = Load(state with
+        {
+            Perks = [PerkIds.GreedMomentum], Equipped = [new EquippedPerks(GoblinVariantId.HOARDER, [PerkIds.GreedMomentum])],
+        });
+        var raid = Samples.Raid(campaign, new RaidSetup(GoblinVariantId.HOARDER));
+        raid.Walk(Stance.SPRINT, new WorldPoint(20, 4));
     }
 
     [Fact]

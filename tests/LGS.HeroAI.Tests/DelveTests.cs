@@ -47,6 +47,21 @@ public sealed class DelveTests
     }
 
     [Fact]
+    public void AFight_IsOver_OnceTheMonstersAreGone()
+    {
+        var world = new World { Monsters = { [0] = new WorldPoint(16, 6) } };
+        var squad = Squad(world);
+        squad.Run(1);
+        Assert.Equal(HeroState.COMBAT_ENGAGED, squad.Activity);
+        world.Monsters.Clear();
+        squad.Run(0.1);
+
+        // There is nothing to take here, so they walk on at once.
+        Assert.Equal(HeroState.DELVE, squad.Activity);
+        Assert.All(squad.Heroes, hero => Assert.Equal(hero.MaxHealth, hero.Health));
+    }
+
+    [Fact]
     public void OneHero_FetchesTheLoot_AndTheSquadWalksOnAndLeavesWithIt()
     {
         var world = new World { Loot = { [0] = new HeroLoot(Sword, new GridPoint(8, 4)) } };

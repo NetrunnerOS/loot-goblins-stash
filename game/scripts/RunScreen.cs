@@ -35,6 +35,7 @@ public partial class RunScreen : Node
     private Hud _hud = null!;
     private SackPanel _sack = null!;
     private DealPanel _deals = null!;
+    private HexPanel _hex = null!;
     private Belt _belt = null!;
     private Control _pause = null!;
     private TipBook _book = null!;
@@ -79,6 +80,7 @@ public partial class RunScreen : Node
         _hud = new Hud(_data, _run);
         _sack = new SackPanel(_data, _run, Do, _hud.Say) { Visible = false };
         _deals = new DealPanel(_data, _run, Do, _hud.Say) { Visible = false };
+        _hex = new HexPanel(_data, _run, Cast) { Visible = false };
         _belt = new Belt(_data, _run);
         _book = new TipBook(_data);
         _pause = PauseMenu();
@@ -86,7 +88,7 @@ public partial class RunScreen : Node
         _screen = new Control { Theme = _data.Skin.Theme, MouseFilter = Control.MouseFilterEnum.Ignore };
         _screen.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         layer.AddChild(_screen);
-        foreach (var part in new Control[] { _hud, _belt, _sack, _deals, _pause })
+        foreach (var part in new Control[] { new EdgeArrows(_data, _run, _floor), _hud, _belt, _sack, _deals, _hex, _pause })
         {
             _screen.AddChild(part);
         }
@@ -205,6 +207,9 @@ public partial class RunScreen : Node
                 _confirming = null;
                 Refresh();
                 break;
+            case >= Key.Key1 and < Key.Key1 + Belt.Keys when _hex.Visible:
+                _hex.Choose((int)(key - Key.Key1));
+                break;
             case >= Key.Key1 and < Key.Key1 + Belt.Keys:
                 UseKey((int)(key - Key.Key1));
                 break;
@@ -313,6 +318,24 @@ public partial class RunScreen : Node
         {
             Throw(item);
         }
+        else if (Supplies.IsUsedInPlace(kind))
+        {
+            UseHere(item);
+        }
+        else if (kind == SupplyIds.EffigyHex)
+        {
+            _hex.Open(item.Instance.InstanceId);
+        }
+        else if (kind == TreasureIds.RoyalWrit)
+        {
+            if (!_run.Play.CanFrame(item.Instance.InstanceId))
+            {
+                _hud.Say("Nobody to frame here.");
+                return;
+            }
+
+            Do(new Drop(item.Instance.InstanceId));
+        }
         else
         {
             _sack.Visible = true;
@@ -342,9 +365,46 @@ public partial class RunScreen : Node
 
         var (from, aim) = (_run.Play.Goblin.Position, Aim());
         var lands = _run.Play.Supplies.LandingSpot(aim);
-        if (Do(new Use(item.Instance.InstanceId, aim.X, aim.Y)))
+        if (item.Def.Id == SupplyIds.LockAcid && _run.Play.Supplies.OozeAt(aim) is null)
+        {
+            _hud.Say("No Ooze there.");
+        }
+        else if (Do(new Use(item.Instance.InstanceId, aim.X, aim.Y)))
         {
             _floor.Burst(item.Def.Id, from, aim, lands);
+        }
+    }
+
+    /// <summary>Marks the floor with chalk, or slams the hammer.</summary>
+    private void UseHere(SackItem item)
+    {
+        var goblin = _run.Play.Goblin;
+        if (Do(new Use(item.Instance.InstanceId, goblin.Position.X, goblin.Position.Y)))
+        {
+            _floor.Burst(item.Def.Id, goblin.Position, goblin.Position, goblin.Position);
+        }
+        else if (item.Def.Id == TreasureIds.Runehammer && goblin.SlamSeconds > 0)
+        {
+            _hud.Say($"Not yet. {Math.Ceiling(goblin.SlamSeconds)} s.");
+        }
+    }
+
+    private void Cast(string item, HexKind kind)
+    {
+        var from = _run.Play.Goblin.Position;
+        if (Do(new CastHex(item, kind)))
+        {
+            _floor.Burst(SupplyIds.EffigyHex, from, from, from);
+            _hud.Say(kind switch
+            {
+                HexKind.CORPSE_TWITCH => "Somewhere, a body twitches.",
+                HexKind.LEAD_MARROW => "Their legs turn to lead.",
+                _ => "They see red!",
+            });
+        }
+        else
+        {
+            _hud.Say(_run.Play.Supplies.CanHex(kind) ? "Not yet." : "Nobody to hex.");
         }
     }
 
@@ -427,6 +487,12 @@ public partial class RunScreen : Node
 
     private void Escape()
     {
+        if (!_pause.Visible && _hex.Visible)
+        {
+            _hex.Visible = false;
+            return;
+        }
+
         if (!_pause.Visible && (_sack.Visible || _deals.Visible))
         {
             _sack.Visible = false;
@@ -461,6 +527,7 @@ public partial class RunScreen : Node
             {
                 _picked = null;
                 _deals.Visible = false;
+                _hex.Visible = false;
             }
 
             _hud.After(before);
@@ -524,6 +591,7 @@ public partial class RunScreen : Node
         _floor.Chosen = option?.Loot?.InstanceId;
         _hud.Show(option, _options.Count, _deals.Monster);
         _deals.Refresh();
+        _hex.Refresh();
         _sack.QueueRedraw();
         _belt.Refresh();
     }
@@ -571,6 +639,11 @@ public partial class RunScreen : Node
         if (xp.Unseen > 0)
         {
             parts.Add($"{xp.Unseen:N0} never hunted");
+        }
+
+        if (xp.DogTags > 0)
+        {
+            parts.Add($"{xp.DogTags:N0} dog-tags");
         }
 
         return $"+{xp.Total:N0} XP" + (parts.Count > 1 ? $" ({string.Join(", ", parts)})" : "");

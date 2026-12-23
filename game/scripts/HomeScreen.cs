@@ -66,7 +66,7 @@ public partial class HomeScreen : MarginContainer
         page.AddChild(Look.Text("Loot Goblin's Stash", 34, Look.Amber));
         page.AddChild(Look.Text(
             $"{_campaign.GoldGP:N0} gold     {_campaign.Xp:N0} XP     Heat {_campaign.Heat:0} / {_data.Tuning.Value("heat.max"):0}" +
-            (_campaign.BarnabyCredit > 0 ? $"     {_campaign.BarnabyCredit:N0} credit with Barnaby" : "")));
+            (_campaign.BarnabyCredit > 0 ? $"     {_campaign.BarnabyCredit:N0} credit with Barnaby" : "") + LedgerNote()));
 
         // Always as high as two lines, so that buttons do not jump away from the mouse.
         var told = Look.Text(_message ?? _news ?? "", 16, Look.Gold);
@@ -152,13 +152,20 @@ public partial class HomeScreen : MarginContainer
             return Look.Box(box);
         }
 
+        var help = _campaign.ShelfHelp(_packed);
         if (_campaign.Stash.Count > 0)
         {
-            var unpacked = _campaign.Stash.Where(item => !_packed.Contains(item.InstanceId)).ToArray();
-            box.AddChild(Look.Button(
+            var unpacked = _campaign.Stash.Where(item => !_packed.Contains(item.InstanceId) && !help.ContainsKey(item.InstanceId)).ToArray();
+            var sellAll = Look.Button(
                 $"Sell all unpacked ({unpacked.Length})",
                 () => Sell(unpacked.Select(item => item.InstanceId)),
-                unpacked.Length > 0));
+                unpacked.Length > 0);
+            if (help.Count > 0)
+            {
+                Look.Hint(sellAll, "Keeps everything that helps you while it stays here.");
+            }
+
+            box.AddChild(sellAll);
         }
 
         var list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -171,14 +178,31 @@ public partial class HomeScreen : MarginContainer
             var name = Look.Text($"{_data.Name(item)},  {_data.Worth(item)} gold");
             name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             row.AddChild(name);
+            if (help.TryGetValue(item.InstanceId, out var share))
+            {
+                row.AddChild(Look.Text($"+{share:0%} {(item.DefId == TreasureIds.DogTags ? "XP" : "gold")}", color: Look.Green));
+            }
+
             row.AddChild(Look.Button(_packed.Contains(item.InstanceId) ? "Packed" : "Pack", () => TogglePack(item)));
-            row.AddChild(Look.Button("Sell", () => Sell([item.InstanceId])));
+            var sell = Look.Button("Sell", () => Sell([item.InstanceId]));
+            if ((help.ContainsKey(item.InstanceId) || item.DefId == TreasureIds.DebtLedger) && _data.Items.Use(item.DefId) is { Details: { } details })
+            {
+                Look.Hint(sell, details);
+            }
+
+            row.AddChild(sell);
             list.AddChild(row);
         }
 
         var panel = Look.Box(box);
         panel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         return panel;
+    }
+
+    private string LedgerNote()
+    {
+        var less = $"{_data.Tuning.Value("valuation.tax.debtLedgerReduction"):0%} less tax";
+        return _campaign.LedgerSold ? $"     {less} next trip" : _campaign.LedgerCounts ? $"     {less}" : "";
     }
 
     private Button Choice(string text, bool chosen, Action choose, bool enabled = true) =>

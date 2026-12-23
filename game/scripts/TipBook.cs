@@ -94,7 +94,7 @@ public sealed class TipBook
                 now => now.Trip.Goblin != GoblinVariantId.HOBGOBLIN && now.Heroes.Any(hero => now.Near(hero.Position, N("shiv.reachM")))),
             (new("bodies", "Loot on a body", "Armour takes longer to pull off. Stand still until it is done."),
                 now => now.Goblin.LootInReach.Any(loot => now.Goblin.SecondsToTake(loot) > N("loot.pickUpSeconds"))),
-            (new("keys", "Keys 1 to 5", "Point at a potion, bomb or trap in the sack and press a number to put it on that key."),
+            (new("keys", "Keys 1 to 5", "Point at anything you can use in the sack and press a number to put it on that key."),
                 now => now.SackOpen && now.Sack.Items.Any(item => Belt.Fits(item.Def.Id))),
             (new("curses", "Cursed!", "Point at it in the sack to see what it does. Barnaby pays well for cursed things.", "fx.marker.cursed"),
                 now => now.Sack.Items.Any(item => data.IsCursed(item.Instance))),
@@ -175,7 +175,9 @@ public sealed class TipBook
         var press = key is { } number ? $"Press *{number + 1}*" : "Put it on a number key in the sack, and press that";
         return FoodRules.IsFood(id) ? $"\n{press} and stand still for a moment."
             : id == SupplyIds.PianoWire ? $"\n{press} to lay it at your feet."
-            : $"\n{press} to throw it at the mouse.";
+            : id == TreasureIds.RoyalWrit ? $"\n{press} or drag it out of the sack."
+            : Supplies.IsThrown(id) ? $"\n{press} to throw it at the mouse."
+            : $"\n{press} to use it.";
     }
 
     private double N(string key) => _data.Tuning.Value(key);

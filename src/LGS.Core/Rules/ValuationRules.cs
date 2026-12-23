@@ -5,8 +5,13 @@ namespace LGS.Core.Rules;
 
 public sealed record LootItem(ItemDef Def, ItemInstance Instance);
 
+/// <param name="HasDebtLedger">True on the trip after a Guildmaster's Debt Ledger was sold.</param>
 /// <param name="RebateActive">True on the tax-free run earned by a Total Repel.</param>
-public sealed record TaxStatus(bool HasTaxDodger = false, bool HasDebtLedger = false, bool RebateActive = false);
+public sealed record TaxStatus(bool HasTaxDodger = false, bool HasDebtLedger = false, bool RebateActive = false)
+{
+    /// <summary>True while a whole Jade Serpent stands on the shelf at home, which brings in more gold.</summary>
+    public bool HasJadeSerpent { get; init; }
+}
 
 /// <param name="NetGP">V_net, rounded down to whole gold.</param>
 public sealed record ExtractionValue(double GrossGP, double TaxRate, int NetGP);
@@ -72,7 +77,8 @@ public sealed class ValuationRules
     {
         var gross = loot.Sum(GrossGP);
         var rate = TaxRate(status);
-        return new ExtractionValue(gross, rate, (int)Math.Floor((gross * (1 - rate)) + Tolerance));
+        var income = status.HasJadeSerpent ? 1 + _tuning.Value("valuation.serpentIncome") : 1;
+        return new ExtractionValue(gross, rate, (int)Math.Floor((gross * (1 - rate) * income) + Tolerance));
     }
 
     private static double ConditionedGP(ItemDef def, ItemInstance instance) =>

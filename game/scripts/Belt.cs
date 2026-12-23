@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Godot;
+using LGS.Core.Model;
 using LGS.Core.Rules;
 using LGS.Goblins;
 using LGS.Headless;
@@ -53,7 +54,8 @@ public partial class Belt : Control
 
     /// <summary>True for everything that a number key can use.</summary>
     public static bool Fits(string defId) =>
-        FoodRules.IsFood(defId) || Supplies.IsThrown(defId) || Supplies.IsPutOn(defId);
+        FoodRules.IsFood(defId) || Supplies.IsThrown(defId) || Supplies.IsPutOn(defId) || Supplies.IsUsedInPlace(defId) ||
+        defId is SupplyIds.EffigyHex or TreasureIds.RoyalWrit;
 
     /// <param name="key">0 to 4.</param>
     public string? KindOn(int key) => _kinds[key];
@@ -139,8 +141,11 @@ public partial class Belt : Control
         DrawTextureRectRegion(
             atlas, new Rect2(frame.GetCenter() - (size / 2), size), region, count > 0 ? Colors.White : new Color(1, 1, 1, 0.25f));
 
-        // Fills up until the next one can be thrown.
-        var wait = _run.Play.Goblin.UseSeconds / _data.Tuning.Value("use.everySeconds");
+        // Fills up until the next one can be thrown, or the hammer can slam again.
+        var goblin = _run.Play.Goblin;
+        var wait = Math.Max(
+            goblin.UseSeconds / _data.Tuning.Value("use.everySeconds"),
+            kind == TreasureIds.Runehammer ? goblin.SlamSeconds / _data.Tuning.Value("use.slam.everySeconds") : 0);
         if (count > 0 && wait > 0 && !FoodRules.IsFood(kind))
         {
             DrawRect(frame with { Size = new Vector2(Slot, Slot * (float)wait) }, new Color(Look.Ink, 0.6f));

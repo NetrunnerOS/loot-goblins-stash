@@ -14,6 +14,7 @@ BarnabyShop.Appraise(String instanceId) Boolean
 BarnabyShop.AppraisePriceGP get Int32
 BarnabyShop.Buy(Int32 slot, SackArea area, GridPoint origin, Int32 rotation) Nullable<SackResult>
 BarnabyShop.CreditFor(String instanceId) Nullable<Int32>
+BarnabyShop.GiveJerky(String instanceId) Boolean
 BarnabyShop.MendPriceGP get Int32
 BarnabyShop.MendSack() Boolean
 BarnabyShop.Sell(String instanceId) Boolean
@@ -41,6 +42,8 @@ Campaign.GoldGP get Int32
 Campaign.Heat get Double
 Campaign.Hurt(Int32 damage, TaxStatus tax) RunResult
 Campaign.Leave(FloorExit exit, TaxStatus tax, Double loadWhenCalled?) RunResult
+Campaign.LedgerCounts get Boolean
+Campaign.LedgerSold get Boolean
 Campaign.Pay(Int32 gold) Boolean
 Campaign.Perks get IReadOnlyList<Int32>
 Campaign.PerksOf(GoblinVariantId goblin) GoblinPerks
@@ -51,6 +54,8 @@ Campaign.RaidLevel get Int32
 Campaign.RaidsSurvived get Int32
 Campaign.Run get Run
 Campaign.Sell(IEnumerable<String> instanceIds, TaxStatus tax) ExtractionValue
+Campaign.SellCarried(String instanceId, Int32 gold) Boolean
+Campaign.ShelfHelp(IReadOnlySet<String> leaving) IReadOnlyDictionary<String, Double>
 Campaign.StartRaid(RaidSetup setup, Int64 seed) Raid
 Campaign.StartRun(GoblinVariantId goblin, Int32 theme, Int64 seed, IReadOnlyList<PackedLoot> pack?) Run
 Campaign.Stash get IReadOnlyList<ItemInstance>
@@ -67,6 +72,8 @@ CampaignState.Equipped get set IReadOnlyList<EquippedPerks>
 CampaignState.FinishedThemes get set Int32
 CampaignState.GoldGP get set Int32
 CampaignState.Heat get set Double
+CampaignState.LedgerCounts get set Boolean
+CampaignState.LedgerSold get set Boolean
 CampaignState.NextItemNumber get set Int32
 CampaignState.Perks get set IReadOnlyList<Int32>
 CampaignState.Raid get set RaidState
@@ -202,7 +209,7 @@ DetectionRules type
 DetectionRules.AfterHearing(Double meter) Double
 DetectionRules.Alert(Double meter) AlertLevel
 DetectionRules.Hears(Int32 heroLevel, Double noiseRadiusM, Double distanceM, Boolean blocked) Boolean
-DetectionRules.SightPerSecond(Int32 heroLevel, ViewZone zone, TileLight light, Double visibility, Double distanceM) Double
+DetectionRules.SightPerSecond(Int32 heroLevel, ViewZone zone, TileLight light, Double visibility, Double distanceM, Double glow?) Double
 DetectionRules.Step(Double meter, Double sightPerSecond, Double seconds) Double
 DetectionRules.StepBeforeHunt(Double meter, Double sightPerSecond, Int32 heroLevel, Double seconds) Double
 DetectionRules.Visibility(GoblinVariantDef variant, Posture posture) Double
@@ -217,6 +224,7 @@ DustPatch.At get set WorldPoint
 DustPatch.SecondsLeft get set Double
 EarnedXp new(Int32 Loot, Int32 Overload, Int32 Unseen)
 EarnedXp type
+EarnedXp.DogTags get set Int32
 EarnedXp.Loot get set Int32
 EarnedXp.Overload get set Int32
 EarnedXp.Total get Int32
@@ -269,10 +277,12 @@ FloorState type
 FloorState.Dust get set IReadOnlyList<DustPatch>
 FloorState.Hazards get set IReadOnlyList<FloorHazard>
 FloorState.Hunted get set HuntedGoblin
+FloorState.Marks get set IReadOnlyList<WorldPoint>
 FloorState.Monsters get set IReadOnlyList<MonsterSnapshot>
 FloorState.Seconds get set Double
 FloorState.Squads get set IReadOnlyList<SquadSnapshot>
 FloorState.Traps get set IReadOnlyList<WorldPoint>
+FloorState.WandUsed get set Boolean
 FoodEffects new()
 FoodEffects type
 FoodEffects.HasteSeconds get set Double
@@ -389,6 +399,7 @@ HeroRules.VaultGoldMultiplier(Double heat) Double
 HeroSnapshot new(HeroClassId Class, Int32 Health, WorldPoint Position, Double FacingDegrees, Double Meter)
 HeroSnapshot type
 HeroSnapshot.Alert get set Nullable<HeroState>
+HeroSnapshot.BaitedSeconds get set Double
 HeroSnapshot.BlindSeconds get set Double
 HeroSnapshot.Carried get set IReadOnlyList<ItemInstance>
 HeroSnapshot.Class get set HeroClassId
@@ -401,6 +412,7 @@ HeroSnapshot.Meter get set Double
 HeroSnapshot.NextHitSeconds get set Double
 HeroSnapshot.OnRoute get set Nullable<Double>
 HeroSnapshot.Position get set WorldPoint
+HeroSnapshot.RageSeconds get set Double
 HeroSnapshot.RejoinAt get set Double
 HeroSnapshot.Robbed get set Boolean
 HeroSnapshot.SearchedSeconds get set Double
@@ -409,6 +421,7 @@ HeroSnapshot.StaggeredSeconds get set Double
 HeroSnapshot.SteadySeconds get set Double
 HeroSnapshot.StuckSeconds get set Double
 HeroState enum DELVE=0, COMBAT_ENGAGED=1, LOOT=2, CAMP_RECOVERY=3, INVESTIGATE=4, GOBLIN_HUNT=5, PANIC=6, EXTRACT=7, BREAK_IN=8
+HexKind enum CORPSE_TWITCH=0, LEAD_MARROW=1, RED_MIST=2
 HpDrainCurseEffect new(Int32 Damage, Double EverySeconds)
 HpDrainCurseEffect type
 HpDrainCurseEffect.Damage get set Int32
@@ -460,6 +473,7 @@ ItemInstance.Identified get set Boolean
 ItemInstance.InstanceId get set String
 ItemInstance.Placement get set Placement
 ItemInstance.StackUnits get set Int32
+ItemInstance.Used get set Int32
 ItemInstance.Wrap get set Nullable<ItemWrap>
 ItemTag enum PAD=0, ROYAL=1, SHARP=2, CURSED=3, HOLY=4, FRAGILE=5, MAGIC=6, STACKABLE=7, SECRET_POCKET_OK=8, VENT_LOCK=9, WEAPON_1H=10, SHIELD=11, HOBGOBLIN_COMBAT=12, POCKET=13, FLAMMABLE=14, WATER_RUIN=15, COIN_STORAGE=16, CURSE_GRID_LOCK=17
 ItemTier enum T1=0, T2=1, T3=2, T4=3, CURSED=4, UTIL=5
@@ -487,7 +501,7 @@ LootItem new(ItemDef Def, ItemInstance Instance)
 LootItem type
 LootItem.Def get set ItemDef
 LootItem.Instance get set ItemInstance
-MonsterMood enum CALM=0, ANGRY=1, GUARDING=2, ATTACKING=3, BEATEN=4
+MonsterMood enum CALM=0, ANGRY=1, GUARDING=2, ATTACKING=3, BEATEN=4, ASLEEP=5
 MonsterSnapshot new(MonsterMood Mood, WorldPoint Position, Boolean Bribed)
 MonsterSnapshot type
 MonsterSnapshot.Anchor get set WorldPoint
@@ -496,6 +510,7 @@ MonsterSnapshot.LongGuard get set Boolean
 MonsterSnapshot.Mood get set MonsterMood
 MonsterSnapshot.NextHitSeconds get set Double
 MonsterSnapshot.Position get set WorldPoint
+MonsterSnapshot.Prey get set String
 MonsterSnapshot.Seconds get set Double
 MonsterSnapshot.StunSeconds get set Double
 MoveMode enum CROUCH=0, ALL=1, SPRINT_RECOVERY=2
@@ -528,6 +543,7 @@ PackedItem.From(ItemDef def, ItemInstance instance) PackedItem
 PackedItem.InstanceId get set String
 PackedItem.IsPad get set Boolean
 PackedItem.Origin get set GridPoint
+PackedItem.SilentInCloth get set Boolean
 PackedLoot new(String InstanceId, SackArea Area, GridPoint Origin, Int32 Rotation)
 PackedLoot type
 PackedLoot.Area get set SackArea
@@ -715,7 +731,7 @@ Run.MarkSpotted() Void
 Run.MendSack(String kitId, Double amount) Void
 Run.Merge(String fromId, String intoId) SackResult
 Run.OnLastFloor get Boolean
-Run.OpenPassage(String usedUpId?) Void
+Run.OpenPassage(String toolId?, Int32 uses?) Void
 Run.Packed get IReadOnlySet<String>
 Run.PassageOpen get Boolean
 Run.Perks get GoblinPerks
@@ -765,6 +781,7 @@ RunState.Packed get set IReadOnlyList<String>
 RunState.PassageOpen get set Boolean
 RunState.Perks get set IReadOnlyList<Int32>
 RunState.PoisonSeconds get set Double
+RunState.Restocks get set Int32
 RunState.SackDurability get set Double
 RunState.Seed get set Int64
 RunState.SentHome get set IReadOnlyList<ItemInstance>
@@ -797,6 +814,7 @@ Sack.Remove(String instanceId, ItemInstance& removed) SackResult
 Sack.RemoveOne(String instanceId, ItemInstance& removed) SackResult
 Sack.SharpPenalty get Double
 Sack.TopUp(ItemInstance loose, String intoId, ItemInstance& leftover) SackResult
+Sack.TouchesCloth(SackItem item) Boolean
 SackArea enum MAIN=0, SECRET_POCKET=1, POTION_SLOTS=2
 SackContactReport new(Int32 TotalClink, IReadOnlyList<HardContact> UnpaddedContacts)
 SackContactReport type
@@ -896,27 +914,35 @@ StripTimeMultiplierEffect.Value get set Double
 SupplyIds type
 SupplyIds.AntivenomMoss field String
 SupplyIds.BatGrease field String
+SupplyIds.BoarRibs field String
 SupplyIds.CaveShroom field String
+SupplyIds.ChalkStub field String
 SupplyIds.DecoyCracker field String
+SupplyIds.EffigyHex field String
 SupplyIds.ElixirOfHaste field String
 SupplyIds.FlashEgg field String
 SupplyIds.HealingDraught field String
 SupplyIds.HolyWater field String
 SupplyIds.LiquidShadow field String
+SupplyIds.LockAcid field String
 SupplyIds.MuffleWax field String
 SupplyIds.PianoWire field String
+SupplyIds.PryBar field String
 SupplyIds.RatJerky field String
 SupplyIds.SilkWrap field String
 SupplyIds.SmokeBomb field String
 SupplyIds.StaminaTonic field String
 SupplyIds.StenchGourd field String
 SupplyIds.TarBladder field String
+SupplyIds.TongueJerky field String
+SupplyIds.TrophyHelm field String
 TaxRateSetEffect new(Double Value)
 TaxRateSetEffect type
 TaxRateSetEffect.Value get set Double
 TaxStatus new(Boolean HasTaxDodger?, Boolean HasDebtLedger?, Boolean RebateActive?)
 TaxStatus type
 TaxStatus.HasDebtLedger get set Boolean
+TaxStatus.HasJadeSerpent get set Boolean
 TaxStatus.HasTaxDodger get set Boolean
 TaxStatus.RebateActive get set Boolean
 TearConditionFloorEffect new(ConditionTier Condition)
@@ -932,6 +958,21 @@ TrapOrder.Kind get set RaidTrapKind
 TrapOrder.Place get set Int32
 TrapOrder.WithGold get set Boolean
 TrapResult enum OK=0, PLACE_TAKEN=1, WRONG_ZONE=2, NO_PART=3, NOT_ENOUGH_GOLD=4, NO_BAIT=5, BARNABY_PLAYED=6, NOT_AT_A_ROPE=7, TOO_LATE=8
+TreasureIds type
+TreasureIds.ClockworkChakram field String
+TreasureIds.DebtLedger field String
+TreasureIds.DogTags field String
+TreasureIds.GoldTeeth field String
+TreasureIds.JadeSerpent field String
+TreasureIds.KettleHelm field String
+TreasureIds.PairedStilettos field String
+TreasureIds.RibWand field String
+TreasureIds.RoyalWrit field String
+TreasureIds.Runehammer field String
+TreasureIds.SilveredRapier field String
+TreasureIds.SnappedCrossbow field String
+TreasureIds.StarCompass field String
+TreasureIds.WispLantern field String
 Tuning type
 Tuning.Count get Int32
 Tuning.Item get TuningConstant
@@ -979,5 +1020,5 @@ WorldPoint.X get set Double
 WorldPoint.Y get set Double
 XpRules new(Tuning tuning)
 XpRules type
-XpRules.Earn(Int32 netGP, Double loadRatio, Int32 unseenFloors) EarnedXp
+XpRules.Earn(Int32 netGP, Double loadRatio, Int32 unseenFloors, Int32 dogTags?) EarnedXp
 XpRules.Price(PerkTier tier) Int32

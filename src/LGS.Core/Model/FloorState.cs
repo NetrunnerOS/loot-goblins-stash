@@ -63,6 +63,12 @@ public sealed record HeroSnapshot(
     /// <summary>How long tar still holds them.</summary>
     public double StuckSeconds { get; init; }
 
+    /// <summary>How long they still pick up gold teeth.</summary>
+    public double BaitedSeconds { get; init; }
+
+    /// <summary>How long a hex still makes them hit each other.</summary>
+    public double RageSeconds { get; init; }
+
     /// <summary>True once the goblin has picked their pocket.</summary>
     public bool Robbed { get; init; }
 
@@ -106,6 +112,9 @@ public enum MonsterMood
 
     /// <summary>Beaten by heroes, for good.</summary>
     BEATEN,
+
+    /// <summary>Asleep until the goblin has left the floor. Heroes walk past it.</summary>
+    ASLEEP,
 }
 
 /// <summary>A group of monsters, or a lair's owner, as plain data for a save.</summary>
@@ -125,6 +134,9 @@ public sealed record MonsterSnapshot(MonsterMood Mood, WorldPoint Position, bool
 
     /// <summary>How long it still stands there blinded, stuck or stunned.</summary>
     public double StunSeconds { get; init; }
+
+    /// <summary>The hero it goes for first, such as "hero0.MAGE", or null for whoever is nearest.</summary>
+    public string? Prey { get; init; }
 }
 
 /// <summary>Sharp dust that the goblin has left on the floor. It slows heroes who cross it.</summary>
@@ -175,4 +187,10 @@ public sealed record FloorState(IReadOnlyList<SquadSnapshot> Squads, HuntedGobli
     public IReadOnlyList<DustPatch> Dust { get; init; } = [];
 
     public IReadOnlyList<FloorHazard> Hazards { get; init; } = [];
+
+    /// <summary>Spots the goblin has marked with chalk, the newest last.</summary>
+    public IReadOnlyList<WorldPoint> Marks { get; init; } = [];
+
+    /// <summary>True once the Rib-Wand has sent skeletons at the heroes, which works once per floor.</summary>
+    public bool WandUsed { get; init; }
 }

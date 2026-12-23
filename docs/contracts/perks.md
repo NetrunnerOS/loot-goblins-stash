@@ -12,6 +12,7 @@ All goblins share one pot. A trip earns, once it is over (`XpRules.Earn`):
 - **50% more** for coming home over the safe load, or **100% more** above 1.35 times the safe load. The lighter of two loads
   counts: when the dumbwaiter was called and when the goblin left.
 - **10% more for every floor** that was left without any hero hunting the goblin there.
+- **1% more for each Guild Dog-Tag** on the shelf at home, up to 10%, counted over all of the above.
 
 A caught goblin earns XP for what still gets home, and no bonuses. XP and perks are never lost.
 

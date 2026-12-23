@@ -152,6 +152,7 @@ public partial class SackPanel : Control
                 _say(Supplies.IsThrown(used.Def.Id) ? "Throw it with a number key."
                     : Supplies.IsPutOn(used.Def.Id) ? "Drag it onto an item."
                     : FoodRules.IsFood(used.Def.Id) ? "You don't need that now."
+                    : Belt.Fits(used.Def.Id) ? "Use it with a number key."
                     : "You can't use that.");
             }
 
