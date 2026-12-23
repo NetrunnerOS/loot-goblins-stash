@@ -103,9 +103,9 @@ document (GDD) is not in this repo. Vinny's summary of it is the source for the 
 |---|---|
 | **Catalog and math tests:** all GDD tables as automated tests, including the §2.7 golden vectors, and at least 95% branch coverage on the math modules | **Met for the vectors and coverage.** All 18 golden vectors are tests. Four of them (seam tear, Heat) expect the game's value, by Vinny's decision, see [math contract](../contracts/math_contracts.md). The other GDD tables can't be compared without the GDD. CI fails below 95% branch coverage. |
 | **Engine-agnostic core:** no engine, rendering, audio or input references in `LGS.Core` | **Met.** Enforced by `LGS.Architecture.Tests`. |
-| **Ambiguity sign-off:** at least D1–D5, D13 and D18 | **Open.** The [register](ambiguity-register.md) is written and waits for Vinny. |
-| **Frozen contracts:** `docs/contracts/*` frozen at v0.1, with golden random seeds passing | **Partly met.** Public API, tuning keys and golden seeds are locked by tests. The data and math contracts are written, and freeze when Vinny signs off the register. The design also lists procgen, hero behaviour, raid and art contracts, which are not written. |
-| **Tuning traceability:** every constant in `balance.json` has a `gddRef`, verified by gdd-anchor-check | **Met as far as the repo can show.** `GddAnchorCheckTests` checks all 161 against `docs/contracts/gdd-anchors.txt`. 88 are marked as proposals. The anchor list itself has not been compared with the GDD. |
+| **Ambiguity sign-off:** at least D1–D5, D13 and D18 | **Met.** Vinny signed off all 18 on 2026-12-23, as the game works today. See the [register](ambiguity-register.md). |
+| **Frozen contracts:** `docs/contracts/*` frozen at v0.1, with golden random seeds passing | **Partly met.** Public API, tuning keys and golden seeds are locked by tests. The data and math contracts are frozen at v0.1. The design also lists procgen, hero behaviour, raid and art contracts, which are not written. |
+| **Tuning traceability:** every constant in `balance.json` has a `gddRef`, verified by gdd-anchor-check | **Met as far as the repo can show.** `GddAnchorCheckTests` checks all 163 against `docs/contracts/gdd-anchors.txt`. 89 are marked as proposals. The anchor list itself has not been compared with the GDD. |
 
 ## What the dungeon layouts need from later turns
 

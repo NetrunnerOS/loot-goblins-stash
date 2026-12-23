@@ -19,4 +19,5 @@ GDD §6 Seam-Tear Probability
 GDD §6 Stance Multipliers (M_stance)
 GDD §6 Syndicate Tax (T_syndicate)
 GDD §7 Item #058 Guildmaster’s Debt Ledger
+GDD §7 Item #100 Sinew-and-Needle Kit
 GDD §8 Perk #26 Syndicate Tax-Dodger
