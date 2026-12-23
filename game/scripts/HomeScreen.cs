@@ -17,6 +17,7 @@ public partial class HomeScreen : MarginContainer
     private GoblinVariantId _goblin = GoblinVariantId.SNEAK;
     private int _theme;
     private string? _message;
+    private bool _showsPerks;
 
     public HomeScreen()
     {
@@ -47,12 +48,18 @@ public partial class HomeScreen : MarginContainer
     private void Rebuild()
     {
         Look.Clear(this);
+        if (_showsPerks)
+        {
+            AddChild(new PerkScreen(_data, _campaign, _goblin, ClosePerks));
+            return;
+        }
+
         var page = new VBoxContainer();
         page.AddThemeConstantOverride("separation", 12);
         AddChild(page);
         page.AddChild(Look.Text("Loot Goblin's Stash", 34, Look.Amber));
         page.AddChild(Look.Text(
-            $"Purse {_campaign.GoldGP} gold     Heat {_campaign.Heat:0} of 100     Barnaby's credit {_campaign.BarnabyCredit}"));
+            $"Purse {_campaign.GoldGP} gold     {_campaign.Xp:N0} XP     Heat {_campaign.Heat:0} of 100     Barnaby's credit {_campaign.BarnabyCredit}"));
         if (_news is not null)
         {
             page.AddChild(Look.Text(_news, 18, Look.Gold));
@@ -94,6 +101,13 @@ public partial class HomeScreen : MarginContainer
                 }));
         }
 
+        var perks = _campaign.EquippedOn(_goblin);
+        box.AddChild(Look.Button($"Perks: {perks.Count} of {PerkLoadoutValidator.MaxEquippedSlots} equipped...", () =>
+        {
+            _message = null;
+            _showsPerks = true;
+            Rebuild();
+        }));
         box.AddChild(Look.Text("Where to", 20));
         foreach (var floor in _data.Catalog.Floors.Values.OrderBy(floor => floor.Index))
         {
@@ -159,6 +173,20 @@ public partial class HomeScreen : MarginContainer
             },
             enabled);
 
+    private void ClosePerks()
+    {
+        _showsPerks = false;
+
+        // Another secret pocket can leave no room for what was packed.
+        if (Pack() is null)
+        {
+            _packed.Clear();
+            _message = "The sack changed, so pack again.";
+        }
+
+        Rebuild();
+    }
+
     private void TogglePack(ItemInstance item)
     {
         _message = null;
@@ -187,7 +215,7 @@ public partial class HomeScreen : MarginContainer
     /// <returns>Where everything packed goes, or null when it does not all fit.</returns>
     private List<PackedLoot>? Pack()
     {
-        var sack = new Sack(_data.Catalog.GoblinVariants[_goblin], _data.Catalog.Items);
+        var sack = new Sack(_data.Catalog.GoblinVariants[_goblin], _data.Catalog.Items, _campaign.PerksOf(_goblin));
         var pack = new List<PackedLoot>();
         foreach (var item in _campaign.Stash.Where(item => _packed.Contains(item.InstanceId)))
         {

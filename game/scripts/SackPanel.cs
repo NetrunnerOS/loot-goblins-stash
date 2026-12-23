@@ -5,13 +5,14 @@ using LGS.Headless;
 
 namespace LGS.Game;
 
-/// <summary>The sack and the secret pocket. Items are dragged with the mouse, dropped when dragged out, and eaten or drunk with a right-click.</summary>
+/// <summary>The sack, the secret pocket and the Alchemist's potion slots. Items are dragged with the mouse, dropped when dragged out, and eaten or drunk with a right-click.</summary>
 public partial class SackPanel : Control
 {
     /// <summary>One square, as big as the item pictures are drawn.</summary>
     private const float Cell = 48;
 
     private const float Pad = 18;
+    private const float TitleHeight = 30;
     private const float TextHeight = 130;
 
     private readonly GameData _data = null!;
@@ -37,7 +38,7 @@ public partial class SackPanel : Control
         SetAnchorsPreset(LayoutPreset.CenterRight);
         var size = new Vector2(
             Math.Max(Sack.MainGrid.Width * Cell, 300) + (Pad * 2),
-            ((Sack.MainGrid.Height + Sack.PocketGrid.Height) * Cell) + 70 + TextHeight + (Pad * 2));
+            Areas.Sum(area => TitleHeight + (Sack.GridOf(area.Area).Height * Cell)) + TextHeight + (Pad * 2));
         OffsetLeft = -size.X - 20;
         OffsetRight = -20;
         OffsetTop = -size.Y / 2;
@@ -47,12 +48,21 @@ public partial class SackPanel : Control
 
     private Sack Sack => _run.Campaign.Run!.Sack;
 
+    /// <summary>What this goblin has, from top to bottom.</summary>
+    private IEnumerable<(SackArea Area, string Name)> Areas => new[]
+    {
+        (Area: SackArea.MAIN, Name: "Sack"),
+        (Area: SackArea.SECRET_POCKET, Name: "Secret pocket (safe if you are caught)"),
+        (Area: SackArea.POTION_SLOTS, Name: "Potion slots (no noise)"),
+    }.Where(area => Sack.GridOf(area.Area).Cells > 0);
+
     /// <summary>Why an item could not go where the player wanted.</summary>
     public static string Why(SackResult result) => result switch
     {
         SackResult.OUT_OF_BOUNDS or SackResult.OVERLAP => "It does not fit there.",
         SackResult.CANNOT_TURN => "That can't be turned.",
         SackResult.NOT_FOR_POCKET => "That can't go in the secret pocket.",
+        SackResult.NOT_FOR_POTION_SLOTS => "Only potions and flasks go there.",
         SackResult.LOCKED => "A curse holds it in place.",
         SackResult.STACK_FULL => "That stack is full.",
         _ => "Those don't stack.",
@@ -87,6 +97,27 @@ public partial class SackPanel : Control
         {
             var place = item.Placement;
             TryPut(item, item.Area, place.Origin, place.Rotation % 180 == 0 ? 90 : 0);
+        }
+    }
+
+    /// <summary>
+    /// Crushes what the mouse points at. In a hurry, with the sack closed or pointing at nothing, it takes the
+    /// least valuable thing that is shattered.
+    /// </summary>
+    public void Crush()
+    {
+        if (!CanCrush)
+        {
+            _say("This goblin can't turn things into dust.");
+            return;
+        }
+
+        var tricks = _run.Play.Tricks;
+        var under = Visible && _dragged is null ? Under(GetLocalMousePosition()) : null;
+        var item = under ?? Sack.Items.Where(item => tricks.CanCrush(item.Instance.InstanceId)).MinBy(item => _data.Worth(item.Instance));
+        if (item is null || !_do(new Crush(item.Instance.InstanceId)))
+        {
+            _say(item is null ? "Nothing in the sack is shattered." : "You can only crush something shattered.");
         }
     }
 
@@ -146,8 +177,10 @@ public partial class SackPanel : Control
         var frame = new Rect2(Vector2.Zero, Size);
         DrawRect(frame, new Color(Look.Panel, 0.95f));
         DrawRect(frame, Look.Burlap, false, 2);
-        DrawGrid(SackArea.MAIN, "Sack");
-        DrawGrid(SackArea.SECRET_POCKET, "Secret pocket (safe if you are caught)");
+        foreach (var (area, name) in Areas)
+        {
+            DrawGrid(area, name);
+        }
 
         var dragged = Dragged();
         foreach (var item in Sack.Items.Where(item => item != dragged))
@@ -165,23 +198,23 @@ public partial class SackPanel : Control
 
         var about = dragged ?? Under(mouse);
         var text = about is null
-            ? "Drag to move. R turns.\nDrag out of the sack to drop.\nRight-click to eat or drink."
-            : _data.Describe(about.Instance);
+            ? "Drag to move. R turns.\nDrag out of the sack to drop.\nRight-click to eat or drink." + (CanCrush ? "\nC crushes something shattered." : "")
+            : _data.Describe(about.Instance, _run.Campaign.Run.Perks);
         DrawMultilineString(
             ThemeDB.FallbackFont, new Vector2(Pad, Size.Y - TextHeight + 8), text, HorizontalAlignment.Left, Size.X - (Pad * 2), 14, modulate: Look.Ivory);
     }
+
+    private bool CanCrush => _run.Campaign.Run!.Perks.Has(PerkIds.VolatileRecycling);
 
     private static bool NeedsFlips(SackItem item) => CurseRules.SecondsToFlip(item.Def, item.Instance) is not null;
 
     private SackItem? Dragged() => Sack.Items.FirstOrDefault(item => item.Instance.InstanceId == _dragged);
 
-    private GridFootprint GridOf(SackArea area) => area == SackArea.MAIN ? Sack.MainGrid : Sack.PocketGrid;
-
     private Rect2 Bounds(SackArea area)
     {
-        var grid = GridOf(area);
-        var top = area == SackArea.MAIN ? Pad + 24 : Pad + 24 + (Sack.MainGrid.Height * Cell) + 34;
-        return new Rect2(Pad, top, grid.Width * Cell, grid.Height * Cell);
+        var grid = Sack.GridOf(area);
+        var above = Areas.TakeWhile(other => other.Area != area).Sum(other => TitleHeight + (Sack.GridOf(other.Area).Height * Cell));
+        return new Rect2(Pad, Pad + above + TitleHeight - 6, grid.Width * Cell, grid.Height * Cell);
     }
 
     private Rect2 Place(SackItem item)
@@ -199,7 +232,7 @@ public partial class SackPanel : Control
     {
         // The square under the item's first square counts, so a small slip is forgiven.
         var middle = topLeft + new Vector2(Cell / 2, Cell / 2);
-        foreach (var area in new[] { SackArea.MAIN, SackArea.SECRET_POCKET })
+        foreach (var (area, _) in Areas)
         {
             var bounds = Bounds(area);
             if (bounds.HasPoint(middle))
@@ -239,7 +272,7 @@ public partial class SackPanel : Control
 
     private void TryPut(SackItem item, SackArea area, GridPoint origin, int rotation)
     {
-        var reason = Fits(item, area, origin, rotation);
+        var reason = Sack.CheckMove(item.Instance.InstanceId, area, origin, rotation);
         if (reason == SackResult.OK)
         {
             _do(new Rearrange(item.Instance.InstanceId, area, origin.X, origin.Y, rotation));
@@ -250,29 +283,22 @@ public partial class SackPanel : Control
         }
     }
 
-    /// <summary>Tries it in a copy of the sack.</summary>
-    private SackResult Fits(SackItem item, SackArea area, GridPoint origin, int rotation)
-    {
-        var copy = new Sack(Sack.MainGrid, Sack.PocketGrid, _data.Catalog.Items);
-        foreach (var other in Sack.Items)
-        {
-            copy.Place(other.Instance, other.Area, other.Placement.Origin, other.Placement.Rotation);
-        }
-
-        return copy.Move(item.Instance.InstanceId, area, origin, rotation);
-    }
-
     private void DrawGrid(SackArea area, string name)
     {
         var bounds = Bounds(area);
         DrawString(ThemeDB.FallbackFont, bounds.Position - new Vector2(0, 7), name, fontSize: 15, modulate: Look.Ivory);
-        var grid = GridOf(area);
+        var grid = Sack.GridOf(area);
         for (var y = 0; y < grid.Height; y++)
         {
             for (var x = 0; x < grid.Width; x++)
             {
                 var square = new Rect2(bounds.Position + (new Vector2(x, y) * Cell), new Vector2(Cell, Cell));
-                DrawRect(square, area == SackArea.MAIN ? Look.BurlapDark : Look.Teal);
+                DrawRect(square, area switch
+                {
+                    SackArea.MAIN => Look.BurlapDark,
+                    SackArea.SECRET_POCKET => Look.Teal,
+                    _ => Look.Goblin.Darkened(0.5f),
+                });
                 DrawRect(square, Look.Burlap, false, 1);
             }
         }
@@ -286,7 +312,7 @@ public partial class SackPanel : Control
         }
 
         var size = _rotation % 180 == 0 ? item.Def.Footprint : new GridFootprint(item.Def.Footprint.Height, item.Def.Footprint.Width);
-        var fits = Fits(item, target.Area, target.Origin, _rotation) == SackResult.OK;
+        var fits = Sack.CheckMove(item.Instance.InstanceId, target.Area, target.Origin, _rotation) == SackResult.OK;
         DrawRect(
             new Rect2(
                 Bounds(target.Area).Position + (new Vector2(target.Origin.X, target.Origin.Y) * Cell),

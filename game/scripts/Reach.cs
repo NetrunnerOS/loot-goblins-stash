@@ -21,6 +21,13 @@ public sealed class Reach(GameData data, HeadlessRun run)
             .OrderBy(loot => goblin.Position.DistanceTo(WorldPoint.MiddleOf(loot.Tile)))
             .Select(loot => new Option(loot.Item.InstanceId, TakeText(loot), loot.Item, null))
             .ToList();
+
+        // First, because the moment passes and the loot on the floor stays.
+        if (run.Play.Tricks.StealTarget is { } hero)
+        {
+            options.Insert(0, new Option("steal", $"steal from the {hero.Def.DisplayName}", null, new Steal()));
+        }
+
         options.AddRange(goblin.WaysToOpen().Select(way => new Option(way.ToString(), way switch
         {
             OpeningMethod.SMASH => "smash the cracked wall (loud)",

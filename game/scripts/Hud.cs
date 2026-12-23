@@ -6,7 +6,7 @@ using LGS.Headless;
 
 namespace LGS.Game;
 
-/// <summary>Health, stamina, load, sack wear, the floor timer, messages and what the E key does.</summary>
+/// <summary>Health, stamina, load, sack wear, perks, the floor timer, messages and what the E key does.</summary>
 public partial class Hud : Control
 {
     private const double MessageSeconds = 6;
@@ -36,6 +36,19 @@ public partial class Hud : Control
         ("Space", "stab"),
         ("M", "mend the sack"),
         ("B", "bribe a monster, or trade with Barnaby"),
+    ];
+
+    /// <summary>Only listed for a goblin that has the perk.</summary>
+    private static readonly (int Perk, string Key, string Does)[] PerkKeys =
+    [
+        (PerkIds.VelvetFingers, "E", "steal from a hero who rests or fights"),
+        (PerkIds.SnuffDart, "F", "put out the Mage's light"),
+        (PerkIds.PlayPossum, "X", "play dead"),
+        (PerkIds.VolatileRecycling, "C", "crush something shattered into dust, also with the sack closed"),
+    ];
+
+    private static readonly (string Key, string Does)[] LastKeys =
+    [
         ("Mouse wheel", "zoom"),
         ("Esc", "pause"),
         ("F1", "show or hide this list"),
@@ -50,7 +63,9 @@ public partial class Hud : Control
     private readonly double _overtime;
     private readonly double _known;
     private readonly double _maxStamina;
+    private readonly SeamTearRules _tears = null!;
     private readonly Label _status = Look.Text();
+    private readonly Label _perks = Look.Text();
     private readonly Label _timer = Look.Text(size: 26);
     private readonly Label _prompt = Look.Text(size: 18);
     private readonly Label _messages = Look.Text(size: 16);
@@ -71,6 +86,7 @@ public partial class Hud : Control
         _overtime = data.Tuning.Value("floor.overtimeSeconds");
         _known = data.Tuning.Value("floor.knownSeconds");
         _maxStamina = data.Tuning.Value("stamina.max");
+        _tears = new SeamTearRules(data.Tuning);
     }
 
     public override void _Ready()
@@ -82,9 +98,11 @@ public partial class Hud : Control
         _timer.HorizontalAlignment = HorizontalAlignment.Center;
         Pin(_messages, LayoutPreset.CenterTop, new Vector2(-300, 56), new Vector2(600, 130));
         _messages.HorizontalAlignment = HorizontalAlignment.Center;
+        Pin(_perks, LayoutPreset.BottomLeft, new Vector2(20, -130), new Vector2(420, 110));
+        _perks.VerticalAlignment = VerticalAlignment.Bottom;
         Pin(_prompt, LayoutPreset.CenterBottom, new Vector2(-400, -80), new Vector2(800, 60));
         _prompt.HorizontalAlignment = HorizontalAlignment.Center;
-        foreach (var label in new[] { _status, _timer, _messages, _prompt })
+        foreach (var label in new[] { _status, _perks, _timer, _messages, _prompt })
         {
             label.AddThemeConstantOverride("outline_size", 6);
             label.AddThemeColorOverride("font_outline_color", Look.Ink);
@@ -92,7 +110,10 @@ public partial class Hud : Control
 
         var keys = new GridContainer { Columns = 2, MouseFilter = MouseFilterEnum.Ignore };
         keys.AddThemeConstantOverride("h_separation", 24);
-        foreach (var (key, does) in Keys)
+        var perks = _run.Campaign.Run!.Perks;
+        foreach (var (key, does) in Keys
+            .Concat(PerkKeys.Where(perk => perks.Has(perk.Perk)).Select(perk => (perk.Key, perk.Does)))
+            .Concat(LastKeys))
         {
             keys.AddChild(Look.Text(key, 14, Look.Amber));
             keys.AddChild(Look.Text(does, 14));
@@ -130,7 +151,7 @@ public partial class Hud : Control
             poisoned ? Look.Violet : Look.Red,
             $"{run.Hp}" + (poisoned ? $"   poisoned, {Math.Ceiling(run.PoisonSeconds)} s" : ""));
         Bar(1, "Stamina", goblin.Stamina.Value / _maxStamina, goblin.Stamina.WornOut ? Look.Slate : Look.Green, "");
-        Bar(2, "Sack", run.SackDurability, Look.Burlap, $"{run.SackDurability:0%}");
+        Bar(2, "Sack", run.SackDurability / run.Perks.NewSack, Look.Burlap, $"{run.SackDurability:0%}");
     }
 
     public void ToggleHelp()
@@ -157,7 +178,7 @@ public partial class Hud : Control
         return new Snapshot(
             run.Floor, run.Hp, run.Spotted, run.PassageOpen, goblin.PassageSpotted, goblin.DumbwaiterHere, goblin.DumbwaiterCalled,
             goblin.LastTear, goblin.Task, run.Sack.Items.Count, _run.Play.Squads.Count, _run.Play.Known, _run.Play.Curses, _run.Play.Seconds,
-            run.PoisonSeconds);
+            run.PoisonSeconds, goblin.ChargeSeconds, goblin.FrenzySeconds, _run.Play.Tricks.Stolen, _run.Play.Tricks.Dust.Count);
     }
 
     public void After(Snapshot before)
@@ -189,13 +210,24 @@ public partial class Hud : Control
             });
         }
 
-        Lie(after.Seconds - before.Seconds);
+        // Curses run slower for some goblins, the made up ones too.
+        Lie((after.Seconds - before.Seconds) * _run.Campaign.Run!.Perks.CursePace);
 
         Tell(!before.Spotted && after.Spotted, "Spotted! They are after you.");
         Tell(!before.PassageSpotted && after.PassageSpotted, "You notice a hidden passage.");
         Tell(!before.PassageOpen && after.PassageOpen, "The passage is open.");
         Tell(!before.Called && after.Called, "The bell rings. The dumbwaiter is on its way.");
         Tell(!before.Here && after.Here, "The dumbwaiter has arrived.");
+        Tell(after.Charge > before.Charge, "You run a hero over! Now they are after you.");
+        Tell(after.Frenzy > before.Frenzy, "A hero falls! You smell blood: sprint without a sound and strip bodies faster.");
+        Tell(after.Dust > before.Dust, "Dust covers the floor. Heroes who cross it slow down.");
+        if (after.Stolen is { } stolen && stolen != before.Stolen)
+        {
+            Say(_run.Campaign.Run.Sack.Items.Any(item => item.Instance.InstanceId == stolen.InstanceId)
+                ? $"You steal {_data.Name(stolen)}."
+                : $"You steal {_data.Name(stolen)}, but it doesn't fit. It lies at your feet.");
+        }
+
         Tell(after.Squads > before.Squads, "Overtime! A second squad is searching every room.");
         Tell(!before.Known && after.Known, "They know where you are now. Get out!");
         if (after.Tear is { } tear && tear != before.Tear)
@@ -223,16 +255,18 @@ public partial class Hud : Control
             LoadTier.NIMBLE => "nimble",
             LoadTier.STANDARD => "fine",
             LoadTier.HEAVY => "heavy, slower",
-            LoadTier.SEAM_STRAIN => "straining, the sack can tear",
+            LoadTier.SEAM_STRAIN => _tears.IsAtRisk(load.Ratio, run.Perks.TearThresholdL) ? "straining, the sack can tear" : "straining",
             _ => "pinned, barely moving",
         }}\n{goblin.Stance switch
         {
+            _ when goblin.PlayingDead => "Playing dead",
             Stance.CROUCH => "Crouching",
             Stance.WALK => "Walking",
             Stance.SPRINT => "Sprinting",
             _ => goblin.Crouched ? "Crouched" : "Standing",
         }}, heard up to {goblin.Presence.NoiseRadiusM:0.#} m\nPurse {_run.Campaign.GoldGP} gold, Barnaby's credit {_run.Campaign.BarnabyCredit}";
 
+        _perks.Text = string.Join('\n', PerkLines());
         var seconds = _run.Play.Seconds;
         _timer.Text = $"Floor {run.Floor}   " + (seconds < _overtime
             ? Clock(_overtime - seconds)
@@ -240,7 +274,7 @@ public partial class Hud : Control
         _timer.AddThemeColorOverride("font_color", seconds < _overtime ? Look.Ivory : Look.Amber);
 
         var lines = new List<string>();
-        var flip = run.Sack.Items.Select(item => CurseRules.SecondsToFlip(item.Def, item.Instance)).Min();
+        var flip = run.Sack.Items.Select(item => CurseRules.SecondsToFlip(item.Def, item.Instance, run.Perks.CursePace)).Min();
         if (flip < FlipSoonSeconds)
         {
             lines.Add($"R: flip the hourglass, {Math.Ceiling(flip.Value):0} s left!");
@@ -255,6 +289,11 @@ public partial class Hud : Control
             lines.Add($"E: {option.Text}" + (options > 1 ? $"     Q: something else ({options} in reach)" : ""));
         }
 
+        if (goblin.DartSeconds == 0 && _run.Play.Tricks.LightTarget is { } lit)
+        {
+            lines.Add($"F: put out the {lit.Def.DisplayName}'s light");
+        }
+
         if (dealer is not null)
         {
             lines.Add($"B: deal with {dealer}");
@@ -262,6 +301,30 @@ public partial class Hud : Control
 
         _prompt.Text = string.Join('\n', lines);
         QueueRedraw();
+    }
+
+    /// <summary>What the goblin's perks are ready for.</summary>
+    private IEnumerable<string> PerkLines()
+    {
+        var goblin = _run.Play.Goblin;
+        var perks = _run.Campaign.Run!.Perks;
+        if (goblin.FrenzySeconds > 0)
+        {
+            yield return $"Blood in the water: {Math.Ceiling(goblin.FrenzySeconds)} s";
+        }
+
+        foreach (var (perk, name, wait) in new[]
+        {
+            (PerkIds.SnuffDart, "F  Put out a light", goblin.DartSeconds),
+            (PerkIds.PlayPossum, "X  Play dead", goblin.PossumSeconds),
+            (PerkIds.ShoulderCharge, "Shoulder charge", goblin.ChargeSeconds),
+        })
+        {
+            if (perks.Has(perk))
+            {
+                yield return $"{name}: {(wait > 0 ? $"{Math.Ceiling(wait)} s" : "ready")}";
+            }
+        }
     }
 
     private void Lie(double seconds)
@@ -334,5 +397,9 @@ public partial class Hud : Control
         bool Known,
         IReadOnlyList<CurseEvent> Curses,
         double Seconds,
-        double Poison);
+        double Poison,
+        double Charge,
+        double Frenzy,
+        ItemInstance? Stolen,
+        int Dust);
 }
