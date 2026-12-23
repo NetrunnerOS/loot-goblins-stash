@@ -90,8 +90,21 @@ M1.5 adds `RunFloor.Population`: a dumbwaiter home on every floor, stairs down i
 without a vault, one lair at most per floor, Barnaby once per run before the vault floor, and one or two groups of
 ordinary monsters. On vault floors the dumbwaiter is past the camp and at least three rooms from the entrance.
 It only says where things are.
-The next turns are **M1.5b** (proposed) and **M1.7a**. The M0 exit review is still open
-because its five exit criteria are not written down.
+The next turns are **M1.5b** (proposed) and **M1.7a**. The M0 exit review is still open:
+see below.
+
+## Milestone 0 exit review (2026-12-23)
+
+Vinny's five criteria. Milestone 0 closes when every row is met. The design document (GDD) and its
+ambiguity register are not in this repo.
+
+| Criterion | Result |
+|---|---|
+| **Catalog and math tests:** all GDD tables as automated tests, including the §2.7 golden vectors, and at least 95% branch coverage on the math modules | **Open.** Coverage is met: 97.8% of branches in `LGS.Core.Rules`, and CI fails below 95%. The §2.7 golden vectors are not in the repo, and the tables can't be compared with the GDD without it. |
+| **Engine-agnostic core:** no engine, rendering, audio or input references in `LGS.Core` | **Met.** Enforced by `LGS.Architecture.Tests`. |
+| **Ambiguity sign-off:** at least D1–D5, D13 and D18 | **Open.** The register is not in the repo. Only D10, D12 and D13 are mentioned, in `balance.json`. |
+| **Frozen contracts:** `docs/contracts/*` frozen at v0.1, with golden random seeds passing | **Met for what exists:** the public API, tuning keys and golden seeds. Any other contract the GDD names is missing. |
+| **Tuning traceability:** every constant in `balance.json` has a `gddRef`, verified by gdd-anchor-check | **Partly met.** All 138 have one, and loading fails without it or if it names no section from §1 to §11. 65 of them are marked "PROPOSED, not in the GDD yet". No tool named gdd-anchor-check exists, so nothing compares the references with the GDD itself. |
 
 ## What the dungeon layouts need from later turns
 

@@ -118,5 +118,8 @@ public sealed class DetectionRulesTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Sight(1, TileLight.DIM, Posture.STAND, double.NaN));
         Assert.Throws<ArgumentOutOfRangeException>(() => Rules.Hears(0, 5, 5, false));
         Assert.Throws<ArgumentOutOfRangeException>(() => Rules.Step(0, 0, -1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => DetectionRules.Visibility(Sneak, (Posture)99));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Rules.SightPerSecond(1, (ViewZone)99, TileLight.DIM, 1, 4));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Rules.SightPerSecond(1, ViewZone.CENTER, (TileLight)99, 1, 4));
     }
 }

@@ -97,6 +97,10 @@ public sealed class ValueAndHeatTests
     }
 
     [Fact]
+    public void UnknownRaidOutcome_Throws() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => Heat.AfterRaid((RaidOutcome)99));
+
+    [Fact]
     public void EmptyRun_HasNoValueOrHeat()
     {
         Assert.Equal(0, Value.Extract([], new TaxStatus()).NetGP);
