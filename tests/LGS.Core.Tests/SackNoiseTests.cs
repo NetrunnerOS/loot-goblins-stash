@@ -38,6 +38,11 @@ public sealed class SackNoiseTests
         Assert.Equal(expected, Contacts.Resolve([Hard("a", 0, 0), Hard("b", x, y)]).UnpaddedContacts.Count);
 
     [Fact]
+    public void UnknownStance_Throws() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => Noise.RadiusM(
+            Load.Evaluate(1, 1), Contacts.Resolve([]), Catalog.GoblinVariants[GoblinVariantId.SNEAK], (Stance)99));
+
+    [Fact]
     public void LongSharedEdge_CountsOnce()
     {
         var report = Contacts.Resolve([Hard("a", 0, 0, 1, 3), Hard("b", 1, 0, 1, 3)]);

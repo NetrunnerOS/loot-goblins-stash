@@ -25,7 +25,8 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | M0.6 | `V_net` + Heat `ΔH` | ✅ |
 | M0.7 | Hero detection `dD/dt` | ✅ |
 | M0.8 | Property sweep, coverage gate, contract freeze | ✅ |
-| M0 exit | Exit review against the five exit criteria | ⏳ |
+| M0 exit | Exit review against the five exit criteria. Closed by Vinny on 2026-12-23 with the follow-ups listed in the review | ✅ |
+| M0 follow-up | Compare every table and section heading with the full GDD, once Vinny shares it | ☐ |
 
 ## Milestone 1 — Headless / debug vertical slice
 
@@ -40,7 +41,7 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | M1.6 | Hero squad model, detection meter, HFSM skeleton | ✅ |
 | M1.7a | HFSM states 1–4 (Delve, Combat, Loot, Camp) | ☐ |
 | M1.7b | HFSM states 5–8 (Investigate, Hunt, Panic, Extract) | ☐ |
-| M1.7c | 15-minute Encounter Director + overtime | ☐ |
+| M1.7c | 15-minute Encounter Director + overtime. Then write and freeze the hero contract, `docs/contracts/hfsm_contracts.md` | ☐ |
 | M1.8 | Extraction, valuation, Heat, save/load | ✅ |
 | M1.9 | Headless simulation harness + deterministic replay hash | ☐ |
 | M1.10 | Godot greybox debug slice | ☐ |
@@ -56,8 +57,8 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | M2.2b | 108 item icon swap | ☐ |
 | M2.3a | Floors 1–3 tileset swap (Sunken Cistern) | ☐ |
 | M2.3b | Floors 4–6 tileset swap (Clockwork Reliquary) | ☐ |
-| M2.3c | Sneak animation set | ☐ |
-| M2.4 | Stash Raid simulation: 3 zones, traps, morale/greed | ☐ |
+| M2.3c | Sneak animation set. Then write and freeze the art contract, `docs/contracts/art_manifest_contract.md` | ☐ |
+| M2.4 | Stash Raid simulation: 3 zones, traps, morale/greed. Then write and freeze the raid contract, `docs/contracts/raid_contracts.md` | ☐ |
 | M2.5 | Raid debug play + four upgrade tiers | ☐ |
 | M2.6 | Hobgoblin rules: vents, stance, bribe, combat hand, parry/sap | ☐ |
 | M2.7 | Unlock persistence + save migration | ☐ |
@@ -91,8 +92,21 @@ without a vault, one lair at most per floor, Barnaby once per run before the vau
 ordinary monsters. On vault floors the dumbwaiter is past the camp and at least three rooms from the entrance.
 It only says where things are. M1.5b adds `LGS.Goblins`: `GoblinOnFloor` moves the player's goblin through rooms,
 vents and culverts, uses up its stamina, picks loot up, opens the hidden passage, and leaves the floor.
-The next turn is **M1.7a**. The M0 exit review is still open
-because its five exit criteria are not written down.
+The next turn is **M1.7a**. Milestone 0 is closed.
+Its follow-ups are below.
+
+## Milestone 0 exit review (2026-12-23)
+
+Vinny's five criteria. Vinny closed Milestone 0 with the remaining work moved to later turns. The design
+document (GDD) is not in this repo. Vinny's summary of it is the source for the vectors and the register.
+
+| Criterion | Result |
+|---|---|
+| **Catalog and math tests:** all GDD tables as automated tests, including the §2.7 golden vectors, and at least 95% branch coverage on the math modules | **Met for the vectors and coverage.** All 18 golden vectors are tests. Four of them (seam tear, Heat) expect the game's value, by Vinny's decision, see [math contract](../contracts/math_contracts.md). **Follow-up:** the other GDD tables can't be compared until Vinny shares the GDD. CI fails below 95% branch coverage. |
+| **Engine-agnostic core:** no engine, rendering, audio or input references in `LGS.Core` | **Met.** Enforced by `LGS.Architecture.Tests`. |
+| **Ambiguity sign-off:** at least D1–D5, D13 and D18 | **Met.** Vinny signed off all 18 on 2026-12-23, as the game works today. See the [register](ambiguity-register.md). |
+| **Frozen contracts:** `docs/contracts/*` frozen at v0.1, with golden random seeds passing | **Met for what is built.** Public API, tuning keys, golden seeds and golden runs are locked by tests. The data, math and dungeon contracts are frozen at v0.1. **Follow-up:** the hero contract comes with M1.7c, art with M2.3c and raids with M2.4. |
+| **Tuning traceability:** every constant in `balance.json` has a `gddRef`, verified by gdd-anchor-check | **Met as far as the repo can show.** `GddAnchorCheckTests` checks all 172 against `docs/contracts/gdd-anchors.txt`. 98 are marked as proposals. **Follow-up:** compare the anchor list with the GDD. |
 
 ## What the dungeon layouts need from later turns
 
