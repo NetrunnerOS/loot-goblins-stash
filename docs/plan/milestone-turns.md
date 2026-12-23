@@ -159,3 +159,4 @@ Approved, but not to be built until asked for.
 5. **Hits:** a hunting hero in reach hits every 2 seconds, for 30 (Vanguard), 25 (Mage, from up to 6 m), 20 (Rogue) or 15 (Cleric), and 15% harder per level.
 6. **Caught:** the goblin's health reaches 0, whatever the cause.
 7. **Timer:** 5 minutes per floor, with a fresh clock and squad on each. At 5 minutes a second squad, one level higher, searches every room. From 8 minutes, heroes always know where the goblin is.
+8. **Shiv:** the four small goblins' only attack, meant for getting away and not for winning fights. It does 8 damage to an adjacent hero, once every 1.5 seconds, and 16 to a hero who has not noticed the goblin. It staggers a Rogue, Mage or Cleric for 1 second, at most once every 10 seconds per hero, and never a Vanguard. The hero hunts at once, others within 8 m hear it, and it counts as being spotted. A small goblin should lose a straight fight with any healthy hero.
