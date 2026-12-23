@@ -10,7 +10,7 @@ public sealed class GoblinOnFloorTests
     private static readonly GoblinInput Right = new(1, 0, Stance.WALK);
 
     [Theory]
-    [InlineData(Stance.CROUCH, 1.5)]
+    [InlineData(Stance.CROUCH, 1.8)] // 1.5 for other goblins
     [InlineData(Stance.WALK, 3.0)]
     [InlineData(Stance.SPRINT, 4.8)]
     public void Speeds_MatchTheRules(Stance stance, double metresPerSecond)
@@ -67,8 +67,8 @@ public sealed class GoblinOnFloorTests
         var start = sneak.Position.X;
         sneak.Run(5, new GoblinInput(1, 0, Stance.SPRINT));
 
-        // A nimble goblin crawls at 105% of 1.5 m/s, apart from the last step out of the room.
-        Assert.InRange(sneak.Position.X - start, 7.5, 9.5);
+        // A nimble Sneak crawls at 105% of 1.8 m/s, apart from the last step out of the room.
+        Assert.InRange(sneak.Position.X - start, 9.4, 11);
         Assert.Equal(Stance.CROUCH, sneak.Stance);
         Assert.Equal(100, sneak.Stamina.Value, 0);
         Assert.Equal(0.4, sneak.Presence.Visibility);
@@ -87,7 +87,7 @@ public sealed class GoblinOnFloorTests
 
     [Theory]
     [InlineData(HiddenPassageKind.CANAL, 1.575, Stance.WALK)]
-    [InlineData(HiddenPassageKind.RAFTERS, 1.575, Stance.CROUCH)]
+    [InlineData(HiddenPassageKind.RAFTERS, 1.89, Stance.CROUCH)]
     public void CanalsAndRafters_AreOpen_ButSlow(HiddenPassageKind kind, double metresPerSecond, Stance stance)
     {
         var (_, goblin) = Samples.Start(Samples.Floor(kind));
@@ -406,6 +406,7 @@ public sealed class GoblinOnFloorTests
     }
 
     /// <summary>A body at (5, 4) and an item on row 5. The goblin stands at (5, 5) or next to it.</summary>
+    /// <summary>A Hoarder, because the Sneak strips bodies faster than others.</summary>
     private static (Campaign Campaign, GoblinOnFloor Goblin) StartByABody(string item, int x, params string[] carried)
     {
         var floor = Samples.Floor();
@@ -415,7 +416,7 @@ public sealed class GoblinOnFloorTests
                 [new PlacedLoot(new ItemInstance("loot", item), 0, new GridPoint(x, 5), Bonus: false)],
                 [new FightMess(FightMessKind.BODY, 0, new GridPoint(5, 4))]),
         };
-        var (campaign, goblin) = Samples.Start(floor, carried: carried);
+        var (campaign, goblin) = Samples.Start(floor, GoblinVariantId.HOARDER, carried);
         Assert.True(goblin.WalkTo(WorldPoint.MiddleOf(new GridPoint(6, 5))));
         return (campaign, goblin);
     }

@@ -14,7 +14,7 @@ public readonly record struct GoblinInput(double X, double Y, Stance Stance)
     public static readonly GoblinInput Wait = new(0, 0, Stance.STILL);
 }
 
-public enum GoblinTask { PICK_UP, OPEN_PASSAGE, MEND_SACK, CONSUME }
+public enum GoblinTask { PICK_UP, OPEN_PASSAGE, MEND_SACK, CONSUME, STEAL, CRUSH }
 
 public enum OpeningMethod
 {
@@ -66,13 +66,14 @@ public sealed class GoblinOnFloor
     private readonly NoiseRules _noise;
     private readonly SackContactResolver _contacts;
     private readonly SeamTearRules _seams;
+    private readonly ValuationRules _valuation;
     private readonly double _reachM;
-    private readonly double _callSeconds;
     private Work? _work;
     private double? _sinceCall;
     private double _loadWhenCalled;
     private double _overloadedM;
     private double _nextStabSeconds;
+    private double _sprintedSeconds;
     private bool _crouched;
 
     /// <param name="floor">The floor the campaign's run is on, rebuilt from the run's seed and starting Heat.</param>
@@ -93,9 +94,9 @@ public sealed class GoblinOnFloor
         _movement = new MovementRules(tuning);
         _staminaRules = new StaminaRules(tuning);
         _noise = new NoiseRules(tuning);
-        _callSeconds = tuning.Value("exit.callSeconds");
         _contacts = new SackContactResolver(tuning);
         _seams = new SeamTearRules(tuning);
+        _valuation = new ValuationRules(tuning);
         // Only a goblin too big for vents needs two tiles.
         var small = _goblin.Ventilation.OneTileVents;
         var width = tuning.Value(small ? "movement.bodyWidthM" : "movement.bodyWidthHobgoblinM");
@@ -127,6 +128,26 @@ public sealed class GoblinOnFloor
 
     /// <summary>Low, whether it moves or not.</summary>
     public bool Crouched => _crouched;
+
+    /// <summary>Lying still as a "dead goblin". It ends as soon as it moves or does anything.</summary>
+    public bool PlayingDead { get; private set; }
+
+    /// <summary>Until it can play dead again.</summary>
+    public double PossumSeconds { get; private set; }
+
+    /// <summary>Until it can put out a light again.</summary>
+    public double DartSeconds { get; private set; }
+
+    /// <summary>Until it can run a hero over again.</summary>
+    public double ChargeSeconds { get; private set; }
+
+    /// <summary>How long it still sprints silently and strips bodies faster, after a hero has fallen.</summary>
+    public double FrenzySeconds { get; private set; }
+
+    /// <summary>Heavy, and fast for long enough to run a hero over.</summary>
+    internal bool CanRunOver => _run.Perks.Has(PerkIds.ShoulderCharge) && ChargeSeconds <= Tolerance &&
+        _sprintedSeconds >= _tuning.Value("perk.charge.sprintSeconds") - Tolerance &&
+        Load.Ratio >= _tuning.Value("perk.charge.minL") - Tolerance;
 
     /// <summary>A carried curse bars the way into vents. A goblin already in one can still crawl out.</summary>
     public bool KeptOutOfVents => CurseRules.Carried<VentLockCurseEffect>(_run.Sack).Any();
@@ -160,7 +181,7 @@ public sealed class GoblinOnFloor
     public bool DumbwaiterCalled => _sinceCall is not null;
 
     /// <summary>It stays once it has arrived.</summary>
-    public bool DumbwaiterHere => _sinceCall >= _callSeconds - Tolerance;
+    public bool DumbwaiterHere => _sinceCall >= _run.Perks.CallSeconds - Tolerance;
 
     /// <summary>What heroes could notice right now.</summary>
     public GoblinPresence Presence
@@ -169,7 +190,7 @@ public sealed class GoblinOnFloor
         {
             var sack = _contacts.Resolve(
                 [.. _run.Sack.ItemsIn(SackArea.MAIN).Select(item => PackedItem.From(item.Def, item.Instance))]);
-            var moving = _noise.RadiusM(Load, sack, _goblin, Stance);
+            var moving = Stance == Stance.SPRINT && FrenzySeconds > 0 ? 0 : _noise.RadiusM(Load, sack, _goblin, Stance);
             if (Stance == Stance.SPRINT)
             {
                 moving = Math.Max(moving, CurseRules.SprintNoiseM(_run.Sack));
@@ -177,9 +198,10 @@ public sealed class GoblinOnFloor
 
             var posture = _crouched ? Posture.CROUCH : Posture.STAND;
             return new GoblinPresence(
-                Position, DetectionRules.Visibility(_goblin, posture), Math.Max(moving, _work?.NoiseM ?? 0))
+                Position, DetectionRules.Visibility(_goblin, posture), Math.Max(moving, _work?.NoiseM ?? 0), PlayingDead)
             {
                 PutsOutLightM = CurseRules.Carried<TorchSnubCurseEffect>(_run.Sack).Select(curse => curse.RadiusM).DefaultIfEmpty(0).Max(),
+                ShadowSightMult = _crouched && Stance == Stance.STILL ? _run.Perks.ShadowSightMult : 1,
             };
         }
     }
@@ -213,16 +235,23 @@ public sealed class GoblinOnFloor
             : input.Stance == Stance.SPRINT && StaminaRules.CanSprint(Stamina, load) ? Stance.SPRINT
             : Stance.WALK;
 
+        PlayingDead = PlayingDead && Stance == Stance.STILL;
+
         // Waiting keeps the posture, so a crouched goblin stays low until it is told to stand.
-        _crouched = low || input.Stance == Stance.CROUCH || (_crouched && input.Stance == Stance.STILL);
+        _crouched = low || PlayingDead || input.Stance == Stance.CROUCH || (_crouched && input.Stance == Stance.STILL);
 
         FloorNoise? crash = null;
         if (Stance != Stance.STILL)
         {
             _work = null;
-            var metres = seconds * (ground == Ground.CANAL ? _tuning.Value("movement.canalPct") / 100 : 1) * Stance switch
+            var metres = seconds * GreedSpeedMult() * ground switch
             {
-                Stance.CROUCH => _movement.Crouch(load),
+                Ground.CANAL => _tuning.Value("movement.canalPct") / 100,
+                Ground.VENT => _run.Perks.VentSpeedMult,
+                _ => 1,
+            } * Stance switch
+            {
+                Stance.CROUCH => _movement.Crouch(load) * _run.Perks.CrouchSpeedMult,
                 Stance.SPRINT => _movement.Sprint(load),
                 _ => _movement.Walk(load),
             };
@@ -235,6 +264,11 @@ public sealed class GoblinOnFloor
         Stamina = _staminaRules.Step(Stamina, seconds, Stance, load, _goblin.StaminaRegenMult);
         _sinceCall += seconds;
         _nextStabSeconds = Math.Max(0, _nextStabSeconds - seconds);
+        _sprintedSeconds = Stance == Stance.SPRINT ? _sprintedSeconds + seconds : 0;
+        PossumSeconds = Math.Max(0, PossumSeconds - seconds);
+        DartSeconds = Math.Max(0, DartSeconds - seconds);
+        ChargeSeconds = Math.Max(0, ChargeSeconds - seconds);
+        FrenzySeconds = Math.Max(0, FrenzySeconds - seconds);
         LookForPassage();
         if (_work is not null)
         {
@@ -252,7 +286,7 @@ public sealed class GoblinOnFloor
 
     /// <summary>
     /// How long it takes to pick loot up. Armour that still lies next to a body has to be pulled off it
-    /// first, which a Hook Knife speeds up. Anything that was picked up before is loose.
+    /// first, which a Hook Knife and some perks speed up. Anything that was picked up before is loose.
     /// </summary>
     public double SecondsToTake(LootOnFloor loot)
     {
@@ -264,7 +298,9 @@ public sealed class GoblinOnFloor
             return loose;
         }
 
-        return Math.Max(loose, strip * (Carried(HookKnifeId) is null ? 1 : _tuning.Value("loot.strip.hookKnifeMult")));
+        var knife = Carried(HookKnifeId) is null ? 1 : _tuning.Value("loot.strip.hookKnifeMult");
+        var frenzy = FrenzySeconds > 0 ? _tuning.Value("perk.blood.stripSpeedMult") : 1;
+        return Math.Max(loose, strip * knife * _run.Perks.StripTimeMult / frenzy);
     }
 
     /// <summary>Starts to put loot in the sack. Stand still until it is done.</summary>
@@ -325,7 +361,7 @@ public sealed class GoblinOnFloor
             OpeningMethod.BARE_HANDS => ("hidden.bareHands.seconds", "hidden.bolt.noiseM"),
             _ => ("hidden.acid.seconds", "hidden.acid.noiseM"),
         };
-        _work = new Work(GoblinTask.OPEN_PASSAGE, _tuning.Value(seconds), _tuning.Value(noise), () =>
+        Start(GoblinTask.OPEN_PASSAGE, _tuning.Value(seconds), () =>
         {
             // The sack can change while the goblin works.
             var acid = method == OpeningMethod.ACID ? Carried(AcidId) : null;
@@ -336,7 +372,7 @@ public sealed class GoblinOnFloor
 
             _run.OpenPassage(acid);
             _map.OpenPassage();
-        });
+        }, _tuning.Value(noise));
         return true;
     }
 
@@ -349,7 +385,7 @@ public sealed class GoblinOnFloor
             return false;
         }
 
-        _work = new Work(GoblinTask.MEND_SACK, _tuning.Value("sack.kit.seconds"), 0, () =>
+        Start(GoblinTask.MEND_SACK, _tuning.Value("sack.kit.seconds"), () =>
         {
             // The sack can change while the goblin works.
             if (Carried(RepairKitId) is { } kit)
@@ -373,7 +409,7 @@ public sealed class GoblinOnFloor
             return false;
         }
 
-        _work = new Work(GoblinTask.CONSUME, _tuning.Value("use.consumeSeconds"), 0, () =>
+        Start(GoblinTask.CONSUME, _tuning.Value("use.consumeSeconds"), () =>
         {
             // It can be dropped, or the poison can wear off, while the goblin chews.
             if (CanConsume(instanceId))
@@ -396,11 +432,59 @@ public sealed class GoblinOnFloor
         var struck = squads.Select(squad => squad.Stab(Position)).FirstOrDefault(hero => hero is not null);
         if (struck is not null)
         {
-            _work = null;
+            Interrupt();
             _nextStabSeconds = _tuning.Value("shiv.seconds");
         }
 
         return struck;
+    }
+
+    /// <summary>Lies down and plays dead. Drops any task.</summary>
+    /// <returns>False without the perk for it, or when it cannot do that again yet.</returns>
+    public bool PlayDead()
+    {
+        if (!_run.Perks.Has(PerkIds.PlayPossum) || PlayingDead || PossumSeconds > Tolerance)
+        {
+            return false;
+        }
+
+        Interrupt();
+        Stance = Stance.STILL;
+        _crouched = true;
+        PlayingDead = true;
+        PossumSeconds = _tuning.Value("perk.possum.cooldownSeconds");
+        return true;
+    }
+
+    /// <returns>False when it cannot throw again yet.</returns>
+    internal bool ThrowDart()
+    {
+        if (DartSeconds > Tolerance)
+        {
+            return false;
+        }
+
+        Interrupt();
+        DartSeconds = _tuning.Value("perk.dart.cooldownSeconds");
+        return true;
+    }
+
+    internal void RanOver() => ChargeSeconds = _tuning.Value("perk.charge.cooldownSeconds");
+
+    /// <summary>A hero has fallen somewhere on the floor.</summary>
+    internal void SmellBlood()
+    {
+        if (_run.Perks.Has(PerkIds.BloodInTheWater))
+        {
+            FrenzySeconds = _tuning.Value("perk.blood.seconds");
+        }
+    }
+
+    /// <summary>Starts a task that ends when the goblin has stood still for long enough. It replaces any other.</summary>
+    internal void Start(GoblinTask task, double seconds, Action finish, double noiseM = 0)
+    {
+        Interrupt();
+        _work = new Work(task, seconds, noiseM, finish);
     }
 
     /// <summary>Calls the dumbwaiter. It comes on its own, so the goblin can wait elsewhere.</summary>
@@ -413,9 +497,10 @@ public sealed class GoblinOnFloor
             return null;
         }
 
+        PlayingDead = false;
         _sinceCall = 0;
         _loadWhenCalled = Load.Ratio;
-        return new FloorNoise(WorldPoint.MiddleOf(tile), _tuning.Value("exit.bellM"));
+        return new FloorNoise(WorldPoint.MiddleOf(tile), _run.Perks.BellM);
     }
 
     public bool CanLeave(FloorExit exit) => exit == FloorExit.HOME
@@ -427,6 +512,18 @@ public sealed class GoblinOnFloor
     public RunResult? Leave(FloorExit exit, TaxStatus tax) => CanLeave(exit)
         ? _campaign.Leave(exit, tax, _loadWhenCalled)
         : throw new InvalidOperationException("The goblin cannot leave that way from here.");
+
+    private void Interrupt()
+    {
+        _work = null;
+        PlayingDead = false;
+    }
+
+    private double GreedSpeedMult() => _run.Perks.Has(PerkIds.GreedMomentum)
+        ? _run.Perks.GreedSpeedMult(_valuation.Extract(
+            _run.Sack.Items.Select(item => new LootItem(item.Def, item.Instance)),
+            new TaxStatus(HasTaxDodger: _run.Perks.Has(PerkIds.TaxDodger))).NetGP)
+        : 1;
 
     // Only distance covered while overloaded counts toward the next check.
     private FloorNoise? WearSack(double metres)
@@ -460,7 +557,7 @@ public sealed class GoblinOnFloor
             return false;
         }
 
-        _work = new Work(GoblinTask.PICK_UP, SecondsToTake(loot), 0, () =>
+        Start(GoblinTask.PICK_UP, SecondsToTake(loot), () =>
         {
             // A hero may have been quicker.
             LastPickUp = LootInReach.Any(left => left.Item.InstanceId == instanceId) ? take(loot) : null;
@@ -473,6 +570,10 @@ public sealed class GoblinOnFloor
         mouth.Any(tile => IsNear(tile, _tuning.Value("hidden.spotM"))));
 
     public bool InReach(GridPoint tile) => IsNear(tile, _reachM);
+
+    /// <summary>True when a point is this close, with nothing solid in between.</summary>
+    internal bool CanSee(WorldPoint point, double withinM) =>
+        Position.DistanceTo(point) <= withinM && _map.CanSee(Position, point.Tile);
 
     private bool IsNear(GridPoint tile, double metres) =>
         Position.DistanceTo(WorldPoint.MiddleOf(tile)) <= metres && _map.CanSee(Position, tile);

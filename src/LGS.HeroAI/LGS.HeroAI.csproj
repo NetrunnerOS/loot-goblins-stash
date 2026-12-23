@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="LGS.HeroAI.Tests" />
+    <InternalsVisibleTo Include="LGS.Goblins.Tests" />
   </ItemGroup>
 
   <ItemGroup>

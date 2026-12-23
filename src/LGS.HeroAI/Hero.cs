@@ -66,6 +66,12 @@ public sealed class Hero
     /// <summary>Time until they can be staggered again.</summary>
     internal double SteadySeconds { get; set; }
 
+    /// <summary>How long they still walk slower, after stepping in the goblin's dust.</summary>
+    public double SlowSeconds { get; internal set; }
+
+    /// <summary>The goblin has picked their pocket, which works once.</summary>
+    public bool Robbed { get; internal set; }
+
     internal double NextHitSeconds { get; set; }
 
     internal double SearchedSeconds { get; set; }
@@ -95,6 +101,8 @@ public sealed class Hero
         NextHitSeconds = NextHitSeconds,
         StaggeredSeconds = StaggeredSeconds,
         SteadySeconds = SteadySeconds,
+        SlowSeconds = SlowSeconds,
+        Robbed = Robbed,
         Gone = Gone,
         Carried = [.. Loot],
     };
@@ -115,6 +123,8 @@ public sealed class Hero
         NextHitSeconds = saved.NextHitSeconds;
         StaggeredSeconds = saved.StaggeredSeconds;
         SteadySeconds = saved.SteadySeconds;
+        SlowSeconds = saved.SlowSeconds;
+        Robbed = saved.Robbed;
         Gone = saved.Gone;
         Loot.AddRange(saved.Carried);
     }

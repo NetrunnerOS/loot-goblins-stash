@@ -30,11 +30,17 @@ internal static class Fingerprint
                 goblin.Task,
                 goblin.TaskProgress,
                 goblin.PassageSpotted,
+                goblin.PlayingDead,
+                goblin.PossumSeconds,
+                goblin.DartSeconds,
+                goblin.ChargeSeconds,
+                goblin.FrenzySeconds,
+                play.Tricks.Dust,
                 goblin.DumbwaiterCalled,
                 goblin.DumbwaiterHere,
                 Monsters = play.Monsters.Select(monster => new
                 {
-                    monster.Mood, monster.Position, monster.Bribed, monster.Seconds,
+                    monster.Mood, monster.Position, monster.Bribed, monster.Seconds, monster.LongGuard,
                 }),
                 Squads = play.Squads.Select(squad => squad.Snapshot()),
             },

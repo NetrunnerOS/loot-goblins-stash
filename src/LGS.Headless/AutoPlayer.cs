@@ -146,7 +146,7 @@ public sealed class AutoPlayer(HeadlessRun run, CatalogBundle catalog, Tuning tu
     private void FlipHourglass()
     {
         foreach (var item in Trip.Sack.Items.Where(
-            item => CurseRules.SecondsToFlip(item.Def, item.Instance) < FlipSeconds).ToArray())
+            item => CurseRules.SecondsToFlip(item.Def, item.Instance, Trip.Perks.CursePace) < FlipSeconds).ToArray())
         {
             run.Do(new Flip(item.Instance.InstanceId));
         }

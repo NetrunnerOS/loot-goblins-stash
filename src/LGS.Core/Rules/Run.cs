@@ -390,6 +390,20 @@ public sealed class Run
         return item;
     }
 
+    /// <summary>
+    /// The goblin takes loot out of a hero's hands. Without room in the sack it lands on the floor.
+    /// <see cref="KeepFloor"/> saves it together with who no longer carries it.
+    /// </summary>
+    public void TakeFromHero(ItemInstance item, GridPoint tile)
+    {
+        RequireActive();
+        if (Sack.FindPlace(item) is not { } place ||
+            Sack.Place(item, place.Area, place.Origin, place.Rotation) != SackResult.OK)
+        {
+            _dropped.Add(new DroppedItem(item, tile));
+        }
+    }
+
     /// <summary>A hero falls or panics. <see cref="KeepFloor"/> saves it.</summary>
     public void HeroDrops(ItemInstance item, GridPoint tile)
     {
