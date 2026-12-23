@@ -173,6 +173,9 @@ internal sealed class MonstersOnFloor
         _ => monster.Def.Bribe.Accepts,
     };
 
+    /// <summary>The Rooks want gold teeth and nothing else, because their gem is worth far more than any gold price.</summary>
+    public static bool TakesGold(Monster monster) => monster.Def.Id != DenizenId.CARRION_ROOKS;
+
     public int GoldPrice(GoblinOnFloor goblin) => (int)Math.Round(
         _tuning.Value("monsters.bribe.goldPerTheme") * _run.Theme * goblin.Variant.BribeCostMultiplier,
         MidpointRounding.AwayFromZero);
@@ -413,6 +416,11 @@ internal sealed class MonstersOnFloor
                 _campaign.Hurt(health, new TaxStatus());
                 return BribeResult.OK;
             default:
+                if (!TakesGold(monster))
+                {
+                    return BribeResult.NOT_ACCEPTED;
+                }
+
                 return _campaign.Pay(GoldPrice(goblin)) ? BribeResult.OK : BribeResult.CANNOT_AFFORD;
         }
     }

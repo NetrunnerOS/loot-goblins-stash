@@ -66,7 +66,7 @@ public sealed class FloorPlay
     public BarnabyShop? Shop => _floor.Population.Denizens.Any(
         denizen => denizen.Id == DenizenId.BARNABY && Goblin.InReach(denizen.Tile)) ? _shop : null;
 
-    /// <summary>The gold price of any bribe on this floor.</summary>
+    /// <summary>The gold price of a bribe on this floor, for monsters that take gold.</summary>
     public int BribeGold => _monsters.GoldPrice(Goblin);
 
     /// <summary>Time since the goblin entered the floor.</summary>
@@ -135,7 +135,10 @@ public sealed class FloorPlay
     /// <summary>The deals a monster still offers.</summary>
     public static IReadOnlyList<MonsterDeal> DealsWith(Monster monster) => MonstersOnFloor.DealsWith(monster);
 
-    /// <summary>The items a monster takes for a deal. Gold always works too.</summary>
+    /// <summary>Everyone but the Rooks takes gold instead of an item.</summary>
+    public static bool TakesGold(Monster monster) => MonstersOnFloor.TakesGold(monster);
+
+    /// <summary>The items a monster takes for a deal.</summary>
     public static IReadOnlyList<string> Accepts(Monster monster, MonsterDeal deal) =>
         MonstersOnFloor.Accepts(monster, deal);
 

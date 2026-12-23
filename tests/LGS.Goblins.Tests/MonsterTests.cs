@@ -174,6 +174,20 @@ public sealed class MonsterTests
     }
 
     [Fact]
+    public void TheRooks_TakeGoldTeeth_ButNoGold()
+    {
+        var floor = Floor(DenizenId.CARRION_ROOKS, 0, new GridPoint(5, 6));
+        var campaign = new Campaign(new CampaignState(1000, 0, 0, 1, [], null), Samples.Catalog, Samples.Balance);
+        campaign.StartRun(GoblinVariantId.SNEAK, 1, 1);
+        var play = new FloorPlay(campaign, floor, Samples.Catalog, Samples.Balance, new TaxStatus());
+
+        Assert.False(FloorPlay.TakesGold(Only(play)));
+        Assert.Equal(BribeResult.NOT_ACCEPTED, play.Bribe(Only(play), MonsterDeal.GEM, BribePayment.Gold));
+        Assert.Equal(1000, campaign.GoldGP);
+        Assert.Empty(play.Goblin.LootInReach);
+    }
+
+    [Fact]
     public void TheLairOwners_KeepTheirSideOfTheDeal()
     {
         var (campaign, play) = Start(DenizenId.CRUCIBLE_OOZE, new GridPoint(5, 6), Ribs, Dagger);
