@@ -16,6 +16,8 @@ namespace LGS.Headless;
 [JsonDerivedType(typeof(OpenPassage), "open")]
 [JsonDerivedType(typeof(MendSack), "mend")]
 [JsonDerivedType(typeof(Consume), "consume")]
+[JsonDerivedType(typeof(Use), "use")]
+[JsonDerivedType(typeof(UseOn), "useOn")]
 [JsonDerivedType(typeof(Stab), "stab")]
 [JsonDerivedType(typeof(Steal), "steal")]
 [JsonDerivedType(typeof(SnuffLight), "snuff")]
@@ -57,6 +59,12 @@ public sealed record MendSack : PlayerAction;
 
 /// <summary>Eats or drinks something from the sack.</summary>
 public sealed record Consume(string Item) : PlayerAction;
+
+/// <summary>Throws something from the sack at a spot, or lays it at the goblin's feet.</summary>
+public sealed record Use(string Item, double X, double Y) : PlayerAction;
+
+/// <summary>Uses a wrap or Holy Water on another item in the sack.</summary>
+public sealed record UseOn(string Item, string Target) : PlayerAction;
 
 public sealed record Stab : PlayerAction;
 

@@ -59,6 +59,14 @@ public sealed class StaminaRulesTests
         Assert.False(StaminaRules.CanSprint(Rules.Full, Load(1.3)));
     }
 
+    [Fact]
+    public void Restoring_GivesStaminaBack_WhateverTheGoblinDoes()
+    {
+        Assert.Equal(new Stamina(25, 0, true), Rules.Restore(new Stamina(0, 0, true), 25));
+        Assert.Equal(new Stamina(30, 0, false), Rules.Restore(new Stamina(25, 0, true), 5));
+        Assert.Equal(100, Rules.Restore(new Stamina(90, 2, false), 50).Value);
+    }
+
     [Theory]
     [InlineData(-1)]
     [InlineData(double.NaN)]

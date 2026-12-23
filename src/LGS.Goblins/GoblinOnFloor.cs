@@ -51,7 +51,6 @@ public sealed class GoblinOnFloor
     private const string AcidId = "081";
     private const string RepairKitId = "100";
     private const string HookKnifeId = "101";
-    private const string AntivenomId = "091";
 
     private readonly Campaign _campaign;
     private readonly Run _run;
@@ -63,6 +62,7 @@ public sealed class GoblinOnFloor
     private readonly LoadRules _load;
     private readonly MovementRules _movement;
     private readonly StaminaRules _staminaRules;
+    private readonly FoodRules _food;
     private readonly NoiseRules _noise;
     private readonly SackContactResolver _contacts;
     private readonly SeamTearRules _seams;
@@ -93,6 +93,7 @@ public sealed class GoblinOnFloor
         _load = new LoadRules(tuning);
         _movement = new MovementRules(tuning);
         _staminaRules = new StaminaRules(tuning);
+        _food = new FoodRules(tuning);
         _noise = new NoiseRules(tuning);
         _contacts = new SackContactResolver(tuning);
         _seams = new SeamTearRules(tuning);
@@ -137,6 +138,15 @@ public sealed class GoblinOnFloor
 
     /// <summary>Until it can put out a light again.</summary>
     public double DartSeconds { get; private set; }
+
+    /// <summary>Until it can throw, lay or wrap something again.</summary>
+    public double UseSeconds { get; private set; }
+
+    /// <summary>In a stench it cannot catch its breath. A tonic still helps.</summary>
+    public bool InStench { get; internal set; }
+
+    /// <summary>True for a spot from which smoke hides the goblin.</summary>
+    internal Predicate<WorldPoint> IsHiddenFrom { get; set; } = _ => false;
 
     /// <summary>Until it can run a hero over again.</summary>
     public double ChargeSeconds { get; private set; }
@@ -201,7 +211,9 @@ public sealed class GoblinOnFloor
                 Position, DetectionRules.Visibility(_goblin, posture), Math.Max(moving, _work?.NoiseM ?? 0), PlayingDead)
             {
                 PutsOutLightM = CurseRules.Carried<TorchSnubCurseEffect>(_run.Sack).Select(curse => curse.RadiusM).DefaultIfEmpty(0).Max(),
-                ShadowSightMult = _crouched && Stance == Stance.STILL ? _run.Perks.ShadowSightMult : 1,
+                ShadowSightMult = _run.Food.ShadowSeconds > 0 ? 0
+                    : _crouched && Stance == Stance.STILL ? _run.Perks.ShadowSightMult : 1,
+                IsHiddenFrom = IsHiddenFrom,
             };
         }
     }
@@ -244,7 +256,8 @@ public sealed class GoblinOnFloor
         if (Stance != Stance.STILL)
         {
             _work = null;
-            var metres = seconds * GreedSpeedMult() * ground switch
+            var haste = _run.Food.HasteSeconds > 0 ? _tuning.Value("use.haste.speedMult") : 1;
+            var metres = seconds * GreedSpeedMult() * haste * ground switch
             {
                 Ground.CANAL => _tuning.Value("movement.canalPct") / 100,
                 Ground.VENT => _run.Perks.VentSpeedMult,
@@ -261,12 +274,14 @@ public sealed class GoblinOnFloor
             crash = WearSack(before.DistanceTo(Position));
         }
 
-        Stamina = _staminaRules.Step(Stamina, seconds, Stance, load, _goblin.StaminaRegenMult);
+        Stamina = _staminaRules.Step(Stamina, seconds, Stance, load, InStench ? 0 : _goblin.StaminaRegenMult);
+        Stamina = _staminaRules.Restore(Stamina, _run.StepFood(seconds, _food));
         _sinceCall += seconds;
         _nextStabSeconds = Math.Max(0, _nextStabSeconds - seconds);
         _sprintedSeconds = Stance == Stance.SPRINT ? _sprintedSeconds + seconds : 0;
         PossumSeconds = Math.Max(0, PossumSeconds - seconds);
         DartSeconds = Math.Max(0, DartSeconds - seconds);
+        UseSeconds = Math.Max(0, UseSeconds - seconds);
         ChargeSeconds = Math.Max(0, ChargeSeconds - seconds);
         FrenzySeconds = Math.Max(0, FrenzySeconds - seconds);
         LookForPassage();
@@ -286,7 +301,8 @@ public sealed class GoblinOnFloor
 
     /// <summary>
     /// How long it takes to pick loot up. Armour that still lies next to a body has to be pulled off it
-    /// first, which a Hook Knife and some perks speed up. Anything that was picked up before is loose.
+    /// first, which a Hook Knife and some perks speed up. Anything that was picked up before is loose. A Cave-Shroom
+    /// speeds up all of it.
     /// </summary>
     public double SecondsToTake(LootOnFloor loot)
     {
@@ -295,12 +311,12 @@ public sealed class GoblinOnFloor
             _run.Dropped.Any(dropped => dropped.Item.InstanceId == loot.Item.InstanceId) ||
             !_floor.Contents.IsBesideABody(loot.Tile))
         {
-            return loose;
+            return loose / WorkSpeedMult;
         }
 
         var knife = Carried(HookKnifeId) is null ? 1 : _tuning.Value("loot.strip.hookKnifeMult");
         var frenzy = FrenzySeconds > 0 ? _tuning.Value("perk.blood.stripSpeedMult") : 1;
-        return Math.Max(loose, strip * knife * _run.Perks.StripTimeMult / frenzy);
+        return Math.Max(loose, strip * knife * _run.Perks.StripTimeMult / frenzy) / WorkSpeedMult;
     }
 
     /// <summary>Starts to put loot in the sack. Stand still until it is done.</summary>
@@ -361,7 +377,7 @@ public sealed class GoblinOnFloor
             OpeningMethod.BARE_HANDS => ("hidden.bareHands.seconds", "hidden.bolt.noiseM"),
             _ => ("hidden.acid.seconds", "hidden.acid.noiseM"),
         };
-        Start(GoblinTask.OPEN_PASSAGE, _tuning.Value(seconds), () =>
+        Start(GoblinTask.OPEN_PASSAGE, _tuning.Value(seconds) / WorkSpeedMult, () =>
         {
             // The sack can change while the goblin works.
             var acid = method == OpeningMethod.ACID ? Carried(AcidId) : null;
@@ -385,7 +401,7 @@ public sealed class GoblinOnFloor
             return false;
         }
 
-        Start(GoblinTask.MEND_SACK, _tuning.Value("sack.kit.seconds"), () =>
+        Start(GoblinTask.MEND_SACK, _tuning.Value("sack.kit.seconds") / WorkSpeedMult, () =>
         {
             // The sack can change while the goblin works.
             if (Carried(RepairKitId) is { } kit)
@@ -397,8 +413,7 @@ public sealed class GoblinOnFloor
     }
 
     /// <summary>True for something carried that it could eat or drink now, and that would do something.</summary>
-    public bool CanConsume(string instanceId) => _run.PoisonSeconds > 0 &&
-        _run.Sack.Items.Any(item => item.Instance.InstanceId == instanceId && item.Def.Id == AntivenomId);
+    public bool CanConsume(string instanceId) => _run.CanConsume(instanceId);
 
     /// <summary>Starts to eat or drink something it carries. Stand still until it is done.</summary>
     /// <returns>False when that would do nothing.</returns>
@@ -411,10 +426,10 @@ public sealed class GoblinOnFloor
 
         Start(GoblinTask.CONSUME, _tuning.Value("use.consumeSeconds"), () =>
         {
-            // It can be dropped, or the poison can wear off, while the goblin chews.
+            // It can be dropped, or stop being useful, while the goblin chews.
             if (CanConsume(instanceId))
             {
-                _run.CurePoison(instanceId);
+                _run.Consume(instanceId, _food);
             }
         });
         return true;
@@ -469,6 +484,19 @@ public sealed class GoblinOnFloor
         return true;
     }
 
+    /// <returns>False when it is too soon to throw, lay or wrap something again.</returns>
+    internal bool StartUse()
+    {
+        if (UseSeconds > Tolerance)
+        {
+            return false;
+        }
+
+        Interrupt();
+        UseSeconds = _tuning.Value("use.everySeconds");
+        return true;
+    }
+
     internal void RanOver() => ChargeSeconds = _tuning.Value("perk.charge.cooldownSeconds");
 
     /// <summary>A hero has fallen somewhere on the floor.</summary>
@@ -518,6 +546,9 @@ public sealed class GoblinOnFloor
         _work = null;
         PlayingDead = false;
     }
+
+    /// <summary>A Cave-Shroom makes it pick up, open and mend faster.</summary>
+    private double WorkSpeedMult => _run.Food.ShroomSeconds > 0 ? _tuning.Value("use.shroom.workSpeedMult") : 1;
 
     private double GreedSpeedMult() => _run.Perks.Has(PerkIds.GreedMomentum)
         ? _run.Perks.GreedSpeedMult(_valuation.Extract(

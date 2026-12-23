@@ -9,11 +9,14 @@ namespace LGS.Headless;
 /// <summary>
 /// A simple stand-in for a player, to try out whole runs. It knows the whole floor and where the heroes
 /// are, so it is a test tool and not a measure of how hard the game is. It takes the most valuable loot
-/// for the time it costs, keeps away from heroes, hides in a tunnel when hunted, and leaves before overtime.
+/// for the time it costs, keeps away from heroes, hides in a tunnel when hunted, and leaves before overtime. It
+/// eats what heals it, and throws one thing at a time at heroes who hunt it.
 /// </summary>
 /// <param name="maxLoad">How full it packs the sack, as a share of the safe load. Above 1.35 the sack can tear.</param>
 /// <param name="staySeconds">With nothing left to take, it hides on each floor until then. Up to 270.</param>
-public sealed class AutoPlayer(HeadlessRun run, CatalogBundle catalog, Tuning tuning, double maxLoad = 1, double staySeconds = 0)
+/// <param name="supplies">False for a player who never eats or throws anything but a cure.</param>
+public sealed class AutoPlayer(
+    HeadlessRun run, CatalogBundle catalog, Tuning tuning, double maxLoad = 1, double staySeconds = 0, bool supplies = true)
 {
     private const double StuckSeconds = 1200;
     private const double LeaveSeconds = 270;
@@ -102,6 +105,10 @@ public sealed class AutoPlayer(HeadlessRun run, CatalogBundle catalog, Tuning tu
             {
                 run.Do(new Leave(exit));
             }
+            else if (supplies && Defend())
+            {
+                return;
+            }
             else if (run.Do(new Stab()))
             {
                 run.Do(Go.Wait(1));
@@ -122,7 +129,7 @@ public sealed class AutoPlayer(HeadlessRun run, CatalogBundle catalog, Tuning tu
         {
             GoOut(routes, exit, Stance.WALK);
         }
-        else if (!Chased && Trip.Sack.Items.FirstOrDefault(item => Goblin.CanConsume(item.Instance.InstanceId)) is { } cure)
+        else if (!Chased && Trip.Sack.Items.FirstOrDefault(IsWorthEating) is { } cure)
         {
             run.Do(new Consume(cure.Instance.InstanceId));
             Work();
@@ -141,6 +148,39 @@ public sealed class AutoPlayer(HeadlessRun run, CatalogBundle catalog, Tuning tu
         {
             Scavenge(routes, exit);
         }
+    }
+
+    /// <summary>Nothing that heals is wasted, and what only helps for a while is left alone.</summary>
+    private bool IsWorthEating(SackItem item) => Goblin.CanConsume(item.Instance.InstanceId) && item.Def.Id switch
+    {
+        SupplyIds.AntivenomMoss => true,
+        SupplyIds.RatJerky => supplies && Missing >= tuning.Value("use.jerky.health"),
+        SupplyIds.HealingDraught => supplies && Missing >= tuning.Value("use.draught.health"),
+        _ => false,
+    };
+
+    private double Missing => _goblin.HpMax - Trip.Hp - Trip.Food.HealthLeft;
+
+    /// <summary>Throws something at the nearest hunter in range, but only once the last thing has worn off.</summary>
+    private bool Defend()
+    {
+        if (run.Play.Supplies.Hazards.Count > 0 || Heroes.Any(hero => hero.Blinded))
+        {
+            return false;
+        }
+
+        var hunter = run.Play.Squads
+            .SelectMany(squad => squad.Heroes.Where(hero => squad.StateOf(hero) == HeroState.GOBLIN_HUNT))
+            .Where(hero => Goblin.Map.CanSee(Goblin.Position, hero.Position))
+            .MinBy(hero => hero.Position.DistanceTo(Goblin.Position));
+        if (hunter is null || hunter.Position.DistanceTo(Goblin.Position) > tuning.Value("use.flash.rangeM"))
+        {
+            return false;
+        }
+
+        return Trip.Sack.Items.FirstOrDefault(item => item.Def.Id is SupplyIds.SmokeBomb or SupplyIds.TarBladder or
+                SupplyIds.BatGrease or SupplyIds.FlashEgg or SupplyIds.PianoWire) is { } bomb &&
+            run.Do(new Use(bomb.Instance.InstanceId, hunter.Position.X, hunter.Position.Y));
     }
 
     private void FlipHourglass()

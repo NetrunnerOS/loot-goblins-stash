@@ -41,6 +41,7 @@ public sealed class Run
         SackDurability = state.SackDurability;
         _tearChecks = state.TearChecks;
         PoisonSeconds = state.PoisonSeconds;
+        Food = state.Food;
         FloorNow = state.FloorNow;
         _sentHome = [.. state.SentHome];
         _sold = [.. state.Sold];
@@ -88,6 +89,9 @@ public sealed class Run
 
     /// <summary>Time until poison wears off, or 0. It lasts when the goblin leaves the floor.</summary>
     public double PoisonSeconds { get; private set; }
+
+    /// <summary>What the goblin ate or drank and still feels.</summary>
+    public FoodEffects Food { get; private set; }
 
     /// <summary>The heroes on this floor, or null when it has just been entered.</summary>
     public FloorState? FloorNow { get; private set; }
@@ -170,6 +174,7 @@ public sealed class Run
     public IReadOnlyList<CurseEvent> StepCurses(double seconds)
     {
         RequireActive();
+        CurseRules.Wake(Sack, seconds);
         return
         [
             .. CurseRules.Step(Sack, seconds * Perks.CursePace).Select(curse => curse.What == CurseHappening.DAMAGE
@@ -249,13 +254,105 @@ public sealed class Run
         return ended;
     }
 
-    /// <summary>Uses up a carried cure.</summary>
-    public void CurePoison(string cureId)
+    /// <summary>True for something carried that the goblin could eat or drink, and that would do something now.</summary>
+    public bool CanConsume(string instanceId) => Find(instanceId) is { } food && food.Def.Id switch
+    {
+        SupplyIds.HealingDraught or SupplyIds.RatJerky => Hp + Food.HealthLeft < _goblin.HpMax,
+        SupplyIds.AntivenomMoss => PoisonSeconds > 0,
+        _ => FoodRules.IsFood(food.Def.Id),
+    };
+
+    /// <summary>Eats or drinks something carried. Check <see cref="CanConsume"/> first.</summary>
+    public void Consume(string instanceId, FoodRules rules)
     {
         RequireActive();
-        UseUp(cureId);
-        PoisonSeconds = 0;
+        if (!CanConsume(instanceId))
+        {
+            throw new InvalidOperationException($"Eating '{instanceId}' would do nothing now.");
+        }
+
+        var id = Find(instanceId)!.Def.Id;
+        UseUp(instanceId);
+        Hp = Math.Min(_goblin.HpMax, Hp + rules.HealthFrom(id));
+        Food = rules.After(id, Food);
+        PoisonSeconds = id == SupplyIds.AntivenomMoss ? 0 : PoisonSeconds;
         _changed();
+    }
+
+    /// <summary>Moves what the goblin ate or drank forward in time, which can heal it. It does not save.</summary>
+    /// <returns>The stamina it gave.</returns>
+    public double StepFood(double seconds, FoodRules rules)
+    {
+        RequireActive();
+        var (left, health, stamina) = rules.Step(Food, seconds);
+        Food = left;
+        Hp = Math.Min(_goblin.HpMax, Hp + health);
+        return stamina;
+    }
+
+    /// <summary>Uses up one carried supply.</summary>
+    public void Use(string instanceId)
+    {
+        RequireActive();
+        UseUp(instanceId);
+        _changed();
+    }
+
+    /// <summary>
+    /// True when a wrap would change something about an item. Wax only silences what clinks. Silk also keeps an item
+    /// from spilling, so it can go over wax.
+    /// </summary>
+    public bool CanWrap(string wrapId, string instanceId) => wrapId != instanceId && Find(instanceId) is { } item &&
+        Find(wrapId)?.Def.Id switch
+        {
+            SupplyIds.MuffleWax => item.Instance.Wrap is null && item.Def.Clink > 0,
+            SupplyIds.SilkWrap => item.Instance.Wrap != ItemWrap.GOSSAMER_SILK,
+            _ => false,
+        };
+
+    /// <summary>Uses up a wrap to silence an item until it comes home.</summary>
+    /// <returns>False when that would do nothing.</returns>
+    public bool Wrap(string wrapId, string instanceId)
+    {
+        RequireActive();
+        if (!CanWrap(wrapId, instanceId))
+        {
+            return false;
+        }
+
+        var wrap = Find(wrapId)!.Def.Id == SupplyIds.SilkWrap ? ItemWrap.GOSSAMER_SILK : ItemWrap.MUFFLE_WAX;
+        UseUp(wrapId);
+        Sack.Improve(instanceId, old => old with { Wrap = wrap });
+        _changed();
+        return true;
+    }
+
+    /// <summary>True when a carried phial of Holy Water could put an item's curse to sleep.</summary>
+    public bool CanCalmCurse(string waterId, string instanceId) =>
+        Find(waterId)?.Def.Id == SupplyIds.HolyWater && Find(instanceId) is { } item && CurseRules.IsCursed(item.Def, item.Instance);
+
+    /// <summary>Uses up Holy Water to put an item's curse to sleep. More water starts the time over.</summary>
+    /// <returns>False when the item is not cursed.</returns>
+    public bool CalmCurse(string waterId, string instanceId, double seconds)
+    {
+        RequireActive();
+        if (!double.IsFinite(seconds) || seconds <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(seconds), seconds, "Must be finite and positive.");
+        }
+
+        if (!CanCalmCurse(waterId, instanceId))
+        {
+            return false;
+        }
+
+        UseUp(waterId);
+        Sack.Improve(instanceId, old => old with
+        {
+            CurseState = (old.CurseState ?? new CurseState(true, [])) with { AsleepSeconds = seconds },
+        });
+        _changed();
+        return true;
     }
 
     /// <summary>Opens this floor's hidden passage for good.</summary>
@@ -469,6 +566,7 @@ public sealed class Run
         SackDurability = SackDurability,
         TearChecks = _tearChecks,
         PoisonSeconds = PoisonSeconds,
+        Food = Food,
         FloorNow = FloorNow,
         SentHome = [.. _sentHome],
         Handed = _handed,
@@ -514,6 +612,8 @@ public sealed class Run
 
         return result;
     }
+
+    private SackItem? Find(string instanceId) => Sack.Items.FirstOrDefault(item => item.Instance.InstanceId == instanceId);
 
     private void UseUp(string instanceId)
     {

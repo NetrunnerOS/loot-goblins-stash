@@ -13,6 +13,10 @@ namespace LGS.Game;
 public partial class FloorDrawing : Node2D
 {
     private const float WallHeight = 26;
+    private const double BurstMilliseconds = 700;
+
+    /// <summary>What is on the floor fades out during its last seconds.</summary>
+    private const double FadeSeconds = 3;
 
     private static readonly Vector2 Up = new(0, -1);
 
@@ -22,6 +26,7 @@ public partial class FloorDrawing : Node2D
     private readonly double _suspicious;
     private readonly float _dustM;
     private readonly Dictionary<object, (WorldPoint Before, WorldPoint Now)> _moves = [];
+    private readonly List<(string DefId, WorldPoint From, WorldPoint Aim, WorldPoint Lands, ulong Since)> _bursts = [];
     private RunFloor? _floor;
     private GoblinSight _sight = null!;
     private IReadOnlyList<BodyScent> _scents = [];
@@ -47,6 +52,9 @@ public partial class FloorDrawing : Node2D
     /// <summary>The loot that E picks up, which gets a frame.</summary>
     public string? Chosen { get; set; }
 
+    /// <summary>Where the player aims, or null when there is nothing to throw.</summary>
+    public WorldPoint? Aim { get; set; }
+
     public Vector2 GoblinAt => At(_run.Play.Goblin);
 
     public GoblinSight Sight => _sight;
@@ -58,6 +66,7 @@ public partial class FloorDrawing : Node2D
         {
             _floor = _run.Floor;
             _moves.Clear();
+            _bursts.Clear();
             _sight = new GoblinSight(_run.Play.Goblin, _run.Campaign.Run!, _floor, _data.Tuning);
         }
         else
@@ -90,9 +99,15 @@ public partial class FloorDrawing : Node2D
         QueueRedraw();
     }
 
+    /// <summary>Shows for a moment that something was thrown which leaves nothing on the floor.</summary>
+    public void Burst(string defId, WorldPoint from, WorldPoint aim, WorldPoint lands) =>
+        _bursts.Add((defId, from, aim, lands, Time.GetTicksMsec()));
+
     public override void _Draw()
     {
         DrawNoise();
+        DrawBursts();
+        DrawAim();
         var things = new List<(float Depth, Action Draw)>();
         foreach (var loot in _sight.Loot)
         {
@@ -137,6 +152,11 @@ public partial class FloorDrawing : Node2D
         foreach (var (_, draw) in things.OrderBy(thing => thing.Depth))
         {
             draw();
+        }
+
+        foreach (var cloud in _run.Play.Supplies.Hazards.Where(hazard => hazard.Kind is HazardKind.SMOKE or HazardKind.STENCH))
+        {
+            DrawCloud(cloud);
         }
 
         // On top of everything, because walls do not stop a smell.
@@ -188,6 +208,88 @@ public partial class FloorDrawing : Node2D
         return points;
     }
 
+    private void DrawAim()
+    {
+        if (Aim is not { } aim)
+        {
+            return;
+        }
+
+        var goblin = _run.Play.Goblin;
+        var color = goblin.UseSeconds > 0 ? Look.SlateLight : Look.Amber;
+        var spot = Look.ToScreen(_run.Play.Supplies.LandingSpot(aim));
+        DrawPolyline(Circle(spot, 0.45f), new Color(color, 0.9f), 2);
+        DrawCircle(spot, 2, color);
+    }
+
+    private void DrawBursts()
+    {
+        var now = Time.GetTicksMsec();
+        _bursts.RemoveAll(burst => now - burst.Since > BurstMilliseconds);
+        foreach (var (defId, from, aim, lands, since) in _bursts)
+        {
+            var left = 1 - (float)((now - since) / BurstMilliseconds);
+            switch (defId)
+            {
+                case SupplyIds.FlashEgg:
+                    var cone = _data.Tuning.Value("use.flash.coneDegrees");
+                    DrawColoredPolygon(
+                        Shape(from, _data.Tuning.Value("use.flash.rangeM"), from.DirectionTo(aim) - (cone / 2), cone),
+                        new Color(Look.Ivory, 0.8f * left));
+                    break;
+                case SupplyIds.DecoyCracker:
+                    DrawCircle(Look.ToScreen(lands), 9 * left, Look.Gold);
+                    DrawPolyline(
+                        Circle(Look.ToScreen(lands), (float)_data.Tuning.Value("use.decoy.noiseM") * (1 - left)), new Color(Look.Amber, left), 3);
+                    break;
+                case SupplyIds.HolyWater:
+                    DrawColoredPolygon(Shape(lands, _data.Tuning.Value("use.holy.radiusM")), new Color(Look.Steel, 0.7f * left));
+                    break;
+            }
+        }
+    }
+
+    /// <summary>Puffs that drift a little, inside the space that the cloud fills.</summary>
+    private void DrawCloud(FloorHazard cloud)
+    {
+        var smoke = cloud.Kind == HazardKind.SMOKE;
+        var color = smoke ? Look.SlateLight : Look.Green.Darkened(0.2f);
+        var shape = Shape(cloud.At, _run.Play.Supplies.RadiusM(cloud.Kind));
+        var strength = Strength(cloud) * (smoke ? 0.55f : 0.22f);
+        DrawColoredPolygon(shape, new Color(color, strength));
+        var middle = Look.ToScreen(cloud.At);
+        var time = Time.GetTicksMsec() / 1000f;
+        for (var i = 0; i < shape.Length - 1; i += 4)
+        {
+            var share = 0.35f + (0.45f * ((i * 7 % 13) / 13f));
+            var puff = middle.Lerp(shape[i], share) + new Vector2(4 * MathF.Sin(time + i), -8 - (4 * MathF.Cos(time + (i * 2))));
+            DrawEllipse(puff, 26, 15, new Color(color.Lightened(0.1f), strength * 0.6f));
+        }
+    }
+
+    private static float Strength(FloorHazard hazard) =>
+        hazard.SecondsLeft is { } left ? (float)Math.Min(1, left / FadeSeconds) : 1;
+
+    /// <summary>The floor around a spot that something reaches before it meets a wall. It ends where it starts.</summary>
+    private Vector2[] Shape(WorldPoint middle, double radiusM, double fromDegrees = 0, double degrees = 360)
+    {
+        var map = _run.Play.Goblin.Map;
+        var points = Enumerable.Range(0, 65).Select(i =>
+        {
+            var (sin, cos) = Math.SinCos((fromDegrees + (degrees * i / 64)) * Math.PI / 180);
+            var reach = radiusM;
+            while (reach > 0.1 && !map.CanSee(middle, At(reach)))
+            {
+                reach -= 0.1;
+            }
+
+            return Look.ToScreen(At(Math.Max(reach, 0.1)));
+
+            WorldPoint At(double metres) => new(middle.X + (cos * metres), middle.Y + (sin * metres));
+        });
+        return degrees < 360 ? [Look.ToScreen(middle), .. points] : [.. points.SkipLast(1)];
+    }
+
     /// <summary>Wisps over a body, in the colour of the best loot beside it.</summary>
     private void DrawScent(BodyScent scent)
     {
@@ -230,14 +332,26 @@ public partial class FloorDrawing : Node2D
             return;
         }
 
+        var food = _run.Campaign.Run!.Food;
+        var color = new Color(big ? Look.Hobgoblin : Look.Goblin, food.ShadowSeconds > 0 ? 0.35f : 1);
         var height = (big ? 40 : 28) * (goblin.Crouched ? 0.65f : 1);
-        DrawBody(GoblinAt, big ? Look.Hobgoblin : Look.Goblin, height, big ? 14 : 10, null);
+        DrawBody(GoblinAt, color, height, big ? 14 : 10, null);
 
         // Ears, so that nobody takes it for a hero.
         var head = GoblinAt + (Up * height);
         var ear = big ? 16 : 13;
-        DrawLine(head, head + new Vector2(-ear, -4), big ? Look.Hobgoblin : Look.Goblin, 4);
-        DrawLine(head, head + new Vector2(ear, -4), big ? Look.Hobgoblin : Look.Goblin, 4);
+        DrawLine(head, head + new Vector2(-ear, -4), color, 4);
+        DrawLine(head, head + new Vector2(ear, -4), color, 4);
+        if (food.HealthLeft > 0)
+        {
+            DrawPicture("fx.actor.healing", GoblinAt - new Vector2(0, height / 2), 44);
+        }
+
+        if (food.HasteSeconds > 0)
+        {
+            DrawPicture("fx.marker.haste", head + new Vector2(22, -10), 22);
+        }
+
         if (goblin.Task is not null)
         {
             DrawBar(head + new Vector2(0, -18), (float)goblin.TaskProgress, Look.Green);
@@ -278,6 +392,16 @@ public partial class FloorDrawing : Node2D
             DrawPicture("fx.actor.stunned", at + new Vector2(0, -44), 40);
         }
 
+        if (hero.Blinded)
+        {
+            DrawPicture("fx.actor.blinded", at + new Vector2(0, -44), 40);
+        }
+
+        if (hero.Stuck)
+        {
+            DrawPicture("fx.actor.tarred", at + new Vector2(0, -8), 40);
+        }
+
         if (hero.SlowSeconds > 0)
         {
             DrawEllipse(at, 17, 8, new Color(Look.Bone, 0.6f));
@@ -313,6 +437,11 @@ public partial class FloorDrawing : Node2D
 
         var angry = monster.Mood == MonsterMood.ANGRY;
         DrawBody(at, angry ? Look.Red : Look.Hobgoblin, 38, 15, monster.Def.DisplayName);
+        if (monster.Stunned)
+        {
+            DrawPicture("fx.actor.stunned", at + new Vector2(0, -38), 40);
+        }
+
         var mark = angry ? "fx.marker.hunting" : monster.Bribed ? "fx.marker.bribed" : null;
         if (mark is not null)
         {
@@ -476,9 +605,38 @@ public partial class FloorDrawing : Node2D
                 DrawColoredPolygon(Circle(Look.ToScreen(dust.At), _owner._dustM)[..^1], new Color(Look.Bone, 0.55f));
             }
 
+            foreach (var hazard in _owner._run.Play.Supplies.Hazards)
+            {
+                DrawHazard(hazard);
+            }
+
             foreach (var trap in _owner._run.Play.Traps)
             {
                 DrawCircle(Look.ToScreen(trap), 6, Look.Red);
+            }
+        }
+
+        /// <summary>Puddles and wires. Clouds hang in the air, so they are drawn over everyone.</summary>
+        private void DrawHazard(FloorHazard hazard)
+        {
+            var radius = _owner._run.Play.Supplies.RadiusM(hazard.Kind);
+            switch (hazard.Kind)
+            {
+                case HazardKind.GREASE:
+                    DrawColoredPolygon(_owner.Shape(hazard.At, radius), new Color(Look.Gold, 0.4f * Strength(hazard)));
+                    break;
+                case HazardKind.TAR:
+                    DrawColoredPolygon(_owner.Shape(hazard.At, radius), new Color(Look.Ink, 0.85f * Strength(hazard)));
+                    break;
+                case HazardKind.WIRE:
+                    var (left, right) = (
+                        Look.ToScreen(hazard.At with { X = hazard.At.X - (radius / 2), Y = hazard.At.Y + (radius / 2) }),
+                        Look.ToScreen(hazard.At with { X = hazard.At.X + (radius / 2), Y = hazard.At.Y - (radius / 2) }));
+                    DrawPolyline(Circle(Look.ToScreen(hazard.At), (float)radius), new Color(Look.Steel, 0.35f), 1);
+                    DrawLine(left + new Vector2(0, -5), right + new Vector2(0, -5), Look.Steel, 2);
+                    DrawLine(left, left + new Vector2(0, -9), Look.Oak, 4);
+                    DrawLine(right, right + new Vector2(0, -9), Look.Oak, 4);
+                    break;
             }
         }
 

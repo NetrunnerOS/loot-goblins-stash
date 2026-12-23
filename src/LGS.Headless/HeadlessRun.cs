@@ -109,6 +109,10 @@ public sealed class HeadlessRun
                 return goblin.MendSack();
             case Consume consume:
                 return goblin.Consume(consume.Item);
+            case Use use:
+                return Play.Supplies.Use(use.Item, new WorldPoint(use.X, use.Y));
+            case UseOn use:
+                return Play.Supplies.UseOn(use.Item, use.Target);
             case Stab:
                 return Play.Stab() is not null;
             case Steal:

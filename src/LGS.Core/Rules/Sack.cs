@@ -179,11 +179,16 @@ public sealed class Sack
         return SackResult.OK;
     }
 
-    /// <summary>Replaces an item with a better version of itself, in the same place.</summary>
+    /// <summary>Replaces an item with a changed version of itself, in the same place. Its curse can let go of it or lock it in.</summary>
     internal void Improve(string instanceId, Func<ItemInstance, ItemInstance> change)
     {
         var index = IndexOf(instanceId);
-        _items[index] = _items[index] with { Instance = change(_items[index].Instance) };
+        var item = _items[index];
+        var changed = change(item.Instance);
+        _items[index] = item with
+        {
+            Instance = changed with { Placement = item.Placement with { Locked = IsGridLocked(item.Def, changed) } },
+        };
     }
 
     /// <summary>Takes gold from a coin pouch that touches an item. An emptied pouch is gone.</summary>
@@ -258,12 +263,12 @@ public sealed class Sack
     }
 
     /// <summary>Ends an item's curse and unlocks it. Paying the cost is the caller's job.</summary>
-    /// <returns>False when the item has no active curse.</returns>
+    /// <returns>False when the item is not cursed.</returns>
     public bool Cleanse(string instanceId)
     {
         var index = IndexOf(instanceId);
         var item = _items[index];
-        if (!CurseRules.IsActive(item.Def, item.Instance))
+        if (!CurseRules.IsCursed(item.Def, item.Instance))
         {
             return false;
         }
@@ -279,10 +284,13 @@ public sealed class Sack
         return true;
     }
 
-    /// <summary>Only identical units combine, so merging can never raise the condition of worn ones.</summary>
+    /// <summary>
+    /// Only identical units combine, so merging can never raise the condition of worn ones. A wrapped stack still
+    /// takes loose units.
+    /// </summary>
     private static bool IsSameKind(ItemInstance target, ItemInstance loose) => target == loose with
     {
-        InstanceId = target.InstanceId, StackUnits = target.StackUnits, Placement = target.Placement,
+        InstanceId = target.InstanceId, StackUnits = target.StackUnits, Placement = target.Placement, Wrap = loose.Wrap ?? target.Wrap,
     };
 
     private static SackItem At(ItemDef def, ItemInstance item, SackArea area, GridPoint origin, int rotation)

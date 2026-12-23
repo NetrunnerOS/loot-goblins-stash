@@ -43,6 +43,9 @@ public sealed record RunState(
     /// <summary>Time until poison wears off, or 0. Quitting does not cure it.</summary>
     public double PoisonSeconds { get; init; }
 
+    /// <summary>What the goblin ate or drank and still feels.</summary>
+    public FoodEffects Food { get; init; } = new();
+
     /// <summary>Loot that Murk has already taken home. Getting caught does not lose it.</summary>
     public IReadOnlyList<ItemInstance> SentHome { get; init; } = [];
 

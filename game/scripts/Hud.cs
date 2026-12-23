@@ -31,7 +31,8 @@ public partial class Hud : Control
         ("Shift / Ctrl", "sprint / crouch"),
         ("E", "pick up, open, call the dumbwaiter, leave"),
         ("Q", "choose something else in reach"),
-        ("Tab", "sack: drag to move, R turns, drag out to drop, right-click to eat or drink"),
+        ("1 to 5", "eat, drink, or throw at the mouse"),
+        ("Tab", "sack: drag to move, R turns, drag out to drop, 1 to 5 puts an item on a key"),
         ("R", "flip a cursed hourglass"),
         ("Space", "stab"),
         ("M", "mend the sack"),
@@ -98,9 +99,10 @@ public partial class Hud : Control
         _timer.HorizontalAlignment = HorizontalAlignment.Center;
         Pin(_messages, LayoutPreset.CenterTop, new Vector2(-300, 56), new Vector2(600, 130));
         _messages.HorizontalAlignment = HorizontalAlignment.Center;
-        Pin(_perks, LayoutPreset.BottomLeft, new Vector2(20, -130), new Vector2(420, 110));
+        Pin(_perks, LayoutPreset.BottomLeft, new Vector2(20, -230), new Vector2(420, 210));
         _perks.VerticalAlignment = VerticalAlignment.Bottom;
-        Pin(_prompt, LayoutPreset.CenterBottom, new Vector2(-400, -80), new Vector2(800, 60));
+        Pin(_prompt, LayoutPreset.CenterBottom, new Vector2(-400, -152), new Vector2(800, 80));
+        _prompt.VerticalAlignment = VerticalAlignment.Bottom;
         _prompt.HorizontalAlignment = HorizontalAlignment.Center;
         foreach (var label in new[] { _status, _perks, _timer, _messages, _prompt })
         {
@@ -178,7 +180,8 @@ public partial class Hud : Control
         return new Snapshot(
             run.Floor, run.Hp, run.Spotted, run.PassageOpen, goblin.PassageSpotted, goblin.DumbwaiterHere, goblin.DumbwaiterCalled,
             goblin.LastTear, goblin.Task, run.Sack.Items.Count, _run.Play.Squads.Count, _run.Play.Known, _run.Play.Curses, _run.Play.Seconds,
-            run.PoisonSeconds, goblin.ChargeSeconds, goblin.FrenzySeconds, _run.Play.Tricks.Stolen, _run.Play.Tricks.Dust.Count);
+            run.PoisonSeconds, goblin.ChargeSeconds, goblin.FrenzySeconds, _run.Play.Tricks.Stolen, _run.Play.Tricks.Dust.Count, run.Food,
+            _run.Play.Supplies.Hazards.Count(hazard => hazard.Kind == HazardKind.WIRE));
     }
 
     public void After(Snapshot before)
@@ -198,7 +201,13 @@ public partial class Hud : Control
 
         // Poison hurts every second, which the health bar shows.
         hurt -= Math.Max(0, Math.Ceiling(before.Poison) - Math.Ceiling(after.Poison)) * _data.Tuning.Value("monsters.poison.damagePerSecond");
+
+        // What a draught healed in the same moment.
+        hurt += Math.Clamp(Math.Ceiling(before.Food.HealthLeft) - Math.Ceiling(after.Food.HealthLeft), 0, _maxHp - before.Hp);
         Tell(hurt > 0, $"Ouch! {hurt:0} damage.");
+        TellFood(before.Food, after.Food);
+        Tell(before.Food.HealthLeft == 0 && after.Food.HealthLeft == 0 && after.Hp > before.Hp, $"+{after.Hp - before.Hp} health.");
+        Tell(after.Wires < before.Wires, "Someone trips over your wire!");
         foreach (var curse in curses)
         {
             var name = _data.Def(curse.Item).Name;
@@ -266,7 +275,7 @@ public partial class Hud : Control
             _ => goblin.Crouched ? "Crouched" : "Standing",
         }}, heard up to {goblin.Presence.NoiseRadiusM:0.#} m\nPurse {_run.Campaign.GoldGP} gold, Barnaby's credit {_run.Campaign.BarnabyCredit}";
 
-        _perks.Text = string.Join('\n', PerkLines());
+        _perks.Text = string.Join('\n', FoodLines().Concat(PerkLines()));
         var seconds = _run.Play.Seconds;
         _timer.Text = $"Floor {run.Floor}   " + (seconds < _overtime
             ? Clock(_overtime - seconds)
@@ -301,6 +310,41 @@ public partial class Hud : Control
 
         _prompt.Text = string.Join('\n', lines);
         QueueRedraw();
+    }
+
+    private void TellFood(FoodEffects before, FoodEffects after)
+    {
+        Tell(after.HealthLeft > before.HealthLeft, "Your wounds start to close.");
+        Tell(after.StaminaLeft > before.StaminaLeft, "Your breath comes back.");
+        Tell(after.HasteSeconds > before.HasteSeconds, "Your feet are flying!");
+        Tell(after.ShroomSeconds > before.ShroomSeconds, "Your hands are itching to grab things.");
+        Tell(after.ShadowSeconds > before.ShadowSeconds, "You melt into the dark. Stay out of the Mage's light.");
+        Tell(before.ShadowSeconds > 0 && after.ShadowSeconds == 0, "Heroes can see you again.");
+    }
+
+    /// <summary>What the goblin ate, drank or smells.</summary>
+    private IEnumerable<string> FoodLines()
+    {
+        var food = _run.Campaign.Run!.Food;
+        foreach (var (name, left, unit) in new[]
+        {
+            ("Healing", food.HealthLeft, "health to come"),
+            ("Tonic", food.StaminaLeft, "stamina to come"),
+            ("Haste", food.HasteSeconds, "s"),
+            ("Quick hands", food.ShroomSeconds, "s"),
+            ("Hidden in shadow", food.ShadowSeconds, "s"),
+        })
+        {
+            if (left > 0)
+            {
+                yield return $"{name}: {Math.Ceiling(left)} {unit}";
+            }
+        }
+
+        if (_run.Play.Goblin.InStench)
+        {
+            yield return "It stinks! You can't catch your breath";
+        }
     }
 
     /// <summary>What the goblin's perks are ready for.</summary>
@@ -401,5 +445,7 @@ public partial class Hud : Control
         double Charge,
         double Frenzy,
         ItemInstance? Stolen,
-        int Dust);
+        int Dust,
+        FoodEffects Food,
+        int Wires);
 }

@@ -39,13 +39,13 @@ public sealed class ValuationRules
         return (ConditionedGP(def, instance) * AffixMultiplier(def, instance)) + instance.BonusGP;
     }
 
-    /// <summary>Untaxed trade credit from Barnaby, who only takes items with an active curse.</summary>
+    /// <summary>Untaxed trade credit from Barnaby, who only takes items that are still cursed.</summary>
     public double BarnabyCreditGP(LootItem item)
     {
         var (def, instance) = item;
         RequireValid(def, instance);
 
-        if (def.Curse is null || !CurseRules.IsActive(def, instance))
+        if (def.Curse is null || !CurseRules.IsCursed(def, instance))
         {
             throw new ArgumentException($"Barnaby only takes cursed items, not {def.Id}.", nameof(item));
         }
@@ -83,7 +83,7 @@ public sealed class ValuationRules
     {
         if (def.Curse is not null)
         {
-            return CurseRules.IsActive(def, instance)
+            return CurseRules.IsCursed(def, instance)
                 ? _tuning.Value("valuation.affix.standardCursed")
                 : def.Curse.HexWeaverPurifiedMultiplier;
         }

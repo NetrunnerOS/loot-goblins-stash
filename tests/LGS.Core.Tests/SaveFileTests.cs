@@ -75,6 +75,11 @@ public sealed class SaveFileTests : IDisposable
                 },
             ],
             Traps = [new WorldPoint(7, 8)],
+            Hazards =
+            [
+                new FloorHazard(HazardKind.TAR, new WorldPoint(9, 10), 12.5) { Caught = ["hero0.MAGE", "monster1"] },
+                new FloorHazard(HazardKind.WIRE, new WorldPoint(1, 1), null),
+            ],
         });
         Check();
         run.Receive("002", new GridPoint(3, 4));

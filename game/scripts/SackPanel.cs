@@ -1,11 +1,12 @@
 using Godot;
 using LGS.Core.Model;
 using LGS.Core.Rules;
+using LGS.Goblins;
 using LGS.Headless;
 
 namespace LGS.Game;
 
-/// <summary>The sack, the secret pocket and the Alchemist's potion slots. Items are dragged with the mouse, dropped when dragged out, and eaten or drunk with a right-click.</summary>
+/// <summary>The sack, the secret pocket and the Alchemist's potion slots. Items are dragged with the mouse, dropped when dragged out, eaten or drunk with a right-click, and wrapped by dragging a wrap onto them.</summary>
 public partial class SackPanel : Control
 {
     /// <summary>One square, as big as the item pictures are drawn.</summary>
@@ -67,6 +68,12 @@ public partial class SackPanel : Control
         SackResult.STACK_FULL => "That stack is full.",
         _ => "Those don't stack.",
     };
+
+    /// <summary>The item under the mouse, while the sack is open and nothing is being dragged.</summary>
+    public SackItem? Pointed => Visible && _dragged is null ? Under(GetLocalMousePosition()) : null;
+
+    /// <summary>True when the open sack is between the mouse and the floor.</summary>
+    public bool CoversMouse => Visible && new Rect2(Vector2.Zero, Size).HasPoint(GetLocalMousePosition());
 
     /// <summary>Turns the item being dragged, or else the one under the mouse.</summary>
     public void Turn()
@@ -134,7 +141,10 @@ public partial class SackPanel : Control
             AcceptEvent();
             if (_dragged is null && Under(right.Position) is { } used && !_do(new Consume(used.Instance.InstanceId)))
             {
-                _say($"You can't use {_data.Name(used.Instance)} now.");
+                _say(Supplies.IsThrown(used.Def.Id) ? "Point at it and press 1 to 5 to put it on that key. Then throw it with the key."
+                    : Supplies.IsPutOn(used.Def.Id) ? "Drag it onto the item you want to wrap."
+                    : FoodRules.IsFood(used.Def.Id) ? $"You don't need {_data.Name(used.Instance)} now."
+                    : $"You can't use {_data.Name(used.Instance)}.");
             }
 
             return;
@@ -198,7 +208,7 @@ public partial class SackPanel : Control
 
         var about = dragged ?? Under(mouse);
         var text = about is null
-            ? "Drag to move. R turns.\nDrag out of the sack to drop.\nRight-click to eat or drink." + (CanCrush ? "\nC crushes something shattered." : "")
+            ? "Drag to move. R turns.\nDrag out of the sack to drop.\nRight-click to eat or drink.\nPoint at a potion, bomb or trap and press 1 to 5\nto put it on that key." + (CanCrush ? "\nC crushes something shattered." : "")
             : _data.Describe(about.Instance, _run.Campaign.Run.Perks);
         DrawMultilineString(
             ThemeDB.FallbackFont, new Vector2(Pad, Size.Y - TextHeight + 8), text, HorizontalAlignment.Left, Size.X - (Pad * 2), 14, modulate: Look.Ivory);
@@ -227,6 +237,11 @@ public partial class SackPanel : Control
 
     private SackItem? Under(Vector2 mouse) => Sack.Items.FirstOrDefault(item => Place(item).HasPoint(mouse));
 
+    /// <summary>What the mouse points at while dragging a wrap or Holy Water, when it would do something there.</summary>
+    private SackItem? UseTarget(SackItem dragged) =>
+        Under(GetLocalMousePosition()) is { } target &&
+        _run.Play.Supplies.CanUseOn(dragged.Instance.InstanceId, target.Instance.InstanceId) ? target : null;
+
     /// <summary>The area and square an item held here would go to, or null when it is not over a grid.</summary>
     private (SackArea Area, GridPoint Origin)? Target(Vector2 topLeft)
     {
@@ -253,6 +268,15 @@ public partial class SackPanel : Control
             return;
         }
 
+        if (UseTarget(item) is { } target)
+        {
+            var name = _data.Def(target.Instance).Name;
+            _say(!_do(new UseOn(item.Instance.InstanceId, target.Instance.InstanceId)) ? "Not yet."
+                : item.Def.Id == SupplyIds.HolyWater ? $"The curse on the {name} falls asleep."
+                : $"The {name} makes no more noise.");
+            return;
+        }
+
         if (Under(mouse) is { } other && other.Instance.InstanceId != item.Instance.InstanceId &&
             item.Def.Stack is not null && other.Def.Id == item.Def.Id)
         {
@@ -264,9 +288,9 @@ public partial class SackPanel : Control
             return;
         }
 
-        if (Target(mouse - (_grab * Cell)) is { } target)
+        if (Target(mouse - (_grab * Cell)) is { } spot)
         {
-            TryPut(item, target.Area, target.Origin, _rotation);
+            TryPut(item, spot.Area, spot.Origin, _rotation);
         }
     }
 
@@ -306,6 +330,12 @@ public partial class SackPanel : Control
 
     private void DrawTarget(SackItem item, Vector2 topLeft)
     {
+        if (UseTarget(item) is { } used)
+        {
+            DrawRect(Place(used), new Color(Look.Amber, 0.5f));
+            return;
+        }
+
         if (Target(topLeft) is not { } target)
         {
             return;
@@ -328,6 +358,18 @@ public partial class SackPanel : Control
         DrawSetTransform(topLeft + (size / 2), Mathf.DegToRad(rotation));
         DrawTextureRectRegion(atlas, new Rect2(-flat / 2, flat), region, tint);
         DrawSetTransform(Vector2.Zero);
+        var wrap = item.Instance.Wrap switch
+        {
+            ItemWrap.MUFFLE_WAX => "fx.item.wrap-wax.cover",
+            ItemWrap.GOSSAMER_SILK => item.Def.Footprint.Cells == 1 ? "fx.item.wrap-silk.1x1" : "fx.item.wrap-silk.2x2",
+            _ => null,
+        };
+        if (wrap is not null)
+        {
+            var (wraps, cover) = _data.Picture(wrap);
+            DrawTextureRectRegion(wraps, new Rect2(topLeft, size), cover, tint);
+        }
+
         DrawRect(new Rect2(topLeft, size), item.Placement.Locked ? Look.Violet : Look.Bone, false, item.Placement.Locked ? 3 : 1);
         if (_data.IsCursed(item.Instance))
         {

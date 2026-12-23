@@ -32,6 +32,13 @@ public static class Look
     public static Vector2 ToScreen(WorldPoint point) =>
         new((float)(point.X - point.Y) / (float)WorldPoint.TileM * HalfTile.X, (float)(point.X + point.Y) / (float)WorldPoint.TileM * HalfTile.Y);
 
+    /// <summary>The spot on the floor that is drawn at a place on the screen.</summary>
+    public static WorldPoint FromScreen(Vector2 at)
+    {
+        var (sum, difference) = (at.Y / HalfTile.Y * WorldPoint.TileM, at.X / HalfTile.X * WorldPoint.TileM);
+        return new WorldPoint((sum + difference) / 2, (sum - difference) / 2);
+    }
+
     public static Vector2 MiddleOf(GridPoint tile) => ToScreen(WorldPoint.MiddleOf(tile));
 
     public static Label Text(string text = "", int size = 16, Color? color = null)

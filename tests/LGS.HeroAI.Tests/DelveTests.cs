@@ -161,6 +161,43 @@ public sealed class DelveTests
     }
 
     [Fact]
+    public void AStench_DrivesTheSquadOutOfItsCamp_UntilItIsGone()
+    {
+        // The second room is the camp, so that there is somewhere to go.
+        var squad = new HeroSquad(
+            Samples.Straight with
+            {
+                Rooms = [Samples.Straight.Rooms[0], Samples.Straight.Rooms[1] with { Archetype = RoomArchetypeId.CAMP_ALCOVE }],
+            },
+            Samples.Catalog.Heroes,
+            1,
+            Samples.Balance,
+            world: new World());
+        squad.Get(HeroClassId.MAGE).Health = 20;
+        while (squad.CampingIn is null)
+        {
+            squad.Step(Samples.Tick, null);
+        }
+
+        squad.Run(2);
+        var health = squad.Get(HeroClassId.MAGE).Health;
+        Assert.Equal(1, squad.CampingIn);
+        Assert.True(squad.IsBusy(squad.Get(HeroClassId.ROGUE)));
+
+        squad.CampStinks = true;
+        squad.Run(15);
+        Assert.All(squad.Heroes, hero => Assert.True(hero.Position.X <= 40));
+        Assert.Equal(health, squad.Get(HeroClassId.MAGE).Health);
+        Assert.False(squad.IsBusy(squad.Get(HeroClassId.ROGUE)));
+
+        squad.CampStinks = false;
+        squad.Run(10);
+        Assert.Equal(1, squad.CampingIn);
+        Assert.True(squad.IsBusy(squad.Get(HeroClassId.ROGUE)));
+        Assert.Equal(50, squad.Heroes[0].Position.X, 6);
+    }
+
+    [Fact]
     public void AtTheCamp_NobodyRests_AboveSixtyPercent_AndNobodyHealsWithoutTheCleric()
     {
         var fit = Squad(new World(), camp: true);

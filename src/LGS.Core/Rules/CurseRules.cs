@@ -31,9 +31,13 @@ public static class CurseRules
     private const string WailHook = "curse:one-shot-wail";
     private const string ActionNoiseHook = "curse:noise-on-action";
 
-    /// <summary>A cursed item with no recorded state has not been cleansed.</summary>
-    public static bool IsActive(ItemDef def, ItemInstance item) =>
+    /// <summary>True until the curse is lifted for good, also while it sleeps. No recorded state means it was never lifted.</summary>
+    public static bool IsCursed(ItemDef def, ItemInstance item) =>
         def.Curse is not null && (item.CurseState?.Active ?? true);
+
+    /// <summary>True for a curse that does its work right now.</summary>
+    public static bool IsActive(ItemDef def, ItemInstance item) =>
+        IsCursed(def, item) && item.CurseState is not { AsleepSeconds: > 0 };
 
     public static T? Effect<T>(ItemDef def, ItemInstance item)
         where T : CurseEffect => IsActive(def, item) ? def.Curse!.Effects.OfType<T>().FirstOrDefault() : null;
@@ -59,6 +63,21 @@ public static class CurseRules
     /// <summary>How far a sprint is heard at the least, or 0.</summary>
     public static double SprintNoiseM(Sack sack) => Carried<SpecialCurseEffect>(sack)
         .Where(effect => effect.Hook == ActionNoiseHook).Select(RadiusM).DefaultIfEmpty(0).Max();
+
+    /// <summary>Lets curses in the sack that Holy Water put to sleep wake up again in time.</summary>
+    internal static void Wake(Sack sack, double seconds)
+    {
+        foreach (var item in sack.Items.Where(item => item.Instance.CurseState is { AsleepSeconds: > 0 }).ToArray())
+        {
+            sack.Improve(item.Instance.InstanceId, old => old with
+            {
+                CurseState = old.CurseState! with
+                {
+                    AsleepSeconds = Math.Max(0, Math.Round(old.CurseState.AsleepSeconds - seconds, 6)),
+                },
+            });
+        }
+    }
 
     /// <summary>Moves the clocks of everything in the sack forward.</summary>
     internal static IReadOnlyList<CurseEvent> Step(Sack sack, double seconds)

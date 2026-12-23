@@ -150,6 +150,9 @@ public sealed record CurseChannelState(double ElapsedSeconds, double NextTickAt)
 /// <summary>Each curse effect owns a channel key such as "REQUIRE_UI_FLIP:0".</summary>
 public sealed record CurseState(bool Active, Dictionary<string, CurseChannelState> Channels)
 {
+    /// <summary>How long the curse still sleeps after Holy Water, or 0.</summary>
+    public double AsleepSeconds { get; init; }
+
     public CurseChannelState? ForChannel(string channelId) =>
         Channels.TryGetValue(channelId, out var state) ? state : null;
 }

@@ -1,6 +1,7 @@
 using Godot;
 using LGS.Core.Model;
 using LGS.Core.Rules;
+using LGS.Goblins;
 using LGS.Headless;
 
 namespace LGS.Game;
@@ -28,6 +29,7 @@ public partial class RunScreen : Node
     private Hud _hud = null!;
     private SackPanel _sack = null!;
     private DealPanel _deals = null!;
+    private Belt _belt = null!;
     private Control _pause = null!;
     private IReadOnlyList<Option> _options = [];
     private string? _picked;
@@ -62,9 +64,11 @@ public partial class RunScreen : Node
         _hud = new Hud(_data, _run);
         _sack = new SackPanel(_data, _run, Do, _hud.Say) { Visible = false };
         _deals = new DealPanel(_data, _run, Do, _hud.Say) { Visible = false };
+        _belt = new Belt(_data, _run);
         _pause = PauseMenu();
         _pause.Visible = false;
         layer.AddChild(_hud);
+        layer.AddChild(_belt);
         layer.AddChild(_sack);
         layer.AddChild(_deals);
         layer.AddChild(_pause);
@@ -99,6 +103,7 @@ public partial class RunScreen : Node
             SaveRecording();
         }
 
+        _floor.Aim = _belt.CanThrow && !_sack.CoversMouse ? Aim() : null;
         _floor.Show((float)(_waiting / HeadlessRun.TickSeconds));
         _camera.Position = _floor.GoblinAt;
     }
@@ -166,13 +171,16 @@ public partial class RunScreen : Node
         switch (key)
         {
             case Key.E:
-                Use();
+                Reach();
                 break;
             case Key.Q when _options.Count > 1:
                 var next = (IndexOfPicked() + 1) % _options.Count;
                 _picked = _options[next].Key;
                 _confirming = null;
                 Refresh();
+                break;
+            case >= Key.Key1 and < Key.Key1 + Belt.Keys:
+                UseKey((int)(key - Key.Key1));
                 break;
             case Key.Tab:
                 _sack.Visible = !_sack.Visible;
@@ -210,7 +218,7 @@ public partial class RunScreen : Node
         }
     }
 
-    private void Use()
+    private void Reach()
     {
         if (_options.Count == 0)
         {
@@ -246,6 +254,79 @@ public partial class RunScreen : Node
         {
             Do(option.Action);
         }
+    }
+
+    /// <summary>Uses what is on a number key. With the sack open, it puts the item under the mouse on that key instead.</summary>
+    private void UseKey(int key)
+    {
+        if (_sack.Pointed is { } pointed)
+        {
+            var fits = Belt.Fits(pointed.Def.Id);
+            if (fits)
+            {
+                _belt.Put(key, pointed.Def.Id);
+            }
+
+            _hud.Say(fits ? $"{pointed.Def.Name} is on key {key + 1}." : $"You can't use {pointed.Def.Name}.");
+            return;
+        }
+
+        if (_belt.KindOn(key) is not { } kind)
+        {
+            _hud.Say($"Nothing is on key {key + 1}. Open the sack, point at an item and press {key + 1}.");
+        }
+        else if (_belt.ItemOn(key) is not { } item)
+        {
+            _hud.Say($"You have no {_data.Catalog.Items[kind].Name} left.");
+        }
+        else if (FoodRules.IsFood(kind))
+        {
+            Consume(item);
+        }
+        else if (Supplies.IsThrown(kind))
+        {
+            Throw(item);
+        }
+        else
+        {
+            _sack.Visible = true;
+            _hud.Say($"Drag the {item.Def.Name} onto the item you want to wrap.");
+        }
+    }
+
+    private void Consume(SackItem item)
+    {
+        if (!Do(new Consume(item.Instance.InstanceId)))
+        {
+            _hud.Say($"You don't need {item.Def.Name} now.");
+        }
+        else if (Held() is not { X: 0, Y: 0 })
+        {
+            _hud.Say("Stand still for a second to eat or drink.");
+        }
+    }
+
+    private void Throw(SackItem item)
+    {
+        if (_sack.CoversMouse)
+        {
+            _hud.Say("Point at the floor to throw.");
+            return;
+        }
+
+        var (from, aim) = (_run.Play.Goblin.Position, Aim());
+        var lands = _run.Play.Supplies.LandingSpot(aim);
+        if (Do(new Use(item.Instance.InstanceId, aim.X, aim.Y)))
+        {
+            _floor.Burst(item.Def.Id, from, aim, lands);
+        }
+    }
+
+    /// <summary>The spot on the floor under the mouse, to the centimetre.</summary>
+    private WorldPoint Aim()
+    {
+        var spot = Look.FromScreen(_floor.GetGlobalMousePosition());
+        return new WorldPoint(Math.Round(spot.X, 2), Math.Round(spot.Y, 2));
     }
 
     private void Stab()
@@ -389,6 +470,7 @@ public partial class RunScreen : Node
         _hud.Show(option, _options.Count, _deals.Monster);
         _deals.Refresh();
         _sack.QueueRedraw();
+        _belt.Refresh();
     }
 
     private int IndexOfPicked()

@@ -128,12 +128,14 @@ CurseRules type
 CurseRules.Carried(Sack sack) IEnumerable<CurseRules.T>
 CurseRules.Effect(ItemDef def, ItemInstance item) CurseRules.T
 CurseRules.IsActive(ItemDef def, ItemInstance item) Boolean
+CurseRules.IsCursed(ItemDef def, ItemInstance item) Boolean
 CurseRules.SecondsToFlip(ItemDef def, ItemInstance item, Double pace?) Nullable<Double>
 CurseRules.SprintNoiseM(Sack sack) Double
 CurseRules.WeightKg(ItemDef def, ItemInstance item) Double
 CurseState new(Boolean Active, Dictionary<String, CurseChannelState> Channels)
 CurseState type
 CurseState.Active get set Boolean
+CurseState.AsleepSeconds get set Double
 CurseState.Channels get set Dictionary<String, CurseChannelState>
 CurseState.ForChannel(String channelId) CurseChannelState
 DataValidationException new(String message, IReadOnlyList<String> errors)
@@ -235,15 +237,35 @@ FloorDefValidator type
 FloorDefValidator.Validate(FloorDef floor) IReadOnlyList<String>
 FloorDefValidator.ValidateSet(IEnumerable<FloorDef> floors) IReadOnlyList<String>
 FloorExit enum HOME=0, DOWN=1
+FloorHazard new(HazardKind Kind, WorldPoint At, Nullable<Double> SecondsLeft)
+FloorHazard type
+FloorHazard.At get set WorldPoint
+FloorHazard.Caught get set IReadOnlyList<String>
+FloorHazard.Kind get set HazardKind
+FloorHazard.SecondsLeft get set Nullable<Double>
 FloorId enum F1_SUNKEN_CISTERN=0, F2_CLOCKWORK_RELIQUARY=1, F3_ASHFALL_OSSUARY=2, F4_SOVEREIGNS_VAULT=3
 FloorState new(IReadOnlyList<SquadSnapshot> Squads, HuntedGoblin Hunted)
 FloorState type
 FloorState.Dust get set IReadOnlyList<DustPatch>
+FloorState.Hazards get set IReadOnlyList<FloorHazard>
 FloorState.Hunted get set HuntedGoblin
 FloorState.Monsters get set IReadOnlyList<MonsterSnapshot>
 FloorState.Seconds get set Double
 FloorState.Squads get set IReadOnlyList<SquadSnapshot>
 FloorState.Traps get set IReadOnlyList<WorldPoint>
+FoodEffects new()
+FoodEffects type
+FoodEffects.HasteSeconds get set Double
+FoodEffects.HealthLeft get set Double
+FoodEffects.ShadowSeconds get set Double
+FoodEffects.ShroomSeconds get set Double
+FoodEffects.StaminaLeft get set Double
+FoodRules new(Tuning tuning)
+FoodRules type
+FoodRules.After(String defId, FoodEffects now) FoodEffects
+FoodRules.HealthFrom(String defId) Int32
+FoodRules.IsFood(String defId) Boolean
+FoodRules.Step(FoodEffects now, Double seconds) ValueTuple<FoodEffects, Int32, Double>
 GoblinPerks new(GoblinVariantDef goblin, IEnumerable<Int32> equipped, IReadOnlyDictionary<Int32, PerkDef> perks, Tuning tuning)
 GoblinPerks type
 GoblinPerks.BellM get Double
@@ -313,6 +335,7 @@ HardContact new(String FirstId, String SecondId)
 HardContact type
 HardContact.FirstId get set String
 HardContact.SecondId get set String
+HazardKind enum SMOKE=0, STENCH=1, GREASE=2, TAR=3, WIRE=4
 HeatRules new(Tuning tuning)
 HeatRules type
 HeatRules.AfterExtraction(Double currentHeat, Int32 netGP, Int32 royalItems, Boolean spotted) Double
@@ -346,7 +369,7 @@ HeroRules.VaultGoldMultiplier(Double heat) Double
 HeroSnapshot new(HeroClassId Class, Int32 Health, WorldPoint Position, Double FacingDegrees, Double Meter)
 HeroSnapshot type
 HeroSnapshot.Alert get set Nullable<HeroState>
-HeroSnapshot.Blinded get set Boolean
+HeroSnapshot.BlindSeconds get set Double
 HeroSnapshot.Carried get set IReadOnlyList<ItemInstance>
 HeroSnapshot.Class get set HeroClassId
 HeroSnapshot.FacingDegrees get set Double
@@ -364,6 +387,7 @@ HeroSnapshot.SearchedSeconds get set Double
 HeroSnapshot.SlowSeconds get set Double
 HeroSnapshot.StaggeredSeconds get set Double
 HeroSnapshot.SteadySeconds get set Double
+HeroSnapshot.StuckSeconds get set Double
 HeroState enum DELVE=0, COMBAT_ENGAGED=1, LOOT=2, CAMP_RECOVERY=3, INVESTIGATE=4, GOBLIN_HUNT=5, PANIC=6, EXTRACT=7
 HpDrainCurseEffect new(Int32 Damage, Double EverySeconds)
 HpDrainCurseEffect type
@@ -453,6 +477,7 @@ MonsterSnapshot.Mood get set MonsterMood
 MonsterSnapshot.NextHitSeconds get set Double
 MonsterSnapshot.Position get set WorldPoint
 MonsterSnapshot.Seconds get set Double
+MonsterSnapshot.StunSeconds get set Double
 MoveMode enum CROUCH=0, ALL=1, SPRINT_RECOVERY=2
 MoveSpeedMultiplierEffect new(MoveMode Mode, Double Value)
 MoveSpeedMultiplierEffect type
@@ -572,14 +597,19 @@ RoyalTagCurseEffect new(Int32 HeatPerExtraction)
 RoyalTagCurseEffect type
 RoyalTagCurseEffect.HeatPerExtraction get set Int32
 Run type
+Run.CalmCurse(String waterId, String instanceId, Double seconds) Boolean
+Run.CanCalmCurse(String waterId, String instanceId) Boolean
+Run.CanConsume(String instanceId) Boolean
 Run.CanImprove(SackItem item) Boolean
+Run.CanWrap(String wrapId, String instanceId) Boolean
 Run.CheckSeam(SeamTearRules rules, Double loadRatio, GridPoint tile) SeamTear
-Run.CurePoison(String cureId) Void
+Run.Consume(String instanceId, FoodRules rules) Void
 Run.Drop(String instanceId, GridPoint tile) SackResult
 Run.Dropped get IReadOnlyList<DroppedItem>
 Run.Flip(String instanceId) SackResult
 Run.Floor get Int32
 Run.FloorNow get FloorState
+Run.Food get FoodEffects
 Run.Give(String instanceId) Boolean
 Run.Goblin get GoblinVariantId
 Run.Heal(Int32 hp) Void
@@ -610,12 +640,15 @@ Run.Spotted get Boolean
 Run.SpottedHere get Boolean
 Run.StartHeat get Double
 Run.StepCurses(Double seconds) IReadOnlyList<CurseEvent>
+Run.StepFood(Double seconds, FoodRules rules) Double
 Run.StepPoison(Double seconds) Int32
 Run.Take(ItemInstance loot, SackArea area, GridPoint origin, Int32 rotation) SackResult
 Run.TakeFromHero(ItemInstance item, GridPoint tile) Void
 Run.TakeOnto(ItemInstance loot, GridPoint tile, String intoId) SackResult
 Run.Taken get IReadOnlySet<String>
 Run.Theme get Int32
+Run.Use(String instanceId) Void
+Run.Wrap(String wrapId, String instanceId) Boolean
 RunEnd enum WENT_HOME=0, FINISHED=1, CAUGHT=2
 RunResult new(RunEnd End, Int32 CoinsGP, Int32 NetGP, Double HeatGained, IReadOnlyList<ItemInstance> Kept, IReadOnlyList<ItemInstance> Lost, EarnedXp Xp)
 RunResult type
@@ -632,6 +665,7 @@ RunState.Carried get set IReadOnlyList<CarriedItem>
 RunState.Dropped get set IReadOnlyList<DroppedItem>
 RunState.Floor get set Int32
 RunState.FloorNow get set FloorState
+RunState.Food get set FoodEffects
 RunState.Goblin get set GoblinVariantId
 RunState.Handed get set Int32
 RunState.Hp get set Int32
@@ -761,11 +795,30 @@ StaminaRules new(Tuning tuning)
 StaminaRules type
 StaminaRules.CanSprint(Stamina stamina, LoadProfile load) Boolean
 StaminaRules.Full get Stamina
+StaminaRules.Restore(Stamina stamina, Double amount) Stamina
 StaminaRules.Step(Stamina stamina, Double seconds, Stance stance, LoadProfile load, Double regenMult) Stamina
 Stance enum STILL=0, CROUCH=1, WALK=2, SPRINT=3
 StripTimeMultiplierEffect new(Double Value)
 StripTimeMultiplierEffect type
 StripTimeMultiplierEffect.Value get set Double
+SupplyIds type
+SupplyIds.AntivenomMoss field String
+SupplyIds.BatGrease field String
+SupplyIds.CaveShroom field String
+SupplyIds.DecoyCracker field String
+SupplyIds.ElixirOfHaste field String
+SupplyIds.FlashEgg field String
+SupplyIds.HealingDraught field String
+SupplyIds.HolyWater field String
+SupplyIds.LiquidShadow field String
+SupplyIds.MuffleWax field String
+SupplyIds.PianoWire field String
+SupplyIds.RatJerky field String
+SupplyIds.SilkWrap field String
+SupplyIds.SmokeBomb field String
+SupplyIds.StaminaTonic field String
+SupplyIds.StenchGourd field String
+SupplyIds.TarBladder field String
 TaxRateSetEffect new(Double Value)
 TaxRateSetEffect type
 TaxRateSetEffect.Value get set Double

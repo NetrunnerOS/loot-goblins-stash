@@ -25,6 +25,8 @@ public enum Ground
 /// </summary>
 public sealed class GoblinMap
 {
+    private const double ThrowStepM = 0.1;
+
     private readonly Dictionary<GridPoint, Ground> _open = [];
     private readonly HiddenPassage? _hidden;
     private readonly double _halfBody;
@@ -86,6 +88,27 @@ public sealed class GoblinMap
     /// <summary>True when nothing solid is between a point and the middle of a tile. The tile itself may be solid.</summary>
     public bool CanSee(WorldPoint from, GridPoint tile) =>
         from.CanSee(WorldPoint.MiddleOf(tile), passed => passed == tile || _open.ContainsKey(passed));
+
+    /// <summary>True when nothing solid is between two spots.</summary>
+    public bool CanSee(WorldPoint from, WorldPoint to) => from.CanSee(to, _open.ContainsKey);
+
+    /// <summary>The last spot on a straight line before anything solid.</summary>
+    internal WorldPoint LastOpenSpot(WorldPoint from, WorldPoint to)
+    {
+        var last = from;
+        while (last != to)
+        {
+            var next = last.Toward(to, ThrowStepM);
+            if (!CanSee(last, next))
+            {
+                break;
+            }
+
+            last = next;
+        }
+
+        return last;
+    }
 
     /// <param name="vents">False for a goblin that a curse keeps out of vents.</param>
     public bool Fits(WorldPoint position, bool vents = true) =>

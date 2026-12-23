@@ -84,6 +84,11 @@ public sealed class Monster
     /// <summary>Time in this mood. For calm orcs, how long the goblin has kept them waiting for the toll.</summary>
     public double Seconds { get; internal set; }
 
+    /// <summary>Blinded, stuck or stunned: it stands there and does nothing.</summary>
+    public bool Stunned => StunSeconds > 0;
+
+    internal double StunSeconds { get; set; }
+
     internal WorldPoint Anchor { get; private set; }
 
     internal double NextHitSeconds { get; set; }
@@ -120,13 +125,13 @@ public sealed class Monster
 
     internal MonsterSnapshot Snapshot() => new(Mood, Position, Bribed)
     {
-        Anchor = Anchor, Seconds = Seconds, NextHitSeconds = NextHitSeconds, LongGuard = LongGuard,
+        Anchor = Anchor, Seconds = Seconds, NextHitSeconds = NextHitSeconds, LongGuard = LongGuard, StunSeconds = StunSeconds,
     };
 
     internal void Restore(MonsterSnapshot saved)
     {
         (Mood, Position, Bribed) = (saved.Mood, saved.Position, saved.Bribed);
         (Anchor, Seconds, NextHitSeconds) = (saved.Anchor, saved.Seconds, saved.NextHitSeconds);
-        LongGuard = saved.LongGuard;
+        (LongGuard, StunSeconds) = (saved.LongGuard, saved.StunSeconds);
     }
 }

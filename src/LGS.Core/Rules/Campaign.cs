@@ -329,7 +329,8 @@ public sealed class Campaign
 
         var kept = loot.Where(item => !IsCoins(item)).Select(item => item.Instance with
         {
-            InstanceId = $"stash{_nextItemNumber++}", Placement = null,
+            // A wrap lasts for one trip.
+            InstanceId = $"stash{_nextItemNumber++}", Placement = null, Wrap = null,
         }).ToArray();
         _stash.AddRange(kept);
 
@@ -399,6 +400,10 @@ public sealed class Campaign
             Require(run.Packed is not null && run.Packed.All(id => id is not null), "run.packed is invalid.");
             Require(run.SackDurability is >= 0 and <= 1.5, "run.sackDurability must be in [0, 1.5].");
             Require(run.PoisonSeconds >= 0 && double.IsFinite(run.PoisonSeconds), "run.poisonSeconds is invalid.");
+            Require(
+                run.Food is { } food && new[] { food.HealthLeft, food.StaminaLeft, food.HasteSeconds, food.ShroomSeconds, food.ShadowSeconds }
+                    .All(IsTime),
+                "run.food is invalid.");
             Require(run.TearChecks >= 0, "run.tearChecks cannot be negative.");
             Require(run.FloorNow is null || IsValid(run.FloorNow), "run.floorNow is invalid.");
             CheckItems(
@@ -445,6 +450,7 @@ public sealed class Campaign
                 }
 
                 Require(ids.Add(item.InstanceId), $"{path}: duplicate instance '{item.InstanceId}'.");
+                Require(item.CurseState is null || IsTime(item.CurseState.AsleepSeconds), $"{path}: asleepSeconds is invalid.");
                 try
                 {
                     // Checks the stack size, condition and affix.
@@ -458,10 +464,14 @@ public sealed class Campaign
         }
     }
 
+    private static bool IsTime(double seconds) => seconds >= 0 && double.IsFinite(seconds);
+
     private static bool IsValid(FloorState floor)
     {
         return floor.Seconds >= 0 && double.IsFinite(floor.Seconds) && floor.Monsters is not null &&
             floor.Monsters.All(IsMonster) && floor.Traps is not null && floor.Traps.All(IsSpot) &&
+            floor.Dust is not null && floor.Dust.All(patch => patch is not null && IsSpot(patch.At) && IsTime(patch.SecondsLeft)) &&
+            floor.Hazards is not null && floor.Hazards.All(IsHazard) &&
             floor.Squads is { Count: > 0 } && floor.Squads.All(IsSquad) &&
             (floor.Hunted is null || (floor.Hunted.Stamina is { Value: >= 0 and <= 1000, RestedSeconds: >= 0 } &&
                 IsSpot(floor.Hunted.Position)));
@@ -478,12 +488,17 @@ public sealed class Campaign
             new[]
             {
                 hero.OnRoute ?? 0, hero.RejoinAt, hero.SearchedSeconds, hero.NextHitSeconds, hero.StaggeredSeconds, hero.SteadySeconds,
-            }.All(value => value >= 0 && double.IsFinite(value));
+                hero.BlindSeconds, hero.StuckSeconds,
+            }.All(IsTime);
 
         static bool IsMonster(MonsterSnapshot? monster) =>
             monster is { Seconds: >= 0, NextHitSeconds: >= 0 } && Enum.IsDefined(monster.Mood) &&
             double.IsFinite(monster.Seconds) && double.IsFinite(monster.NextHitSeconds) &&
-            IsSpot(monster.Position) && IsSpot(monster.Anchor);
+            IsSpot(monster.Position) && IsSpot(monster.Anchor) && IsTime(monster.StunSeconds);
+
+        static bool IsHazard(FloorHazard? hazard) =>
+            hazard is { Caught: not null } && Enum.IsDefined(hazard.Kind) && IsSpot(hazard.At) &&
+            (hazard.SecondsLeft is { } left ? IsTime(left) : hazard.Kind == HazardKind.WIRE) && hazard.Caught.All(name => name is not null);
 
         static bool IsSpot(WorldPoint point) => double.IsFinite(point.X) && double.IsFinite(point.Y);
     }

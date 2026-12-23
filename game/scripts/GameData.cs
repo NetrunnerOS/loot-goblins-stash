@@ -52,6 +52,10 @@ public sealed class GameData
         if (IsCursed(item))
         {
             lines.AddRange(def.Curse!.Effects.Select(effect => $"Cursed: {Tell(effect, perks)}"));
+            if (item.CurseState is { AsleepSeconds: > 0 } asleep)
+            {
+                lines.Add($"The curse sleeps for {Math.Ceiling(asleep.AsleepSeconds)} s");
+            }
         }
 
         if (WhatItDoes(item.DefId) is { } use)
@@ -67,12 +71,36 @@ public sealed class GameData
         return string.Join('\n', lines);
     }
 
-    private static string? WhatItDoes(string id) => id switch
+    private string? WhatItDoes(string id) => id switch
     {
-        "091" => "Right-click to chew: cures poison",
+        SupplyIds.HealingDraught => $"Drink: {N("use.draught.health")} health over {N("use.draught.seconds")} s",
+        SupplyIds.RatJerky => $"Eat: {N("use.jerky.health")} health",
+        SupplyIds.StaminaTonic => $"Drink: {N("use.tonic.stamina")} stamina over {N("use.tonic.seconds")} s",
+        SupplyIds.ElixirOfHaste => $"Drink: {(Tuning.Value("use.haste.speedMult") - 1) * 100:0}% faster for {N("use.haste.seconds")} s",
+        SupplyIds.CaveShroom =>
+            $"Eat: pick up, open and mend {N("use.shroom.workSpeedMult")} times as fast for {N("use.shroom.seconds")} s",
+        SupplyIds.LiquidShadow =>
+            $"Drink: heroes can't see you for {N("use.shadow.seconds")} s, except in the Mage's bright light. They still hear you",
+        SupplyIds.AntivenomMoss => "Eat: cures poison",
+        SupplyIds.SmokeBomb => $"Throw: nobody sees through the cloud for {N("use.smoke.seconds")} s",
+        SupplyIds.FlashEgg =>
+            $"Throw: blinds heroes up to {N("use.flash.rangeM")} m in front of you for {N("use.flash.blindSeconds")} s. Heard {N("use.flash.noiseM")} m away",
+        SupplyIds.DecoyCracker => $"Throw: heroes within {N("use.decoy.noiseM")} m go and look, unless they chase you",
+        SupplyIds.StenchGourd =>
+            $"Throw: heroes leave their camp for {N("use.stench.seconds")} s. You can't catch your breath in the stink",
+        SupplyIds.BatGrease => $"Throw: running heroes slip and fall, except the Vanguard. Lasts {N("use.grease.seconds")} s",
+        SupplyIds.TarBladder =>
+            $"Throw: holds each hero for {N("use.tar.holdSeconds")} s. Lasts {N("use.tar.seconds")} s",
+        SupplyIds.PianoWire => "Lay at your feet: trips the first hero who crosses it, except the Vanguard",
+        SupplyIds.HolyWater =>
+            $"Throw: stuns skeletons for {N("use.holy.stunSeconds")} s. Or drag it onto a cursed item: the curse sleeps for {N("use.holy.curseSleepSeconds")} s",
+        SupplyIds.MuffleWax => "Drag it onto an item: silent until you get home",
+        SupplyIds.SilkWrap => "Drag it onto an item: silent until you get home, and it can't fall out of a torn sack",
         "101" => "Armour comes off bodies twice as fast",
         _ => null,
     };
+
+    private string N(string key) => $"{Tuning.Value(key):0.#}";
 
     private static string Tell(CurseEffect effect, GoblinPerks perks) => effect switch
     {

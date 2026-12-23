@@ -55,12 +55,16 @@ public sealed class FloorPlay
         }
 
         Tricks = new PerkTricks(_run, floor, Goblin, _squads, catalog, tuning, Keep);
+        Supplies = new Supplies(_run, floor, Goblin, _squads, _monsters, tuning, Hear, Keep);
     }
 
     public GoblinOnFloor Goblin { get; }
 
     /// <summary>What the goblin's perks let it do to heroes.</summary>
     public PerkTricks Tricks { get; }
+
+    /// <summary>What the goblin throws, lays and wraps.</summary>
+    public Supplies Supplies { get; }
 
     public IReadOnlyList<HeroSquad> Squads => _squads.AsReadOnly();
 
@@ -122,6 +126,7 @@ public sealed class FloorPlay
             Spotted();
         }
 
+        Supplies.Step(seconds);
         Curses = _run.StepCurses(seconds);
         foreach (var noise in Curses.Where(curse => curse.What == CurseHappening.NOISE))
         {
@@ -238,7 +243,7 @@ public sealed class FloorPlay
         _squads.Count,
         _squads.Sum(squad => squad.Heroes.Count(hero => hero.Fallen)),
         _squads.Sum(squad => squad.Heroes.Count(hero => hero.Gone)),
-        _world.Changes + _monsters.Changes);
+        _world.Changes + _monsters.Changes + Supplies.Changes);
 
     private bool IsHunted => _squads.Exists(squad => squad.IsHunting);
 
@@ -288,6 +293,7 @@ public sealed class FloorPlay
             Monsters = [.. Monsters.Select(monster => monster.Snapshot())],
             Traps = [.. _monsters.Traps],
             Dust = [.. Tricks.Dust],
+            Hazards = [.. Supplies.Hazards],
         });
     }
 

@@ -46,7 +46,7 @@ public sealed class BarnabyShop
     public int? CreditFor(string instanceId)
     {
         var item = Carried(instanceId);
-        return item.Def.Curse is null || item.Instance.CurseState is { Active: false } || item.Placement.Locked
+        return !CurseRules.IsCursed(item.Def, item.Instance) || item.Placement.Locked
             ? null
             : (int)Math.Floor((_valuation.BarnabyCreditGP(new LootItem(item.Def, item.Instance)) * _run.Perks.CursedCreditMult) + 1e-9);
     }
