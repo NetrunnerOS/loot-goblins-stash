@@ -58,6 +58,9 @@ public partial class RunScreen : Node
     /// <summary>The run is over, or the player went to the menu. Tells what happened.</summary>
     public event Action<string?>? Left;
 
+    /// <summary>TRIAL ONLY: start this floor again at the next walking speed.</summary>
+    public event Action? SpeedChanged;
+
     public override void _Ready()
     {
         _floor = new FloorDrawing(_data, _run);
@@ -204,6 +207,11 @@ public partial class RunScreen : Node
                         : "Mending takes a Sinew-and-Needle Kit.");
                 }
 
+                break;
+            case Key.F2:
+                _over = true;
+                SaveRecording();
+                SpeedChanged?.Invoke();
                 break;
             case Key.F1:
                 _hud.ToggleHelp();

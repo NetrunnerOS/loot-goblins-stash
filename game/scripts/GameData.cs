@@ -9,6 +9,7 @@ namespace LGS.Game;
 /// <summary>Everything loaded once: catalogs, numbers and pictures.</summary>
 public sealed class GameData
 {
+    private readonly string _tuningFile;
     private readonly ArtRegistry _art;
     private readonly Dictionary<string, Texture2D> _atlases = [];
     private readonly ValuationRules _valuation;
@@ -18,14 +19,30 @@ public sealed class GameData
         var root = FindRoot();
         var data = Path.Combine(root, "data");
         Catalog = CatalogLoader.LoadFromDirectory(data);
-        Tuning = TuningLoader.LoadFromFile(Path.Combine(data, "tuning", "balance.json"));
+        _tuningFile = Path.Combine(data, "tuning", "balance.json");
+        Tuning = TuningLoader.LoadFromFile(_tuningFile);
         _valuation = new ValuationRules(Tuning);
         _art = ArtRegistry.Parse(File.ReadAllText(Path.Combine(root, "manifests", "art", "art_manifest.json")));
     }
 
     public CatalogBundle Catalog { get; }
 
-    public Tuning Tuning { get; }
+    public Tuning Tuning { get; private set; }
+
+    // TRIAL ONLY, not for main: compare walking speeds by hand.
+    private static readonly double[] TrialSpeeds = [1, 1.33, 1.5, 1.75, 2];
+    private int _trial;
+
+    public string TrialName => _trial == 0 ? "as it was" : $"+{(TrialSpeeds[_trial] - 1) * 100:0}%";
+
+    public void NextTrialSpeed()
+    {
+        _trial = (_trial + 1) % TrialSpeeds.Length;
+        var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(_tuningFile))!;
+        var walk = json["constants"]!["movement.walkMetresPerSecond"]!;
+        walk["value"] = walk["value"]!.GetValue<double>() * TrialSpeeds[_trial];
+        Tuning = TuningLoader.Load(json.ToJsonString());
+    }
 
     public static string UserFolder => ProjectSettings.GlobalizePath("user://");
 
