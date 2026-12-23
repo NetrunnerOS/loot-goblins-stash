@@ -72,6 +72,9 @@ replays it. M1.3 adds vents, culverts and hidden dens that only goblins can
 use, and an 8% chance per floor of one hidden passage. One hidden passage in 100 leads to a
 super secret room with a boon, which is filled in with the other loot in M1.4. Opening hidden passages, and the
 monsters in them, still need rules in M1.5 and M1.6. There are 12 floors: each of
-the four themes covers three floors in a row. Whether one run covers 3 or 12 is still open.
+the four themes covers three floors in a row. A run covers
+three floors and loot is banked at home after it. The player can also leave for home early,
+and can never go back into a floor they have left, so M1.5 gives every floor a way home and a
+way down.
 The next turn is **M1.4: aftermath simulation and socket weighting**. The M0 exit review is still open
 because its five exit criteria are not written down.

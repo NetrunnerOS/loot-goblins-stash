@@ -353,8 +353,8 @@ foreach ($block in $floorBlocks) {
         name            = $name
         theme           = $block.Cells[0]
         lootBudgetGP    = @(532, 1315, 2098, 2882)[$index - 1]
-        minRooms        = @(4, 4, 5, 5)[$index - 1]
-        maxRooms        = @(5, 6, 6, 7)[$index - 1]
+        minRooms        = @(5, 6, 7, 8)[$index - 1]
+        maxRooms        = @(7, 8, 9, 10)[$index - 1]
         heroLevels      = @(@(1, 1, 1), @(2, 2, 2), @(3, 3, 3), @(4, 4, 5))[$index - 1]
         hazards         = @(Split-CellList $block.Cells[1])
         specialistLairs = @($lairs | Select-Object -Unique)

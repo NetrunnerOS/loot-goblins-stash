@@ -116,7 +116,7 @@ public sealed class DungeonGeneratorTests
                 (int)Math.Round(Theme(number).LootBudgetGP * 0.15), dungeon.Dens.Sum(den => den.LootBudgetGP));
         }
 
-        Assert.Equal([1, 2], counts.Order());
+        Assert.Equal([2, 3, 4], counts.Order());
     }
 
     [Theory]
@@ -171,7 +171,7 @@ public sealed class DungeonGeneratorTests
         {
             var shortcuts = dungeon.Tunnels.Where(tunnel => tunnel.ToRoom < dungeon.Rooms.Count).ToArray();
             shortcutCounts.Add(shortcuts.Length);
-            Assert.InRange(dungeon.Tunnels.Count, 1, 4);
+            Assert.InRange(dungeon.Tunnels.Count, 2, 5);
             Assert.All(shortcuts, tunnel => Assert.InRange(
                 tunnel.ToRoom - tunnel.FromRoom, 2, dungeon.Rooms.Count - 2));
             Assert.All(dungeon.Dens, den => Assert.Single(dungeon.Tunnels, tunnel => tunnel.ToRoom == den.Index));

@@ -5,8 +5,8 @@
         "name":  "The Sunken Cistern",
         "theme":  "Flooded catacombs, collapsed bridges",
         "lootBudgetGP":  532,
-        "minRooms":  4,
-        "maxRooms":  5,
+        "minRooms":  5,
+        "maxRooms":  7,
         "heroLevels":  [
                          1,
                          1,
@@ -34,8 +34,8 @@
         "name":  "Clockwork Reliquary",
         "theme":  "Brass gears, swinging pendulums, pressure tiles",
         "lootBudgetGP":  1315,
-        "minRooms":  4,
-        "maxRooms":  6,
+        "minRooms":  6,
+        "maxRooms":  8,
         "heroLevels":  [
                          2,
                          2,
@@ -64,8 +64,8 @@
         "name":  "Ashfall Ossuary",
         "theme":  "Bone piles, necromancer altars, collapsing ribs",
         "lootBudgetGP":  2098,
-        "minRooms":  5,
-        "maxRooms":  6,
+        "minRooms":  7,
+        "maxRooms":  9,
         "heroLevels":  [
                          3,
                          3,
@@ -94,8 +94,8 @@
         "name":  "Sovereign’s Vault",
         "theme":  "Gilded halls, magic wards, elite guard patrols",
         "lootBudgetGP":  2882,
-        "minRooms":  5,
-        "maxRooms":  7,
+        "minRooms":  8,
+        "maxRooms":  10,
         "heroLevels":  [
                          4,
                          4,
