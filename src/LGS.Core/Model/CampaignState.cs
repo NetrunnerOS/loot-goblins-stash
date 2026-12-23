@@ -32,6 +32,9 @@ public sealed record RunState(
 
     /// <summary>How many tear checks the run has had, so that loading a save never rolls one again.</summary>
     public int TearChecks { get; init; }
+
+    /// <summary>Null on a floor nothing has happened on yet, and in older saves.</summary>
+    public FloorState? FloorNow { get; init; }
 }
 
 /// <summary>All of a player's progress, as plain data for a save.</summary>

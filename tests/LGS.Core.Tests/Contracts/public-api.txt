@@ -183,6 +183,10 @@ FloorDefValidator.Validate(FloorDef floor) IReadOnlyList<String>
 FloorDefValidator.ValidateSet(IEnumerable<FloorDef> floors) IReadOnlyList<String>
 FloorExit enum HOME=0, DOWN=1
 FloorId enum F1_SUNKEN_CISTERN=0, F2_CLOCKWORK_RELIQUARY=1, F3_ASHFALL_OSSUARY=2, F4_SOVEREIGNS_VAULT=3
+FloorState new(IReadOnlyList<SquadSnapshot> Squads, HuntedGoblin Hunted)
+FloorState type
+FloorState.Hunted get set HuntedGoblin
+FloorState.Squads get set IReadOnlyList<SquadSnapshot>
 GoblinStanceProfile new(Double CrouchNoiseMult, Double VisibilityCrouch, Double VisibilityStand, Double VisibilityLimp)
 GoblinStanceProfile type
 GoblinStanceProfile.CrouchNoiseMult get set Double
@@ -239,7 +243,7 @@ HeatRules.AfterExtraction(Double currentHeat, Int32 netGP, Int32 royalItems, Boo
 HeatRules.AfterRaid(RaidOutcome outcome) Double
 HeatRules.CountRoyal(IEnumerable<LootItem> loot) Int32
 HeatRules.Gain(Int32 netGP, Int32 royalItems, Boolean spotted) Double
-HeroClassDef new(HeroClassId Id, String DisplayName, Int32 Health, Double ChaseSpeedPct, Double SightMult, Boolean CanBeKnockedOver, Boolean SeesThroughPlayingDead, Boolean CarriesLight, Boolean HealsAtCamp)
+HeroClassDef new(HeroClassId Id, String DisplayName, Int32 Health, Double ChaseSpeedPct, Double SightMult, Int32 HitDamage, Double HitReachM, Boolean CanBeKnockedOver, Boolean SeesThroughPlayingDead, Boolean CarriesLight, Boolean HealsAtCamp)
 HeroClassDef type
 HeroClassDef.CanBeKnockedOver get set Boolean
 HeroClassDef.CarriesLight get set Boolean
@@ -247,6 +251,8 @@ HeroClassDef.ChaseSpeedPct get set Double
 HeroClassDef.DisplayName get set String
 HeroClassDef.HealsAtCamp get set Boolean
 HeroClassDef.Health get set Int32
+HeroClassDef.HitDamage get set Int32
+HeroClassDef.HitReachM get set Double
 HeroClassDef.Id get set HeroClassId
 HeroClassDef.SeesThroughPlayingDead get set Boolean
 HeroClassDef.SightMult get set Double
@@ -255,9 +261,27 @@ HeroRules new(Tuning tuning)
 HeroRules type
 HeroRules.ChaseMetresPerSecond(HeroClassDef hero) Double
 HeroRules.HeatBoost(Double heat) Int32
+HeroRules.HitDamage(HeroClassDef hero, Int32 level) Int32
 HeroRules.Level(Int32 floorLevel, Double heat) Int32
 HeroRules.MaxHealth(HeroClassDef hero, Int32 level) Int32
 HeroRules.VaultGoldMultiplier(Double heat) Double
+HeroSnapshot new(HeroClassId Class, Int32 Health, WorldPoint Position, Double FacingDegrees, Double Meter)
+HeroSnapshot type
+HeroSnapshot.Alert get set Nullable<HeroState>
+HeroSnapshot.Blinded get set Boolean
+HeroSnapshot.Class get set HeroClassId
+HeroSnapshot.FacingDegrees get set Double
+HeroSnapshot.Health get set Int32
+HeroSnapshot.LastKnown get set Nullable<WorldPoint>
+HeroSnapshot.Meter get set Double
+HeroSnapshot.NextHitSeconds get set Double
+HeroSnapshot.OnRoute get set Nullable<Double>
+HeroSnapshot.Position get set WorldPoint
+HeroSnapshot.RejoinAt get set Double
+HeroSnapshot.SearchedSeconds get set Double
+HeroSnapshot.StaggeredSeconds get set Double
+HeroSnapshot.SteadySeconds get set Double
+HeroState enum DELVE=0, COMBAT_ENGAGED=1, LOOT=2, CAMP_RECOVERY=3, INVESTIGATE=4, GOBLIN_HUNT=5, PANIC=6, EXTRACT=7
 HpDrainCurseEffect new(Int32 Damage, Double EverySeconds)
 HpDrainCurseEffect type
 HpDrainCurseEffect.Damage get set Int32
@@ -265,6 +289,10 @@ HpDrainCurseEffect.EverySeconds get set Double
 HpOnGridMoveCurseEffect new(Int32 Damage)
 HpOnGridMoveCurseEffect type
 HpOnGridMoveCurseEffect.Damage get set Int32
+HuntedGoblin new(WorldPoint Position, Stamina Stamina)
+HuntedGoblin type
+HuntedGoblin.Position get set WorldPoint
+HuntedGoblin.Stamina get set Stamina
 ItemCategory enum A=0, B=1, C=2, D=3, E=4, F=5
 ItemDef new(String Id, String DisplayId, String Name, ItemCategory Category, ItemTier Tier, GridFootprint Footprint, Double WeightKg, Int32 BaseGP, Int32 Clink, IReadOnlyList<ItemTag> Tags, ConditionProfile Condition, String ArtKey)
 ItemDef type
@@ -431,9 +459,11 @@ Run.CheckSeam(SeamTearRules rules, Double loadRatio, GridPoint tile) SeamTear
 Run.Drop(String instanceId, GridPoint tile) SackResult
 Run.Dropped get IReadOnlyList<DroppedItem>
 Run.Floor get Int32
+Run.FloorNow get FloorState
 Run.Goblin get GoblinVariantId
 Run.Heal(Int32 hp) Void
 Run.Hp get Int32
+Run.KeepFloor(FloorState state) Void
 Run.MarkSpotted() Void
 Run.MendSack(String kitId, Double amount) Void
 Run.NewSack field Double
@@ -464,6 +494,7 @@ RunState type
 RunState.Carried get set IReadOnlyList<CarriedItem>
 RunState.Dropped get set IReadOnlyList<DroppedItem>
 RunState.Floor get set Int32
+RunState.FloorNow get set FloorState
 RunState.Goblin get set GoblinVariantId
 RunState.Hp get set Int32
 RunState.Packed get set IReadOnlyList<String>
@@ -550,6 +581,11 @@ SpecialPerkEffect new(String Hook, Nullable<JsonElement> Params)
 SpecialPerkEffect type
 SpecialPerkEffect.Hook get set String
 SpecialPerkEffect.Params get set Nullable<JsonElement>
+SquadSnapshot new(Int32 Level, Double ProgressM, IReadOnlyList<HeroSnapshot> Heroes)
+SquadSnapshot type
+SquadSnapshot.Heroes get set IReadOnlyList<HeroSnapshot>
+SquadSnapshot.Level get set Int32
+SquadSnapshot.ProgressM get set Double
 StackProfile new(Int32 MaxUnits, StackUnit Unit)
 StackProfile type
 StackProfile.GoldPerCell get set Nullable<Int32>
@@ -620,3 +656,14 @@ WeightGrowthCurseEffect new(Double KgPerMinute, Double MaxKg)
 WeightGrowthCurseEffect type
 WeightGrowthCurseEffect.KgPerMinute get set Double
 WeightGrowthCurseEffect.MaxKg get set Double
+WorldPoint new(Double X, Double Y)
+WorldPoint type
+WorldPoint.CanSee(WorldPoint to, Predicate<GridPoint> isOpen) Boolean
+WorldPoint.DirectionTo(WorldPoint other) Double
+WorldPoint.DistanceTo(WorldPoint other) Double
+WorldPoint.MiddleOf(GridPoint tile) WorldPoint
+WorldPoint.Tile get GridPoint
+WorldPoint.TileM field Double
+WorldPoint.Toward(WorldPoint other, Double metres) WorldPoint
+WorldPoint.X get set Double
+WorldPoint.Y get set Double

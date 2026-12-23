@@ -29,6 +29,8 @@ heat.max
 heat.royalTagPerItem
 heat.spottedEscape
 hero.healthPerLevel
+hero.hit.damagePerLevel
+hero.hit.seconds
 hero.light.brightM
 hero.light.dimM
 hero.routeSpeedPct
@@ -140,6 +142,13 @@ seamTear.slope
 seamTear.spillMax
 seamTear.spillMin
 seamTear.wearWeight
+shiv.damage
+shiv.noiseM
+shiv.reachM
+shiv.seconds
+shiv.staggerEverySeconds
+shiv.staggerSeconds
+shiv.surpriseDamage
 stamina.delaySeconds
 stamina.max
 stamina.recoveredAt

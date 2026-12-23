@@ -57,6 +57,16 @@ public sealed class SaveFileTests : IDisposable
         campaign.Hurt(7, new TaxStatus());
         run.MarkSpotted();
         Check();
+        run.KeepFloor(new FloorState(
+            [
+                new SquadSnapshot(2, 12.5, [.. Enum.GetValues<HeroClassId>().Select(id =>
+                    new HeroSnapshot(id, 50, new WorldPoint(1, 2.5), 90, 70)
+                    {
+                        Alert = HeroState.INVESTIGATE, LastKnown = new WorldPoint(3, 4), OnRoute = 7,
+                    })]),
+            ],
+            new HuntedGoblin(new WorldPoint(5, 6), new Stamina(40, 0, true))));
+        Check();
         campaign.Leave(FloorExit.DOWN, new TaxStatus());
         Check();
         campaign.Leave(FloorExit.HOME, new TaxStatus());

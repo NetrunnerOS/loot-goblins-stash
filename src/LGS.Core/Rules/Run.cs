@@ -37,6 +37,7 @@ public sealed class Run
         PassageOpen = state.PassageOpen;
         SackDurability = state.SackDurability;
         _tearChecks = state.TearChecks;
+        FloorNow = state.FloorNow;
     }
 
     public GoblinVariantId Goblin => _goblin.Id;
@@ -66,6 +67,9 @@ public sealed class Run
 
     /// <summary>1 is a new sack and 0 is in rags. It wears for the whole run.</summary>
     public double SackDurability { get; private set; }
+
+    /// <summary>The heroes on this floor, or null when it has just been entered.</summary>
+    public FloorState? FloorNow { get; private set; }
 
     /// <summary>Ids of the items brought from the stash. They add no Heat when they come home again.</summary>
     public IReadOnlySet<string> Packed => _packed;
@@ -186,6 +190,14 @@ public sealed class Run
         _changed();
     }
 
+    /// <summary>Saves what the heroes are doing, so that quitting cannot shake off a chase.</summary>
+    public void KeepFloor(FloorState state)
+    {
+        RequireActive();
+        FloorNow = state;
+        _changed();
+    }
+
     public void Heal(int hp)
     {
         RequireActive();
@@ -208,6 +220,7 @@ public sealed class Run
         _taken.Clear();
         _dropped.Clear();
         PassageOpen = false;
+        FloorNow = null;
     }
 
     internal void End() => _ended = true;
@@ -227,6 +240,7 @@ public sealed class Run
         PassageOpen = PassageOpen,
         SackDurability = SackDurability,
         TearChecks = _tearChecks,
+        FloorNow = FloorNow,
     };
 
     // A dropped item is used as it was dropped, because it can differ from the generated one.

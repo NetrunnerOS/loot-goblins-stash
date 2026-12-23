@@ -26,16 +26,22 @@ public sealed class HeroMap
         _spotSet = [.. _spots];
 
         var route = new List<WorldPoint> { ToWorld(dungeon.Rooms[0].Center) };
+        var stops = new List<int> { 0 };
         foreach (var (from, to) in dungeon.Rooms.Zip(dungeon.Rooms.Skip(1)))
         {
             route.AddRange(FindPath(ToWorld(from.Center), ToWorld(to.Center)).Skip(1));
+            stops.Add(route.Count - 1);
         }
 
         Route = route;
+        Stops = stops;
     }
 
     /// <summary>The squad's way from the middle of the first main room to the middle of the last.</summary>
     public IReadOnlyList<WorldPoint> Route { get; }
+
+    /// <summary>For each main room, the index in <see cref="Route"/> of its middle.</summary>
+    public IReadOnlyList<int> Stops { get; }
 
     /// <summary>True when nothing solid is between two spots.</summary>
     public bool CanSee(WorldPoint from, WorldPoint to) => from.CanSee(to, _open.Contains);

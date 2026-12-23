@@ -1,6 +1,6 @@
-using LGS.Core.Model;
+using System.Text.Json.Serialization;
 
-namespace LGS.HeroAI;
+namespace LGS.Core.Model;
 
 /// <summary>A spot on a floor, in metres. A tile is 2 m wide.</summary>
 public readonly record struct WorldPoint(double X, double Y)
@@ -9,6 +9,7 @@ public readonly record struct WorldPoint(double X, double Y)
 
     private const double SightStepM = 0.25;
 
+    [JsonIgnore]
     public GridPoint Tile => new((int)Math.Floor(X / TileM), (int)Math.Floor(Y / TileM));
 
     public static WorldPoint MiddleOf(GridPoint tile) => new((tile.X + 0.5) * TileM, (tile.Y + 0.5) * TileM);
@@ -32,9 +33,10 @@ public readonly record struct WorldPoint(double X, double Y)
     }
 
     /// <summary>In degrees.</summary>
-    internal double DirectionTo(WorldPoint other) => Math.Atan2(other.Y - Y, other.X - X) * 180 / Math.PI;
+    public double DirectionTo(WorldPoint other) => Math.Atan2(other.Y - Y, other.X - X) * 180 / Math.PI;
 
-    internal WorldPoint Toward(WorldPoint other, double metres)
+    /// <summary>The spot up to <paramref name="metres"/> closer to another, which it never passes.</summary>
+    public WorldPoint Toward(WorldPoint other, double metres)
     {
         var distance = DistanceTo(other);
         return distance <= metres
