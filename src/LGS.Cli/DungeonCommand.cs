@@ -38,12 +38,21 @@ public static class DungeonCommand
         var map = Enumerable.Range(0, dungeon.Size.Height)
             .Select(_ => Enumerable.Repeat(' ', dungeon.Size.Width).ToArray())
             .ToArray();
-        foreach (var tile in dungeon.Corridors.SelectMany(corridor => corridor.Tiles))
+        // Vents go first, so that a culvert shows where the two share tiles.
+        foreach (var passage in dungeon.Tunnels.OrderByDescending(tunnel => tunnel.Kind).Concat(dungeon.Corridors))
         {
-            map[tile.Y][tile.X] = '+';
+            foreach (var tile in passage.Tiles)
+            {
+                map[tile.Y][tile.X] = passage.Kind switch
+                {
+                    PassageKind.VENT => '-',
+                    PassageKind.CULVERT => '=',
+                    _ => '+',
+                };
+            }
         }
 
-        foreach (var room in dungeon.Rooms)
+        foreach (var room in dungeon.Rooms.Concat(dungeon.Dens))
         {
             for (var y = 0; y < room.Size.Height; y++)
             {
@@ -53,19 +62,20 @@ public static class DungeonCommand
             map[room.Center.Y][room.Center.X] = Symbol(room);
         }
 
-        output.WriteLine($"{floorName}, seed {dungeon.Seed}, {dungeon.Rooms.Count} rooms");
+        output.WriteLine($"{floorName}, seed {dungeon.Seed}, {dungeon.Rooms.Count} rooms, {dungeon.Dens.Count} dens");
         foreach (var row in map.Select(row => new string(row).TrimEnd()).SkipWhile(row => row.Length == 0))
         {
             output.WriteLine(row);
         }
 
-        output.WriteLine("E entrance, F fight, H hall, C camp, V vault");
-        output.WriteLine(string.Join(", ", dungeon.Rooms.Select(room => $"{Symbol(room)} {room.LootBudgetGP}")) + " GP");
+        output.WriteLine("E entrance, F fight, H hall, C camp, V vault, D den, + corridor, = culvert, - vent");
+        output.WriteLine(string.Join(", ", dungeon.Rooms.Concat(dungeon.Dens).Select(room => $"{Symbol(room)} {room.LootBudgetGP}")) + " GP");
     }
 
-    private static char Symbol(SpineRoom room) => room switch
+    private static char Symbol(DungeonRoom room) => room switch
     {
         { Index: 0 } => 'E',
+        { Archetype: null } => 'D',
         { Archetype: RoomArchetypeId.SKIRMISH } => 'F',
         { Archetype: RoomArchetypeId.CAMP_ALCOVE } => 'C',
         { Archetype: RoomArchetypeId.HIGH_SECURITY_VAULT } => 'V',

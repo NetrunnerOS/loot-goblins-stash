@@ -33,7 +33,7 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 |---|---|---|
 | M1.1 | Grid inventory runtime (place/rotate/stack/lock) + CLI printer | ✅ |
 | M1.2 | ProcGen stages 1–2: seed/budget + macro Hero Spine | ✅ |
-| M1.3 | ProcGen stage 3: capillary sub-grid | ☐ |
+| M1.3 | ProcGen stage 3: capillary sub-grid | ✅ |
 | M1.4 | ProcGen stages 4–5: aftermath simulation + socket weighting | ☐ |
 | M1.5 | ProcGen stage 6: extraction/broker placement + lair injection | ☐ |
 | M1.6 | Hero squad model, detection meter, HFSM skeleton | ☐ |
@@ -68,5 +68,6 @@ detection are in `LGS.Core.Rules`. The public API and tuning keys are frozen by
 `ContractFreezeTests`; tuning values can still change. M1.1 adds the
 sack itself (`Sack`) and a command that packs and prints one (`src/LGS.Cli`). M1.2
 adds `LGS.ProcGen`: a fresh seed gives each run its own main route, and the same seed
-replays it. The next turn is **M1.3: capillary sub-grid**. The M0 exit review is still open
+replays it. M1.3 adds vents, culverts and hidden dens that only goblins can
+use. The next turn is **M1.4: aftermath simulation and socket weighting**. The M0 exit review is still open
 because its five exit criteria are not written down.

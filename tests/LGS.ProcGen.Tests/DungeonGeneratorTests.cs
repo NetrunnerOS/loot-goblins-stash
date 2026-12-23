@@ -48,7 +48,7 @@ public sealed class DungeonGeneratorTests
             var camp = Assert.Single(rooms, room => room.Archetype == RoomArchetypeId.CAMP_ALCOVE);
             Assert.InRange(camp.Index / (double)last, 0.5, 0.8);
 
-            Assert.Equal(floor.LootBudgetGP, rooms.Sum(room => room.LootBudgetGP));
+            Assert.Equal(floor.LootBudgetGP, rooms.Concat(dungeon.Dens).Sum(room => room.LootBudgetGP));
             Assert.Equal(0, rooms[0].LootBudgetGP);
             Assert.All(rooms.Skip(1), room => Assert.True(room.LootBudgetGP > 0));
             Assert.InRange(rooms[last].LootBudgetGP / (double)floor.LootBudgetGP, 0.249, 0.351);
@@ -64,7 +64,7 @@ public sealed class DungeonGeneratorTests
         foreach (var dungeon in Many(id))
         {
             var used = new HashSet<GridPoint>();
-            foreach (var room in dungeon.Rooms)
+            foreach (var room in dungeon.Rooms.Concat(dungeon.Dens))
             {
                 Assert.True(room.Origin.X > 0 && room.Origin.X + room.Size.Width < dungeon.Size.Width);
                 Assert.True(room.Origin.Y > 0 && room.Origin.Y + room.Size.Height < dungeon.Size.Height);
@@ -85,15 +85,116 @@ public sealed class DungeonGeneratorTests
             {
                 var corridor = dungeon.Corridors[i];
                 Assert.Equal((i, i + 1), (corridor.FromRoom, corridor.ToRoom));
-                Assert.Equal(dungeon.Rooms[i].Center, corridor.Tiles[0]);
-                Assert.Equal(dungeon.Rooms[i + 1].Center, corridor.Tiles[^1]);
-                Assert.All(corridor.Tiles.Zip(corridor.Tiles.Skip(1)), pair => Assert.Equal(
-                    1, Math.Abs(pair.First.X - pair.Second.X) + Math.Abs(pair.First.Y - pair.Second.Y)));
+                Assert.Equal(PassageKind.CORRIDOR, corridor.Kind);
+                Assert.Equal(dungeon.Rooms[i].Center, corridor.Path[0]);
+                Assert.Equal(dungeon.Rooms[i + 1].Center, corridor.Path[^1]);
+                AssertWalkable(corridor.Path);
 
-                var others = dungeon.Rooms.Where(room => room.Index != i && room.Index != i + 1).ToArray();
+                var others = AllRooms(dungeon).Where(room => room.Index != i && room.Index != i + 1).ToArray();
                 Assert.DoesNotContain(corridor.Tiles, tile => others.Any(room => room.Contains(tile)));
             }
         }
+    }
+
+    [Theory]
+    [MemberData(nameof(AllFloors))]
+    public void Dens_MatchTheRules(FloorId id)
+    {
+        var counts = new HashSet<int>();
+        foreach (var dungeon in Many(id))
+        {
+            counts.Add(dungeon.Dens.Count);
+            Assert.Equal(Enumerable.Range(0, AllRooms(dungeon).Length), AllRooms(dungeon).Select(room => room.Index));
+            Assert.All(dungeon.Dens, den =>
+            {
+                Assert.Null(den.Archetype);
+                Assert.True(den.LootBudgetGP > 0);
+                Assert.InRange(den.Size.Width, 3, 4);
+                Assert.InRange(den.Size.Height, 3, 4);
+            });
+            Assert.Equal(
+                (int)Math.Round(Floors[id].LootBudgetGP * 0.15), dungeon.Dens.Sum(den => den.LootBudgetGP));
+        }
+
+        Assert.Equal([2, 3, 4], counts.Order());
+    }
+
+    [Theory]
+    [MemberData(nameof(AllFloors))]
+    public void Tunnels_TouchNothingButTheirTwoRooms(FloorId id)
+    {
+        foreach (var dungeon in Many(id))
+        {
+            var corridors = dungeon.Corridors.SelectMany(corridor => corridor.Tiles).ToHashSet();
+            var rooms = AllRooms(dungeon);
+            foreach (var tunnel in dungeon.Tunnels)
+            {
+                AssertWalkable(tunnel.Path);
+                Assert.Contains(Around(tunnel.Path[0]), rooms[tunnel.FromRoom].Contains);
+                Assert.Contains(Around(tunnel.Path[^1]), rooms[tunnel.ToRoom].Contains);
+
+                var tiles = tunnel.Tiles.ToArray();
+                Assert.All(tiles, tile => Assert.True(
+                    tile.X > 0 && tile.Y > 0 && tile.X < dungeon.Size.Width - 1 && tile.Y < dungeon.Size.Height - 1));
+                Assert.DoesNotContain(tiles.SelectMany(Around), corridors.Contains);
+
+                var others = rooms.Where(room => room.Index != tunnel.FromRoom && room.Index != tunnel.ToRoom).ToArray();
+                Assert.DoesNotContain(tiles.SelectMany(Around), tile => others.Any(room => room.Contains(tile)));
+            }
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(AllFloors))]
+    public void Tunnels_AreAboutOneThirdCulverts(FloorId id)
+    {
+        var culverts = 0;
+        var total = 0;
+        foreach (var dungeon in Many(id))
+        {
+            var count = dungeon.Tunnels.Count(tunnel => tunnel.Kind == PassageKind.CULVERT);
+            Assert.True(count > 0 && count < dungeon.Tunnels.Count);
+            Assert.All(dungeon.Tunnels, tunnel => Assert.Equal(tunnel.Kind == PassageKind.VENT ? 1 : 2, tunnel.Width));
+            culverts += count;
+            total += dungeon.Tunnels.Count;
+        }
+
+        Assert.InRange(culverts / (double)total, 0.28, 0.38);
+    }
+
+    /// <summary>The heroes' corridors are closed here, so tunnels alone must be enough.</summary>
+    [Theory]
+    [MemberData(nameof(AllFloors))]
+    public void SmallGoblins_ReachEveryRoom_WithoutTheCorridors(FloorId id)
+    {
+        foreach (var dungeon in Many(id))
+        {
+            var reached = Walkable(dungeon, bodyWidth: 1, dungeon.Tunnels);
+            Assert.All(AllRooms(dungeon), room => Assert.Contains(room.Center, reached));
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(AllFloors))]
+    public void Hobgoblins_ReachEveryMainRoom_ButNotEveryDen(FloorId id)
+    {
+        var closedDens = 0;
+        foreach (var dungeon in Many(id))
+        {
+            var reached = Walkable(dungeon, bodyWidth: 2, [.. dungeon.Corridors, .. dungeon.Tunnels]);
+            Assert.All(dungeon.Rooms, room => Assert.Contains(room.Center, reached));
+            closedDens += dungeon.Dens.Count(den => !reached.Contains(den.Center));
+
+            // Each culvert must be passable end to end for a two-tile body.
+            foreach (var culvert in dungeon.Tunnels.Where(tunnel => tunnel.Kind == PassageKind.CULVERT))
+            {
+                var tiles = culvert.Tiles.ToHashSet();
+                Assert.All(culvert.Path, tile => Assert.All(Body(tile, 2), covered => Assert.Contains(covered, tiles)));
+                Assert.Contains(AllRooms(dungeon)[culvert.ToRoom].Center, reached);
+            }
+        }
+
+        Assert.True(closedDens > 0);
     }
 
     [Theory]
@@ -142,18 +243,71 @@ public sealed class DungeonGeneratorTests
         Assert.Throws<ArgumentOutOfRangeException>(() => stream.Next(2, 1));
     }
 
-    private static IEnumerable<Dungeon> Many(FloorId id) =>
-        Enumerable.Range(0, Seeds).Select(seed => Generator.Generate(Floors[id], seed));
+    private static readonly Dictionary<FloorId, Dungeon[]> Generated = [];
+
+    private static Dungeon[] Many(FloorId id)
+    {
+        if (!Generated.TryGetValue(id, out var dungeons))
+        {
+            dungeons = [.. Enumerable.Range(0, Seeds).Select(seed => Generator.Generate(Floors[id], seed))];
+            Generated[id] = dungeons;
+        }
+
+        return dungeons;
+    }
+
+    private static DungeonRoom[] AllRooms(Dungeon dungeon) => [.. dungeon.Rooms, .. dungeon.Dens];
+
+    /// <summary>
+    /// Every tile reached from the entrance by a square body that must fit wholly on open floor,
+    /// using only the given passages.
+    /// </summary>
+    private static HashSet<GridPoint> Walkable(Dungeon dungeon, int bodyWidth, IEnumerable<Passage> passages)
+    {
+        var floor = AllRooms(dungeon).SelectMany(Tiles)
+            .Concat(passages.SelectMany(passage => passage.Tiles))
+            .ToHashSet();
+        var start = dungeon.Rooms[0].Center;
+        var reached = new HashSet<GridPoint> { start };
+        var queue = new Queue<GridPoint>([start]);
+        while (queue.TryDequeue(out var tile))
+        {
+            foreach (var next in Beside(tile))
+            {
+                if (Body(next, bodyWidth).All(floor.Contains) && reached.Add(next))
+                {
+                    queue.Enqueue(next);
+                }
+            }
+        }
+
+        return reached;
+    }
+
+    private static void AssertWalkable(IReadOnlyList<GridPoint> path) =>
+        Assert.All(path.Zip(path.Skip(1)), pair => Assert.Contains(pair.Second, Beside(pair.First)));
+
+    private static GridPoint[] Beside(GridPoint tile) =>
+        [new(tile.X + 1, tile.Y), new(tile.X - 1, tile.Y), new(tile.X, tile.Y + 1), new(tile.X, tile.Y - 1)];
+
+    private static IEnumerable<GridPoint> Around(GridPoint tile) => Body(new GridPoint(tile.X - 1, tile.Y - 1), 3);
+
+    private static IEnumerable<GridPoint> Body(GridPoint tile, int width) =>
+        from x in Enumerable.Range(tile.X, width)
+        from y in Enumerable.Range(tile.Y, width)
+        select new GridPoint(x, y);
 
     private static string Describe(Dungeon dungeon) => string.Join(
-        ';', dungeon.Rooms.Select(room => $"{room.Archetype},{room.Origin},{room.Size},{room.LootBudgetGP}"));
+        ';', AllRooms(dungeon)
+            .Select(room => $"{room.Archetype},{room.Origin},{room.Size},{room.LootBudgetGP}")
+            .Concat(dungeon.Tunnels.Select(tunnel => $"{tunnel.Kind},{string.Join(' ', tunnel.Path)}")));
 
-    private static IEnumerable<GridPoint> Tiles(SpineRoom room) =>
+    private static IEnumerable<GridPoint> Tiles(DungeonRoom room) =>
         from x in Enumerable.Range(room.Origin.X, room.Size.Width)
         from y in Enumerable.Range(room.Origin.Y, room.Size.Height)
         select new GridPoint(x, y);
 
-    private static IEnumerable<GridPoint> TilesWithWall(SpineRoom room) =>
+    private static IEnumerable<GridPoint> TilesWithWall(DungeonRoom room) =>
         from x in Enumerable.Range(room.Origin.X - 1, room.Size.Width + 2)
         from y in Enumerable.Range(room.Origin.Y - 1, room.Size.Height + 2)
         select new GridPoint(x, y);
