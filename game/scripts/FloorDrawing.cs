@@ -19,7 +19,7 @@ public partial class FloorDrawing : Node2D
     private readonly HeadlessRun _run = null!;
     private readonly GroundLayer _ground = null!;
     private readonly double _suspicious;
-    private readonly Dictionary<object, (WorldPoint Before, WorldPoint Now)> _moves = [];
+    private readonly Dictionary<object, Walker> _walkers = [];
     private RunFloor? _floor;
     private GoblinSight _sight = null!;
 
@@ -53,7 +53,7 @@ public partial class FloorDrawing : Node2D
         if (_floor != _run.Floor)
         {
             _floor = _run.Floor;
-            _moves.Clear();
+            _walkers.Clear();
             _sight = new GoblinSight(_run.Play.Goblin, _run.Campaign.Run!, _floor, _data.Tuning);
         }
         else
@@ -67,21 +67,27 @@ public partial class FloorDrawing : Node2D
     /// <summary>Remembers where everyone went during a step, so that drawing can glide between steps.</summary>
     public void Moved()
     {
-        Move(_run.Play.Goblin, _run.Play.Goblin.Position);
+        WalkerOf(_run.Play.Goblin).Step(_run.Play.Goblin.Position);
         foreach (var hero in _run.Play.Squads.SelectMany(squad => squad.Heroes))
         {
-            Move(hero, hero.Position);
+            WalkerOf(hero).Step(hero.Position, hero.FacingDegrees);
         }
 
         foreach (var monster in _run.Play.Monsters)
         {
-            Move(monster, monster.Position);
+            WalkerOf(monster).Step(monster.Position);
         }
     }
 
-    public void Show(float between)
+    /// <param name="delta">Time since the last picture, in seconds.</param>
+    public void Show(float between, double delta)
     {
         _between = between;
+        foreach (var walker in _walkers.Values)
+        {
+            walker.Settle(delta);
+        }
+
         QueueRedraw();
     }
 
@@ -109,7 +115,7 @@ public partial class FloorDrawing : Node2D
             if (_sight.Explored.Contains(barnaby.Tile))
             {
                 var at = Look.MiddleOf(barnaby.Tile);
-                things.Add((at.Y, () => DrawBody(at, Look.Gold, 34, 11, "Barnaby")));
+                things.Add((at.Y, () => DrawBody(at, Look.Gold, 34, 11, "Barnaby", Pose.Still)));
             }
         }
 
@@ -135,21 +141,25 @@ public partial class FloorDrawing : Node2D
         }
     }
 
-    private void Move(object who, WorldPoint now) =>
-        _moves[who] = (_moves.TryGetValue(who, out var last) ? last.Now : now, now);
-
-    private Vector2 At(object who)
+    private Walker WalkerOf(object who)
     {
-        var position = who switch
+        if (!_walkers.TryGetValue(who, out var walker))
         {
-            Hero hero => hero.Position,
-            Monster monster => monster.Position,
-            _ => _run.Play.Goblin.Position,
-        };
-        return _moves.TryGetValue(who, out var move)
-            ? Look.ToScreen(move.Before).Lerp(Look.ToScreen(move.Now), _between)
-            : Look.ToScreen(position);
+            walker = who switch
+            {
+                Hero hero => new Walker(hero.Position, hero.FacingDegrees),
+                Monster monster => new Walker(monster.Position),
+                _ => new Walker(_run.Play.Goblin.Position),
+            };
+            _walkers[who] = walker;
+        }
+
+        return walker;
     }
+
+    private Vector2 At(object who) => WalkerOf(who).At(_between);
+
+    private Pose PoseOf(object who) => WalkerOf(who).PoseAt(_between);
 
     private void DrawNoise()
     {
@@ -176,10 +186,11 @@ public partial class FloorDrawing : Node2D
         var goblin = _run.Play.Goblin;
         var big = _run.Goblin == GoblinVariantId.HOBGOBLIN;
         var height = (big ? 40 : 28) * (goblin.Crouched ? 0.65f : 1);
-        DrawBody(GoblinAt, big ? Look.Hobgoblin : Look.Goblin, height, big ? 14 : 10, null);
+        var pose = PoseOf(goblin);
+        DrawBody(GoblinAt, big ? Look.Hobgoblin : Look.Goblin, height, big ? 14 : 10, null, pose);
 
         // Ears, so that nobody takes it for a hero.
-        var head = GoblinAt + (Up * height);
+        var head = GoblinAt + (Up * height) + pose.Head;
         var ear = big ? 16 : 13;
         DrawLine(head, head + new Vector2(-ear, -4), big ? Look.Hobgoblin : Look.Goblin, 4);
         DrawLine(head, head + new Vector2(ear, -4), big ? Look.Hobgoblin : Look.Goblin, 4);
@@ -205,13 +216,9 @@ public partial class FloorDrawing : Node2D
             return;
         }
 
-        var ahead = hero.Position with
-        {
-            X = hero.Position.X + Math.Cos(hero.FacingDegrees * Math.PI / 180),
-            Y = hero.Position.Y + Math.Sin(hero.FacingDegrees * Math.PI / 180),
-        };
-        DrawLine(at, at + ((Look.ToScreen(ahead) - Look.ToScreen(hero.Position)) * 1.2f), color, 4);
-        DrawBody(at, color, 44, 11, hero.Def.DisplayName);
+        var facing = WalkerOf(hero).FacingAt(_between) * Math.PI / 180;
+        DrawLine(at, at + (Look.ToScreen(new WorldPoint(Math.Cos(facing), Math.Sin(facing))) * 1.2f), color, 4);
+        DrawBody(at, color, 44, 11, hero.Def.DisplayName, PoseOf(hero));
         var top = at + new Vector2(0, -70);
         if (hero.Meter > 0)
         {
@@ -241,7 +248,7 @@ public partial class FloorDrawing : Node2D
         }
 
         var angry = monster.Mood == MonsterMood.ANGRY;
-        DrawBody(at, angry ? Look.Red : Look.Hobgoblin, 38, 15, monster.Def.DisplayName);
+        DrawBody(at, angry ? Look.Red : Look.Hobgoblin, 38, 15, monster.Def.DisplayName, PoseOf(monster));
         var mark = angry ? "fx.marker.hunting" : monster.Bribed ? "fx.marker.bribed" : null;
         if (mark is not null)
         {
@@ -285,15 +292,22 @@ public partial class FloorDrawing : Node2D
         DrawWords(at + new Vector2(0, -52), goblin.DumbwaiterHere ? "Dumbwaiter is here" : "Dumbwaiter", Look.Ivory);
     }
 
-    /// <summary>A rounded post with a head on top.</summary>
-    private void DrawBody(Vector2 feet, Color color, float height, float halfWidth, string? name)
+    /// <summary>A rounded post with a head on top and two feet that step out from under it.</summary>
+    private void DrawBody(Vector2 feet, Color color, float height, float halfWidth, string? name, Pose pose)
     {
         DrawEllipse(feet, halfWidth + 4, (halfWidth + 4) / 2, new Color(Look.Ink, 0.6f));
-        var shoulders = feet + (Up * height * 0.7f);
+        foreach (var foot in new[] { pose.LeftFoot, pose.RightFoot })
+        {
+            DrawEllipse(feet + (foot * halfWidth), halfWidth * 0.45f, halfWidth * 0.3f, color.Darkened(0.5f));
+        }
+
+        // The body rides on the feet, and the head runs ahead of it.
+        var bottom = feet + pose.Body;
+        var shoulders = bottom + (Up * height * 0.7f);
         DrawRect(new Rect2(shoulders - new Vector2(halfWidth, 0), halfWidth * 2, height * 0.7f), color.Darkened(0.25f));
-        DrawEllipse(feet, halfWidth, halfWidth / 2, color.Darkened(0.25f));
+        DrawEllipse(bottom, halfWidth, halfWidth / 2, color.Darkened(0.25f));
         DrawEllipse(shoulders, halfWidth, halfWidth / 2, color);
-        DrawCircle(feet + (Up * height), halfWidth * 0.75f, color.Lightened(0.15f));
+        DrawCircle(feet + (Up * height) + pose.Head, halfWidth * 0.75f, color.Lightened(0.15f));
         if (name is not null)
         {
             DrawWords(feet + new Vector2(0, -height - 14), name, Look.Ivory);

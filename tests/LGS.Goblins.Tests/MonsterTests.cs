@@ -52,6 +52,39 @@ public sealed class MonsterTests
     }
 
     [Fact]
+    public void AnAngryGroup_ChasesWithoutStumblingBack()
+    {
+        var (_, play) = Start(DenizenId.SKELETON_CREW);
+        Go(play, 13, 15);
+        var monster = Only(play);
+        Assert.Equal(MonsterMood.ANGRY, monster.Mood);
+        var heading = double.NaN;
+        var steps = 0;
+
+        // Away from it, and never towards it.
+        foreach (var corner in new[] { new WorldPoint(4, 15), new WorldPoint(3, 5), new WorldPoint(17, 4) })
+        {
+            while (play.Goblin.Position.DistanceTo(corner) >= 0.3)
+            {
+                var from = monster.Position;
+                var goblin = play.Goblin.Position;
+                play.Step(1 / 30.0, new GoblinInput(corner.X - goblin.X, corner.Y - goblin.Y, Stance.WALK));
+                if (monster.Position == from)
+                {
+                    continue;
+                }
+
+                var now = from.DirectionTo(monster.Position);
+                Assert.False(Math.Abs(Math.IEEERemainder(now - heading, 360)) > 120, $"Turned back at {from}.");
+                heading = now;
+                steps++;
+            }
+        }
+
+        Assert.True(steps > 100);
+    }
+
+    [Fact]
     public void AnAngryGroup_CannotFollowIntoATunnel()
     {
         var (campaign, play) = Start(DenizenId.SKELETON_CREW, room: 0, tile: new GridPoint(8, 4));

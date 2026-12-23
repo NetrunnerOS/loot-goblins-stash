@@ -16,7 +16,8 @@ public partial class Hud : Control
     private static readonly (string Key, string Does)[] Keys =
     [
         ("W A S D or arrows", "move"),
-        ("Shift / Ctrl", "sprint / crouch"),
+        ("Hold Shift", "sprint, which uses stamina"),
+        ("Hold Ctrl", "crouch: slow, quiet and hard to see"),
         ("E", "pick up, open, call the dumbwaiter, leave"),
         ("Q", "choose something else in reach"),
         ("Tab", "sack: drag to move, R turns, drag out to drop"),
@@ -110,7 +111,8 @@ public partial class Hud : Control
         }
 
         Bar(0, "Health", (double)run.Hp / _maxHp, Look.Red, $"{run.Hp}");
-        Bar(1, "Stamina", goblin.Stamina.Value / _maxStamina, goblin.Stamina.WornOut ? Look.Slate : Look.Green, "");
+        Bar(1, "Stamina", goblin.Stamina.Value / _maxStamina, goblin.Stamina.WornOut ? Look.Slate : Look.Green,
+            !goblin.Load.CanSprint ? "too loaded to sprint" : goblin.Stamina.WornOut ? "out of breath" : "Shift: sprint");
         Bar(2, "Sack", run.SackDurability, Look.Burlap, $"{run.SackDurability:0%}");
     }
 

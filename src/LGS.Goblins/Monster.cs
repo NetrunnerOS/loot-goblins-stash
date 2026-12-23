@@ -98,7 +98,7 @@ public sealed class Monster
         if (_goal != goal.Tile)
         {
             _goal = goal.Tile;
-            _path = new Queue<WorldPoint>(map.FindPath(Position, goal));
+            _path = HeroMap.WithoutStepBack(Position, map.FindPath(Position, goal));
         }
 
         while (metres > 0 && _path.TryPeek(out var next))

@@ -781,14 +781,7 @@ public sealed class HeroSquad
         hero.PathGoal = goal;
         var around = WayAround(hero, goal);
         hero.CuttingOff = around is not null;
-        hero.Path = new Queue<WorldPoint>(around ?? _map.FindPath(hero.Position, goal));
-
-        // The path starts at the nearest spot, which may be a step back.
-        if (hero.Path.Count > 1 && hero.Path.ElementAt(1) is var second &&
-            hero.Position.DistanceTo(second) <= hero.Path.Peek().DistanceTo(second))
-        {
-            hero.Path.Dequeue();
-        }
+        hero.Path = HeroMap.WithoutStepBack(hero.Position, around ?? _map.FindPath(hero.Position, goal));
     }
 
     private IReadOnlyList<WorldPoint>? WayAround(Hero hero, WorldPoint goal)

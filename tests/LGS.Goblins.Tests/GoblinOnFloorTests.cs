@@ -1,3 +1,4 @@
+using LGS.Core.Determinism;
 using LGS.Core.Model;
 using LGS.Core.Rules;
 using LGS.HeroAI;
@@ -37,6 +38,73 @@ public sealed class GoblinOnFloorTests
 
         goblin.Run(10, new GoblinInput(-1, -1, Stance.WALK));
         Assert.Equal((0.6, 0.6), (Math.Round(goblin.Position.X, 6), Math.Round(goblin.Position.Y, 6)));
+    }
+
+    [Fact]
+    public void AGoblinPushedSlantwiseAgainstAWall_KeepsItsWalkingSpeed()
+    {
+        // One arrow key walks slantwise to every wall.
+        var (_, goblin) = Samples.Start(Samples.Floor(), carried: ["099", "099", "099"]);
+        Assert.True(goblin.WalkTo(new WorldPoint(1, 18)));
+        goblin.Run(1, new GoblinInput(-1, 0, Stance.WALK));
+        var start = goblin.Position;
+
+        goblin.Run(2, new GoblinInput(-1, -1, Stance.WALK));
+
+        Assert.Equal(0.6, goblin.Position.X, 6);
+        Assert.Equal(6, start.Y - goblin.Position.Y, 6);
+    }
+
+    [Theory]
+    [InlineData(-0.9)]
+    [InlineData(0.9)]
+    public void AGoblinPushedAtAWallJustBesideAnOpening_GoesIn(double beside)
+    {
+        // The vent runs along row 1, so its middle is at 3 m.
+        var (_, goblin) = Samples.Start(Samples.Floor());
+        Assert.True(goblin.WalkTo(new WorldPoint(16, 3 + beside)));
+        for (var i = 0; i < 100 && Math.Abs(goblin.Position.Y - 3 - beside) > 1e-9; i++)
+        {
+            goblin.Step(0.001, new GoblinInput(0, 3 + beside - goblin.Position.Y, Stance.WALK));
+        }
+
+        goblin.Run(4, Right);
+
+        Assert.InRange(goblin.Position.X, 21, 30);
+        Assert.InRange(goblin.Position.Y, 2.6, 3.4);
+    }
+
+    [Fact]
+    public void AGoblinPushedAtAWallFarFromAnOpening_StaysPut()
+    {
+        var (_, goblin) = Samples.Start(Samples.Floor());
+        Assert.True(goblin.WalkTo(new WorldPoint(16, 5.5)));
+        var y = goblin.Position.Y;
+
+        goblin.Run(4, Right);
+
+        Assert.Equal(20 - 0.6, goblin.Position.X, 6);
+        Assert.Equal(y, goblin.Position.Y, 6);
+    }
+
+    [Fact]
+    public void Walls_NeverMakeAGoblinFaster()
+    {
+        var map = Samples.Start(Samples.Floor()).Goblin.Map;
+        var random = new RandomStream(1, "walls");
+        var position = new WorldPoint(9, 9);
+        for (var i = 0; i < 20_000; i++)
+        {
+            var angle = random.NextDouble() * Math.Tau;
+            var metres = random.NextDouble() * 1.5;
+            for (var j = 0; j < 5; j++)
+            {
+                var next = map.Move(position, Math.Cos(angle) * metres, Math.Sin(angle) * metres);
+                Assert.InRange(position.DistanceTo(next), 0, metres + 1e-9);
+                Assert.True(map.Fits(next));
+                position = next;
+            }
+        }
     }
 
     [Fact]

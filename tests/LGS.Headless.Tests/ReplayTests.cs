@@ -21,7 +21,8 @@ public sealed class ReplayTests
         var check = (Recorded with { Actions = actions }).Check(Samples.Catalog, Samples.Balance);
 
         Assert.False(check.Matches);
-        Assert.InRange(check.DifferentAfterSeconds!.Value, (ticks / 10) - 10, (ticks / 10) + 1);
+        var seconds = ticks / HeadlessRun.TicksPerSecond;
+        Assert.InRange(check.DifferentAfterSeconds!.Value, seconds - 10, seconds + 1);
     }
 
     [Fact]
@@ -51,7 +52,7 @@ public sealed class ReplayTests
     [Theory]
     [InlineData("")]
     [InlineData("{}")]
-    [InlineData("""{"version":2,"actions":[{"do":"fly"}]}""")]
+    [InlineData("""{"version":3,"actions":[{"do":"fly"}]}""")]
     public void SomethingElse_IsRefused(string json) => Assert.Throws<ReplayException>(() => Replay.FromJson(json));
 
     [Fact]
