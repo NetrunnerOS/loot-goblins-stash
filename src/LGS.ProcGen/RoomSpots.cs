@@ -3,7 +3,10 @@ using LGS.Core.Model;
 
 namespace LGS.ProcGen;
 
-/// <summary>Free floor tiles of one room, leaving out the ones that would block a way in.</summary>
+/// <summary>
+/// Free floor tiles of one room, leaving out the ones that would block a way in and corners too
+/// tight for the Hobgoblin.
+/// </summary>
 internal sealed class RoomSpots
 {
     private readonly DungeonRoom _room;
@@ -20,10 +23,12 @@ internal sealed class RoomSpots
             .Where(tile => !room.Contains(tile))
             .ToHashSet();
         _free = [.. room.Floor
-            .Where(tile => !Beside(tile).Any(outside.Contains))
+            .Where(tile => FitsHobgoblin(tile) && !Beside(tile).Any(outside.Contains))
             .OrderBy(tile => tile.Y)
             .ThenBy(tile => tile.X)];
     }
+
+    public int Count => _free.Count;
 
     /// <summary>Later things land beside this tile while there is room, like gear by a body.</summary>
     public void PreferBeside(GridPoint tile) => _preferred.UnionWith(Beside(tile));
@@ -36,12 +41,11 @@ internal sealed class RoomSpots
         return TakeFrom(near.Length > 0 ? near : _free, random);
     }
 
-    /// <summary>A tile against a wall that even the two-tile Hobgoblin can stand on.</summary>
+    /// <summary>A tile against a wall while there is one, so that exits do not stand in the way.</summary>
     public GridPoint? TakeForExit(RandomStream random)
     {
-        var wide = _free.Where(FitsHobgoblin).ToArray();
-        var byWall = wide.Where(tile => Beside(tile).Any(next => !_room.Contains(next))).ToArray();
-        return TakeFrom(byWall.Length > 0 ? byWall : wide, random);
+        var byWall = _free.Where(tile => Beside(tile).Any(next => !_room.Contains(next))).ToArray();
+        return TakeFrom(byWall.Length > 0 ? byWall : _free, random);
     }
 
     private bool FitsHobgoblin(GridPoint tile) => Passage.Brush(new GridPoint(tile.X - 1, tile.Y - 1), 2)

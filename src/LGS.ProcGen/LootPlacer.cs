@@ -15,6 +15,9 @@ public sealed class LootPlacer
     private const string CoinPouchId = "041";
     private const string DogTagsId = "043";
 
+    // For loose coins, on top of a room's items.
+    private const int SpareTiles = 3;
+
     private readonly Tuning _tuning;
     private readonly ValuationRules _valuation;
     private readonly ItemDef[] _items;
@@ -76,6 +79,12 @@ public sealed class LootPlacer
             random.Next(0, (int)_tuning.Value("aftermath.messExtraMax"));
         for (var i = 0; i < count; i++)
         {
+            // Small rooms get less mess, to leave tiles for all of their loot.
+            if (i > 0 && spots.Count <= _maxItems + SpareTiles)
+            {
+                break;
+            }
+
             // There is always a body, so a fight room can be told apart from the others.
             var kind = i == 0 ? FightMessKind.BODY : (FightMessKind)random.Next(0, 2);
             if (spots.Take(random) is { } tile)

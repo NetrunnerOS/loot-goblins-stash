@@ -16,6 +16,8 @@ detection.tileIllumination.dim
 detection.tileIllumination.torchlit
 detection.view.centerDegrees
 detection.view.fullDegrees
+exit.bellM
+exit.callSeconds
 heat.afterSanctumBreach
 heat.afterSuccessfulCon
 heat.afterTotalRepel
@@ -34,6 +36,14 @@ hero.searchSeconds
 hero.shout.minD
 hero.shout.radiusM
 hero.spacingM
+hidden.acid.noiseM
+hidden.acid.seconds
+hidden.bareHands.seconds
+hidden.bolt.noiseM
+hidden.pryBar.seconds
+hidden.smash.noiseM
+hidden.smash.seconds
+hidden.spotM
 load.tier.heavy.maxL
 load.tier.heavy.rBaseM
 load.tier.heavy.rSlopeM
@@ -71,6 +81,7 @@ loot.condition.vault.shattered
 loot.maxCopiesPerRun
 loot.maxItemsPerRoom
 loot.minCoins
+loot.pickUpSeconds
 loot.repeatWeight
 loot.secret.hoardShare
 loot.themeChance
@@ -78,6 +89,11 @@ loot.valuePull.other
 loot.valuePull.vault
 monsters.groupsMax
 monsters.groupsMin
+movement.bodyWidthHobgoblinM
+movement.bodyWidthM
+movement.canalPct
+movement.crouchPct
+movement.reachM
 movement.sprintPct
 movement.walkMetresPerSecond
 noise.clinkCoefficient
@@ -122,6 +138,12 @@ seamTear.slope
 seamTear.spillMax
 seamTear.spillMin
 seamTear.wearWeight
+stamina.delaySeconds
+stamina.max
+stamina.recoveredAt
+stamina.restPerSecond
+stamina.sprintPerSecond
+stamina.walkPerSecond
 valuation.affix.appraisedT1
 valuation.affix.appraisedT2
 valuation.affix.appraisedT3

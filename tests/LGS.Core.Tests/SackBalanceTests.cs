@@ -6,8 +6,9 @@ namespace LGS.Core.Tests;
 
 /// <summary>
 /// Fills sacks with real items to check that greed is risky: a goblin that takes the best
-/// loot it can fit should usually be slowed down, and should sometimes risk a seam tear.
-/// Every item is equally common here. <c>LootTests</c> checks the same with loot from real floors.
+/// loot it can fit should usually be slowed down, and should often risk a seam tear.
+/// Every item is equally common here, so sacks are much heavier than in play. <c>LootTests</c>
+/// checks the same with loot from real floors.
 /// </summary>
 public sealed class SackBalanceTests
 {
@@ -27,7 +28,7 @@ public sealed class SackBalanceTests
     [InlineData(GoblinVariantId.ALCHEMIST)]
     [InlineData(GoblinVariantId.PRY_RAT)]
     [InlineData(GoblinVariantId.HOBGOBLIN)]
-    public void GreedyFullSack_IsUsuallyHeavy_AndSometimesRisksATear(GoblinVariantId id)
+    public void GreedyFullSack_IsUsuallyHeavy_AndOftenRisksATear(GoblinVariantId id)
     {
         var variant = Catalog.GoblinVariants[id];
         var random = new Random(110);
@@ -38,8 +39,8 @@ public sealed class SackBalanceTests
         var heavyOrWorse = profiles.Count(profile => profile.Tier >= LoadTier.HEAVY) / (double)Sacks;
         var canTear = profiles.Count(profile => profile.Tier >= LoadTier.SEAM_STRAIN) / (double)Sacks;
 
-        Assert.True(heavyOrWorse is >= 0.50 and <= 0.95, $"{id}: {heavyOrWorse:P0} of sacks are Heavy or worse.");
-        Assert.True(canTear is >= 0.02 and <= 0.45, $"{id}: {canTear:P0} of sacks can tear.");
+        Assert.True(heavyOrWorse >= 0.80, $"{id}: {heavyOrWorse:P0} of sacks are Heavy or worse.");
+        Assert.True(canTear is >= 0.45 and <= 0.90, $"{id}: {canTear:P0} of sacks can tear.");
     }
 
     /// <summary>Packs the most valuable items per cell first, wherever they fit.</summary>

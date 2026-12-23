@@ -1,3 +1,4 @@
+using LGS.Core.Determinism;
 using LGS.Core.Model;
 
 namespace LGS.Core.Rules;
@@ -14,6 +15,7 @@ public sealed class Run
     private readonly HashSet<string> _packed;
     private readonly HashSet<string> _taken;
     private readonly List<DroppedItem> _dropped;
+    private int _tearChecks;
     private bool _ended;
 
     internal Run(RunState state, GoblinVariantDef goblin, Sack sack, Action changed)
@@ -29,6 +31,9 @@ public sealed class Run
         Floor = state.Floor;
         Hp = state.Hp;
         Spotted = state.Spotted;
+        PassageOpen = state.PassageOpen;
+        SackDurability = state.SackDurability;
+        _tearChecks = state.TearChecks;
     }
 
     public GoblinVariantId Goblin => _goblin.Id;
@@ -52,6 +57,12 @@ public sealed class Run
 
     /// <summary>True once a hero has spotted the goblin, on any floor of this run.</summary>
     public bool Spotted { get; private set; }
+
+    /// <summary>True once the goblin has opened this floor's hidden passage.</summary>
+    public bool PassageOpen { get; private set; }
+
+    /// <summary>1 is a new sack and 0 is in rags. It wears for the whole run.</summary>
+    public double SackDurability { get; private set; }
 
     /// <summary>Ids of the items brought from the stash. They add no Heat when they come home again.</summary>
     public IReadOnlySet<string> Packed => _packed;
@@ -108,6 +119,37 @@ public sealed class Run
         return result;
     }
 
+    /// <summary>
+    /// Makes one tear check on the sack as it is packed now. The roll depends only on the run's seed
+    /// and how many checks it has had. Dropping the spilled items is up to the caller.
+    /// </summary>
+    /// <param name="loadRatio">From <see cref="LoadRules.Ratio"/>.</param>
+    public SeamTearOutcome CheckSeam(SeamTearRules rules, double loadRatio)
+    {
+        RequireActive();
+        var random = new RandomStream(Seed, $"run.tear{_tearChecks}");
+        var chance = rules.Probability(loadRatio, SackDurability, Sack.SharpPenalty);
+        var outcome = rules.Resolve(chance, SackDurability, random.NextDouble(), random.NextDouble());
+        _tearChecks++;
+        SackDurability = outcome.DurabilityAfter;
+        _changed();
+        return outcome;
+    }
+
+    /// <summary>Opens this floor's hidden passage for good.</summary>
+    /// <param name="usedUpId">A carried item that is used up by opening it, if any.</param>
+    public void OpenPassage(string? usedUpId = null)
+    {
+        RequireActive();
+        if (usedUpId is not null && Sack.Remove(usedUpId, out _) != SackResult.OK)
+        {
+            throw new InvalidOperationException($"Instance '{usedUpId}' is locked in the sack.");
+        }
+
+        PassageOpen = true;
+        _changed();
+    }
+
     public void MarkSpotted()
     {
         RequireActive();
@@ -136,6 +178,7 @@ public sealed class Run
         Floor++;
         _taken.Clear();
         _dropped.Clear();
+        PassageOpen = false;
     }
 
     internal void End() => _ended = true;
@@ -150,7 +193,12 @@ public sealed class Run
         [.. Sack.Items.Select(item => new CarriedItem(item.Instance, item.Area == SackArea.SECRET_POCKET))],
         [.. _packed.Order(StringComparer.Ordinal)],
         [.. _taken.Order(StringComparer.Ordinal)],
-        [.. _dropped]);
+        [.. _dropped])
+    {
+        PassageOpen = PassageOpen,
+        SackDurability = SackDurability,
+        TearChecks = _tearChecks,
+    };
 
     // A dropped item is used as it was dropped, because it can differ from the generated one.
     private (ItemInstance Item, DroppedItem? Dropped) OnFloor(ItemInstance loot)

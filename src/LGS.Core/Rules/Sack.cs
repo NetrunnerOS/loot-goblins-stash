@@ -53,6 +53,9 @@ public sealed class Sack
     public double CarriedKg => _items.Sum(item =>
         item.Def.WeightKg + ((item.Instance.StackUnits - 1) * (item.Def.Stack?.WeightPerUnitKg ?? 0)));
 
+    /// <summary>Extra tear chance from sharp items that touch the edge of the main sack.</summary>
+    public double SharpPenalty => ItemsIn(SackArea.MAIN).Where(TouchesEdge).Sum(item => item.Def.SharpBorderPenalty ?? 0);
+
     public IEnumerable<SackItem> ItemsIn(SackArea area) => _items.Where(item => item.Area == area);
 
     public SackResult Place(ItemInstance item, SackArea area, GridPoint origin, int rotation)
@@ -215,6 +218,13 @@ public sealed class Sack
             return origin.X < otherOrigin.X + otherSize.Width && otherOrigin.X < origin.X + size.Width &&
                    origin.Y < otherOrigin.Y + otherSize.Height && otherOrigin.Y < origin.Y + size.Height;
         }
+    }
+
+    private bool TouchesEdge(SackItem item)
+    {
+        var (origin, size) = Cells(item);
+        return origin.X == 0 || origin.Y == 0 ||
+               origin.X + size.Width == MainGrid.Width || origin.Y + size.Height == MainGrid.Height;
     }
 
     private static (GridPoint Origin, GridFootprint Size) Cells(SackItem item)

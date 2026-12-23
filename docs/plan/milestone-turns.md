@@ -36,7 +36,7 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | M1.3 | ProcGen stage 3: capillary sub-grid | ✅ |
 | M1.4 | ProcGen stages 4–5: aftermath simulation + socket weighting | ✅ |
 | M1.5 | ProcGen stage 6: extraction/broker placement + lair injection | ✅ |
-| M1.5b | *Proposed:* goblin movement, stances, finding and opening hidden passages | ☐ |
+| M1.5b | Goblin movement, stamina, stances, finding and opening hidden passages | ✅ |
 | M1.6 | Hero squad model, detection meter, HFSM skeleton | ✅ |
 | M1.7a | HFSM states 1–4 (Delve, Combat, Loot, Camp) | ☐ |
 | M1.7b | HFSM states 5–8 (Investigate, Hunt, Panic, Extract) | ☐ |
@@ -73,8 +73,8 @@ sack itself (`Sack`) and a command that packs and prints one (`src/LGS.Cli`). M1
 adds `LGS.ProcGen`: a fresh seed gives each run its own main route, and the same seed
 replays it. M1.3 adds vents, culverts and hidden dens that only goblins can
 use, and an 8% chance per floor of one hidden passage. One hidden passage in 100 leads to a
-super secret room with a boon. Opening hidden passages, and the
-monsters in them, still need rules in M1.5b. There are 12 floors: each of
+super secret room with a boon. Monsters in
+hidden passages still need rules in M1.7d. There are 12 floors: each of
 the four themes covers three floors in a row. A run covers
 three floors and loot is banked at home after it. The player can also leave for home early,
 and can never go back into a floor they have left.
@@ -89,22 +89,23 @@ level and the vault holds more. Fights, camping, damage and catching a goblin st
 M1.5 adds `RunFloor.Population`: a dumbwaiter home on every floor, stairs down in the last room of floors
 without a vault, one lair at most per floor, Barnaby once per run before the vault floor, and one or two groups of
 ordinary monsters. On vault floors the dumbwaiter is past the camp and at least three rooms from the entrance.
-It only says where things are.
-The next turns are **M1.5b** (proposed) and **M1.7a**. The M0 exit review is still open:
+It only says where things are. M1.5b adds `LGS.Goblins`: `GoblinOnFloor` moves the player's goblin through rooms,
+vents and culverts, uses up its stamina, picks loot up, opens the hidden passage, and leaves the floor.
+The next turn is **M1.7a**. The M0 exit review is still open:
 see below.
 
 ## Milestone 0 exit review (2026-12-23)
 
-Vinny's five criteria. Milestone 0 closes when every row is met. The design document (GDD) and its
-ambiguity register are not in this repo.
+Vinny's five criteria. Milestone 0 closes when every row is met. The design
+document (GDD) is not in this repo. Vinny's summary of it is the source for the vectors and the register.
 
 | Criterion | Result |
 |---|---|
-| **Catalog and math tests:** all GDD tables as automated tests, including the §2.7 golden vectors, and at least 95% branch coverage on the math modules | **Open.** Coverage is met: 97.8% of branches in `LGS.Core.Rules`, and CI fails below 95%. The §2.7 golden vectors are not in the repo, and the tables can't be compared with the GDD without it. |
+| **Catalog and math tests:** all GDD tables as automated tests, including the §2.7 golden vectors, and at least 95% branch coverage on the math modules | **Met for the vectors and coverage.** All 18 golden vectors are tests. Four of them (seam tear, Heat) expect the game's value, by Vinny's decision, see [math contract](../contracts/math_contracts.md). The other GDD tables can't be compared without the GDD. CI fails below 95% branch coverage. |
 | **Engine-agnostic core:** no engine, rendering, audio or input references in `LGS.Core` | **Met.** Enforced by `LGS.Architecture.Tests`. |
-| **Ambiguity sign-off:** at least D1–D5, D13 and D18 | **Open.** The register is not in the repo. Only D10, D12 and D13 are mentioned, in `balance.json`. |
-| **Frozen contracts:** `docs/contracts/*` frozen at v0.1, with golden random seeds passing | **Met for what exists:** the public API, tuning keys and golden seeds. Any other contract the GDD names is missing. |
-| **Tuning traceability:** every constant in `balance.json` has a `gddRef`, verified by gdd-anchor-check | **Partly met.** All 139 have one, and loading fails without it or if it names no section from §1 to §11. 66 of them are marked "PROPOSED, not in the GDD yet". No tool named gdd-anchor-check exists, so nothing compares the references with the GDD itself. |
+| **Ambiguity sign-off:** at least D1–D5, D13 and D18 | **Open.** The [register](ambiguity-register.md) is written and waits for Vinny. |
+| **Frozen contracts:** `docs/contracts/*` frozen at v0.1, with golden random seeds passing | **Partly met.** Public API, tuning keys and golden seeds are locked by tests. The data and math contracts are written, and freeze when Vinny signs off the register. The design also lists procgen, hero behaviour, raid and art contracts, which are not written. |
+| **Tuning traceability:** every constant in `balance.json` has a `gddRef`, verified by gdd-anchor-check | **Met as far as the repo can show.** `GddAnchorCheckTests` checks all 161 against `docs/contracts/gdd-anchors.txt`. 88 are marked as proposals. The anchor list itself has not been compared with the GDD. |
 
 ## What the dungeon layouts need from later turns
 
@@ -113,7 +114,9 @@ rectangular, L-shaped, round, collapsed or pillared. A vault, on Floors 3, 6, 9 
 
 | Turn | What it has to handle |
 |---|---|
-| M1.5b | No existing turn covers the goblin moving about. **Decide:** how close a goblin must be to spot a hidden passage, and how long and how loud opening each kind is. Calling the dumbwaiter takes 8 s and rings a bell (perk data already shortens and muffles it). |
+| M1.7d | An overloaded sack now tears while the goblin moves: `GoblinOnFloor.Step` returns the crash for `HeroSquad.Hear`, and `Run` keeps the wear. Still open: `GoblinOnFloor.LastTear` says how many items spill, but nothing falls out yet, nothing mends the sack, and each run starts with a new one. *Proposed* for this turn. The silk wrap (item 105) and perk #9 wait for M1.11. |
+| M1.10 | Give `GoblinOnFloor.Step` the player's input, pass `Presence` to `HeroSquad.Step` and the bell to `HeroSquad.Hear`. |
+| M1.11 | The Pry-Bar's 5 uses are not counted yet. Perks for faster vents, the dumbwaiter and barging through cracked walls, and the stamina tonic, are only data. The acid's data says 1.5 s; the approved rule is 2 s. |
 | M1.7a | A squad follows the main route, and `HeroSquad.Activity` never leaves `DELVE` yet. The Cleric's healing and the Vanguard's footing are only data so far. They only search side rooms when looking for the goblin. |
 | M1.7b | Loops allow chases. Heroes chase and search already, but nothing happens when they reach the goblin. From Floor 7, the Rogue goes the other way around a loop to cut it off. |
 | M1.7d | No existing turn covers monsters or trading. `Population` only gives each one a tile. **Decide:** how many are in a group, how far they roam, and whether they fight heroes who walk in. |
@@ -122,7 +125,7 @@ rectangular, L-shaped, round, collapsed or pillared. A vault, on Floors 3, 6, 9 
 
 ## Going home, the stash and saving (M1.8)
 
-Built ahead of M1.5, and nothing in a dungeon calls it yet. `Campaign` is the whole game: the
+`GoblinOnFloor` calls it when the goblin picks up loot or leaves. `Campaign` is the whole game: the
 stash, Heat, unlocked themes and the current `Run`. `LGS.Save` writes it to disk.
 
 - A run is the three floors of one theme. Going home from the first or second floor ends it early with
@@ -141,7 +144,6 @@ stash, Heat, unlocked themes and the current `Run`. `LGS.Save` writes it to disk
 | Turn | What it has to connect |
 |---|---|
 | All | Rebuild a loaded run with `RunGenerator.Generate(theme, Run.Seed, Run.StartHeat)`, leave out the ids in `Run.Taken` and add `Run.Dropped`. |
-| M1.5b | Using the dumbwaiter calls `Campaign.Leave(FloorExit.HOME)` and using the stairs calls `Leave(FloorExit.DOWN)`. |
 | M1.7 | Call `Run.MarkSpotted`, `Campaign.Hurt` and `Campaign.GetCaught`. Heroes are not in the save yet, so quitting would shake off a chase; add their state to `RunState`. |
 | M1.11 | Perks that change the tax pass a `TaxStatus`. The Royal curse's extra Heat is not counted yet. |
 | M2.4 | Raids change the stash and Heat, and need methods on `Campaign`. |

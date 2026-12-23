@@ -48,6 +48,9 @@ public sealed class SeamTearRules
         }
     }
 
+    /// <summary>False when a sack this full is safe to move with, so that no distance counts.</summary>
+    public bool IsAtRisk(double ratio) => ratio > _baseThreshold + Tolerance;
+
     /// <summary>Chance that one check tears the sack.</summary>
     /// <param name="durability">1 is a new standard sack; perk #9 raises the maximum to 1.5.</param>
     /// <param name="sharpPenalty">Sum of the penalties from sharp items touching the sack border.</param>

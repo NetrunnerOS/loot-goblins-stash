@@ -22,7 +22,17 @@ public sealed record RunState(
     IReadOnlyList<CarriedItem> Carried,
     IReadOnlyList<string> Packed,
     IReadOnlyList<string> Taken,
-    IReadOnlyList<DroppedItem> Dropped);
+    IReadOnlyList<DroppedItem> Dropped)
+{
+    /// <summary>True once the goblin has opened this floor's hidden passage. Older saves leave it out.</summary>
+    public bool PassageOpen { get; init; }
+
+    /// <summary>1 is a new sack and 0 is in rags. Older saves leave it out.</summary>
+    public double SackDurability { get; init; } = 1;
+
+    /// <summary>How many tear checks the run has had, so that loading a save never rolls one again.</summary>
+    public int TearChecks { get; init; }
+}
 
 /// <summary>All of a player's progress, as plain data for a save.</summary>
 /// <param name="NextItemNumber">Keeps stash ids unique, because item ids can repeat between runs.</param>

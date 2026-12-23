@@ -118,6 +118,24 @@ public sealed class HeroSquad
         }
     }
 
+    /// <summary>
+    /// A single sound that is not the goblin itself, such as the dumbwaiter's bell. Heroes who hear
+    /// it go and look, unless they are already hunting.
+    /// </summary>
+    public void Hear(WorldPoint source, double radiusM)
+    {
+        foreach (var hero in Heroes.Where(hero => hero.Alert != HeroState.GOBLIN_HUNT))
+        {
+            var blocked = !_map.CanSee(hero.Position, source);
+            if (_detection.Hears(Level, radiusM, hero.Position.DistanceTo(source), blocked))
+            {
+                hero.Meter = _detection.AfterHearing(hero.Meter);
+                hero.LastKnown = source;
+                StartSearch(hero);
+            }
+        }
+    }
+
     /// <summary>Only a hero who carries a light and is not blinded lights the floor.</summary>
     public TileLight LightAt(WorldPoint point)
     {

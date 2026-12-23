@@ -1,0 +1,22 @@
+GDD §10 Heat Meter H ∈ [0, 100]
+GDD §10 Notoriety / Heat Accumulation (ΔH)
+GDD §10 Sanctum Breach
+GDD §10 Successful Con win condition
+GDD §10 Total Repel reward
+GDD §10 Total Repel win condition
+GDD §11 + R1 resolution D13
+GDD §11 Audio Interrupt
+GDD §11 HFSM entry triggers
+GDD §11 Sensory Detection Formula
+GDD §5 Hobgoblin stealth tradeoff + §6 M_stance
+GDD §6 Acoustic Clink & Padding Math
+GDD §6 Acoustic Detection Radius (R_noise)
+GDD §6 Appraisal & Barnaby / Hex-Weaver Multipliers (M_affix)
+GDD §6 Condition (M_cond)
+GDD §6 Load Tier table
+GDD §6 M_affix range 1.40–2.80
+GDD §6 Seam-Tear Probability
+GDD §6 Stance Multipliers (M_stance)
+GDD §6 Syndicate Tax (T_syndicate)
+GDD §7 Item #058 Guildmaster’s Debt Ledger
+GDD §8 Perk #26 Syndicate Tax-Dodger
