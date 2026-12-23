@@ -101,6 +101,7 @@
     "procgen.den.maxTiles": { "value": 4, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: longest den side, in tiles" },
     "procgen.den.lootShare": { "value": 0.15, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: share of the loot budget held by all dens together" },
     "procgen.tunnel.culvertShare": { "value": 0.33, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: share of tunnels wide enough for the Hobgoblin" },
-    "procgen.tunnel.shortcutsMax": { "value": 2, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: most extra tunnels between main rooms" }
+    "procgen.tunnel.shortcutsMin": { "value": 1, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: fewest tunnels between main rooms" },
+    "procgen.tunnel.shortcutsMax": { "value": 3, "gddRef": "GDD §9 PROPOSED, not in the GDD yet: most tunnels between main rooms" }
   }
 }

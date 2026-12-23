@@ -65,6 +65,7 @@ procgen.spine.firstFloorMinRooms
 procgen.spine.roomsPerFloor
 procgen.tunnel.culvertShare
 procgen.tunnel.shortcutsMax
+procgen.tunnel.shortcutsMin
 procgen.vault.lootShareMax
 procgen.vault.lootShareMin
 seamTear.baseThresholdL

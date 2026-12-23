@@ -30,7 +30,8 @@ public sealed class DungeonGenerator
     private readonly int _maxDen;
     private readonly double _denLoot;
     private readonly double _culvertShare;
-    private readonly int _shortcuts;
+    private readonly int _minShortcuts;
+    private readonly int _maxShortcuts;
 
     public DungeonGenerator(Tuning tuning)
     {
@@ -51,14 +52,16 @@ public sealed class DungeonGenerator
         _maxDen = (int)tuning.Value("procgen.den.maxTiles");
         _denLoot = tuning.Value("procgen.den.lootShare");
         _culvertShare = tuning.Value("procgen.tunnel.culvertShare");
-        _shortcuts = (int)tuning.Value("procgen.tunnel.shortcutsMax");
+        _minShortcuts = (int)tuning.Value("procgen.tunnel.shortcutsMin");
+        _maxShortcuts = (int)tuning.Value("procgen.tunnel.shortcutsMax");
 
         // A route needs an entrance, a fight, a camp and a vault. In its plot, a room keeps clear
         // of the two-tile tunnel lane and of one tile of rock on each side. A route of four rooms
         // or more always has four empty plots beside it for dens.
         if (_firstFloorMinRooms < 4 || _minRoom < 5 || _maxRoom < _minRoom || _maxRoom > _plot - 4 ||
             _minDens < 1 || _maxDens < _minDens || _maxDens > 4 || _minDen < 3 || _maxDen < _minDen ||
-            _maxDen > _plot - 4 || _vaultMax + _denLoot >= 1)
+            _maxDen > _plot - 4 || _vaultMax + _denLoot >= 1 ||
+            _minShortcuts < 0 || _maxShortcuts < _minShortcuts || _culvertShare is < 0 or > 0.5)
         {
             throw new DataValidationException(
                 "Tuning data is invalid.", ["procgen: room counts or sizes do not fit together."]);
@@ -130,40 +133,30 @@ public sealed class DungeonGenerator
     }
 
     /// <summary>
-    /// Pairs of rooms to join, in random order: each den to a main room beside it, all main rooms
-    /// to each other, then a few shortcuts between main rooms that are not neighbours on the route.
+    /// Pairs of rooms to join: one tunnel per den, to a main room beside it, and a few shortcuts
+    /// that skip at least one main room. The order is random, except that a den comes last:
+    /// culverts are taken from the front, so the Hobgoblin can never reach every den.
     /// </summary>
     private (int From, int To)[] Links(GridPoint[] plots, int roomCount, RandomStream random)
     {
-        var links = new List<(int From, int To)>();
-        for (var den = roomCount; den < plots.Length; den++)
+        var dens = Enumerable.Range(roomCount, plots.Length - roomCount).Select(den =>
         {
             var beside = Enumerable.Range(0, roomCount).Where(room => Distance(room, den) == 1).ToArray();
-            links.Add((beside[random.Next(0, beside.Length - 1)], den));
-        }
+            return (From: beside[random.Next(0, beside.Length - 1)], To: den);
+        }).ToArray();
 
-        var order = Enumerable.Range(0, roomCount).ToArray();
-        random.Shuffle(order);
-        for (var i = 1; i < roomCount; i++)
-        {
-            var nearest = order[..i].OrderBy(room => Distance(room, order[i])).ThenBy(room => room).Take(2).ToArray();
-            links.Add(Pair(nearest[random.Next(0, nearest.Length - 1)], order[i]));
-        }
-
-        var spare = (
+        var shortcuts = (
             from a in Enumerable.Range(0, roomCount)
             from b in Enumerable.Range(0, roomCount)
-            where b > a + 1 && Distance(a, b) <= 3 && !links.Contains((a, b))
+            where b > a + 1 && Distance(a, b) <= 3
             select (From: a, To: b)).ToArray();
-        random.Shuffle(spare);
-        links.AddRange(spare.Take(random.Next(0, _shortcuts)));
+        random.Shuffle(shortcuts);
 
-        var shuffled = links.ToArray();
-        random.Shuffle(shuffled);
-        return shuffled;
+        (int, int)[] links = [.. dens[1..], .. shortcuts.Take(random.Next(_minShortcuts, _maxShortcuts))];
+        random.Shuffle(links);
+        return [.. links, dens[0]];
 
         int Distance(int a, int b) => Math.Abs(plots[a].X - plots[b].X) + Math.Abs(plots[a].Y - plots[b].Y);
-        static (int, int) Pair(int a, int b) => a < b ? (a, b) : (b, a);
     }
 
     private static IEnumerable<GridPoint> Neighbours(GridPoint plot) =>

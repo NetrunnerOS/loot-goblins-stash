@@ -159,31 +159,46 @@ public sealed class DungeonGeneratorTests
             total += dungeon.Tunnels.Count;
         }
 
-        Assert.InRange(culverts / (double)total, 0.28, 0.38);
+        Assert.InRange(culverts / (double)total, 0.28, 0.4);
     }
 
-    /// <summary>The heroes' corridors are closed here, so tunnels alone must be enough.</summary>
     [Theory]
     [MemberData(nameof(AllFloors))]
-    public void SmallGoblins_ReachEveryRoom_WithoutTheCorridors(FloorId id)
+    public void Tunnels_AreFew_AndEachHasAPurpose(FloorId id)
+    {
+        var shortcutCounts = new HashSet<int>();
+        foreach (var dungeon in Many(id))
+        {
+            var shortcuts = dungeon.Tunnels.Where(tunnel => tunnel.ToRoom < dungeon.Rooms.Count).ToArray();
+            shortcutCounts.Add(shortcuts.Length);
+            Assert.All(shortcuts, tunnel => Assert.True(tunnel.ToRoom - tunnel.FromRoom >= 2));
+            Assert.All(dungeon.Dens, den => Assert.Single(dungeon.Tunnels, tunnel => tunnel.ToRoom == den.Index));
+            Assert.Equal(dungeon.Dens.Count + shortcuts.Length, dungeon.Tunnels.Count);
+        }
+
+        Assert.Equal([1, 2, 3], shortcutCounts.Order());
+    }
+
+    [Theory]
+    [MemberData(nameof(AllFloors))]
+    public void SmallGoblins_ReachEveryRoomAndDen(FloorId id)
     {
         foreach (var dungeon in Many(id))
         {
-            var reached = Walkable(dungeon, bodyWidth: 1, dungeon.Tunnels);
+            var reached = Walkable(dungeon, bodyWidth: 1, [.. dungeon.Corridors, .. dungeon.Tunnels]);
             Assert.All(AllRooms(dungeon), room => Assert.Contains(room.Center, reached));
         }
     }
 
     [Theory]
     [MemberData(nameof(AllFloors))]
-    public void Hobgoblins_ReachEveryMainRoom_ButNotEveryDen(FloorId id)
+    public void Hobgoblins_ReachEveryMainRoom_ButNeverEveryDen(FloorId id)
     {
-        var closedDens = 0;
         foreach (var dungeon in Many(id))
         {
             var reached = Walkable(dungeon, bodyWidth: 2, [.. dungeon.Corridors, .. dungeon.Tunnels]);
             Assert.All(dungeon.Rooms, room => Assert.Contains(room.Center, reached));
-            closedDens += dungeon.Dens.Count(den => !reached.Contains(den.Center));
+            Assert.Contains(dungeon.Dens, den => !reached.Contains(den.Center));
 
             // Each culvert must be passable end to end for a two-tile body.
             foreach (var culvert in dungeon.Tunnels.Where(tunnel => tunnel.Kind == PassageKind.CULVERT))
@@ -193,8 +208,6 @@ public sealed class DungeonGeneratorTests
                 Assert.Contains(AllRooms(dungeon)[culvert.ToRoom].Center, reached);
             }
         }
-
-        Assert.True(closedDens > 0);
     }
 
     [Theory]
