@@ -53,8 +53,9 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | Turn | Scope | Status |
 |---|---|---|
 | M2.1 | Art manifest, registry, validator, placeholder atlas | ✅ |
+| Effects | Effect and status overlays for items, characters and overhead markers. The game shows only a few of the overhead markers so far ([rules](../../game/assets/runtime/effects-01/README.md)) | ✅ |
 | M2.2a | UI 9-slice art swap | ☐ |
-| M2.2b | 108 item icon swap | ☐ |
+| M2.2b | 108 item icon swap. Batches 01 and 02 (36 icons) are finished and show in the game | ☐ |
 | M2.3a | Floors 1–3 tileset swap (Sunken Cistern) | ☐ |
 | M2.3b | Floors 4–6 tileset swap (Clockwork Reliquary) | ☐ |
 | M2.3c | Sneak animation set. Then write and freeze the art contract, `docs/contracts/art_manifest_contract.md` | ☐ |
@@ -97,7 +98,8 @@ vents and culverts, uses up its stamina, picks loot up, opens the hidden passage
 M1.9 adds `LGS.Headless`: `HeadlessRun` plays a whole run with no screen and records every action, `Replay` plays it
 again and compares a fingerprint of the whole game every 10 s, and `AutoPlayer` is a simple player for trying out runs.
 It knows the whole floor, so its results compare versions of the game and do not measure how hard it is.
-`FloorCheck` looks for floors that cannot be finished.
+`FloorCheck` looks for floors that cannot be finished. What was measured so far is in
+[Milestone 1 measurements](../balance/m1-measurements.md).
 M1.10 adds the Godot game in `game/`. `RunScreen` turns keys into actions for `HeadlessRun.Do` and records every run.
 `GoblinSight` works out what the player may see. The unlock rules for the Pry-Rat and the Hobgoblin are not built, so
 all five goblins can be picked for now. Only cursed items whose effects are built do anything (M1.11).
@@ -107,7 +109,7 @@ Its follow-ups are below.
 ## Milestone 0 exit review (2026-12-23)
 
 Vinny's five criteria. Vinny closed Milestone 0 with the remaining work moved to later turns. The design
-document (GDD) is not in this repo. Vinny's summary of it is the source for the vectors and the register.
+document (GDD) is not in this repo. [Vinny's summary of it](../design/design-summary.md) is the source for the vectors and the register.
 
 | Criterion | Result |
 |---|---|
@@ -115,7 +117,7 @@ document (GDD) is not in this repo. Vinny's summary of it is the source for the 
 | **Engine-agnostic core:** no engine, rendering, audio or input references in `LGS.Core` | **Met.** Enforced by `LGS.Architecture.Tests`. |
 | **Ambiguity sign-off:** at least D1–D5, D13 and D18 | **Met.** Vinny signed off all 18 on 2026-12-23, as the game works today. See the [register](ambiguity-register.md). |
 | **Frozen contracts:** `docs/contracts/*` frozen at v0.1, with golden random seeds passing | **Met for what is built.** Public API, tuning keys, golden seeds and golden runs are locked by tests. The data, math and dungeon contracts are frozen at v0.1. **Follow-up:** the hero contract came with M1.7c, art comes with M2.3c and raids with M2.4. |
-| **Tuning traceability:** every constant in `balance.json` has a `gddRef`, verified by gdd-anchor-check | **Met as far as the repo can show.** `GddAnchorCheckTests` checks all 210 against `docs/contracts/gdd-anchors.txt`. 136 are marked as proposals. **Follow-up:** compare the anchor list with the GDD. |
+| **Tuning traceability:** every constant in `balance.json` has a `gddRef`, verified by gdd-anchor-check | **Met as far as the repo can show.** `GddAnchorCheckTests` checks all 211 against `docs/contracts/gdd-anchors.txt`. 137 are marked as proposals. **Follow-up:** compare the anchor list with the GDD. |
 
 ## What the dungeon layouts need from later turns
 
@@ -126,7 +128,7 @@ rectangular, L-shaped, round, collapsed or pillared. A vault, on Floors 3, 6, 9 
 |---|---|
 | M1.7d | An overloaded sack now tears while the goblin moves: `GoblinOnFloor.Step` returns the crash for `HeroSquad.Hear`, and `Run` keeps the wear. 1 or 2 items at the sack's edge fall at the goblin's feet, and `GoblinOnFloor.MendSack` uses up a Sinew-and-Needle Kit. Every run starts with a mended sack. Barnaby mends the sack fully for 1 GP per 1% of wear. |
 | M1.10 | Done: it plays through `HeadlessRun.Do`, so that every run in the debug slice can be recorded and replayed. It gives `FloorPlay.Step` the player's input, and calls its `Stab`, `Bribe` and `CallDumbwaiter`. See the [hero contract](../contracts/hfsm_contracts.md). |
-| M1.11 | An item wrapped in gossamer silk never spills, but nothing lets the player wrap one yet. Perk #9 (tougher sack) is only data. The Pry-Bar's 5 uses are not counted yet. Perks for faster vents, the dumbwaiter and barging through cracked walls, and the stamina tonic, are only data. The acid's data says 1.5 s; the approved rule is 2 s. |
+| M1.11 | An item wrapped in gossamer silk never spills, but nothing lets the player wrap one yet. Perk #9 (tougher sack) is only data. The Pry-Bar's 5 uses are not counted yet. Perks for faster vents, the dumbwaiter and barging through cracked walls, and the stamina tonic, are only data. The acid's data says 1.5 s; the approved rule is 2 s. Potent Bribe-Stew (longer guards) and Barnaby's Best Chum (an extra item in the shop, more credit) are only data too. |
 | M1.7d | Done: see [monsters, bribes and the shop](../contracts/monsters.md). No generated loot has a hidden bonus yet, so Barnaby has nothing to reveal. The silk wrap can be carried but not used until item effects are built (M1.11). |
 | M2.3 | Tiles need inner and outer wall corners, pillars, rubble, vent and culvert mouths, cracked walls and bolted doors, all on the 64 x 32 grid. |
 | M2.3, M2.8 | Tilesets for Floors 7 to 9 and 10 to 12 are only listed in M2.8. |
@@ -154,7 +156,7 @@ stash, Heat, unlocked themes and the current `Run`. `LGS.Save` writes it to disk
 |---|---|
 | All | Rebuild a loaded run with `RunGenerator.Generate(theme, Run.Seed, Run.StartHeat)`, leave out the ids in `Run.Taken` and add `Run.Dropped`. |
 | M1.11 | Perks that change the tax pass a `TaxStatus`. The Royal curse's extra Heat is not counted yet. |
-| M2.4 | Raids change the stash and Heat, and need methods on `Campaign`. |
+| M2.4 | Raids change the stash and Heat, and need methods on `Campaign`. Until then no raid starts when Heat reaches 100. |
 
 ## Agreed rules for M1.7
 

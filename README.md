@@ -3,9 +3,11 @@
 Reverse dungeon crawler / stealth-scavenger extraction RPG. This repository is the
 implementation workspace for the v2.0 Game Design Document.
 
-**Status:** M1.5, M1.5b, M1.6, M1.7a to M1.7d, M1.8 and M1.9 complete (data catalogs, game math, the sack, and random dungeons with
-goblin tunnels, loot, monsters and ways out, hero squads, goblin movement, chases and the floor clock, bribes and a shop, going home with loot, and whole runs played and replayed without a screen). See [docs/plan/milestone-turns.md](docs/plan/milestone-turns.md)
-for the execution roadmap.
+**Status:** The first playable version is in, see [game/README.md](game/README.md). Milestone 0, M1.1 to M1.10 and M2.1 are
+complete: data catalogs, game math, the sack, random dungeons with goblin tunnels, loot, monsters and ways out, hero
+squads, goblin movement, chases and the floor clock, bribes and a shop, going home with loot, whole runs played and
+replayed without a screen, and the art tools. The first item icons and the effect overlays are in. See
+[docs/plan/milestone-turns.md](docs/plan/milestone-turns.md) for the execution roadmap.
 
 ## Requirements
 
@@ -56,21 +58,30 @@ src/LGS.Headless/              Whole runs without a screen: recording, replays a
 src/LGS.Save/                  Saved games on disk (depends only on LGS.Core)
 src/LGS.Cli/                   Debug command line: a sack, a dungeon, a saved game, or whole runs
 tests/LGS.Architecture.Tests/  Boundary tests enforcing the Core isolation rule
-tests/LGS.Core.Tests/          Schema, loader, and generated-catalog tests
-data/items|perks|denizens|    Generated catalogs (validated by LGS.Core)
+tests/LGS.Core.Tests/          Schema, loader, catalog and game math tests, and the frozen contracts
+tests/LGS.*.Tests/             One test project for each of ProcGen, HeroAI, Goblins, Headless and Art
+data/items|perks|denizens|     Generated catalogs (validated by LGS.Core)
      variants|floors/
+data/heroes/                   Hero classes, written by hand
 data/schemas/                  JSON Schemas for every catalog
 data/tuning/balance.json       Global tuning constants, each with a GDD reference
 manifests/art/                 Palette, art rules and the generated art manifest
 tools/art-validate/            Checks finished art against the palette and size rules
 tools/atlas-pack/              Packs art and placeholders into atlases
+tools/icon-maker/              Turns painted pictures into item icons, with their prompts
 tools/gdd-import/              GDD → JSON converter and review overrides
 game/                          The game itself, in Godot. See game/README.md
+docs/design/                   Design summary, art bible and art spec
+docs/plan/                     Roadmap, Milestone 0 exit review and ambiguity register
+docs/contracts/                Frozen rules, formulas and golden files
+docs/balance/                  Balance measurements behind the current numbers
 docs/adr/                      Architecture decision records
 .github/workflows/ci.yml       CI build + test
 ```
 
 ## Adding art
+
+The item icons are made with [tools/icon-maker](tools/icon-maker/README.md).
 
 Put finished pictures in `game/assets/runtime/<batch>/`, named like
 `item/icon/001__rusted-squires-shortsword@1x.png`, then run:

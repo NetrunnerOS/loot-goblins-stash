@@ -20,6 +20,6 @@ all 18 **as the game works today**. Where the default and the game differ, the g
 | **D13** | Distance is at least 0.5 m and the meter is 0 to 100. A hunt ends below 40 and after 5 quiet seconds | **Partly:** the hunt ends below 40, without a separate 5 second wait. Sight is also scaled by 500 | Vinny, 2026-12-23 |
 | D14 | The Hobgoblin's visibility is 0.75 crouched and 1.35 standing | Same | Vinny, 2026-12-23 |
 | D15 | Five perk slots, from the goblin's own tree and Universal | Same | Vinny, 2026-12-23 |
-| D16 | Overtime never ends. Sweep-Wardens come every 90 s after 15:00 | Not built. Floors have a 5 minute timer in the approved M1.7 rules instead | Vinny, 2026-12-23 |
+| D16 | Overtime never ends. Sweep-Wardens come every 90 s after 15:00 | **Differs:** each floor has its own clock. A stronger squad comes at 5 minutes, and from 8 minutes every hero knows where the goblin is | Vinny, 2026-12-23 |
 | D17 | Hex-Weaver always on theme 3, rarely on theme 4. Silk-Vault on themes 1 to 3. Murk on theme 1 | **Partly:** the Hex-Weaver never appears on theme 4 | Vinny, 2026-12-23 |
 | **D18** | The Joust-Lance (017) is 1x4 upright, at 0 or 180 degrees | **Partly:** 1x4 upright, but it can't be turned. The cells are the same | Vinny, 2026-12-23 |
