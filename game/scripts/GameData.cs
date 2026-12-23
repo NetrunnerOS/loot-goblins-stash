@@ -53,6 +53,11 @@ public sealed class GameData
             lines.Add("Cursed");
         }
 
+        if (WhatItDoes(item.DefId) is { } use)
+        {
+            lines.Add(use);
+        }
+
         if (item is { AffixTier: not null, Identified: false })
         {
             lines.Add("Has a hidden bonus");
@@ -60,6 +65,13 @@ public sealed class GameData
 
         return string.Join('\n', lines);
     }
+
+    private static string? WhatItDoes(string id) => id switch
+    {
+        "091" => "Right-click to chew: cures poison",
+        "101" => "Armour comes off bodies twice as fast",
+        _ => null,
+    };
 
     public string Name(ItemInstance item)
     {

@@ -280,6 +280,7 @@ public sealed class Campaign
             Require(run.Taken is not null && run.Taken.All(id => id is not null), "run.taken is invalid.");
             Require(run.Packed is not null && run.Packed.All(id => id is not null), "run.packed is invalid.");
             Require(run.SackDurability is >= 0 and <= 1.5, "run.sackDurability must be in [0, 1.5].");
+            Require(run.PoisonSeconds >= 0 && double.IsFinite(run.PoisonSeconds), "run.poisonSeconds is invalid.");
             Require(run.TearChecks >= 0, "run.tearChecks cannot be negative.");
             Require(run.FloorNow is null || IsValid(run.FloorNow), "run.floorNow is invalid.");
             CheckItems(

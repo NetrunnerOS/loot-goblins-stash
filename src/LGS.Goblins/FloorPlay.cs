@@ -84,7 +84,7 @@ public sealed class FloorPlay
     public RunResult? Caught { get; private set; }
 
     /// <summary>Moves time forward. Use small, equal steps, such as 0.1 s.</summary>
-    /// <returns>The heroes' hits on the goblin. Monsters' hits only show in its health. Check <see cref="Caught"/> after each step.</returns>
+    /// <returns>The heroes' hits on the goblin. Monsters' hits and poison only show in its health. Check <see cref="Caught"/> after each step.</returns>
     public IReadOnlyList<HeroHit> Step(double seconds, GoblinInput input)
     {
         if (Caught is not null)
@@ -111,13 +111,14 @@ public sealed class FloorPlay
 
         var presence = Goblin.Presence;
         var hits = _squads.SelectMany(squad => squad.Step(seconds, presence, Known)).ToArray();
+        var poison = _run.StepPoison(seconds) * (int)_tuning.Value("monsters.poison.damagePerSecond");
         var (damage, noises) = _monsters.Step(seconds, Goblin, _squads);
         foreach (var noise in noises)
         {
             Hear(noise);
         }
 
-        AfterStep(before, seconds, hits.Sum(hit => hit.Damage) + damage);
+        AfterStep(before, seconds, hits.Sum(hit => hit.Damage) + damage + poison);
         return hits;
     }
 

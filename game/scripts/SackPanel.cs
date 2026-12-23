@@ -5,7 +5,7 @@ using LGS.Headless;
 
 namespace LGS.Game;
 
-/// <summary>The sack and the secret pocket. Items are dragged with the mouse, and dropped when dragged out.</summary>
+/// <summary>The sack and the secret pocket. Items are dragged with the mouse, dropped when dragged out, and eaten or drunk with a right-click.</summary>
 public partial class SackPanel : Control
 {
     /// <summary>One square, as big as the item pictures are drawn.</summary>
@@ -93,6 +93,17 @@ public partial class SackPanel : Control
             return;
         }
 
+        if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true } right)
+        {
+            AcceptEvent();
+            if (_dragged is null && Under(right.Position) is { } used && !_do(new Consume(used.Instance.InstanceId)))
+            {
+                _say($"You can't use {_data.Name(used.Instance)} now.");
+            }
+
+            return;
+        }
+
         if (@event is not InputEventMouseButton { ButtonIndex: MouseButton.Left } mouse)
         {
             return;
@@ -149,7 +160,7 @@ public partial class SackPanel : Control
 
         var about = dragged ?? Under(mouse);
         var text = about is null
-            ? "Drag to move. R turns.\nDrag out of the sack to drop."
+            ? "Drag to move. R turns.\nDrag out of the sack to drop.\nRight-click to eat or drink."
             : _data.Describe(about.Instance);
         DrawMultilineString(
             ThemeDB.FallbackFont, new Vector2(Pad, Size.Y - TextHeight + 8), text, HorizontalAlignment.Left, Size.X - (Pad * 2), 14, modulate: Look.Ivory);

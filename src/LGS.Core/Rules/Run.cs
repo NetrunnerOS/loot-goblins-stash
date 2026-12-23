@@ -40,6 +40,7 @@ public sealed class Run
         PassageOpen = state.PassageOpen;
         SackDurability = state.SackDurability;
         _tearChecks = state.TearChecks;
+        PoisonSeconds = state.PoisonSeconds;
         FloorNow = state.FloorNow;
         _sentHome = [.. state.SentHome];
         _sold = [.. state.Sold];
@@ -73,6 +74,9 @@ public sealed class Run
 
     /// <summary>1 is a new sack and 0 is in rags. It wears for the whole run.</summary>
     public double SackDurability { get; private set; }
+
+    /// <summary>Time until poison wears off, or 0. It lasts when the goblin leaves the floor.</summary>
+    public double PoisonSeconds { get; private set; }
 
     /// <summary>The heroes on this floor, or null when it has just been entered.</summary>
     public FloorState? FloorNow { get; private set; }
@@ -179,6 +183,40 @@ public sealed class Run
 
         UseUp(kitId);
         SackDurability = Math.Min(NewSack, SackDurability + amount);
+        _changed();
+    }
+
+    /// <summary>Poisons the goblin. More poison starts the time over and does not add up.</summary>
+    public void Poison(double seconds)
+    {
+        RequireActive();
+        if (!double.IsFinite(seconds) || seconds <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(seconds), seconds, "Must be finite and positive.");
+        }
+
+        PoisonSeconds = Math.Max(PoisonSeconds, seconds);
+        _changed();
+    }
+
+    /// <summary>Moves poison forward in time. The harm it does is the caller's job, and saves it.</summary>
+    /// <returns>How many whole seconds of poison ended, counted back from when it wears off.</returns>
+    public int StepPoison(double seconds)
+    {
+        RequireActive();
+        // Rounded, so that many small steps still add up to whole seconds.
+        var after = Math.Max(0, Math.Round(PoisonSeconds - seconds, 6));
+        var ended = (int)(Math.Ceiling(PoisonSeconds) - Math.Ceiling(after));
+        PoisonSeconds = after;
+        return ended;
+    }
+
+    /// <summary>Uses up a carried cure.</summary>
+    public void CurePoison(string cureId)
+    {
+        RequireActive();
+        UseUp(cureId);
+        PoisonSeconds = 0;
         _changed();
     }
 
@@ -370,6 +408,7 @@ public sealed class Run
         PassageOpen = PassageOpen,
         SackDurability = SackDurability,
         TearChecks = _tearChecks,
+        PoisonSeconds = PoisonSeconds,
         FloorNow = FloorNow,
         SentHome = [.. _sentHome],
         Handed = _handed,

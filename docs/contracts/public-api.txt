@@ -491,6 +491,7 @@ RoyalTagCurseEffect.HeatPerExtraction get set Int32
 Run type
 Run.CanImprove(SackItem item) Boolean
 Run.CheckSeam(SeamTearRules rules, Double loadRatio, GridPoint tile) SeamTear
+Run.CurePoison(String cureId) Void
 Run.Drop(String instanceId, GridPoint tile) SackResult
 Run.Dropped get IReadOnlyList<DroppedItem>
 Run.Floor get Int32
@@ -512,6 +513,8 @@ Run.OnLastFloor get Boolean
 Run.OpenPassage(String usedUpId?) Void
 Run.Packed get IReadOnlySet<String>
 Run.PassageOpen get Boolean
+Run.Poison(Double seconds) Void
+Run.PoisonSeconds get Double
 Run.Rearrange(String instanceId, SackArea area, GridPoint origin, Int32 rotation) SackResult
 Run.Receive(String defId, GridPoint tile) ItemInstance
 Run.Sack get Sack
@@ -521,6 +524,7 @@ Run.SendHome(IEnumerable<String> instanceIds) Void
 Run.SentHome get IReadOnlyList<ItemInstance>
 Run.Spotted get Boolean
 Run.StartHeat get Double
+Run.StepPoison(Double seconds) Int32
 Run.Take(ItemInstance loot, SackArea area, GridPoint origin, Int32 rotation) SackResult
 Run.TakeOnto(ItemInstance loot, GridPoint tile, String intoId) SackResult
 Run.Taken get IReadOnlySet<String>
@@ -545,6 +549,7 @@ RunState.Handed get set Int32
 RunState.Hp get set Int32
 RunState.Packed get set IReadOnlyList<String>
 RunState.PassageOpen get set Boolean
+RunState.PoisonSeconds get set Double
 RunState.SackDurability get set Double
 RunState.Seed get set Int64
 RunState.SentHome get set IReadOnlyList<ItemInstance>

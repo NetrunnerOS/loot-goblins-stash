@@ -105,6 +105,7 @@ loot.minCoins
 loot.pickUpSeconds
 loot.repeatWeight
 loot.secret.hoardShare
+loot.strip.hookKnifeMult
 loot.themeChance
 loot.valuePull.other
 loot.valuePull.vault
@@ -124,6 +125,8 @@ monsters.loseSeconds
 monsters.noiseM
 monsters.noticeM
 monsters.ooze.clink
+monsters.poison.damagePerSecond
+monsters.poison.seconds
 monsters.talkM
 monsters.toll.distanceM
 monsters.toll.seconds
@@ -193,6 +196,7 @@ stamina.recoveredAt
 stamina.restPerSecond
 stamina.sprintPerSecond
 stamina.walkPerSecond
+use.consumeSeconds
 valuation.affix.appraisedT1
 valuation.affix.appraisedT2
 valuation.affix.appraisedT3

@@ -35,6 +35,24 @@ public sealed class CampaignTests
         Assert.Equal(SackResult.OK, Take(run, item, x, y, pocket));
 
     [Fact]
+    public void Poison_StartsOver_AndCountsWholeSeconds()
+    {
+        var campaign = new Campaign(Catalog, Balance);
+        var run = campaign.StartRun(GoblinVariantId.SNEAK, 1, seed: 1);
+        Assert.Equal(0, run.StepPoison(1));
+
+        run.Poison(3);
+        Assert.Equal([0, 0, 1], new[] { run.StepPoison(0.4), run.StepPoison(0.4), run.StepPoison(0.2) });
+        run.Poison(1);
+        Assert.Equal(2, run.PoisonSeconds, 6);
+        run.Poison(3);
+        Assert.Equal(3, run.StepPoison(5));
+        Assert.Equal(0, run.PoisonSeconds);
+        Assert.Throws<ArgumentOutOfRangeException>(() => run.Poison(0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => run.Poison(double.NaN));
+    }
+
+    [Fact]
     public void ARun_IsThreeFloors_AndFinishingItUnlocksTheNextTheme()
     {
         var campaign = NewGame();
@@ -632,6 +650,8 @@ public sealed class CampaignTests
             good with { Run = run with { SackDurability = -0.1 } },
             good with { Run = run with { SackDurability = double.NaN } },
             good with { Run = run with { TearChecks = -1 } },
+            good with { Run = run with { PoisonSeconds = -1 } },
+            good with { Run = run with { PoisonSeconds = double.NaN } },
             good with { Run = run with { Dropped = [null!] } },
             good with { Run = run with { Carried = null! } },
             good with { Run = run with { Carried = [new CarriedItem(Item("a", Dagger), false)] } },

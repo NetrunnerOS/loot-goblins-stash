@@ -97,6 +97,56 @@ public sealed class MonsterTests
     }
 
     [Fact]
+    public void VesperasBite_PoisonsForTenSeconds_EvenAfterReloading()
+    {
+        var floor = Floor(DenizenId.SKITTER_QUEEN_VESPERA, 0, new GridPoint(8, 8));
+        var (campaign, play) = Start(floor, "034", "066");
+        Go(play, 12, 15);
+        for (var i = 0; i < 50 && campaign.Run!.PoisonSeconds == 0; i++)
+        {
+            Wait(play, Samples.Tick);
+        }
+
+        Assert.Equal(10, campaign.Run!.PoisonSeconds);
+        Assert.Equal(90, campaign.Run.Hp);
+
+        // Without her near, only the poison hurts: 2 health for each of 10 seconds.
+        var state = campaign.ToState();
+        campaign = new Campaign(state with { Run = state.Run! with { FloorNow = null } }, Samples.Catalog, Samples.Balance);
+        play = new FloorPlay(campaign, Samples.Floor(), Samples.Catalog, Samples.Balance, new TaxStatus());
+        Wait(play, 0.9);
+        Assert.Equal(90, campaign.Run!.Hp);
+        Wait(play, 0.1);
+        Assert.Equal(88, campaign.Run.Hp);
+        Wait(play, 9);
+        Assert.Equal(70, campaign.Run.Hp);
+        Wait(play, 5);
+        Assert.Equal((70, 0.0), (campaign.Run.Hp, campaign.Run.PoisonSeconds));
+    }
+
+    [Fact]
+    public void OtherMonsters_DoNotPoison()
+    {
+        var (campaign, play) = Start(DenizenId.SKELETON_CREW);
+        Go(play, 14, 16);
+        Wait(play, 3);
+        Assert.True(campaign.Run!.Hp < 100);
+        Assert.Equal(0, campaign.Run.PoisonSeconds);
+    }
+
+    [Fact]
+    public void Poison_CanGetTheGoblinCaught()
+    {
+        var campaign = new Campaign(Samples.Catalog, Samples.Balance);
+        campaign.StartRun(GoblinVariantId.SNEAK, 1, 1);
+        campaign.Hurt(97, new TaxStatus());
+        campaign.Run!.Poison(10);
+        var play = new FloorPlay(campaign, Samples.Floor(), Samples.Catalog, Samples.Balance, new TaxStatus());
+        Wait(play, 2);
+        Assert.Equal(RunEnd.CAUGHT, play.Caught!.End);
+    }
+
+    [Fact]
     public void TheTaxCustodian_HearsALoudGoblinFromAfar()
     {
         var (_, play) = Start(DenizenId.CLOCKWORK_TAX_CUSTODIAN, "034", Helm);

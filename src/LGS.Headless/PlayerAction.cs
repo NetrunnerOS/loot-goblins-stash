@@ -14,6 +14,7 @@ namespace LGS.Headless;
 [JsonDerivedType(typeof(Merge), "merge")]
 [JsonDerivedType(typeof(OpenPassage), "open")]
 [JsonDerivedType(typeof(MendSack), "mend")]
+[JsonDerivedType(typeof(Consume), "consume")]
 [JsonDerivedType(typeof(Stab), "stab")]
 [JsonDerivedType(typeof(CallDumbwaiter), "call")]
 [JsonDerivedType(typeof(Bribe), "bribe")]
@@ -45,6 +46,9 @@ public sealed record Merge(string From, string Into) : PlayerAction;
 public sealed record OpenPassage(OpeningMethod Method) : PlayerAction;
 
 public sealed record MendSack : PlayerAction;
+
+/// <summary>Eats or drinks something from the sack.</summary>
+public sealed record Consume(string Item) : PlayerAction;
 
 public sealed record Stab : PlayerAction;
 

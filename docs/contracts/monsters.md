@@ -9,6 +9,9 @@ They stay at their post and leave the goblin alone until it provokes them. An an
 speed, hits for 10 every 2 s, and is heard by heroes within 10 m. It gives up after 5 s without seeing the goblin, or when
 the goblin is 15 m from where the chase began. It cannot enter tunnels. The shiv does nothing to it.
 
+Vespera's bite also poisons: 2 health a second for 10 s, counted from the last bite. It goes on after the goblin leaves the
+floor or reloads, and can get it caught. Chewing Antivenom Moss takes 1 s standing still and cures it.
+
 | Monster | Provoked by | Takes | In return |
 |---|---|---|---|
 | Orcs | Standing within 4 m for 5 s | Boar ribs, trophy helm | Heroes in their room are stuck for 40 s |
