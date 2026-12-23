@@ -64,7 +64,6 @@ public partial class Hud : Control
     private readonly double _overtime;
     private readonly double _known;
     private readonly double _maxStamina;
-    private readonly Label _trial = Look.Text(size: 18, color: Look.Amber);
     private readonly SeamTearRules _tears = null!;
     private readonly Label _status = Look.Text();
     private readonly Label _perks = Look.Text();
@@ -104,10 +103,7 @@ public partial class Hud : Control
         _perks.VerticalAlignment = VerticalAlignment.Bottom;
         Pin(_prompt, LayoutPreset.CenterBottom, new Vector2(-400, -80), new Vector2(800, 60));
         _prompt.HorizontalAlignment = HorizontalAlignment.Center;
-        Pin(_trial, LayoutPreset.TopRight, new Vector2(-380, 20), new Vector2(360, 30));
-        _trial.HorizontalAlignment = HorizontalAlignment.Right;
-        _trial.Text = $"F2: walking speed ({_data.TrialName})";
-        foreach (var label in new[] { _trial, _status, _perks, _timer, _messages, _prompt })
+        foreach (var label in new[] { _status, _perks, _timer, _messages, _prompt })
         {
             label.AddThemeConstantOverride("outline_size", 6);
             label.AddThemeColorOverride("font_outline_color", Look.Ink);

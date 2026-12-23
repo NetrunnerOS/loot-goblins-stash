@@ -41,20 +41,13 @@ public partial class Main : Node
     private void GoHome(string? news)
     {
         var home = new HomeScreen(_data, _campaign!, news);
-        home.Entered += Play;
-        Show(home);
-    }
-
-    private void Play()
-    {
-        var run = new RunScreen(_data, _campaign!);
-        run.Left += GoHome;
-        run.SpeedChanged += () =>
+        home.Entered += () =>
         {
-            _data.NextTrialSpeed();
-            Play();
+            var run = new RunScreen(_data, _campaign!);
+            run.Left += GoHome;
+            Show(run);
         };
-        Show(run);
+        Show(home);
     }
 
     private void Show(Node screen)
