@@ -51,7 +51,7 @@ DETAILS = {  # item id -> material details for the bible's [ITEM NAME & MATERIAL
     "024": "empty chainmail hood seen from the front, round face opening with a leather edge, long shoulder cape, chunky iron rings (#636D7A) with orange-brown rust patches (#A95B30)",
     "030": "pair of big round brass goggles (#8F7039), thick toothed gear rims, amber glass lenses (#E59A3C), short leather strap ends",
     "035": "flat oval mask of pale bone (#C8BFA8), slanted dark eye holes, wide carved grin of square teeth, black ash stripes on the cheeks, two short horns",
-    "037": "empty pointed cloth hood in dark charcoal and deep violet (#472254), black face opening, folded cowl with one silver dagger-shaped pin",
+    "037": "empty pointed hood in bright medium purple cloth with light lavender highlights, deep violet (#472254) creases, black face opening, folded cowl with one silver dagger-shaped pin",
     "038": "short-sleeved chain mail shirt of bright silvery mithril (#DCE2E5), chunky linked rings, silver clasp at the collar",
     "039": "golden cuirass (#D9A738) shaped like a muscled torso, embossed lion head, deep red lining (#9E2A2B), red leather strips at the waist",
     "041": "fat drawstring pouch of dark wet brown leather (#5C3A24), thick cord at the neck, gold coins (#D9A738) poking out, water drips",
@@ -66,8 +66,25 @@ DETAILS = {  # item id -> material details for the bible's [ITEM NAME & MATERIAL
     "052": "mechanical human heart of riveted brass plates (#8F7039) and copper pipes (#A95B30), open window showing a coiled mainspring and gears, wind-up key",
     "061": "five-armed candelabra of pale platinum (#DCE2E5), thick curved arms, five unlit cream candles (#D6C7B2), stepped base, small gold sun",
     "072": "upright lute, pear-shaped body of dark violet-stained wood (#472254), sound hole carved as a screaming ghostly face, pale strings (#C8BFA8), bone pegs, no glow",
+    "050": "very tall rolled-up tapestry standing upright, deep red cloth (#9E2A2B) with a broad gold diamond pattern (#D9A738), two thick gold ropes, chunky gold fringe",
+    "053": "thick closed holy book, cream leather cover (#D6C7B2), heavy gold corner plates and clasps (#D9A738), large gold sunburst with a blue-grey gem, red ribbon bookmark",
+    "054": "large triangular clear crystal prism (#DCE2E5) with big facets, thick gold claw mount (#D9A738) on a round base, broad pale colour bands inside",
+    "055": "round gold compass (#D9A738), midnight violet dial (#472254) with a pale eight-pointed star (#DCE2E5), thick red needle (#9E2A2B), crescent moon on top",
+    "056": "gold shrine box (#D9A738) shaped like a tiny chapel, arched window showing a pale skull (#C8BFA8) on red velvet (#9E2A2B), bone columns, small gold cross",
+    "057": "tall glass bottle lantern in a dark iron cage (#636D7A), ring handle, round iron base, small pale teal flame creature with two dot eyes inside",
+    "058": "tall thick closed account book, dark green leather (#3B4D2B), brass corners (#8F7039), gold coin emblem, heavy iron chain with one large padlock",
+    "059": "big rough uncut deep red gemstone (#9E2A2B) with large broken facets and pale pink highlights, stuck in dark grey rock",
+    "060": "big heavy horizontal gold bar (#D9A738), wide trapezoid with thick beveled edges, large crown emblem stamped in the face",
+    "062": "egg-shaped golden orange amber (#E59A3C) with one curled red and gold phoenix feather (#9E2A2B) inside, thick gold base ring",
+    "066": "huge thick dull iron finger ring (#636D7A) with a big square lead block carved with a sad frowning face, tarnished gold inner band (#8F7039), no glow",
+    "067": "huge thick gold coin (#D9A738) embossed with a crowned king's screaming face, chunky rim, one crack at the edge, no glow",
+    "069": "jagged shard of pale silver mirror (#DCE2E5) with a violet tint (#472254), one big staring eye reflected in it, dark rag handle, piece of gold frame, no glow",
+    "071": "one long dark iron gauntlet (#636D7A), clawed fingers pointing right, fleshy red tendrils (#9E2A2B), big yellow eye on the back of the hand, bone teeth at the wrist, no glow",
+    "073": "wide dark wooden counting frame (#5C3A24) with brass corners, three thick rods with bone skull beads (#C8BFA8) and gold beads (#D9A738), no glow",
+    "074": "thick closed book of stitched dark violet leather (#472254) with an angry face pressed into it, black iron spikes, iron band with a skull lock, no glow",
+    "075": "huge pitted dark iron ball (#636D7A) with a skull face, very thick chain links to one big open ankle cuff, pale frosty patches, no glow",
 }
-SOLID = {"003", "008", "010", "013", "014", "016", "017", "018", "020", "022", "026", "027", "028", "031", "032", "033", "034", "036", "040", "024", "035", "037", "038", "039", "041", "044", "047", "048", "049", "051"}  # no see-through holes, so never cut any inside these
+SOLID = {"003", "008", "010", "013", "014", "016", "017", "018", "020", "022", "026", "027", "028", "031", "032", "033", "034", "036", "040", "024", "035", "037", "038", "039", "041", "044", "047", "048", "049", "051", "050", "053", "054", "056", "058", "059", "060", "062", "067", "069", "073", "074"}  # no see-through holes, so never cut any inside these
 PALETTE = """16141A 26222C 1D222B 3A424E 636D7A F3EAD6 4E3928 7C5D3F A8845E E59A3C
 D9A738 8F7039 5A4640 9BA5B0 3B4D2B 647D3E 6E3820 A95B30 5C3A24 472254 9D4EDD 58B847
 C97A2B 9E2A2B 2F5241 264653 A45A3F C8BFA8 DCE2E5 D6C7B2""".split()
