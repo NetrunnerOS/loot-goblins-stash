@@ -55,18 +55,16 @@ public partial class HomeScreen : MarginContainer
         }
 
         var page = new VBoxContainer();
-        page.AddThemeConstantOverride("separation", 12);
+        page.AddThemeConstantOverride("separation", 8);
         AddChild(page);
         page.AddChild(Look.Text("Loot Goblin's Stash", 34, Look.Amber));
         page.AddChild(Look.Text(
             $"Purse {_campaign.GoldGP} gold     {_campaign.Xp:N0} XP     Heat {_campaign.Heat:0} of 100     Barnaby's credit {_campaign.BarnabyCredit}"));
-        if (_news is not null)
-        {
-            page.AddChild(Look.Text(_news, 18, Look.Gold));
-        }
 
-        // Always there, so that buttons do not jump away from the mouse.
-        page.AddChild(Look.Text(_message ?? "", 18, Look.Gold));
+        // Always as high as two lines, so that buttons do not jump away from the mouse.
+        var told = Look.Text(_message ?? _news ?? "", 16, Look.Gold);
+        told.CustomMinimumSize = new Vector2(0, 46);
+        page.AddChild(told);
 
         var columns = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
         columns.AddThemeConstantOverride("separation", 24);

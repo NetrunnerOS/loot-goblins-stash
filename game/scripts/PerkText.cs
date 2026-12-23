@@ -65,7 +65,7 @@ public sealed class PerkText(CatalogBundle catalog, Tuning tuning)
             $"When a hero falls anywhere on the floor, you sprint without a sound and strip bodies {More(tuning.Value("perk.blood.stripSpeedMult"))} faster for " +
             $"{Of("perk.blood.seconds")} s.",
         29 => $"Carries {Goblin(perk).SafeLoadKg:0.#} kg safely and has {Goblin(perk).HpMax} health.",
-        _ => "Comes with the goblins' raids.",
+        _ => "Comes with the raids on your stash.",
     };
 
     private string Stew()

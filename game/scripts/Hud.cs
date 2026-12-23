@@ -218,7 +218,7 @@ public partial class Hud : Control
         Tell(!before.PassageOpen && after.PassageOpen, "The passage is open.");
         Tell(!before.Called && after.Called, "The bell rings. The dumbwaiter is on its way.");
         Tell(!before.Here && after.Here, "The dumbwaiter has arrived.");
-        Tell(after.Charge > before.Charge, "You run a hero over! Now they are after you.");
+        Tell(after.Charge > before.Charge, "You run a hero over!");
         Tell(after.Frenzy > before.Frenzy, "A hero falls! You smell blood: sprint without a sound and strip bodies faster.");
         Tell(after.Dust > before.Dust, "Dust covers the floor. Heroes who cross it slow down.");
         if (after.Stolen is { } stolen && stolen != before.Stolen)
