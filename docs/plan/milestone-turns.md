@@ -39,9 +39,9 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | M1.5 | ProcGen stage 6: extraction/broker placement + lair injection | ✅ |
 | M1.5b | Goblin movement, stamina, stances, finding and opening hidden passages | ✅ |
 | M1.6 | Hero squad model, detection meter, HFSM skeleton | ✅ |
-| M1.7a | HFSM states 1–4 (Delve, Combat, Loot, Camp) | ☐ |
-| M1.7b | HFSM states 5–8 (Investigate, Hunt, Panic, Extract) | ☐ |
-| M1.7c | 15-minute Encounter Director + overtime. Then write and freeze the hero contract, `docs/contracts/hfsm_contracts.md` | ☐ |
+| M1.7a | HFSM states 1–4 (Delve, Combat, Loot, Camp) | ✅ |
+| M1.7b | HFSM states 5–8 (Investigate, Hunt, Panic, Extract) | ✅ |
+| M1.7c | 15-minute Encounter Director + overtime. Then write and freeze the hero contract, `docs/contracts/hfsm_contracts.md` | ✅ |
 | M1.8 | Extraction, valuation, Heat, save/load | ✅ |
 | M1.9 | Headless simulation harness + deterministic replay hash | ☐ |
 | M1.10 | Godot greybox debug slice | ☐ |
@@ -86,13 +86,14 @@ the theme. Only Floors 3, 6, 9 and 12 have a vault. On the others the main route
 side rooms hold about twice as much as main rooms.
 M1.6 adds `LGS.HeroAI`, built ahead of M1.5: a squad of four walks the main route, and each
 hero has their own suspicion, investigates, hunts, shouts, and rejoins the line. From 50 Heat, heroes gain a
-level and the vault holds more. Fights, camping, damage and catching a goblin still need M1.7.
+level and the vault holds more. M1.7a to M1.7c add the rest of the heroes: fights, loot, rests, panic, hits, getting
+caught, the shiv, and the floor clock. `FloorPlay` runs a whole floor.
 M1.5 adds `RunFloor.Population`: a dumbwaiter home on every floor, stairs down in the last room of floors
 without a vault, one lair at most per floor, Barnaby once per run before the vault floor, and one or two groups of
 ordinary monsters. On vault floors the dumbwaiter is past the camp and at least three rooms from the entrance.
 It only says where things are. M1.5b adds `LGS.Goblins`: `GoblinOnFloor` moves the player's goblin through rooms,
 vents and culverts, uses up its stamina, picks loot up, opens the hidden passage, and leaves the floor.
-The next turn is **M1.7a**. Milestone 0 is closed.
+The next turn is **M1.7d**, whose rules still have to be agreed, or **M1.9**. Milestone 0 is closed.
 Its follow-ups are below.
 
 ## Milestone 0 exit review (2026-12-23)
@@ -105,8 +106,8 @@ document (GDD) is not in this repo. Vinny's summary of it is the source for the 
 | **Catalog and math tests:** all GDD tables as automated tests, including the §2.7 golden vectors, and at least 95% branch coverage on the math modules | **Met for the vectors and coverage.** All 18 golden vectors are tests. Four of them (seam tear, Heat) expect the game's value, by Vinny's decision, see [math contract](../contracts/math_contracts.md). **Follow-up:** the other GDD tables can't be compared until Vinny shares the GDD. CI fails below 95% branch coverage. |
 | **Engine-agnostic core:** no engine, rendering, audio or input references in `LGS.Core` | **Met.** Enforced by `LGS.Architecture.Tests`. |
 | **Ambiguity sign-off:** at least D1–D5, D13 and D18 | **Met.** Vinny signed off all 18 on 2026-12-23, as the game works today. See the [register](ambiguity-register.md). |
-| **Frozen contracts:** `docs/contracts/*` frozen at v0.1, with golden random seeds passing | **Met for what is built.** Public API, tuning keys, golden seeds and golden runs are locked by tests. The data, math and dungeon contracts are frozen at v0.1. **Follow-up:** the hero contract comes with M1.7c, art with M2.3c and raids with M2.4. |
-| **Tuning traceability:** every constant in `balance.json` has a `gddRef`, verified by gdd-anchor-check | **Met as far as the repo can show.** `GddAnchorCheckTests` checks all 172 against `docs/contracts/gdd-anchors.txt`. 98 are marked as proposals. **Follow-up:** compare the anchor list with the GDD. |
+| **Frozen contracts:** `docs/contracts/*` frozen at v0.1, with golden random seeds passing | **Met for what is built.** Public API, tuning keys, golden seeds and golden runs are locked by tests. The data, math and dungeon contracts are frozen at v0.1. **Follow-up:** the hero contract came with M1.7c, art comes with M2.3c and raids with M2.4. |
+| **Tuning traceability:** every constant in `balance.json` has a `gddRef`, verified by gdd-anchor-check | **Met as far as the repo can show.** `GddAnchorCheckTests` checks all 187 against `docs/contracts/gdd-anchors.txt`. 113 are marked as proposals. **Follow-up:** compare the anchor list with the GDD. |
 
 ## What the dungeon layouts need from later turns
 
@@ -116,11 +117,9 @@ rectangular, L-shaped, round, collapsed or pillared. A vault, on Floors 3, 6, 9 
 | Turn | What it has to handle |
 |---|---|
 | M1.7d | An overloaded sack now tears while the goblin moves: `GoblinOnFloor.Step` returns the crash for `HeroSquad.Hear`, and `Run` keeps the wear. 1 or 2 items at the sack's edge fall at the goblin's feet, and `GoblinOnFloor.MendSack` uses up a Sinew-and-Needle Kit. Every run starts with a mended sack. Still open: Barnaby mends the sack fully for gold. **Decide:** the price. |
-| M1.10 | Give `GoblinOnFloor.Step` the player's input, pass `Presence` to `HeroSquad.Step` and the bell to `HeroSquad.Hear`. |
+| M1.10 | Give `FloorPlay.Step` the player's input, and call its `Stab` and `CallDumbwaiter`. See the [hero contract](../contracts/hfsm_contracts.md). |
 | M1.11 | An item wrapped in gossamer silk never spills, but nothing lets the player wrap one yet. Perk #9 (tougher sack) is only data. The Pry-Bar's 5 uses are not counted yet. Perks for faster vents, the dumbwaiter and barging through cracked walls, and the stamina tonic, are only data. The acid's data says 1.5 s; the approved rule is 2 s. |
-| M1.7a | A squad follows the main route, and `HeroSquad.Activity` never leaves `DELVE` yet. The Cleric's healing and the Vanguard's footing are only data so far. They only search side rooms when looking for the goblin. |
-| M1.7b | Loops allow chases. Heroes chase and search already, but nothing happens when they reach the goblin. From Floor 7, the Rogue goes the other way around a loop to cut it off. |
-| M1.7d | No existing turn covers monsters or trading. `Population` only gives each one a tile. **Decide:** how many are in a group, how far they roam, and whether they fight heroes who walk in. |
+| M1.7d | No existing turn covers monsters or trading. `Population` only gives each one a tile. Heroes already fight ordinary groups and oozes in main rooms, which are then beaten (`FloorState.BeatenRooms`). **Decide:** how many are in a group, how far they roam, and what they do to the goblin. |
 | M2.3 | Tiles need inner and outer wall corners, pillars, rubble, vent and culvert mouths, cracked walls and bolted doors, all on the 64 x 32 grid. |
 | M2.3, M2.8 | Tilesets for Floors 7 to 9 and 10 to 12 are only listed in M2.8. |
 
@@ -139,19 +138,19 @@ stash, Heat, unlocked themes and the current `Run`. `LGS.Save` writes it to disk
 - A goblin can pack stash items for a run. They take up sack space, are lost like any other loot, and
   add no Heat when they come home again.
 - Health carries over between floors and is full at the start of each run.
-- Every change is saved at once. Loading puts the goblin at the floor's entrance; taken loot stays
+- Every change is saved at once. Loading puts the goblin at the floor's entrance, or
+  where it was if heroes were hunting it; taken loot stays
   taken and dropped items stay on their tiles.
 
 | Turn | What it has to connect |
 |---|---|
 | All | Rebuild a loaded run with `RunGenerator.Generate(theme, Run.Seed, Run.StartHeat)`, leave out the ids in `Run.Taken` and add `Run.Dropped`. |
-| M1.7 | Call `Run.MarkSpotted`, `Campaign.Hurt` and `Campaign.GetCaught`. Heroes are not in the save yet, so quitting would shake off a chase; add their state to `RunState`. |
 | M1.11 | Perks that change the tax pass a `TaxStatus`. The Royal curse's extra Heat is not counted yet. |
 | M2.4 | Raids change the stash and Heat, and need methods on `Campaign`. |
 
 ## Agreed rules for M1.7
 
-Approved, but not to be built until asked for.
+Built in M1.7a to M1.7c. Numbers and details are in the [hero contract](../contracts/hfsm_contracts.md).
 
 1. **Fight:** heroes stop for about 30 seconds to fight monsters on their route. They get hurt, and notice a goblin half as fast.
 2. **Loot:** they take the best item in each main room they pass.
