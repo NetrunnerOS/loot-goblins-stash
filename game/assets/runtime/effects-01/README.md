@@ -14,7 +14,11 @@ Pixels are fully on or off, except in the wax coat, which is partly see-through.
   clipped to the item's shape.
 - `battle-worn` comes plain or with `-rust`, `-blood` or `-rust-blood`. For those three and for
   `wrap-wax`, also leave the item's own outline pixels (`#16141A`) uncovered.
-- `wrap-wax__cover` is one 192x192 coat for every item size: centre it, then clip.
+- Wax is two layers. `wrap-wax__cover` is a thin 192x192 coat for every item size, clipped as above.
+  `wrap-wax-pour` is the poured wax over it: `__1` for items one square wide, `__2` for wider ones,
+  stretched to the item's width. Slide each column of pixels down until it starts at the item's
+  own top edge, just inside the outline, so the wax follows the shape. Clip it to the item, keeping
+  only the outer outline uncovered.
 - `masterwork-1` to `masterwork-4` are a loop, about 190 ms each. They go on top, unclipped.
 - `grid-lock` and `royal` go on top, centred, unclipped.
 - For the rest, use `2x2` when both sides of the item are at least two squares, otherwise `1x1`.
