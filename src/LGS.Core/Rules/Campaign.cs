@@ -36,7 +36,7 @@ public enum PerkPurchase { OK, NOT_FOR_SALE, OWNED, NOT_ENOUGH_XP }
 /// A player's whole game: the stash at home, Heat, unlocked themes, XP, perks and the current run. Loot is
 /// only safe once it is home. Getting caught loses the sack but not the secret pocket.
 /// </summary>
-public sealed class Campaign
+public sealed partial class Campaign
 {
     private readonly CatalogBundle _catalog;
     private readonly ValuationRules _valuation;
@@ -62,12 +62,18 @@ public sealed class Campaign
         _valuation = new ValuationRules(tuning);
         _heat = new HeatRules(tuning);
         _xp = new XpRules(tuning);
+        _raids = new RaidRules(tuning);
         _tuning = tuning;
 
         var errors = Validate(state, tuning.Value("heat.max"));
         if (errors.Count == 0 && state.Run is not null)
         {
-            Run = Restore(state.Run, errors);
+            Run = Restore(state.Run, "run", errors);
+        }
+
+        if (errors.Count == 0 && state.Raid is not null)
+        {
+            Raid = new Raid(state.Raid, Restore(state.Raid.Defender, "raid.defender", errors), OnChanged);
         }
 
         if (errors.Count > 0)
@@ -83,6 +89,10 @@ public sealed class Campaign
         _stash = [.. state.Stash];
         Xp = state.Xp;
         DodgesTax = state.DodgesTax;
+        RaidLevel = state.RaidLevel;
+        RaidsSurvived = state.RaidsSurvived;
+        TaxFreeTrips = state.TaxFreeTrips;
+        TaxFree = state.TaxFree;
         _perks = [.. state.Perks];
         foreach (var (goblin, perks) in state.Equipped)
         {
@@ -185,18 +195,9 @@ public sealed class Campaign
 
         var def = _catalog.GoblinVariants[goblin];
         var perks = PerksOf(goblin);
-        var sack = new Sack(def, _catalog.Items, perks);
-        foreach (var (id, area, origin, rotation) in pack ?? [])
-        {
-            var item = _stash.Find(item => item.InstanceId == id)
-                ?? throw new ArgumentException($"Instance '{id}' is not in the stash.", nameof(pack));
-            var result = sack.Place(item, area, origin, rotation);
-            if (result != SackResult.OK)
-            {
-                throw new ArgumentException($"'{id}' does not fit in the sack: {result}.", nameof(pack));
-            }
-        }
-
+        var sack = PackSack(def, perks, pack ?? []);
+        TaxFree = TaxFreeTrips > 0;
+        TaxFreeTrips = Math.Max(0, TaxFreeTrips - 1);
         string[] packed = [.. sack.Items.Select(item => item.Instance.InstanceId)];
         _stash.RemoveAll(item => packed.Contains(item.InstanceId));
         var firstFloor = ((theme - 1) * FloorDef.FloorsPerTheme) + 1;
@@ -261,9 +262,14 @@ public sealed class Campaign
     /// <summary>Sells stash items to the Syndicate. Tax is taken once, on the total.</summary>
     public ExtractionValue Sell(IEnumerable<string> instanceIds, TaxStatus tax)
     {
+        if (Raid is not null)
+        {
+            throw new InvalidOperationException("Nobody buys anything during a raid.");
+        }
+
         var sold = instanceIds.Distinct().Select(id => _stash.Find(item => item.InstanceId == id)
             ?? throw new ArgumentException($"Instance '{id}' is not in the stash.", nameof(instanceIds))).ToArray();
-        var value = _valuation.Extract(sold.Select(ToLoot), Dodged(tax, DodgesTax));
+        var value = _valuation.Extract(sold.Select(ToLoot), Reduced(tax));
 
         GoldGP = checked(GoldGP + value.NetGP);
         _stash.RemoveAll(sold.Contains);
@@ -279,6 +285,11 @@ public sealed class Campaign
             Perks = [.. _perks],
             Equipped = [.. _equipped.Where(entry => entry.Value.Count > 0).Select(entry => new EquippedPerks(entry.Key, entry.Value))],
             DodgesTax = DodgesTax,
+            Raid = Raid?.ToState(),
+            RaidLevel = RaidLevel,
+            RaidsSurvived = RaidsSurvived,
+            TaxFreeTrips = TaxFreeTrips,
+            TaxFree = TaxFree,
         };
 
     /// <summary>Pays from the purse, which the goblin can use during a run too.</summary>
@@ -310,7 +321,7 @@ public sealed class Campaign
         var caught = end == RunEnd.CAUGHT;
         var load = LoadRules.Ratio(run.Sack.CarriedKg, _catalog.GoblinVariants[run.Goblin].SafeLoadKg);
         DodgesTax = run.Perks.Has(PerkIds.TaxDodger);
-        tax = Dodged(tax, DodgesTax);
+        tax = Reduced(tax);
         var home = run.Sack.Items.Where(item => !caught || item.Area == SackArea.SECRET_POCKET).ToArray();
         var lost = run.Sack.Items.Except(home).Select(item => item.Instance with { Placement = null }).ToArray();
 
@@ -340,8 +351,27 @@ public sealed class Campaign
         return new RunResult(end, coins, net, Heat - before, kept, lost, xp);
     }
 
-    private static TaxStatus Dodged(TaxStatus tax, bool dodges) =>
-        tax with { HasTaxDodger = tax.HasTaxDodger || dodges };
+    private TaxStatus Reduced(TaxStatus tax) => tax with
+    {
+        HasTaxDodger = tax.HasTaxDodger || DodgesTax, RebateActive = tax.RebateActive || TaxFree,
+    };
+
+    private Sack PackSack(GoblinVariantDef goblin, GoblinPerks perks, IReadOnlyList<PackedLoot> pack)
+    {
+        var sack = new Sack(goblin, _catalog.Items, perks);
+        foreach (var (id, area, origin, rotation) in pack)
+        {
+            var item = _stash.Find(item => item.InstanceId == id)
+                ?? throw new ArgumentException($"Instance '{id}' is not in the stash.", nameof(pack));
+            var result = sack.Place(item, area, origin, rotation);
+            if (result != SackResult.OK)
+            {
+                throw new ArgumentException($"'{id}' does not fit in the sack: {result}.", nameof(pack));
+            }
+        }
+
+        return sack;
+    }
 
     private GoblinPerks PerksOf(GoblinVariantId goblin, IReadOnlyList<int> perkIds) =>
         new(_catalog.GoblinVariants[goblin], perkIds, _catalog.Perks, _tuning);
@@ -360,9 +390,9 @@ public sealed class Campaign
 
     private void RequireHome()
     {
-        if (Run is not null)
+        if (Run is not null || Raid is not null)
         {
-            throw new InvalidOperationException("A run is already under way.");
+            throw new InvalidOperationException("A run or raid is already under way.");
         }
     }
 
@@ -392,32 +422,61 @@ public sealed class Campaign
             // Finishing a theme unlocks the next, so no run can be deeper than that.
             var deepest = Math.Min(state.FinishedThemes + 1, FloorDef.ThemeCount) * FloorDef.FloorsPerTheme;
             Require(run.Floor >= 1 && run.Floor <= deepest, "run.floor is not unlocked.");
+            CheckRun(run, "run", minHp: 1);
+        }
+
+        Require(state.RaidLevel >= 1 && state.RaidLevel <= _raids.MaxLevel, "raidLevel is out of range.");
+        Require(state.RaidsSurvived >= 0 && state.TaxFreeTrips >= 0, "raidsSurvived or taxFreeTrips cannot be negative.");
+        if (state.Raid is { } raid)
+        {
+            Require(state.Run is null, "raid and run cannot both be under way.");
+            Require(raid.Level >= 1 && raid.Level <= _raids.MaxLevel, "raid.level is out of range.");
+            Require(raid.WorthGP >= 0 && raid.WantsGP >= 0, "raid.worthGP or raid.wantsGP is invalid.");
             Require(
-                _catalog.GoblinVariants.TryGetValue(run.Goblin, out var goblin) && run.Hp >= 1 && run.Hp <= goblin.HpMax,
-                "run.goblin or run.hp is invalid.");
-            Require(run.StartHeat >= 0 && run.StartHeat <= maxHeat, $"run.startHeat must be in [0, {maxHeat}].");
-            Require(run.Taken is not null && run.Taken.All(id => id is not null), "run.taken is invalid.");
-            Require(run.Packed is not null && run.Packed.All(id => id is not null), "run.packed is invalid.");
-            Require(run.SackDurability is >= 0 and <= 1.5, "run.sackDurability must be in [0, 1.5].");
-            Require(run.PoisonSeconds >= 0 && double.IsFinite(run.PoisonSeconds), "run.poisonSeconds is invalid.");
-            Require(
-                run.Food is { } food && new[] { food.HealthLeft, food.StaminaLeft, food.HasteSeconds, food.ShroomSeconds, food.ShadowSeconds }
-                    .All(IsTime),
-                "run.food is invalid.");
-            Require(run.TearChecks >= 0, "run.tearChecks cannot be negative.");
-            Require(run.FloorNow is null || IsValid(run.FloorNow), "run.floorNow is invalid.");
-            CheckItems(
-                run.FloorNow?.Squads?.SelectMany(squad => squad?.Heroes ?? []).SelectMany(hero => hero?.Carried ?? []) ?? [],
-                "run.floorNow");
-            Require(run.Handed >= 0 && run.Sold is not null, "run.handed or run.sold is invalid.");
-            Require(IsLoadout(run.Goblin, run.Perks), "run.perks is invalid.");
-            Require(run.UnseenFloors is >= 0 and < FloorDef.FloorsPerTheme, "run.unseenFloors is out of range.");
-            CheckItems(run.SentHome, "run.sentHome");
-            CheckItems(run.Dropped?.Select(entry => entry?.Item), "run.dropped");
-            CheckItems(run.Carried?.Select(entry => entry?.Item), "run.carried");
+                raid.Locked is not null && raid.Locked.All(id => state.Stash?.Any(item => item?.InstanceId == id) == true) &&
+                raid.LockedGold >= 0 && raid.LockedGold <= state.GoldGP,
+                "raid.locked or raid.lockedGold is invalid.");
+            Require(IsFight(raid.Fight), "raid.fight is invalid.");
+            if (raid.Defender is null)
+            {
+                errors.Add("raid.defender is missing.");
+            }
+            else
+            {
+                Require(raid.Defender.Floor == 0, "raid.defender.floor must be 0.");
+                CheckRun(raid.Defender, "raid.defender", minHp: 0);
+            }
         }
 
         return errors;
+
+        // A goblin that defends its home can be out with no health left.
+        void CheckRun(RunState run, string path, int minHp)
+        {
+            Require(
+                _catalog.GoblinVariants.TryGetValue(run.Goblin, out var goblin) && run.Hp >= minHp && run.Hp <= goblin.HpMax,
+                $"{path}.goblin or {path}.hp is invalid.");
+            Require(run.StartHeat >= 0 && run.StartHeat <= maxHeat, $"{path}.startHeat must be in [0, {maxHeat}].");
+            Require(run.Taken is not null && run.Taken.All(id => id is not null), $"{path}.taken is invalid.");
+            Require(run.Packed is not null && run.Packed.All(id => id is not null), $"{path}.packed is invalid.");
+            Require(run.SackDurability is >= 0 and <= 1.5, $"{path}.sackDurability must be in [0, 1.5].");
+            Require(run.PoisonSeconds >= 0 && double.IsFinite(run.PoisonSeconds), $"{path}.poisonSeconds is invalid.");
+            Require(
+                run.Food is { } food && new[] { food.HealthLeft, food.StaminaLeft, food.HasteSeconds, food.ShroomSeconds, food.ShadowSeconds }
+                    .All(IsTime),
+                $"{path}.food is invalid.");
+            Require(run.TearChecks >= 0, $"{path}.tearChecks cannot be negative.");
+            Require(run.FloorNow is null || IsValid(run.FloorNow), $"{path}.floorNow is invalid.");
+            CheckItems(
+                run.FloorNow?.Squads?.SelectMany(squad => squad?.Heroes ?? []).SelectMany(hero => hero?.Carried ?? []) ?? [],
+                $"{path}.floorNow");
+            Require(run.Handed >= 0 && run.Sold is not null, $"{path}.handed or {path}.sold is invalid.");
+            Require(IsLoadout(run.Goblin, run.Perks), $"{path}.perks is invalid.");
+            Require(run.UnseenFloors is >= 0 and < FloorDef.FloorsPerTheme, $"{path}.unseenFloors is out of range.");
+            CheckItems(run.SentHome, $"{path}.sentHome");
+            CheckItems(run.Dropped?.Select(entry => entry?.Item), $"{path}.dropped");
+            CheckItems(run.Carried?.Select(entry => entry?.Item), $"{path}.carried");
+        }
 
         bool IsSellable(int id) => _catalog.Perks.TryGetValue(id, out var perk) && PerkIds.IsForSale(perk);
 
@@ -464,6 +523,13 @@ public sealed class Campaign
         }
     }
 
+    private bool IsFight(RaidFight? fight) =>
+        fight is { Traps: not null, Corroded: not null, Rusted: not null, Loaded: not null } &&
+        fight.Morale >= 0 && fight.Morale <= _raids.StartMorale && (fight.SinceTrapSeconds is not { } since || IsTime(since)) &&
+        fight.Traps.Count == RaidRules.Places.Count &&
+        fight.Traps.Zip(RaidRules.Places).All(entry => entry.First is not { } trap ||
+            (Enum.IsDefined(trap.Kind) && RaidRules.ZoneOf(trap.Kind) == entry.Second));
+
     private static bool IsTime(double seconds) => seconds >= 0 && double.IsFinite(seconds);
 
     private static bool IsValid(FloorState floor)
@@ -503,7 +569,7 @@ public sealed class Campaign
         static bool IsSpot(WorldPoint point) => double.IsFinite(point.X) && double.IsFinite(point.Y);
     }
 
-    private Run Restore(RunState state, List<string> errors)
+    private Run Restore(RunState state, string path, List<string> errors)
     {
         var goblin = _catalog.GoblinVariants[state.Goblin];
         var perks = PerksOf(state.Goblin, state.Perks);
@@ -515,7 +581,7 @@ public sealed class Campaign
             if (item.Placement is not { HasValidRotation: true } placement ||
                 sack.Place(item, area, placement.Origin, placement.Rotation) != SackResult.OK)
             {
-                errors.Add($"run.carried: '{item.InstanceId}' does not fit in the sack.");
+                errors.Add($"{path}.carried: '{item.InstanceId}' does not fit in the sack.");
             }
         }
 

@@ -93,4 +93,18 @@ public sealed record CampaignState(
 
     /// <summary>True when the last goblin to come home had the Tax-Dodger perk, which then counts for sales too.</summary>
     public bool DodgesTax { get; init; }
+
+    /// <summary>Null when no raid is under way.</summary>
+    public RaidState? Raid { get; init; }
+
+    /// <summary>The level of the next raiders.</summary>
+    public int RaidLevel { get; init; } = 1;
+
+    public int RaidsSurvived { get; init; }
+
+    /// <summary>Trips without tax that are still to come.</summary>
+    public int TaxFreeTrips { get; init; }
+
+    /// <summary>True until the first trip after those begins.</summary>
+    public bool TaxFree { get; init; }
 }

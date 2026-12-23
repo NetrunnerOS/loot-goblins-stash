@@ -159,7 +159,7 @@ public class HeroSquad
     /// <param name="goblin">Null when there is no goblin on this floor.</param>
     /// <param name="known">True when every hero knows where the goblin is, whatever they see or hear.</param>
     /// <returns>The hits that landed on the goblin during this step.</returns>
-    public IReadOnlyList<HeroHit> Step(double seconds, GoblinPresence? goblin, bool known = false)
+    public virtual IReadOnlyList<HeroHit> Step(double seconds, GoblinPresence? goblin, bool known = false)
     {
         if (!double.IsFinite(seconds) || seconds <= 0)
         {

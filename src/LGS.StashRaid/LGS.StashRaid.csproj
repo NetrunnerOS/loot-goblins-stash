@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LGS.Core\LGS.Core.csproj" />
+    <ProjectReference Include="..\LGS.ProcGen\LGS.ProcGen.csproj" />
+    <ProjectReference Include="..\LGS.HeroAI\LGS.HeroAI.csproj" />
+    <ProjectReference Include="..\LGS.Goblins\LGS.Goblins.csproj" />
+  </ItemGroup>
+
+</Project>

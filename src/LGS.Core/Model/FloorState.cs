@@ -3,7 +3,7 @@ using LGS.Core.Rules;
 namespace LGS.Core.Model;
 
 /// <summary>
-/// The eight things a hero can be doing. The squad shares one of them, and a hero's own suspicion
+/// The things a hero can be doing. The squad shares one of them, and a hero's own suspicion
 /// overrides it with INVESTIGATE or GOBLIN_HUNT.
 /// </summary>
 public enum HeroState
@@ -18,7 +18,12 @@ public enum HeroState
     INVESTIGATE,
     GOBLIN_HUNT,
     PANIC,
+
+    /// <summary>Leaving. Raiders walk out the way they came in.</summary>
     EXTRACT,
+
+    /// <summary>Raiders only: looking for the hidden door, and then breaking it.</summary>
+    BREAK_IN,
 }
 
 /// <summary>One hero, as plain data for a save.</summary>
