@@ -9,8 +9,8 @@ for the execution roadmap.
 
 ## Requirements
 
-- .NET SDK 8.0.100 or later 8.0.x (C# 12)
-- Godot 4.x .NET edition for the game host (added at M1.10)
+- .NET SDK 10.0.100 or later 10.0.x (C# 14)
+- Godot 4.8 or later, .NET edition, for the game host (added at M1.10)
 - Git
 
 ## Build & test
