@@ -20,6 +20,7 @@ public partial class HomeScreen : MarginContainer
     private int _theme;
     private string? _message;
     private bool _showsPerks;
+    private bool _asksToStartOver;
 
     public HomeScreen()
     {
@@ -37,6 +38,9 @@ public partial class HomeScreen : MarginContainer
 
     /// <summary>A run is ready to be played.</summary>
     public event Action? Entered;
+
+    /// <summary>The player wants a new game, and has confirmed it.</summary>
+    public event Action? StartedOver;
 
     public override void _Ready()
     {
@@ -63,14 +67,14 @@ public partial class HomeScreen : MarginContainer
         var page = new VBoxContainer();
         page.AddThemeConstantOverride("separation", 8);
         AddChild(page);
-        page.AddChild(Look.Text("Loot Goblin's Stash", 34, Look.Amber));
+        page.AddChild(Title());
         page.AddChild(Look.Text(
             $"{_campaign.GoldGP:N0} gold     {_campaign.Xp:N0} XP     Heat {_campaign.Heat:0} / {_data.Tuning.Value("heat.max"):0}" +
             (_campaign.BarnabyCredit > 0 ? $"     {_campaign.BarnabyCredit:N0} credit with Barnaby" : "") + LedgerNote()));
 
-        // Always as high as two lines, so that buttons do not jump away from the mouse.
+        // Always as high as the news and at least two lines, so that buttons do not jump away from the mouse.
         var told = Look.Text(_message ?? _news ?? "", 16, Look.Gold);
-        told.CustomMinimumSize = new Vector2(0, 46);
+        told.CustomMinimumSize = new Vector2(0, 23 * Math.Max(2, _news?.Split('\n').Length ?? 0));
         page.AddChild(told);
 
         var columns = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
@@ -79,6 +83,33 @@ public partial class HomeScreen : MarginContainer
         columns.AddChild(Look.Box(_campaign.Run is null ? NewRun() : CarryOn()));
         columns.AddChild(Stash());
         ShowTip();
+    }
+
+    private HBoxContainer Title()
+    {
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 10);
+        var title = Look.Text("Loot Goblin's Stash", 34, Look.Amber);
+        title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        row.AddChild(title);
+        if (_asksToStartOver)
+        {
+            row.AddChild(Look.Text("Start from nothing? This game is kept in a file."));
+            row.AddChild(Look.Button("Start over", () => StartedOver?.Invoke()));
+        }
+
+        var ask = Look.Button(_asksToStartOver ? "Cancel" : "New game", () =>
+        {
+            _asksToStartOver = !_asksToStartOver;
+            Rebuild();
+        });
+        row.AddChild(ask);
+        foreach (var button in row.GetChildren().OfType<Button>())
+        {
+            button.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        }
+
+        return row;
     }
 
     /// <summary>The next thing to explain here, if any.</summary>
@@ -106,15 +137,17 @@ public partial class HomeScreen : MarginContainer
         box.AddChild(Look.Text("Goblin", 20));
         foreach (var goblin in _data.Catalog.GoblinVariants.Values.OrderBy(goblin => goblin.Id))
         {
+            var open = _campaign.IsUnlocked(goblin.Id);
             var choice = Choice(
-                $"{goblin.DisplayName}:  {goblin.HpMax} health,  carries {goblin.SafeLoadKg:0.#} kg",
+                $"{goblin.DisplayName}:  " + (open ? $"{goblin.HpMax} health,  carries {goblin.SafeLoadKg:0.#} kg" : ToEarn(goblin)),
                 goblin.Id == _goblin,
                 () =>
                 {
                     _goblin = goblin.Id;
                     _packed.Clear();
-                });
-            Look.Hint(choice, _perkText.Of(_data.Catalog.Perks[goblin.InnatePerkId]));
+                },
+                open);
+            Look.Hint(choice, open ? _perkText.Of(_data.Catalog.Perks[goblin.InnatePerkId]) : HowToEarn(goblin));
             box.AddChild(choice);
         }
 
@@ -142,6 +175,14 @@ public partial class HomeScreen : MarginContainer
         box.AddChild(Look.Button("Start the run", Start));
         return box;
     }
+
+    private string ToEarn(GoblinVariantDef goblin) => goblin.Unlock.Kind == GoblinUnlockKind.MILESTONE
+        ? $"{_campaign.TunnelsCrawled} / {_campaign.TunnelsToUnlock} tunnels"
+        : "survive a raid";
+
+    private string HowToEarn(GoblinVariantDef goblin) => goblin.Unlock.Kind == GoblinUnlockKind.MILESTONE
+        ? $"Locked. Crawl through {_campaign.TunnelsToUnlock} different tunnels from one end to the other, with any goblin. Getting caught does not undo it."
+        : "Locked. Joins you after your first raid, won or lost.";
 
     private Control Stash()
     {

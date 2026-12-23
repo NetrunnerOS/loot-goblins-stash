@@ -37,7 +37,8 @@ public sealed class SupplyRunTests
 
     private static HeadlessRun Play(GoblinVariantId goblin, int seed, HashSet<string> used)
     {
-        var campaign = new Campaign(Samples.Catalog, Samples.Balance);
+        var campaign = new Campaign(
+            new CampaignState(0, 0, 0, 1, [], null) { Unlocked = [goblin] }, Samples.Catalog, Samples.Balance);
         var trip = campaign.StartRun(goblin, 1, seed);
         var supplies = Samples.Catalog.Items.Keys.Where(IsSupply).Order().Concat(["068", "002", "002", "068"]).ToArray();
         for (var i = 0; i < supplies.Length; i++)

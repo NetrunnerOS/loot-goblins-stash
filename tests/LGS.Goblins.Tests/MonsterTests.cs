@@ -245,7 +245,7 @@ public sealed class MonsterTests
     public void Gold_BuysAnyDeal_AndTheHobgoblinPaysLess(GoblinVariantId goblin, int price)
     {
         var floor = Floor(DenizenId.SKELETON_CREW, 0, new GridPoint(5, 6));
-        var campaign = new Campaign(new CampaignState(100, 0, 0, 1, [], null), Samples.Catalog, Samples.Balance);
+        var campaign = Samples.NewGame(100);
         campaign.StartRun(goblin, 1, 1);
         var play = new FloorPlay(campaign, floor, Samples.Catalog, Samples.Balance, new TaxStatus());
 

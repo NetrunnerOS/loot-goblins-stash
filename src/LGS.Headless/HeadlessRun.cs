@@ -162,7 +162,9 @@ public sealed class HeadlessRun
     private static Campaign NewGame(CatalogBundle catalog, Tuning tuning, RunSetup setup)
     {
         var campaign = new Campaign(
-            new CampaignState(0, setup.Heat, setup.Theme - 1, 1, [], null) { Perks = setup.Perks }, catalog, tuning);
+            new CampaignState(0, setup.Heat, setup.Theme - 1, 1, [], null) { Perks = setup.Perks, Unlocked = [setup.Goblin] },
+            catalog,
+            tuning);
         campaign.Equip(setup.Goblin, setup.Perks);
         campaign.StartRun(setup.Goblin, setup.Theme, setup.Seed);
         return campaign;

@@ -613,7 +613,13 @@ public partial class RunScreen : Node
     {
         _over = true;
         SaveRecording();
-        Left?.Invoke(news);
+        var told = _run.Campaign.Unlocked.Where(goblin => !_run.Start.Unlocked.Contains(goblin)).Select(_data.Joins).ToList();
+        if (news is not null)
+        {
+            told.Add(news);
+        }
+
+        Left?.Invoke(told.Count > 0 ? string.Join('\n', told) : null);
     }
 
     private static string Tell(RunResult result)

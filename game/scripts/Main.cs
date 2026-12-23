@@ -8,6 +8,7 @@ namespace LGS.Game;
 public partial class Main : Node
 {
     private GameData _data = null!;
+    private SaveFile _save = null!;
     private Campaign? _campaign;
     private Node? _screen;
 
@@ -16,7 +17,8 @@ public partial class Main : Node
         try
         {
             _data = new GameData();
-            _campaign = new SaveFile(Path.Combine(GameData.UserFolder, "game.save"), _data.Catalog, _data.Tuning).Open();
+            _save = new SaveFile(Path.Combine(GameData.UserFolder, "game.save"), _data.Catalog, _data.Tuning);
+            _campaign = _save.Open();
         }
         catch (Exception ex)
         {
@@ -47,7 +49,24 @@ public partial class Main : Node
             run.Left += GoHome;
             Show(run);
         };
+        home.StartedOver += StartOver;
         Show(home);
+    }
+
+    private void StartOver()
+    {
+        string news;
+        try
+        {
+            (_campaign, var old) = _save.StartOver();
+            news = "A new game." + (old is null ? "" : $" The old one is kept as {old}.");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            news = $"No new game, because the old one could not be put aside.\n{ex.Message}";
+        }
+
+        GoHome(news);
     }
 
     private void Show(Node screen)

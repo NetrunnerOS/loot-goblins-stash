@@ -31,6 +31,7 @@ internal static class Samples
             null)
         {
             RaidLevel = level,
+            Unlocked = [.. Catalog.GoblinVariants.Keys],
         },
         Catalog,
         Balance);

@@ -66,6 +66,7 @@ public sealed class GoblinOnFloor
     private readonly SeamTearRules _seams;
     private readonly ValuationRules _valuation;
     private readonly double _reachM;
+    private readonly TunnelCrawl? _crawl;
     private Work? _work;
     private double? _sinceCall;
     private double _loadWhenCalled;
@@ -76,8 +77,12 @@ public sealed class GoblinOnFloor
 
     /// <param name="floor">The floor the campaign's run is on, rebuilt from the run's seed and starting Heat.</param>
     public GoblinOnFloor(Campaign campaign, RunFloor floor, CatalogBundle catalog, Tuning tuning)
-        : this(campaign.Run ?? throw new ArgumentException("The goblin is at home.", nameof(campaign)), floor, catalog, tuning) =>
+        : this(campaign.Run ?? throw new ArgumentException("The goblin is at home.", nameof(campaign)), floor, catalog, tuning)
+    {
         _campaign = campaign;
+        _crawl = new TunnelCrawl(floor.Dungeon, _run.Crawled);
+        _crawl.Enter(Position.Tile);
+    }
 
     /// <summary>A goblin that defends its home. It cannot leave, and does not open the hidden door for anyone.</summary>
     public GoblinOnFloor(Run defender, RunFloor floor, CatalogBundle catalog, Tuning tuning)
@@ -291,6 +296,10 @@ public sealed class GoblinOnFloor
             Position = _map.Move(
                 before, input.X / length * metres, input.Y / length * metres, vents: !KeptOutOfVents || _map.IsInVent(before));
             crash = WearSack(before.DistanceTo(Position));
+            foreach (var tunnel in _crawl?.Enter(Position.Tile) ?? [])
+            {
+                _campaign!.CrawlTunnel(tunnel);
+            }
         }
 
         Stamina = _staminaRules.Step(Stamina, seconds, Stance, load, InStench ? 0 : _goblin.StaminaRegenMult);

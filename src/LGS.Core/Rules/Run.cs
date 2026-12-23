@@ -17,6 +17,7 @@ public sealed class Run
     private readonly List<DroppedItem> _dropped;
     private readonly List<ItemInstance> _sentHome;
     private readonly SortedSet<int> _sold;
+    private readonly SortedSet<int> _crawled;
     private int _handed;
     private int _tearChecks;
     private bool _ended;
@@ -45,6 +46,7 @@ public sealed class Run
         FloorNow = state.FloorNow;
         _sentHome = [.. state.SentHome];
         _sold = [.. state.Sold];
+        _crawled = [.. state.Crawled];
         Restocks = state.Restocks;
         _handed = state.Handed;
     }
@@ -82,6 +84,9 @@ public sealed class Run
 
     /// <summary>True once the goblin has opened this floor's hidden passage.</summary>
     public bool PassageOpen { get; private set; }
+
+    /// <summary>Tunnels on this floor that the goblin has crawled from end to end. See <see cref="Campaign.CrawlTunnel"/>.</summary>
+    public IReadOnlySet<int> Crawled => _crawled;
 
     /// <summary>
     /// <see cref="GoblinPerks.NewSack"/>, usually 1, is a sack with no wear and 0 is in rags. It wears for the whole run.
@@ -565,8 +570,12 @@ public sealed class Run
         _taken.Clear();
         _dropped.Clear();
         PassageOpen = false;
+        _crawled.Clear();
         FloorNow = null;
     }
+
+    /// <returns>False when this tunnel has counted already.</returns>
+    internal bool Crawl(int tunnel) => _crawled.Add(tunnel);
 
     internal void End() => _ended = true;
 
@@ -600,6 +609,7 @@ public sealed class Run
         Perks = Perks.Equipped,
         SpottedHere = SpottedHere,
         UnseenFloors = UnseenFloors,
+        Crawled = [.. _crawled],
     };
 
     // A dropped item is used as it was dropped, because it can differ from the generated one.

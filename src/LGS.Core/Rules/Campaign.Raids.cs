@@ -100,6 +100,7 @@ public sealed partial class Campaign
             throw new ArgumentException("This does not fit in the lockbox.", nameof(setup));
         }
 
+        RequireUnlocked(setup.Goblin, nameof(setup));
         var goblin = _catalog.GoblinVariants[setup.Goblin];
         var perks = PerksOf(setup.Goblin);
         var sack = PackSack(goblin, perks, setup.Pack);
@@ -206,6 +207,7 @@ public sealed partial class Campaign
 
         Heat = _heat.AfterRaid(outcome);
         RaidsSurvived++;
+        Unlock(GoblinUnlockKind.RAID_SURVIVAL);
         raid.Defender.End();
         Raid = null;
         OnChanged();

@@ -227,7 +227,8 @@ public sealed class PerkTests
 
     private static Campaign Start(GoblinVariantId goblin, params int[] perks)
     {
-        var campaign = new Campaign(new CampaignState(0, 0, 0, 1, [], null) { Perks = perks }, Catalog, Balance);
+        var campaign = new Campaign(
+            new CampaignState(0, 0, 0, 1, [], null) { Perks = perks, Unlocked = [goblin] }, Catalog, Balance);
         campaign.Equip(goblin, perks);
         campaign.StartRun(goblin, 1, 5);
         return campaign;
