@@ -1,0 +1,2427 @@
+{
+  "version": 1,
+  "entries": {
+    "fx.actor.acid": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 598,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/actor/acid@1x.png",
+      "sha256": "abd28965d13c64fa68291160bbfdc0e329835bf5b32cfb1d74ec0a8cb1bbc470"
+    },
+    "fx.actor.bleeding": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 698,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/actor/bleeding@1x.png",
+      "sha256": "14fe87d26df05d02d4368e9d04638b9cbeb7522772010cff148085a5100e505f"
+    },
+    "fx.actor.blinded": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 798,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/actor/blinded@1x.png",
+      "sha256": "84734ccb556a5645051727eecbc4bc67c70ee888b104ebfb182c6eb6f3b97b6e"
+    },
+    "fx.actor.cleansed": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 898,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/actor/cleansed@1x.png",
+      "sha256": "9c0996cfcfecfa60995cfa5339672833bb12dc9c98556802facd830a4eeffa0e"
+    },
+    "fx.actor.gold-drain": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 2,
+      "y": 198,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/actor/gold-drain@1x.png",
+      "sha256": "5ee0233dbe16573fe4fb39712895c56e65a51415081c4e0b121ba72d8592f4b1"
+    },
+    "fx.actor.healing": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 102,
+      "y": 198,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/actor/healing@1x.png",
+      "sha256": "d752a7097c25ef021b9d074be96a7916f277e081e25c74772551333cb08c0603"
+    },
+    "fx.actor.pinned": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 202,
+      "y": 198,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/actor/pinned@1x.png",
+      "sha256": "6d3e204624a0f9af61367c40d6ce28cfe8b67f6f74d8fdbf9ca4a8d4c574095b"
+    },
+    "fx.actor.poison": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 302,
+      "y": 198,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/actor/poison@1x.png",
+      "sha256": "0672a15215022fa23c0361713112faee63d7526cff1a7a60df434a331cb5f338"
+    },
+    "fx.actor.scalded": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 402,
+      "y": 198,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/actor/scalded@1x.png",
+      "sha256": "59ab81c74fb5e70f557b23baf44eba60e92cf5faf9b33c0c5a631c9c386c33f5"
+    },
+    "fx.actor.seam-strain": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 502,
+      "y": 198,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/actor/seam-strain@1x.png",
+      "sha256": "949b75b71ef44c4251d352b3a19b89090dcc9088c8a045e8cf0c547595848063"
+    },
+    "fx.actor.smoke": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 602,
+      "y": 198,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/actor/smoke@1x.png",
+      "sha256": "7137f9c5d5d97ed30ca96c08670ec1711e84b0e04acfa1b3bd6ca4613faef00f"
+    },
+    "fx.actor.strained": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 702,
+      "y": 198,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/actor/strained@1x.png",
+      "sha256": "f5ce243eb808ff772b2dda2618ed963d07717db771112136343f055e7d9e568b"
+    },
+    "fx.actor.stunned": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 802,
+      "y": 198,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/actor/stunned@1x.png",
+      "sha256": "3b4e2ab26c31fe78709400f58df911a76f9b8deb0ca230261921e63254108669"
+    },
+    "fx.actor.tarred": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 902,
+      "y": 198,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/actor/tarred@1x.png",
+      "sha256": "ccf2fa0c1e6ce0d6e0a260a12ae95f73bd35ac2f6ebf67dd7ce11100d578e58e"
+    },
+    "fx.actor.webbed": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 2,
+      "y": 298,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/actor/webbed@1x.png",
+      "sha256": "048ce5777f560a125958169a8da0fc0f9ade0695548dd6904bee918d84faaa9b"
+    },
+    "fx.actor.wet": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 102,
+      "y": 298,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/actor/wet@1x.png",
+      "sha256": "737dfb05c5998e05d465e239fe39612af4e977ec085f281baa6b9043a6821103"
+    },
+    "fx.item.battle-worn-blood.1x1": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 610,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/battle-worn-blood__1x1@1x.png",
+      "sha256": "a38df75f6014d89acc1196b85f8889c49f23fc50c0ae89c544b23d7e3ef5a954"
+    },
+    "fx.item.battle-worn-blood.2x2": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 202,
+      "y": 298,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/battle-worn-blood__2x2@1x.png",
+      "sha256": "3c3d25023f594763a3adea8c706ad3717a82cb51ff265487e5073f261d83c2e8"
+    },
+    "fx.item.battle-worn-rust-blood.1x1": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 662,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/battle-worn-rust-blood__1x1@1x.png",
+      "sha256": "ad3f70b3b0b96c2f7e023a80f9774e1e8d40c8b2d63799d2cbb58fef228ab095"
+    },
+    "fx.item.battle-worn-rust-blood.2x2": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 302,
+      "y": 298,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/battle-worn-rust-blood__2x2@1x.png",
+      "sha256": "13db5430b9079de2e1145a1fe6e3d36d296ac6f0ccf031cb436890d36c12df44"
+    },
+    "fx.item.battle-worn-rust.1x1": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 714,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/battle-worn-rust__1x1@1x.png",
+      "sha256": "f7d16dcc9b572662e9916f16959cac2ec933095199d9034db2fa7eedba661978"
+    },
+    "fx.item.battle-worn-rust.2x2": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 402,
+      "y": 298,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/battle-worn-rust__2x2@1x.png",
+      "sha256": "04195d19451effcb5625c081d3e0d373a1980a7c02da7ffd91bccc3ae0be5116"
+    },
+    "fx.item.battle-worn.1x1": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 766,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/battle-worn__1x1@1x.png",
+      "sha256": "82e2500a5cb3e7a9e6ae621e80558aae3615172ccb7613a4b937da115c3672ee"
+    },
+    "fx.item.battle-worn.2x2": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 502,
+      "y": 298,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/battle-worn__2x2@1x.png",
+      "sha256": "d6dadabbfe8d9f15ba377aa1760d43fa3988256116454a95fc310aa6b608c832"
+    },
+    "fx.item.blood-drip.1x1": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 818,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/blood-drip__1x1@1x.png",
+      "sha256": "2147f4aad66d6d8ef2d0f2e451a36edad575689c8a0d2a1c3cb353184847a480"
+    },
+    "fx.item.blood-drip.2x2": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 602,
+      "y": 298,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/blood-drip__2x2@1x.png",
+      "sha256": "db821648058171f6f66a974d4ee4e21037c823e8cb9b8a81b2cdf89fe6353671"
+    },
+    "fx.item.cursed-back-1.1x1": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 870,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/cursed-back-1__1x1@1x.png",
+      "sha256": "80f779aee2b05d0bb088451588fae0ccaee148cdea74429477e818a00d45482c"
+    },
+    "fx.item.cursed-back-1.1x2": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 2,
+      "y": 498,
+      "width": 48,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/cursed-back-1__1x2@1x.png",
+      "sha256": "1182f692bbd4a9087d2bae1d0cf41b6978255047ac184c8de80cc63703b7ef68"
+    },
+    "fx.item.cursed-back-1.2x1": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 210,
+      "y": 498,
+      "width": 96,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/cursed-back-1__2x1@1x.png",
+      "sha256": "4394655613d27daac0176b8f60f0e7e85fb319625e1ab0154039d82229b18580"
+    },
+    "fx.item.cursed-back-1.2x2": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 702,
+      "y": 298,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/cursed-back-1__2x2@1x.png",
+      "sha256": "d21e0a37cb84e687af281372939692178d60f466e9fd1f398c89948cb424a851"
+    },
+    "fx.item.cursed-back-1.2x3": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 198,
+      "y": 2,
+      "width": 96,
+      "height": 144,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/cursed-back-1__2x3@1x.png",
+      "sha256": "b0e788c5c7a535da1a43d54a8ded19d56fba556212a0fde3cede2e8bf22dc2e7"
+    },
+    "fx.item.cursed-back-2.1x1": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 922,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/cursed-back-2__1x1@1x.png",
+      "sha256": "e1244e69d2ac9e1ee785f9855e5cc1bb72e143e2189e324cf79c59359d0b0e5c"
+    },
+    "fx.item.cursed-back-2.1x2": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 54,
+      "y": 498,
+      "width": 48,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/cursed-back-2__1x2@1x.png",
+      "sha256": "193c4d2697894b3c322d40bdde41d5b28f16a08cc3d7a859f557db4bee71eb8a"
+    },
+    "fx.item.cursed-back-2.2x1": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 310,
+      "y": 498,
+      "width": 96,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/cursed-back-2__2x1@1x.png",
+      "sha256": "f53355ff9a2fbb8a473f9c06b9d3530b55983ee55341d1cb0c8ceb1288253f71"
+    },
+    "fx.item.cursed-back-2.2x2": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 802,
+      "y": 298,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/cursed-back-2__2x2@1x.png",
+      "sha256": "982ad2cec0267f2ae0d3bfbffb95bf50e8ed0a40bff11f4b4c4feb803a0be377"
+    },
+    "fx.item.cursed-back-2.2x3": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 298,
+      "y": 2,
+      "width": 96,
+      "height": 144,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/cursed-back-2__2x3@1x.png",
+      "sha256": "6a75b55955f608e026215393df6e556e9d78d3c94ad2f7450419d2238b2926af"
+    },
+    "fx.item.cursed-front-1.1x1": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 974,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/cursed-front-1__1x1@1x.png",
+      "sha256": "0ac07484819997e2223fa696f448085eeb0551f05450f328482957ef1e8d107e"
+    },
+    "fx.item.cursed-front-1.1x2": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 106,
+      "y": 498,
+      "width": 48,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/cursed-front-1__1x2@1x.png",
+      "sha256": "b4f1c59c0eb91b67ec026e4a9076bf7d93df70a8aa750fa989ede4303078aace"
+    },
+    "fx.item.cursed-front-1.2x1": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 410,
+      "y": 498,
+      "width": 96,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/cursed-front-1__2x1@1x.png",
+      "sha256": "f3fb17ca12d87386858c5ad23b077907ac8ffccb03c534047547ee3edd130a66"
+    },
+    "fx.item.cursed-front-1.2x2": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 902,
+      "y": 298,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/cursed-front-1__2x2@1x.png",
+      "sha256": "8419ac23ea161b15f39a095b6f2965e8e0769264a87b741184564964895b5206"
+    },
+    "fx.item.cursed-front-1.2x3": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 398,
+      "y": 2,
+      "width": 96,
+      "height": 144,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/cursed-front-1__2x3@1x.png",
+      "sha256": "4f2b0f862a0bb3ef3b5902a9b81c909a2ad207d40c5898f4976c04e8aae0b31b"
+    },
+    "fx.item.cursed-front-2.1x1": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 2,
+      "y": 598,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/cursed-front-2__1x1@1x.png",
+      "sha256": "fe7cd1b7012ae28e3bb7308ad3db48fc05984cddbaca4dd30ca5b8e4e462ee72"
+    },
+    "fx.item.cursed-front-2.1x2": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 158,
+      "y": 498,
+      "width": 48,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/cursed-front-2__1x2@1x.png",
+      "sha256": "f619c0a6451cabf2f58a7f912bb88a0e3695ec4bd06b21ed9d86aabee16adae6"
+    },
+    "fx.item.cursed-front-2.2x1": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 510,
+      "y": 498,
+      "width": 96,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/cursed-front-2__2x1@1x.png",
+      "sha256": "ea2c4cc3d9a7a7bfcb9404abd1ab8a5ba26199487677197a60e08df34eb3fb90"
+    },
+    "fx.item.cursed-front-2.2x2": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 2,
+      "y": 398,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/cursed-front-2__2x2@1x.png",
+      "sha256": "5a20515c1c48fb39de79d32e070eae05a01f90f93f63876639946e5e3341fd79"
+    },
+    "fx.item.cursed-front-2.2x3": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 498,
+      "y": 2,
+      "width": 96,
+      "height": 144,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/cursed-front-2__2x3@1x.png",
+      "sha256": "90548e4687fb05412530a30a6a1823d9049c8f0da02733d00a635f96cbe7cd1a"
+    },
+    "fx.item.grid-lock.1x1": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 54,
+      "y": 598,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/grid-lock__1x1@1x.png",
+      "sha256": "5226f948051c567ba69454fef6f3ed68981e4b078b232e92de9d135be3194ac6"
+    },
+    "fx.item.grid-lock.2x2": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 102,
+      "y": 398,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/grid-lock__2x2@1x.png",
+      "sha256": "05611e9e37113be8dd61313ad1928193a0c2710d351f4f17883ed60bb2636c9e"
+    },
+    "fx.item.masterwork-1.1x1": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 106,
+      "y": 598,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/masterwork-1__1x1@1x.png",
+      "sha256": "44f5aa5c56750040ce4e80ff541153c310283d3500f3ed7b80f8ab2c53fd9871"
+    },
+    "fx.item.masterwork-1.2x2": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 202,
+      "y": 398,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/masterwork-1__2x2@1x.png",
+      "sha256": "bce97272e6ecf8245b541ca4c797bb6d4579dc1c0e7d47b773593cbd597a73df"
+    },
+    "fx.item.masterwork-2.1x1": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 158,
+      "y": 598,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/masterwork-2__1x1@1x.png",
+      "sha256": "c6c91fee722f1bfdfac2715bca2ade5fba31b78ab50bc4559fc8a03618361249"
+    },
+    "fx.item.masterwork-2.2x2": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 302,
+      "y": 398,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/masterwork-2__2x2@1x.png",
+      "sha256": "ae7485650a450545fadccfde00b50839e11120e95056bd4e575b4080401664f7"
+    },
+    "fx.item.masterwork-3.1x1": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 210,
+      "y": 598,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/masterwork-3__1x1@1x.png",
+      "sha256": "0245ea779c9852ede2e885365397e95100d3026380a9b6e1b8b4798580072091"
+    },
+    "fx.item.masterwork-3.2x2": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 402,
+      "y": 398,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/masterwork-3__2x2@1x.png",
+      "sha256": "b9c95a6c36be7c76dd8b1dda992310f7dbbff3750480dd74b6e1d394a029a35d"
+    },
+    "fx.item.masterwork-4.1x1": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 262,
+      "y": 598,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/masterwork-4__1x1@1x.png",
+      "sha256": "a49a368524161675272f3843906458870512c08678f1c004e609f494af78d4ae"
+    },
+    "fx.item.masterwork-4.2x2": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 502,
+      "y": 398,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/masterwork-4__2x2@1x.png",
+      "sha256": "388d4f903e191f8ad3f02b2b3fa352c8fde6e29464cb2f21b7023a1c3967aa32"
+    },
+    "fx.item.royal.1x1": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 314,
+      "y": 598,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/royal__1x1@1x.png",
+      "sha256": "a40a95fc6fc746d186e97cbee170b61bd7e9e0ef8cdb19d872a01b830d8f4e07"
+    },
+    "fx.item.royal.2x2": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 602,
+      "y": 398,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/royal__2x2@1x.png",
+      "sha256": "6a7986a626af5f8ead4c9fe068916ae6cc5fa387b052e90e1493856d5e9382df"
+    },
+    "fx.item.shattered.1x1": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 366,
+      "y": 598,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/shattered__1x1@1x.png",
+      "sha256": "0da849e0b847e6435347ffeb99d3cda1074a3171747ac89d11777828bb242d50"
+    },
+    "fx.item.shattered.2x2": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 702,
+      "y": 398,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/shattered__2x2@1x.png",
+      "sha256": "df48d993a523234b65659dd08527803281fd3731193fe02f3cd55ad886c18700"
+    },
+    "fx.item.wrap-cloth.1x1": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 418,
+      "y": 598,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/wrap-cloth__1x1@1x.png",
+      "sha256": "60f983cf74f6be5b1f3ebbefd2932dda649743b9d42b9b867ac6e66170b54af9"
+    },
+    "fx.item.wrap-cloth.2x2": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 802,
+      "y": 398,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/wrap-cloth__2x2@1x.png",
+      "sha256": "7c03f2227069e05e52a47dbf8a2d44d0510429e0d47caccc6b72df2d14ede228"
+    },
+    "fx.item.wrap-silk.1x1": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 470,
+      "y": 598,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/wrap-silk__1x1@1x.png",
+      "sha256": "1ce5daa2ec3fe9cfe83c684b23ea277a836da0c2c6fa5a975884b4525df652d4"
+    },
+    "fx.item.wrap-silk.2x2": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 902,
+      "y": 398,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/wrap-silk__2x2@1x.png",
+      "sha256": "9fb0d1d209b0ddb17eba49c710251b865c1b4f854d9ed645cf9d74a9df41341b"
+    },
+    "fx.item.wrap-wax-pour.1": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 154,
+      "y": 650,
+      "width": 48,
+      "height": 34,
+      "pivot": [
+        0.5,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/wrap-wax-pour__1@1x.png",
+      "sha256": "d9e45b31cbe89adb00ed40ac6c56804e82f76a7fc356fd0490315b68467a8012"
+    },
+    "fx.item.wrap-wax-pour.2": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 54,
+      "y": 650,
+      "width": 96,
+      "height": 42,
+      "pivot": [
+        0.5,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/wrap-wax-pour__2@1x.png",
+      "sha256": "7d5022dca785d05d47a4a5e64b587d764736b2e8a562d1de490cfc3c75c5d071"
+    },
+    "fx.item.wrap-wax.cover": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 2,
+      "y": 2,
+      "width": 192,
+      "height": 192,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/item/wrap-wax__cover@1x.png",
+      "sha256": "fa38be469484e6319c40673f3db9f159cc3ff18ec855daaf6f522d6baeff983f"
+    },
+    "fx.marker.bribed": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 522,
+      "y": 598,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/marker/bribed@1x.png",
+      "sha256": "a2a1e4e2414842e938bc3bd7c405d50891d033130c7834150e8b6e844f3d990a"
+    },
+    "fx.marker.cursed": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 574,
+      "y": 598,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/marker/cursed@1x.png",
+      "sha256": "098d17cba1e058b9b43df01ba919161a89b314db567b73b8310282e1b69209ec"
+    },
+    "fx.marker.haste": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 626,
+      "y": 598,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/marker/haste@1x.png",
+      "sha256": "05eb29f3125e5ab662a1f36f58005f4f14e13b9432e67f0828ab95bb15a3b5aa"
+    },
+    "fx.marker.hunting": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 678,
+      "y": 598,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/marker/hunting@1x.png",
+      "sha256": "197639f4675ec211a05bab892c56128311afa35489fa253032b20f96cf4524d2"
+    },
+    "fx.marker.morale-broken": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 730,
+      "y": 598,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/marker/morale-broken@1x.png",
+      "sha256": "813835a6b65eed184517e3882fa1b4a7321b0b79d65e4be6ebb61930c680d667"
+    },
+    "fx.marker.overloaded": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 782,
+      "y": 598,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/marker/overloaded@1x.png",
+      "sha256": "ecf2d31ab3c89bb26f02fede05576e331c9591e1826404e2fa1a6d75d7796c4c"
+    },
+    "fx.marker.revealed": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 834,
+      "y": 598,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/marker/revealed@1x.png",
+      "sha256": "e2ea3a70f87f4d329bfe0e7821240d560d2db331f1815d0efbddc48d72db9ce9"
+    },
+    "fx.marker.suspicious": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 886,
+      "y": 598,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/marker/suspicious@1x.png",
+      "sha256": "8e4bd3f96c2b03129dd89acd149d2214db68b1a0b40911b6b1abc611506af82d"
+    },
+    "fx.marker.unidentified": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 938,
+      "y": 598,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/marker/unidentified@1x.png",
+      "sha256": "7d5e984bfb868a612a3a80c72131d9f0b9daa7a645b51d1cceb2f17773b2594d"
+    },
+    "fx.marker.whispers": {
+      "atlas": "assets/runtime/atlas/fx_0.png",
+      "x": 2,
+      "y": 650,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/effects-01/fx/marker/whispers@1x.png",
+      "sha256": "3578d7249d65c549846ed3148271f298d10aa2729ed40990874e7ecc9df4585d"
+    },
+    "item.icon.001": {
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 2,
+      "y": 250,
+      "width": 48,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-01/item/icon/001__rusted-squires-shortsword@1x.png",
+      "sha256": "10a8ab7d4aa3b64c796fab15d9219eb708a6917e6b1fe7ca230a2a4a65792ec8"
+    },
+    "item.icon.002": {
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 206,
+      "y": 250,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-01/item/icon/002__notch-blade-rogue-dagger@1x.png",
+      "sha256": "301c936c63e63c4a2ca628518376ec1dd6a46538b348e99b0c3834eb042dd6e9"
+    },
+    "item.icon.003": {
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 410,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-01/item/icon/003__splintered-oaken-buckler@1x.png",
+      "sha256": "40e97b2993fdbe9183c478776dc04b8b0546a56ab2fc4858f873d88e0444988d"
+    },
+    "item.icon.004": {
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 54,
+      "y": 250,
+      "width": 48,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-01/item/icon/004__halberdiers-detached-pike-head@1x.png",
+      "sha256": "bae91b6775476bce7425d95576e5f733ead5c791bea8da3db11c1337399c999d"
+    },
+    "item.icon.005": {
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 2,
+      "y": 150,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-01/item/icon/005__crossbow-with-snapped-string@1x.png",
+      "sha256": "13774f38bb70735d6b2e100810ffc3c491c45ccdb00bb738e197420e1b01d586"
+    },
+    "item.icon.006": {
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 202,
+      "y": 2,
+      "width": 48,
+      "height": 144,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-01/item/icon/006__paladins-sun-mace@1x.png",
+      "sha256": "2695b9e12a2320a0a2c0738e955cab80a34f30200f78619baba6ecc7a78b539a"
+    },
+    "item.icon.007": {
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 254,
+      "y": 2,
+      "width": 48,
+      "height": 144,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-01/item/icon/007__rangers-yew-recurve-bow@1x.png",
+      "sha256": "b8e0215b07decf252ddec076b9f890787b03be4144bc036807db58acc0c95ffc"
+    },
+    "item.icon.008": {
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 2,
+      "y": 2,
+      "width": 96,
+      "height": 144,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-01/item/icon/008__executioners-broad-cleaver@1x.png",
+      "sha256": "e71a28b01994a06c3d23faeea56bc1e639d976f8fecffc6c4785f31b5a6f0b4a"
+    },
+    "item.icon.009": {
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 306,
+      "y": 2,
+      "width": 48,
+      "height": 144,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-01/item/icon/009__duelists-silvered-rapier@1x.png",
+      "sha256": "4fc602015d33176afa4a8337a7e695dba66bbc41fc305780b7d64b9cc2c1f786"
+    },
+    "item.icon.010": {
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 102,
+      "y": 2,
+      "width": 96,
+      "height": 144,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-01/item/icon/010__ironclad-tower-kite-shield@1x.png",
+      "sha256": "f2292f1ba0a4361fc3c7c56b9a8ddd836266959fe3006a0ecce636dc6f667042"
+    },
+    "item.icon.011": {
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 258,
+      "y": 250,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-01/item/icon/011__assassins-paired-stilettos@1x.png",
+      "sha256": "4b3448e5f0ef5776213fbbfa134c58f63823429b454a385f137f92e4dd5896dd"
+    },
+    "item.icon.012": {
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 358,
+      "y": 2,
+      "width": 48,
+      "height": 144,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-01/item/icon/012__pyromancers-ruby-focus-staff@1x.png",
+      "sha256": "8fccd4744c55b600805026a57e9ad703e4710d8093199757a52a1df9e127c842"
+    },
+    "item.icon.013": {
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 102,
+      "y": 150,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-01/item/icon/013__dwarven-runehammer@1x.png",
+      "sha256": "fea44418bed65a66e694b617d3feb9eab69ff39e926ae6a593fee3292f43123a"
+    },
+    "item.icon.014": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 54,
+      "y": 2,
+      "width": 96,
+      "height": 144,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.015": {
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 202,
+      "y": 150,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-01/item/icon/015__brass-clockwork-chakram@1x.png",
+      "sha256": "a7b911469749de48f2450aabebd6974fbf4372ea42d9f28d3cca18922600aedf"
+    },
+    "item.icon.016": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 402,
+      "y": 298,
+      "width": 48,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.017": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 2,
+      "y": 2,
+      "width": 48,
+      "height": 192,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.018": {
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 302,
+      "y": 150,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-01/item/icon/018__mithril-aegis-buckler@1x.png",
+      "sha256": "adcf536ab410f50c307aed3f9b4a91093d82f118afee3f6d76f7af2a529d0818"
+    },
+    "item.icon.019": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 154,
+      "y": 2,
+      "width": 96,
+      "height": 144,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.020": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 654,
+      "y": 2,
+      "width": 48,
+      "height": 144,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.021": {
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 402,
+      "y": 150,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-01/item/icon/021__mud-stained-wool-cloak@1x.png",
+      "sha256": "f23358b1d2151c17fbbe7465ef7a1d9fc60afe7790a1bfcb6295f2667cd2c5f9"
+    },
+    "item.icon.022": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 810,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.023": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 910,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.024": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 454,
+      "y": 298,
+      "width": 48,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.025": {
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 106,
+      "y": 250,
+      "width": 96,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-01/item/icon/025__clerics-torn-linen-vestments@1x.png",
+      "sha256": "746a08420e6b1de2fa3c3bd906ed1906881843086aa53d8439fb31ebf882a856"
+    },
+    "item.icon.026": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 2,
+      "y": 198,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.027": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 54,
+      "y": 398,
+      "width": 96,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.028": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 102,
+      "y": 198,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.029": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 202,
+      "y": 198,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.030": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 854,
+      "y": 398,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.031": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 154,
+      "y": 398,
+      "width": 96,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.032": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 302,
+      "y": 198,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.033": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 402,
+      "y": 198,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.034": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 254,
+      "y": 2,
+      "width": 96,
+      "height": 144,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.035": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 906,
+      "y": 398,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.036": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 502,
+      "y": 198,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.037": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 958,
+      "y": 398,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.038": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 602,
+      "y": 198,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.039": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 354,
+      "y": 2,
+      "width": 96,
+      "height": 144,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.040": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 254,
+      "y": 398,
+      "width": 96,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.041": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 2,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.042": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 54,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.043": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 106,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.044": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 158,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.045": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 210,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.046": {
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 310,
+      "y": 250,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-01/item/icon/046__ruby-noble-signet-ring@1x.png",
+      "sha256": "2df62b81da6010020188ce4cb0932c535e65a373a0e1bbd7742eb99fdc2c1974"
+    },
+    "item.icon.047": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 262,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.048": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 506,
+      "y": 298,
+      "width": 48,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.049": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 558,
+      "y": 298,
+      "width": 48,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.050": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 706,
+      "y": 2,
+      "width": 48,
+      "height": 144,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.051": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 314,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.052": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 702,
+      "y": 198,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.053": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 802,
+      "y": 198,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.054": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 366,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.055": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 418,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.056": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 902,
+      "y": 198,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.057": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 610,
+      "y": 298,
+      "width": 48,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.058": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 662,
+      "y": 298,
+      "width": 48,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.059": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 470,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.060": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 354,
+      "y": 398,
+      "width": 96,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.061": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 454,
+      "y": 2,
+      "width": 96,
+      "height": 144,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.062": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 522,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.063": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 714,
+      "y": 298,
+      "width": 48,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.064": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 574,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.065": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 766,
+      "y": 298,
+      "width": 48,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.066": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 626,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.067": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 678,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.068": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 818,
+      "y": 298,
+      "width": 48,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.069": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 730,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.070": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 870,
+      "y": 298,
+      "width": 48,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.071": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 454,
+      "y": 398,
+      "width": 96,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.072": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 554,
+      "y": 2,
+      "width": 96,
+      "height": 144,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.073": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 554,
+      "y": 398,
+      "width": 96,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.074": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 2,
+      "y": 298,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.075": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 102,
+      "y": 298,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.076": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 654,
+      "y": 398,
+      "width": 96,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.077": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 782,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.078": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 834,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.079": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 886,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.080": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 938,
+      "y": 498,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.081": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 2,
+      "y": 550,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.082": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 54,
+      "y": 550,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.083": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 106,
+      "y": 550,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.084": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 158,
+      "y": 550,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.085": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 210,
+      "y": 550,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.086": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 922,
+      "y": 298,
+      "width": 48,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.087": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 262,
+      "y": 550,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.088": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 314,
+      "y": 550,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.089": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 366,
+      "y": 550,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.090": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 418,
+      "y": 550,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.091": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 470,
+      "y": 550,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.092": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 522,
+      "y": 550,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.093": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 754,
+      "y": 398,
+      "width": 96,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.094": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 202,
+      "y": 298,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.095": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 574,
+      "y": 550,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.096": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 626,
+      "y": 550,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.097": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 678,
+      "y": 550,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.098": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 730,
+      "y": 550,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.099": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 758,
+      "y": 2,
+      "width": 48,
+      "height": 144,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.100": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 782,
+      "y": 550,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.101": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 834,
+      "y": 550,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.102": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 886,
+      "y": 550,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.103": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 302,
+      "y": 298,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.104": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 938,
+      "y": 550,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.105": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 2,
+      "y": 602,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.106": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 54,
+      "y": 602,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.107": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 974,
+      "y": 298,
+      "width": 48,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "item.icon.108": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 2,
+      "y": 398,
+      "width": 48,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    },
+    "missing": {
+      "atlas": "assets/runtime/atlas/placeholder_0.png",
+      "x": 106,
+      "y": 602,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "placeholder": true
+    }
+  }
+}

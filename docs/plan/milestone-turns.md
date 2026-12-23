@@ -50,7 +50,7 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 
 | Turn | Scope | Status |
 |---|---|---|
-| M2.1 | Art manifest, registry, validator, placeholder atlas | ☐ |
+| M2.1 | Art manifest, registry, validator, placeholder atlas | ✅ |
 | M2.2a | UI 9-slice art swap | ☐ |
 | M2.2b | 108 item icon swap | ☐ |
 | M2.3a | Floors 1–3 tileset swap (Sunken Cistern) | ☐ |

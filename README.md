@@ -33,6 +33,7 @@ dotnet run --project src/LGS.Cli -- dungeon 1
 ```text
 src/LGS.Core/                  Pure simulation + math (no engine references)
 src/LGS.ProcGen/               Dungeon generation (depends only on LGS.Core)
+src/LGS.Art/                   Art checks, atlas packing and the picture registry
 src/LGS.Cli/                   Debug command line: prints a sack or a dungeon
 tests/LGS.Architecture.Tests/  Boundary tests enforcing the Core isolation rule
 tests/LGS.Core.Tests/          Schema, loader, and generated-catalog tests
@@ -40,11 +41,38 @@ data/items|perks|denizens|    Generated catalogs (validated by LGS.Core)
      variants|floors/
 data/schemas/                  JSON Schemas for every catalog
 data/tuning/balance.json       Global tuning constants, each with a GDD reference
+manifests/art/                 Palette, art rules and the generated art manifest
+tools/art-validate/            Checks finished art against the palette and size rules
+tools/atlas-pack/              Packs art and placeholders into atlases
 tools/gdd-import/              GDD → JSON converter and review overrides
 game/                          Godot 4 .NET host (placeholder until M1.10)
 docs/adr/                      Architecture decision records
 .github/workflows/ci.yml       CI build + test
 ```
+
+## Adding art
+
+Put finished pictures in `game/assets/runtime/<batch>/`, named like
+`item/icon/001__rusted-squires-shortsword@1x.png`, then run:
+
+```powershell
+dotnet run --project tools/art-validate
+dotnet run --project tools/atlas-pack
+```
+
+Commit the changed atlases and `manifests/art/art_manifest.json` with the pictures; a test
+fails when they are out of date. Never edit those files by hand. If two branches both changed
+them, run `atlas-pack` again after merging.
+
+- Items without a picture get a numbered block. The game asks `ArtRegistry` for a key such as
+  `item.icon.001`, so new art needs no code change.
+- `art-validate --profile SWAP_FINAL` is the release check: colour, outline, margin and
+  see-through problems fail instead of warning.
+- `art-validate --fix --batch <batch>` turns raw art in `game/assets/source/<batch>/`, already at
+  its final size, into finished art: palette colours and a 2 px outline. It never replaces a
+  finished picture unless `--overwrite` is given.
+- Sizes, pivots and tolerances live in `manifests/art/art-classes.json` and `palette.json`.
+  Floor and wall tiles have no entry yet; they get one at M2.3a.
 
 ## Architecture rules
 
