@@ -14,8 +14,11 @@ public enum FloorExit
 
 public enum RunEnd { WENT_HOME, FINISHED, CAUGHT }
 
+/// <summary>A stash item to bring on a run, and where it goes in the sack.</summary>
+public sealed record PackedLoot(string InstanceId, SackArea Area, GridPoint Origin, int Rotation);
+
 /// <param name="CoinsGP">Added to the purse, after tax.</param>
-/// <param name="NetGP">Value after tax of everything brought home, coins included. Sets the Heat.</param>
+/// <param name="NetGP">Value after tax of the new loot brought home, coins included. Sets the Heat.</param>
 /// <param name="Kept">Now on the stash shelves, under their stash ids.</param>
 public sealed record RunResult(
     RunEnd End,
@@ -88,9 +91,11 @@ public sealed class Campaign
     /// <summary>Null while the goblin is at home.</summary>
     public Run? Run { get; private set; }
 
-    /// <summary>Starts on the theme's first floor with full health and an empty sack.</summary>
+    /// <summary>Starts on the theme's first floor with full health, carrying only what is packed.</summary>
     /// <param name="seed">Use a fresh seed for every run, so that no two are the same.</param>
-    public Run StartRun(GoblinVariantId goblin, int theme, long seed)
+    /// <param name="pack">Stash items to bring. They take up sack space and can be lost like any other loot.</param>
+    /// <exception cref="ArgumentException">Something in the pack is not in the stash or does not fit. No run starts.</exception>
+    public Run StartRun(GoblinVariantId goblin, int theme, long seed, IReadOnlyList<PackedLoot>? pack = null)
     {
         if (Run is not null)
         {
@@ -103,11 +108,25 @@ public sealed class Campaign
         }
 
         var def = _catalog.GoblinVariants[goblin];
+        var sack = new Sack(def, _catalog.Items);
+        foreach (var (id, area, origin, rotation) in pack ?? [])
+        {
+            var item = _stash.Find(item => item.InstanceId == id)
+                ?? throw new ArgumentException($"Instance '{id}' is not in the stash.", nameof(pack));
+            var result = sack.Place(item, area, origin, rotation);
+            if (result != SackResult.OK)
+            {
+                throw new ArgumentException($"'{id}' does not fit in the sack: {result}.", nameof(pack));
+            }
+        }
+
+        string[] packed = [.. sack.Items.Select(item => item.Instance.InstanceId)];
+        _stash.RemoveAll(item => packed.Contains(item.InstanceId));
         var firstFloor = ((theme - 1) * FloorDef.FloorsPerTheme) + 1;
         Run = new Run(
-            new RunState(seed, Heat, firstFloor, goblin, def.HpMax, false, [], [], []),
+            new RunState(seed, Heat, firstFloor, goblin, def.HpMax, false, [], packed, [], []),
             def,
-            new Sack(def, _catalog.Items),
+            sack,
             OnChanged);
         OnChanged();
         return Run;
@@ -182,9 +201,10 @@ public sealed class Campaign
 
         var loot = home.Select(item => new LootItem(item.Def, item.Instance)).ToArray();
         var coins = _valuation.Extract(loot.Where(IsCoins), tax).NetGP;
-        var net = _valuation.Extract(loot, tax).NetGP;
+        var newLoot = loot.Where(item => !run.Packed.Contains(item.Instance.InstanceId)).ToArray();
+        var net = _valuation.Extract(newLoot, tax).NetGP;
         var before = Heat;
-        Heat = _heat.AfterExtraction(before, net, HeatRules.CountRoyal(loot), run.Spotted && !caught);
+        Heat = _heat.AfterExtraction(before, net, HeatRules.CountRoyal(newLoot), run.Spotted && !caught);
         GoldGP = checked(GoldGP + coins);
 
         var kept = loot.Where(item => !IsCoins(item)).Select(item => item.Instance with
@@ -226,6 +246,7 @@ public sealed class Campaign
                 "run.goblin or run.hp is invalid.");
             Require(run.StartHeat >= 0 && run.StartHeat <= maxHeat, $"run.startHeat must be in [0, {maxHeat}].");
             Require(run.Taken is not null && run.Taken.All(id => id is not null), "run.taken is invalid.");
+            Require(run.Packed is not null && run.Packed.All(id => id is not null), "run.packed is invalid.");
             CheckItems(run.Dropped?.Select(entry => entry?.Item), "run.dropped");
             CheckItems(run.Carried?.Select(entry => entry?.Item), "run.carried");
         }

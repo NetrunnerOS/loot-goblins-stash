@@ -149,6 +149,9 @@ public sealed class SaveFileTests : IDisposable
         Assert.Equal(1, Play("start:SNEAK:1", "take:003@0,0", "take:001@1,1").ExitCode);
         Assert.Contains("1 items in the sack", Play().Output);
         Assert.Contains("CAUGHT: kept 0 items, lost 1", Play("spotted", "hurt:1", "caught").Output);
+
+        Assert.Contains("  stash2  #002\n", Play("start:SNEAK:1", "take:002@0,0", "home").Output);
+        Assert.Contains("1 items in the sack", Play("start:SNEAK:1:stash2@1,0").Output);
     }
 
     [Theory]
@@ -157,6 +160,8 @@ public sealed class SaveFileTests : IDisposable
     [InlineData("start:99:1")]
     [InlineData("start:SNEAK:2")]
     [InlineData("start:SNEAK:x")]
+    [InlineData("start:SNEAK:1:stash1")]
+    [InlineData("start:SNEAK:1:stash1@0,0")]
     public void GameCommand_ExplainsBadInput(string step)
     {
         var (exitCode, output) = Play(step);

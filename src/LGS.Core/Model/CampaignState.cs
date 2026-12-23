@@ -10,6 +10,7 @@ public sealed record CarriedItem(ItemInstance Item, bool InPocket);
 /// Everything needed to carry on with a run. The seed and starting Heat rebuild its floors and loot;
 /// <paramref name="Taken"/> and <paramref name="Dropped"/> say how the floor has changed since.
 /// </summary>
+/// <param name="Packed">Instance ids of items brought from the stash, which have already added their Heat.</param>
 /// <param name="Taken">Instance ids of generated loot that is no longer where it was placed.</param>
 public sealed record RunState(
     long Seed,
@@ -19,6 +20,7 @@ public sealed record RunState(
     int Hp,
     bool Spotted,
     IReadOnlyList<CarriedItem> Carried,
+    IReadOnlyList<string> Packed,
     IReadOnlyList<string> Taken,
     IReadOnlyList<DroppedItem> Dropped);
 
