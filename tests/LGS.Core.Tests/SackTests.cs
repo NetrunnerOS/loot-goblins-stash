@@ -159,6 +159,19 @@ public sealed class SackTests
     }
 
     [Fact]
+    public void FindStack_SkipsFullOnes_AndOtherConditions()
+    {
+        var sack = SackOf(GoblinVariantId.SNEAK);
+        Assert.Null(sack.FindStack(Item("loose", DogTags)));
+        sack.Place(Item("worn", DogTags) with { Condition = ConditionTier.BATTLE_WORN }, SackArea.MAIN, new GridPoint(0, 0), 0);
+        sack.Place(Item("full", DogTags) with { StackUnits = 5 }, SackArea.MAIN, new GridPoint(1, 0), 0);
+        Assert.Null(sack.FindStack(Item("loose", DogTags)));
+
+        sack.Place(Item("room", DogTags), SackArea.MAIN, new GridPoint(2, 0), 0);
+        Assert.Equal("room", sack.FindStack(Item("loose", DogTags))!.Instance.InstanceId);
+    }
+
+    [Fact]
     public void TopUp_AddsLooseLoot_AndHandsBackTheRest()
     {
         var sack = SackOf(GoblinVariantId.SNEAK);

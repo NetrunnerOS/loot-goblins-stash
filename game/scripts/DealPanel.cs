@@ -1,0 +1,294 @@
+using Godot;
+using LGS.Core.Model;
+using LGS.Core.Rules;
+using LGS.Goblins;
+using LGS.Headless;
+
+namespace LGS.Game;
+
+/// <summary>Bribes for the nearest monster in talking distance, or Barnaby's shop.</summary>
+public partial class DealPanel : PanelContainer
+{
+    private readonly GameData _data = null!;
+    private readonly HeadlessRun _run = null!;
+    private readonly Func<PlayerAction, bool> _do = null!;
+    private readonly Action<string> _say = null!;
+    private readonly VBoxContainer _list = new() { CustomMinimumSize = new Vector2(380, 0) };
+    private readonly HashSet<string> _chosen = [];
+    private readonly int _ferryCells;
+    private readonly int _healthPrice;
+    private readonly double _talkM;
+    private string _shown = "";
+
+    public DealPanel()
+    {
+    }
+
+    public DealPanel(GameData data, HeadlessRun run, Func<PlayerAction, bool> act, Action<string> say)
+    {
+        _data = data;
+        _run = run;
+        _do = act;
+        _say = say;
+        _ferryCells = (int)data.Tuning.Value("monsters.ferry.cells");
+        _healthPrice = (int)data.Tuning.Value("monsters.bribe.health");
+        _talkM = data.Tuning.Value("monsters.talkM");
+        AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
+        var scroll = new ScrollContainer
+        {
+            CustomMinimumSize = new Vector2(400, 420), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+        };
+        scroll.AddChild(_list);
+        AddChild(Look.Box(scroll));
+        SetAnchorsPreset(LayoutPreset.CenterLeft);
+        OffsetLeft = 20;
+        OffsetTop = -190;
+        VisibilityChanged += () =>
+        {
+            _chosen.Clear();
+            _shown = "";
+            Refresh();
+        };
+    }
+
+    public bool HasSomeone => _run.Play.Shop is not null || NearestDealer() is not null;
+
+    /// <summary>The monster in talking distance, or null. Barnaby comes first, but he is not one.</summary>
+    public string? Monster => _run.Play.Shop is null && NearestDealer() is { } index
+        ? _run.Play.Monsters[index].Def.DisplayName
+        : null;
+
+    private Run Run => _run.Campaign.Run!;
+
+    /// <summary>Call this after every step. Buttons are only made anew when an offer changed, or clicks would get lost.</summary>
+    public void Refresh()
+    {
+        if (!Visible || _run.Campaign.Run is null)
+        {
+            return;
+        }
+
+        var shop = _run.Play.Shop;
+        var dealer = NearestDealer();
+        if (shop is null && dealer is null)
+        {
+            Visible = false;
+            return;
+        }
+
+        _chosen.IntersectWith(Run.Sack.Items.Select(item => item.Instance.InstanceId));
+        var sack = string.Join(',', Run.Sack.Items.Select(item => $"{item.Instance.InstanceId}{item.Instance}"));
+        var state = $"{shop is not null}|{dealer}|{sack}|{string.Join(',', _chosen)}|{_run.Campaign.GoldGP}|" +
+            $"{_run.Campaign.BarnabyCredit}|{Run.Hp}|{Run.SackDurability}|{shop?.Stock.Count}";
+        if (state == _shown)
+        {
+            return;
+        }
+
+        _shown = state;
+        Look.Clear(_list);
+        if (shop is not null)
+        {
+            ShowShop(shop);
+        }
+        else
+        {
+            ShowDeals(dealer!.Value);
+        }
+    }
+
+    private static string Offer(MonsterDeal deal) => deal switch
+    {
+        MonsterDeal.GUARD => "They hold up heroes who come into this room.",
+        MonsterDeal.IGNORE => "They leave you alone on this floor.",
+        MonsterDeal.ATTACK_HEROES => "Off to fight the heroes, and then gone.",
+        MonsterDeal.TRAP => "A trap where you stand, for the first hero who steps on it.",
+        MonsterDeal.IMPROVE => "Makes one item a step better. Choose it:",
+        MonsterDeal.SILK_WRAP => "You get a silk wrap.",
+        MonsterDeal.FERRY => "Takes loot home, safe even if you are caught. Choose it:",
+        MonsterDeal.GEM => "You get a rare gem.",
+        _ => "Lifts the curse from one item. Choose it:",
+    };
+
+    private static string Why(BribeResult result) => result switch
+    {
+        BribeResult.TOO_FAR => "Too far away, or something is in between.",
+        BribeResult.NO_DEAL => "No more deals here.",
+        BribeResult.NOT_ACCEPTED => "They don't want that.",
+        BribeResult.CANNOT_AFFORD => "You can't afford that.",
+        _ => "Choose what the deal is for first.",
+    };
+
+    private int? NearestDealer()
+    {
+        var goblin = _run.Play.Goblin;
+        return Enumerable.Range(0, _run.Play.Monsters.Count)
+            .Where(index =>
+            {
+                var monster = _run.Play.Monsters[index];
+                return FloorPlay.DealsWith(monster).Count > 0 &&
+                    goblin.Position.DistanceTo(monster.Position) <= _talkM &&
+                    goblin.Map.CanSee(goblin.Position, monster.Position.Tile);
+            })
+            .OrderBy(index => goblin.Position.DistanceTo(_run.Play.Monsters[index].Position))
+            .Select(index => (int?)index)
+            .FirstOrDefault();
+    }
+
+    private void ShowDeals(int index)
+    {
+        var monster = _run.Play.Monsters[index];
+        Title(monster.Def.DisplayName);
+        foreach (var deal in FloorPlay.DealsWith(monster))
+        {
+            _list.AddChild(new HSeparator());
+            Line(Offer(deal));
+            var needsItems = deal is MonsterDeal.IMPROVE or MonsterDeal.LIFT_CURSE or MonsterDeal.FERRY;
+            if (needsItems)
+            {
+                ShowChoices(deal);
+            }
+
+            var ready = !needsItems || _chosen.Count > 0;
+            var wants = FloorPlay.Accepts(monster, deal);
+            foreach (var item in Run.Sack.Items.Where(item => wants.Contains(item.Def.Id) && !item.Placement.Locked && !_chosen.Contains(item.Instance.InstanceId)))
+            {
+                Pay($"Give {item.Def.Name}", BribeKind.ITEM, item.Instance.InstanceId);
+            }
+
+            if (FloorPlay.TakesGold(monster))
+            {
+                Pay($"Pay {_run.Play.BribeGold} gold", BribeKind.GOLD, null, _run.Campaign.GoldGP >= _run.Play.BribeGold);
+            }
+
+            if (monster.Def.Bribe.AltCurrency == BribeCurrency.LEECHES)
+            {
+                Pay($"Give {_healthPrice} health to the leeches", BribeKind.HEALTH, null, Run.Hp > _healthPrice);
+            }
+
+            Line($"Wants: {string.Join(", ", wants.Select(id => _data.Catalog.Items[id].Name))}", 12, Look.Bone);
+
+            void Pay(string text, BribeKind kind, string? item, bool affordable = true) =>
+                _list.AddChild(Look.Button(text, () => Strike(index, deal, kind, item, needsItems), ready && affordable));
+        }
+    }
+
+    private void ShowChoices(MonsterDeal deal)
+    {
+        var useful = Run.Sack.Items.Where(item => deal switch
+        {
+            MonsterDeal.IMPROVE => Run.CanImprove(item),
+            MonsterDeal.LIFT_CURSE => _data.IsCursed(item.Instance),
+            _ => !item.Placement.Locked,
+        }).ToArray();
+        if (useful.Length == 0)
+        {
+            Line("Nothing in your sack for this.", 13, Look.Bone);
+        }
+
+        if (deal == MonsterDeal.FERRY)
+        {
+            Line($"{ChosenCells()} of {_ferryCells} squares", 13, Look.Bone);
+        }
+
+        foreach (var item in useful)
+        {
+            var id = item.Instance.InstanceId;
+            _list.AddChild(Look.Button((_chosen.Contains(id) ? "[x] " : "[  ] ") + _data.Name(item.Instance), () => Choose(deal, item)));
+        }
+    }
+
+    private int ChosenCells() => Run.Sack.Items
+        .Where(item => _chosen.Contains(item.Instance.InstanceId)).Sum(item => item.Def.Footprint.Cells);
+
+    private void Choose(MonsterDeal deal, SackItem item)
+    {
+        var id = item.Instance.InstanceId;
+        if (!_chosen.Remove(id))
+        {
+            if (deal != MonsterDeal.FERRY)
+            {
+                _chosen.Clear();
+            }
+            else if (ChosenCells() + item.Def.Footprint.Cells > _ferryCells)
+            {
+                _say("That is more than Murk can carry.");
+                return;
+            }
+
+            _chosen.Add(id);
+        }
+
+        Refresh();
+    }
+
+    private void Strike(int index, MonsterDeal deal, BribeKind kind, string? item, bool needsItems)
+    {
+        var monster = _run.Play.Monsters[index];
+        if (_do(new Bribe(index, deal, kind, item, needsItems ? [.. _chosen] : null)))
+        {
+            _say($"{monster.Def.DisplayName}: deal.");
+            _chosen.Clear();
+        }
+        else
+        {
+            _say(FloorPlay.DealsWith(monster).Contains(deal) ? Why(BribeResult.TOO_FAR) : Why(BribeResult.NO_DEAL));
+        }
+    }
+
+    private void ShowShop(BarnabyShop shop)
+    {
+        Title("Barnaby");
+        Line($"Credit {_run.Campaign.BarnabyCredit}, then {_run.Campaign.GoldGP} gold");
+        var funds = (long)_run.Campaign.BarnabyCredit + _run.Campaign.GoldGP;
+        _list.AddChild(new HSeparator());
+        Line("For sale");
+        foreach (var offer in shop.Stock)
+        {
+            _list.AddChild(Look.Button($"{offer.Def.Name}: {offer.PriceGP}", () => Buy(offer), funds >= offer.PriceGP));
+        }
+
+        _list.AddChild(new HSeparator());
+        Line("Sell cursed items for credit");
+        foreach (var item in Run.Sack.Items)
+        {
+            if (shop.CreditFor(item.Instance.InstanceId) is { } credit)
+            {
+                _list.AddChild(Look.Button($"{_data.Name(item.Instance)}: {credit} credit", () => _do(new SellCursed(item.Instance.InstanceId))));
+            }
+        }
+
+        _list.AddChild(new HSeparator());
+        _list.AddChild(Look.Button(
+            shop.MendPriceGP == 0 ? "The sack needs no mending" : $"Mend the sack: {shop.MendPriceGP}",
+            () => _do(new MendAtBarnaby()),
+            shop.MendPriceGP > 0 && funds >= shop.MendPriceGP));
+        foreach (var item in Run.Sack.Items.Where(item => item.Instance is { AffixTier: not null, Identified: false }))
+        {
+            _list.AddChild(Look.Button(
+                $"Reveal the bonus of {_data.Name(item.Instance)}: {shop.AppraisePriceGP}",
+                () => _do(new Appraise(item.Instance.InstanceId)),
+                funds >= shop.AppraisePriceGP));
+        }
+    }
+
+    private void Buy(ShopItem offer)
+    {
+        if (Run.Sack.FindPlace(new ItemInstance("offer", offer.Def.Id)) is not { } place)
+        {
+            _say("No room for that. Press Tab to sort the sack.");
+            return;
+        }
+
+        _do(new Buy(offer.Slot, place.Area, place.Origin.X, place.Origin.Y, place.Rotation));
+    }
+
+    private void Title(string text) => _list.AddChild(Look.Text(text, 20, Look.Amber));
+
+    private void Line(string text, int size = 14, Color? color = null)
+    {
+        var line = Look.Text(text, size, color);
+        line.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _list.AddChild(line);
+    }
+}

@@ -132,6 +132,13 @@ public sealed class Run
         return result;
     }
 
+    /// <summary>Moves or turns an item inside the sack.</summary>
+    public SackResult Rearrange(string instanceId, SackArea area, GridPoint origin, int rotation) =>
+        ChangeSack(() => Sack.Move(instanceId, area, origin, rotation));
+
+    /// <summary>Joins two stacks inside the sack. What does not fit stays where it was.</summary>
+    public SackResult Merge(string fromId, string intoId) => ChangeSack(() => Sack.Merge(fromId, intoId));
+
     /// <summary>
     /// Makes one tear check on the sack as it is packed now. The rolls depend only on the run's seed
     /// and how many checks it has had. Spilled items join <see cref="Dropped"/>.
@@ -392,6 +399,18 @@ public sealed class Run
         {
             _dropped.Remove(dropped);
         }
+    }
+
+    private SackResult ChangeSack(Func<SackResult> change)
+    {
+        RequireActive();
+        var result = change();
+        if (result == SackResult.OK)
+        {
+            _changed();
+        }
+
+        return result;
     }
 
     private void UseUp(string instanceId)

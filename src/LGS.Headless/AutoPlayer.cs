@@ -24,7 +24,7 @@ public sealed class AutoPlayer(HeadlessRun run, CatalogBundle catalog, Tuning tu
     private const int WaitTicks = 5;
     private const string RepairKitId = "100";
 
-    private readonly GoblinVariantDef _goblin = catalog.GoblinVariants[run.Setup.Goblin];
+    private readonly GoblinVariantDef _goblin = catalog.GoblinVariants[run.Goblin];
     private readonly ValuationRules _valuation = new(tuning);
     private readonly HashSet<string> _refused = [];
     private FloorGraph _graph = null!;
@@ -58,7 +58,7 @@ public sealed class AutoPlayer(HeadlessRun run, CatalogBundle catalog, Tuning tu
             if (run.Play.Seconds > StuckSeconds)
             {
                 throw new InvalidOperationException(
-                    $"Stuck at {Goblin.Position} on floor {floor.Dungeon.FloorNumber}, seed {run.Setup.Seed}.");
+                    $"Stuck at {Goblin.Position} on floor {floor.Dungeon.FloorNumber}, seed {run.Start.Run!.Seed}.");
             }
 
             var opened = Goblin.PassageOpen;
@@ -183,24 +183,9 @@ public sealed class AutoPlayer(HeadlessRun run, CatalogBundle catalog, Tuning tu
 
     private double Value(ItemInstance item) => _valuation.GrossGP(new LootItem(catalog.Items[item.DefId], item));
 
-    /// <summary>The first free place, in the secret pocket if the item may go there.</summary>
-    private PickUp? FindSpace(ItemInstance item)
-    {
-        var copy = new Sack(_goblin, catalog.Items);
-        foreach (var packed in Trip.Sack.Items)
-        {
-            copy.Place(packed.Instance, packed.Area, packed.Placement.Origin, packed.Placement.Rotation);
-        }
-
-        return (
-            from area in new[] { SackArea.SECRET_POCKET, SackArea.MAIN }
-            let grid = area == SackArea.MAIN ? copy.MainGrid : copy.PocketGrid
-            from rotation in new[] { 0, 90 }
-            from y in Enumerable.Range(0, grid.Height)
-            from x in Enumerable.Range(0, grid.Width)
-            where copy.Place(item, area, new GridPoint(x, y), rotation) == SackResult.OK
-            select new PickUp(item.InstanceId, area, x, y, rotation)).FirstOrDefault();
-    }
+    private PickUp? FindSpace(ItemInstance item) => Trip.Sack.FindPlace(item) is { } place
+        ? new PickUp(item.InstanceId, place.Area, place.Origin.X, place.Origin.Y, place.Rotation)
+        : null;
 
     private void GoOut(Routes routes, FloorExit exit, Stance stance)
     {
@@ -211,7 +196,7 @@ public sealed class AutoPlayer(HeadlessRun run, CatalogBundle catalog, Tuning tu
         }
 
         var (spot, _) = routes.Cheapest(_graph.SpotsNear(tile))
-            ?? throw new InvalidOperationException($"No way out of floor {Trip.Floor}, seed {run.Setup.Seed}.");
+            ?? throw new InvalidOperationException($"No way out of floor {Trip.Floor}, seed {run.Start.Run!.Seed}.");
         if (exit == FloorExit.HOME && !Goblin.DumbwaiterCalled && run.Do(new CallDumbwaiter()))
         {
             return;

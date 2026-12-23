@@ -1,0 +1,112 @@
+using LGS.Core.Data;
+using LGS.Core.Model;
+using LGS.Core.Rules;
+using LGS.HeroAI;
+using LGS.ProcGen;
+
+namespace LGS.Goblins;
+
+/// <summary>
+/// What the player knows of a floor. A room stays dark until the goblin has been in it, and tunnels and
+/// corridors until it has been near. Loot stays where it was last seen. Only for showing the floor: it
+/// changes nothing and is not saved, so a loaded floor starts dark again.
+/// </summary>
+public sealed class GoblinSight
+{
+    private readonly GoblinOnFloor _goblin;
+    private readonly Run _run;
+    private readonly RunFloor _floor;
+    private readonly double _passageM;
+    private readonly Dictionary<GridPoint, DungeonRoom> _roomAt = [];
+    private readonly HashSet<GridPoint> _explored = [];
+    private readonly HashSet<GridPoint> _inSight = [];
+    private readonly Dictionary<string, LootOnFloor> _loot = new(StringComparer.Ordinal);
+
+    public GoblinSight(GoblinOnFloor goblin, Run run, RunFloor floor, Tuning tuning)
+    {
+        _goblin = goblin;
+        _run = run;
+        _floor = floor;
+        _passageM = tuning.Value("view.passageM");
+        IEnumerable<DungeonRoom> rooms = floor.Dungeon.AllRooms;
+        if (floor.Dungeon.HiddenPassage?.SecretRoom is { } secret)
+        {
+            rooms = rooms.Append(secret.Room);
+        }
+
+        foreach (var room in rooms)
+        {
+            foreach (var tile in room.Floor)
+            {
+                _roomAt[tile] = room;
+            }
+        }
+
+        Look();
+    }
+
+    public IReadOnlySet<GridPoint> Explored => _explored;
+
+    /// <summary>Explored tiles with nothing solid between them and the goblin.</summary>
+    public IReadOnlySet<GridPoint> InSight => _inSight;
+
+    /// <summary>Loot in explored places, where the goblin last saw it.</summary>
+    public IReadOnlyCollection<LootOnFloor> Loot => _loot.Values;
+
+    /// <summary>Null in a corridor, a tunnel or a hidden passage.</summary>
+    public DungeonRoom? RoomAt(GridPoint tile) => _roomAt.GetValueOrDefault(tile);
+
+    /// <summary>True when nothing solid hides someone from the goblin, however dark it is there.</summary>
+    public bool CanSee(WorldPoint point) => _goblin.Map.CanSee(_goblin.Position, point.Tile);
+
+    /// <summary>Call this after every step.</summary>
+    public void Look()
+    {
+        if (RoomAt(_goblin.Position.Tile) is { } room)
+        {
+            _explored.UnionWith(room.Floor);
+        }
+
+        _inSight.Clear();
+        foreach (var tile in _goblin.Map.Tiles)
+        {
+            var known = _explored.Contains(tile);
+            if (!known && (_roomAt.ContainsKey(tile) ||
+                _goblin.Position.DistanceTo(WorldPoint.MiddleOf(tile)) > _passageM))
+            {
+                continue;
+            }
+
+            if (_goblin.Map.CanSee(_goblin.Position, tile))
+            {
+                _explored.Add(tile);
+                _inSight.Add(tile);
+            }
+        }
+
+        LookForLoot();
+    }
+
+    private void LookForLoot()
+    {
+        foreach (var gone in _loot.Values.Where(loot => _inSight.Contains(loot.Tile)).ToArray())
+        {
+            _loot.Remove(gone.Item.InstanceId);
+        }
+
+        var there = _floor.Contents.Loot
+            .Where(loot => !_run.Taken.Contains(loot.Item.InstanceId))
+            .Select(loot => new LootOnFloor(loot.Item, loot.Tile))
+            .Concat(_run.Dropped.Select(dropped => new LootOnFloor(dropped.Item, dropped.Tile)));
+        foreach (var loot in there.Where(loot => _inSight.Contains(loot.Tile)))
+        {
+            _loot[loot.Item.InstanceId] = loot;
+        }
+
+        // The goblin knows what is in its own sack.
+        foreach (var carried in _run.Sack.Items)
+        {
+            _loot.Remove(carried.Instance.InstanceId);
+        }
+    }
+}

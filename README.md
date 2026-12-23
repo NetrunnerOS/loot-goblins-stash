@@ -3,16 +3,16 @@
 Reverse dungeon crawler / stealth-scavenger extraction RPG. This repository is the
 implementation workspace for the v2.0 Game Design Document.
 
-**Status:** Milestone 0, M1.1 to M1.9 and M2.1 are complete: data catalogs, game math, the sack, random dungeons with
-goblin tunnels, loot, monsters and ways out, hero squads, goblin movement, chases and the floor clock, bribes and a shop,
-going home with loot, whole runs played and replayed without a screen, and the art tools. The first item icons
-and the effect overlays are in. M1.10, the first version you can see and play, is next. See
+**Status:** The first playable version is in, see [game/README.md](game/README.md). Milestone 0, M1.1 to M1.10 and M2.1 are
+complete: data catalogs, game math, the sack, random dungeons with goblin tunnels, loot, monsters and ways out, hero
+squads, goblin movement, chases and the floor clock, bribes and a shop, going home with loot, whole runs played and
+replayed without a screen, and the art tools. The first item icons and the effect overlays are in. See
 [docs/plan/milestone-turns.md](docs/plan/milestone-turns.md) for the execution roadmap.
 
 ## Requirements
 
 - .NET SDK 10.0.100 or later 10.0.x (C# 14)
-- Godot 4.8 or later, .NET edition, for the game host (added at M1.10)
+- Godot 4.8 or later, .NET edition, to play the game, see [game/README.md](game/README.md)
 - Git
 
 ## Build & test
@@ -70,7 +70,7 @@ tools/art-validate/            Checks finished art against the palette and size 
 tools/atlas-pack/              Packs art and placeholders into atlases
 tools/icon-maker/              Turns painted pictures into item icons, with their prompts
 tools/gdd-import/              GDD → JSON converter and review overrides
-game/                          Godot 4 .NET host (only finished art until M1.10)
+game/                          The game itself, in Godot. See game/README.md
 docs/design/                   Design summary, art bible and art spec
 docs/plan/                     Roadmap, Milestone 0 exit review and ambiguity register
 docs/contracts/                Frozen rules, formulas and golden files

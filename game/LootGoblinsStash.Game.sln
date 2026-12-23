@@ -1,0 +1,64 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LootGoblinsStash.Game", "LootGoblinsStash.Game.csproj", "{5708EBBA-A632-4433-B993-8D97E1D61628}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LGS.Art", "..\src\LGS.Art\LGS.Art.csproj", "{365428C8-4216-4528-AA94-66054AB4371A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LGS.Core", "..\src\LGS.Core\LGS.Core.csproj", "{23249EE0-7709-4DB0-9577-11B39CCAFF62}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LGS.Headless", "..\src\LGS.Headless\LGS.Headless.csproj", "{741F6550-8DAA-4280-8144-7A501E1147A5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LGS.ProcGen", "..\src\LGS.ProcGen\LGS.ProcGen.csproj", "{CD9555C9-9C86-4100-A0D8-45AA7F31A1AD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LGS.HeroAI", "..\src\LGS.HeroAI\LGS.HeroAI.csproj", "{116FAF1A-4492-4576-8C62-4CEB19A31584}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LGS.Goblins", "..\src\LGS.Goblins\LGS.Goblins.csproj", "{11469518-16D6-43DB-956E-05A81CF7C866}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LGS.Save", "..\src\LGS.Save\LGS.Save.csproj", "{B12426A1-CCFB-424F-AEF3-851A39E20493}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{5708EBBA-A632-4433-B993-8D97E1D61628}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5708EBBA-A632-4433-B993-8D97E1D61628}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5708EBBA-A632-4433-B993-8D97E1D61628}.Release|Any CPU.ActiveCfg = Debug|Any CPU
+		{5708EBBA-A632-4433-B993-8D97E1D61628}.Release|Any CPU.Build.0 = Debug|Any CPU
+		{365428C8-4216-4528-AA94-66054AB4371A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{365428C8-4216-4528-AA94-66054AB4371A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{365428C8-4216-4528-AA94-66054AB4371A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{365428C8-4216-4528-AA94-66054AB4371A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{23249EE0-7709-4DB0-9577-11B39CCAFF62}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{23249EE0-7709-4DB0-9577-11B39CCAFF62}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{23249EE0-7709-4DB0-9577-11B39CCAFF62}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{23249EE0-7709-4DB0-9577-11B39CCAFF62}.Release|Any CPU.Build.0 = Release|Any CPU
+		{741F6550-8DAA-4280-8144-7A501E1147A5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{741F6550-8DAA-4280-8144-7A501E1147A5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{741F6550-8DAA-4280-8144-7A501E1147A5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{741F6550-8DAA-4280-8144-7A501E1147A5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CD9555C9-9C86-4100-A0D8-45AA7F31A1AD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CD9555C9-9C86-4100-A0D8-45AA7F31A1AD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CD9555C9-9C86-4100-A0D8-45AA7F31A1AD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CD9555C9-9C86-4100-A0D8-45AA7F31A1AD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{116FAF1A-4492-4576-8C62-4CEB19A31584}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{116FAF1A-4492-4576-8C62-4CEB19A31584}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{116FAF1A-4492-4576-8C62-4CEB19A31584}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{116FAF1A-4492-4576-8C62-4CEB19A31584}.Release|Any CPU.Build.0 = Release|Any CPU
+		{11469518-16D6-43DB-956E-05A81CF7C866}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{11469518-16D6-43DB-956E-05A81CF7C866}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{11469518-16D6-43DB-956E-05A81CF7C866}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{11469518-16D6-43DB-956E-05A81CF7C866}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B12426A1-CCFB-424F-AEF3-851A39E20493}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B12426A1-CCFB-424F-AEF3-851A39E20493}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B12426A1-CCFB-424F-AEF3-851A39E20493}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B12426A1-CCFB-424F-AEF3-851A39E20493}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

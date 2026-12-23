@@ -15,6 +15,8 @@ public sealed record SackItem(ItemDef Def, ItemInstance Instance, SackArea Area)
     public Placement Placement => Instance.Placement!;
 }
 
+public sealed record PackedPlace(SackArea Area, GridPoint Origin, int Rotation);
+
 /// <summary>
 /// What one goblin carries: the main sack and the secret pocket, each its own grid with
 /// (0, 0) at the top left. The pocket takes only SECRET_POCKET_OK items. An item with an
@@ -82,6 +84,26 @@ public sealed class Sack
 
         return result;
     }
+
+    /// <summary>The first free place for an item, in the secret pocket if it may go there. Changes nothing.</summary>
+    public PackedPlace? FindPlace(ItemInstance item)
+    {
+        var def = RequireValid(item);
+        return (
+            from area in new[] { SackArea.SECRET_POCKET, SackArea.MAIN }
+            let grid = area == SackArea.MAIN ? MainGrid : PocketGrid
+            from rotation in new[] { 0, 90 }
+            from y in Enumerable.Range(0, grid.Height)
+            from x in Enumerable.Range(0, grid.Width)
+            where CheckFit(At(def, item, area, new GridPoint(x, y), rotation)) == SackResult.OK
+            select new PackedPlace(area, new GridPoint(x, y), rotation)).FirstOrDefault();
+    }
+
+    /// <summary>A stack that has room for at least one unit of another. Changes nothing.</summary>
+    public SackItem? FindStack(ItemInstance loose) =>
+        RequireValid(loose).Stack is { } stack
+            ? _items.FirstOrDefault(item => IsSameKind(item.Instance, loose) && item.Instance.StackUnits < stack.MaxUnits)
+            : null;
 
     /// <summary>Moves and turns an item in one step. To only turn it, pass its current origin.</summary>
     public SackResult Move(string instanceId, SackArea area, GridPoint origin, int rotation)
@@ -164,12 +186,7 @@ public sealed class Sack
         var target = _items[index].Instance;
         leftover = loose;
 
-        // Only identical units combine, so merging can never raise the condition of worn ones.
-        var sameKind = target == loose with
-        {
-            InstanceId = target.InstanceId, StackUnits = target.StackUnits, Placement = target.Placement,
-        };
-        if (def.Stack is null || !sameKind)
+        if (def.Stack is null || !IsSameKind(target, loose))
         {
             return SackResult.CANNOT_STACK;
         }
@@ -206,6 +223,12 @@ public sealed class Sack
         };
         return true;
     }
+
+    /// <summary>Only identical units combine, so merging can never raise the condition of worn ones.</summary>
+    private static bool IsSameKind(ItemInstance target, ItemInstance loose) => target == loose with
+    {
+        InstanceId = target.InstanceId, StackUnits = target.StackUnits, Placement = target.Placement,
+    };
 
     private static SackItem At(ItemDef def, ItemInstance item, SackArea area, GridPoint origin, int rotation)
     {

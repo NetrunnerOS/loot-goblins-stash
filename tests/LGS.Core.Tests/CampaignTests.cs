@@ -464,6 +464,43 @@ public sealed class CampaignTests
     }
 
     [Fact]
+    public void SortingTheSack_IsSaved_ButARefusalIsNot()
+    {
+        var campaign = new Campaign(Catalog, Balance);
+        var run = campaign.StartRun(GoblinVariantId.SNEAK, 1, seed: 5);
+        run.Take(Item("dagger", Dagger), SackArea.MAIN, new GridPoint(0, 0), 0);
+        run.Take(Item("coins", "041") with { StackUnits = 10 }, SackArea.MAIN, new GridPoint(3, 0), 0);
+        run.Take(Item("more", "041") with { StackUnits = 5 }, SackArea.MAIN, new GridPoint(4, 0), 0);
+        var saves = 0;
+        campaign.Changed += () => saves++;
+
+        Assert.Equal(SackResult.OUT_OF_BOUNDS, run.Rearrange("dagger", SackArea.MAIN, new GridPoint(9, 9), 0));
+        Assert.Equal(SackResult.CANNOT_STACK, run.Merge("dagger", "coins"));
+        Assert.Equal(0, saves);
+
+        Assert.Equal(SackResult.OK, run.Rearrange("dagger", SackArea.MAIN, new GridPoint(1, 0), 0));
+        Assert.Equal(SackResult.OK, run.Merge("more", "coins"));
+        Assert.Equal(2, saves);
+        Assert.Equal(new GridPoint(1, 0), run.Sack.Items[0].Placement.Origin);
+        Assert.Equal(15, run.Sack.Items[1].Instance.StackUnits);
+    }
+
+    [Fact]
+    public void FindPlace_PrefersThePocket_AndGivesUpWhenFull()
+    {
+        var sack = new Sack(Catalog.GoblinVariants[GoblinVariantId.SNEAK], Catalog.Items);
+        Assert.Equal(SackArea.SECRET_POCKET, sack.FindPlace(Item("ring", "046"))!.Area);
+
+        for (var i = 0; sack.FindPlace(Item($"d{i}", Dagger)) is { } place; i++)
+        {
+            Assert.Equal(SackResult.OK, sack.Place(Item($"d{i}", Dagger), place.Area, place.Origin, place.Rotation));
+        }
+
+        Assert.Equal(22, sack.Items.Count);
+        Assert.Null(sack.FindPlace(Item("one more", Dagger)));
+    }
+
+    [Fact]
     public void OnlySharpItemsAtTheEdge_AddToTheTearChance()
     {
         // The Hoarder's sack is 7 x 6, and the pike-head (0.1) is 1 x 2.

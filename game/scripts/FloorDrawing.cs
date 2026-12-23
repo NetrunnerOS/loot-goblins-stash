@@ -1,0 +1,466 @@
+using Godot;
+using LGS.Core.Data;
+using LGS.Core.Model;
+using LGS.Goblins;
+using LGS.Headless;
+using LGS.HeroAI;
+using LGS.ProcGen;
+
+namespace LGS.Game;
+
+/// <summary>Draws what the player knows of a floor, in plain shapes. It reads the game and never changes it.</summary>
+public partial class FloorDrawing : Node2D
+{
+    private const float WallHeight = 26;
+
+    private static readonly Vector2 Up = new(0, -1);
+
+    private readonly GameData _data = null!;
+    private readonly HeadlessRun _run = null!;
+    private readonly GroundLayer _ground = null!;
+    private readonly double _suspicious;
+    private readonly Dictionary<object, (WorldPoint Before, WorldPoint Now)> _moves = [];
+    private RunFloor? _floor;
+    private GoblinSight _sight = null!;
+
+    /// <summary>How far time is between the last two steps, from 0 to 1.</summary>
+    private float _between;
+
+    public FloorDrawing()
+    {
+    }
+
+    public FloorDrawing(GameData data, HeadlessRun run)
+    {
+        _data = data;
+        _run = run;
+        _suspicious = data.Tuning.Value("detection.suspicionThreshold");
+        _ground = new GroundLayer(this);
+        AddChild(_ground);
+        AfterStep();
+    }
+
+    /// <summary>The loot that E picks up, which gets a frame.</summary>
+    public string? Chosen { get; set; }
+
+    public Vector2 GoblinAt => At(_run.Play.Goblin);
+
+    public GoblinSight Sight => _sight;
+
+    /// <summary>Call this after every step and action.</summary>
+    public void AfterStep()
+    {
+        if (_floor != _run.Floor)
+        {
+            _floor = _run.Floor;
+            _moves.Clear();
+            _sight = new GoblinSight(_run.Play.Goblin, _run.Campaign.Run!, _floor, _data.Tuning);
+        }
+        else
+        {
+            _sight.Look();
+        }
+
+        _ground.QueueRedraw();
+    }
+
+    /// <summary>Remembers where everyone went during a step, so that drawing can glide between steps.</summary>
+    public void Moved()
+    {
+        Move(_run.Play.Goblin, _run.Play.Goblin.Position);
+        foreach (var hero in _run.Play.Squads.SelectMany(squad => squad.Heroes))
+        {
+            Move(hero, hero.Position);
+        }
+
+        foreach (var monster in _run.Play.Monsters)
+        {
+            Move(monster, monster.Position);
+        }
+    }
+
+    public void Show(float between)
+    {
+        _between = between;
+        QueueRedraw();
+    }
+
+    public override void _Draw()
+    {
+        DrawNoise();
+        var things = new List<(float Depth, Action Draw)>();
+        foreach (var loot in _sight.Loot)
+        {
+            var at = Look.MiddleOf(loot.Tile);
+            things.Add((at.Y - 4, () => DrawLoot(loot, at)));
+        }
+
+        foreach (var exit in new[] { _floor!.Population.WayHome, _floor.Population.WayDown }.OfType<ExitSpot>())
+        {
+            if (_sight.Explored.Contains(exit.Tile))
+            {
+                var at = Look.MiddleOf(exit.Tile);
+                things.Add((at.Y - 6, () => DrawExit(exit, at)));
+            }
+        }
+
+        foreach (var barnaby in _floor.Population.Denizens.Where(denizen => denizen.Id == DenizenId.BARNABY))
+        {
+            if (_sight.Explored.Contains(barnaby.Tile))
+            {
+                var at = Look.MiddleOf(barnaby.Tile);
+                things.Add((at.Y, () => DrawBody(at, Look.Gold, 34, 11, "Barnaby")));
+            }
+        }
+
+        foreach (var monster in _run.Play.Monsters.Where(monster => _sight.CanSee(monster.Position)))
+        {
+            var at = At(monster);
+            things.Add((at.Y, () => DrawMonster(monster, at)));
+        }
+
+        foreach (var squad in _run.Play.Squads)
+        {
+            foreach (var hero in squad.Heroes.Where(hero => !hero.Gone && _sight.CanSee(hero.Position)))
+            {
+                var at = At(hero);
+                things.Add((hero.Fallen ? at.Y - 8 : at.Y, () => DrawHero(squad, hero, at)));
+            }
+        }
+
+        things.Add((GoblinAt.Y, DrawGoblin));
+        foreach (var (_, draw) in things.OrderBy(thing => thing.Depth))
+        {
+            draw();
+        }
+    }
+
+    private void Move(object who, WorldPoint now) =>
+        _moves[who] = (_moves.TryGetValue(who, out var last) ? last.Now : now, now);
+
+    private Vector2 At(object who)
+    {
+        var position = who switch
+        {
+            Hero hero => hero.Position,
+            Monster monster => monster.Position,
+            _ => _run.Play.Goblin.Position,
+        };
+        return _moves.TryGetValue(who, out var move)
+            ? Look.ToScreen(move.Before).Lerp(Look.ToScreen(move.Now), _between)
+            : Look.ToScreen(position);
+    }
+
+    private void DrawNoise()
+    {
+        var radius = (float)_run.Play.Goblin.Presence.NoiseRadiusM;
+        if (radius <= 0)
+        {
+            return;
+        }
+
+        // A circle on the floor, seen at an angle.
+        var points = new Vector2[65];
+        for (var i = 0; i < points.Length; i++)
+        {
+            var (sin, cos) = Math.SinCos(Math.Tau * i / (points.Length - 1));
+            points[i] = GoblinAt + Look.ToScreen(new WorldPoint(cos * radius, sin * radius));
+        }
+
+        DrawColoredPolygon(points[..^1], new Color(Look.Amber, 0.05f));
+        DrawPolyline(points, new Color(Look.Amber, 0.7f), 2);
+    }
+
+    private void DrawGoblin()
+    {
+        var goblin = _run.Play.Goblin;
+        var big = _run.Goblin == GoblinVariantId.HOBGOBLIN;
+        var height = (big ? 40 : 28) * (goblin.Crouched ? 0.65f : 1);
+        DrawBody(GoblinAt, big ? Look.Hobgoblin : Look.Goblin, height, big ? 14 : 10, null);
+
+        // Ears, so that nobody takes it for a hero.
+        var head = GoblinAt + (Up * height);
+        var ear = big ? 16 : 13;
+        DrawLine(head, head + new Vector2(-ear, -4), big ? Look.Hobgoblin : Look.Goblin, 4);
+        DrawLine(head, head + new Vector2(ear, -4), big ? Look.Hobgoblin : Look.Goblin, 4);
+        if (goblin.Task is not null)
+        {
+            DrawBar(head + new Vector2(0, -18), (float)goblin.TaskProgress, Look.Green);
+        }
+    }
+
+    private void DrawHero(HeroSquad squad, Hero hero, Vector2 at)
+    {
+        var color = hero.Def.Id switch
+        {
+            HeroClassId.VANGUARD => Look.Steel,
+            HeroClassId.ROGUE => Look.SlateLight,
+            HeroClassId.MAGE => Look.Violet,
+            _ => Look.Ivory,
+        };
+        if (hero.Fallen)
+        {
+            DrawEllipse(at, 20, 9, color.Darkened(0.4f));
+            DrawWords(at + new Vector2(0, -14), $"Fallen {hero.Def.DisplayName}", Look.Bone);
+            return;
+        }
+
+        var ahead = hero.Position with
+        {
+            X = hero.Position.X + Math.Cos(hero.FacingDegrees * Math.PI / 180),
+            Y = hero.Position.Y + Math.Sin(hero.FacingDegrees * Math.PI / 180),
+        };
+        DrawLine(at, at + ((Look.ToScreen(ahead) - Look.ToScreen(hero.Position)) * 1.2f), color, 4);
+        DrawBody(at, color, 44, 11, hero.Def.DisplayName);
+        var top = at + new Vector2(0, -70);
+        if (hero.Meter > 0)
+        {
+            DrawBar(top, (float)hero.Meter / 100, hero.Meter >= _suspicious ? Look.Red : Look.Amber);
+        }
+
+        var state = squad.StateOf(hero);
+        var mark = state switch
+        {
+            HeroState.GOBLIN_HUNT => "fx.marker.hunting",
+            HeroState.PANIC => "fx.marker.morale-broken",
+            HeroState.INVESTIGATE => "fx.marker.suspicious",
+            _ => hero.Meter >= _suspicious ? "fx.marker.suspicious" : null,
+        };
+        if (mark is not null)
+        {
+            DrawPicture(mark, top + new Vector2(0, -20), 32);
+        }
+    }
+
+    private void DrawMonster(Monster monster, Vector2 at)
+    {
+        if (monster.Mood == MonsterMood.BEATEN)
+        {
+            DrawEllipse(at, 18, 8, Look.BurlapDark);
+            return;
+        }
+
+        var angry = monster.Mood == MonsterMood.ANGRY;
+        DrawBody(at, angry ? Look.Red : Look.Hobgoblin, 38, 15, monster.Def.DisplayName);
+        var mark = angry ? "fx.marker.hunting" : monster.Bribed ? "fx.marker.bribed" : null;
+        if (mark is not null)
+        {
+            DrawPicture(mark, at + new Vector2(0, -78), 32);
+        }
+    }
+
+    private void DrawLoot(LootOnFloor loot, Vector2 at)
+    {
+        var def = _data.Def(loot.Item);
+        var (atlas, region) = _data.Picture($"item.icon.{def.Id}");
+        var scale = Math.Min(1, 40 / Math.Max(region.Size.X, region.Size.Y));
+        var size = region.Size * scale;
+        DrawEllipse(at, 14, 6, new Color(Look.Ink, 0.5f));
+        var dim = _sight.InSight.Contains(loot.Tile) ? Colors.White : new Color(1, 1, 1, 0.5f);
+        DrawTextureRectRegion(atlas, new Rect2(at - new Vector2(size.X / 2, size.Y - 4), size), region, dim);
+        if (_data.IsCursed(loot.Item))
+        {
+            DrawPicture("fx.marker.cursed", at + new Vector2(14, -34), 20);
+        }
+
+        if (loot.Item.InstanceId == Chosen)
+        {
+            DrawRect(new Rect2(at - new Vector2((size.X / 2) + 4, size.Y), size + new Vector2(8, 8)), Look.Amber, false, 2);
+        }
+    }
+
+    private void DrawExit(ExitSpot exit, Vector2 at)
+    {
+        if (exit == _floor!.Population.WayDown)
+        {
+            Diamond(at, 0.9f, Look.Ink);
+            Diamond(at + new Vector2(0, 3), 0.6f, Look.Slate);
+            DrawWords(at + new Vector2(0, -20), "Stairs down", Look.Ivory);
+            return;
+        }
+
+        var goblin = _run.Play.Goblin;
+        DrawRect(new Rect2(at + new Vector2(-18, -44), 36, 44), goblin.DumbwaiterHere ? Look.Amber : Look.Oak);
+        DrawRect(new Rect2(at + new Vector2(-18, -44), 36, 44), Look.Bone, false, 2);
+        DrawWords(at + new Vector2(0, -52), goblin.DumbwaiterHere ? "Dumbwaiter is here" : "Dumbwaiter", Look.Ivory);
+    }
+
+    /// <summary>A rounded post with a head on top.</summary>
+    private void DrawBody(Vector2 feet, Color color, float height, float halfWidth, string? name)
+    {
+        DrawEllipse(feet, halfWidth + 4, (halfWidth + 4) / 2, new Color(Look.Ink, 0.6f));
+        var shoulders = feet + (Up * height * 0.7f);
+        DrawRect(new Rect2(shoulders - new Vector2(halfWidth, 0), halfWidth * 2, height * 0.7f), color.Darkened(0.25f));
+        DrawEllipse(feet, halfWidth, halfWidth / 2, color.Darkened(0.25f));
+        DrawEllipse(shoulders, halfWidth, halfWidth / 2, color);
+        DrawCircle(feet + (Up * height), halfWidth * 0.75f, color.Lightened(0.15f));
+        if (name is not null)
+        {
+            DrawWords(feet + new Vector2(0, -height - 14), name, Look.Ivory);
+        }
+    }
+
+    private void DrawEllipse(Vector2 middle, float halfWidth, float halfHeight, Color color)
+    {
+        DrawSetTransform(middle, 0, new Vector2(1, halfHeight / halfWidth));
+        DrawCircle(Vector2.Zero, halfWidth, color);
+        DrawSetTransform(Vector2.Zero);
+    }
+
+    private void Diamond(Vector2 middle, float scale, Color color) => DrawColoredPolygon(
+        [
+            middle + new Vector2(0, -Look.HalfTile.Y * scale), middle + new Vector2(Look.HalfTile.X * scale, 0),
+            middle + new Vector2(0, Look.HalfTile.Y * scale), middle + new Vector2(-Look.HalfTile.X * scale, 0),
+        ],
+        color);
+
+    private void DrawBar(Vector2 middle, float share, Color color)
+    {
+        var frame = new Rect2(middle - new Vector2(20, 3), 40, 6);
+        DrawRect(frame, Look.Ink);
+        DrawRect(frame with { Size = new Vector2(40 * Math.Clamp(share, 0, 1), 6) }, color);
+    }
+
+    private void DrawPicture(string key, Vector2 middle, float size)
+    {
+        var (atlas, region) = _data.Picture(key);
+        DrawTextureRectRegion(atlas, new Rect2(middle - new Vector2(size / 2, size / 2), size, size), region);
+    }
+
+    private void DrawWords(Vector2 middle, string words, Color color)
+    {
+        var at = middle - new Vector2(100, 0);
+        DrawStringOutline(ThemeDB.FallbackFont, at, words, HorizontalAlignment.Center, 200, 12, 4, Look.Ink);
+        DrawString(ThemeDB.FallbackFont, at, words, HorizontalAlignment.Center, 200, 12, color);
+    }
+
+    /// <summary>Floors and walls. They only change after a step, so they are drawn apart from what moves.</summary>
+    private sealed partial class GroundLayer : Node2D
+    {
+        private readonly FloorDrawing _owner = null!;
+
+        public GroundLayer()
+        {
+        }
+
+        public GroundLayer(FloorDrawing owner)
+        {
+            _owner = owner;
+            ShowBehindParent = true;
+        }
+
+        public override void _Draw()
+        {
+            var sight = _owner._sight;
+            var map = _owner._run.Play.Goblin.Map;
+            var open = map.Tiles as ICollection<GridPoint> ?? [.. map.Tiles];
+            var stone = _owner._floor!.Dungeon.Theme switch
+            {
+                FloorId.F1_SUNKEN_CISTERN => Look.Slate,
+                FloorId.F2_CLOCKWORK_RELIQUARY => Look.Burlap.Darkened(0.35f),
+                FloorId.F3_ASHFALL_OSSUARY => Look.Bone.Darkened(0.6f),
+                _ => Look.Violet.Lerp(Look.Slate, 0.75f),
+            };
+            foreach (var tile in sight.Explored.OrderBy(tile => tile.X + tile.Y))
+            {
+                var light = sight.InSight.Contains(tile) ? 0 : 0.45f;
+                var color = map.GroundAt(WorldPoint.MiddleOf(tile)) switch
+                {
+                    Ground.VENT => Look.Ink.Lightened(0.12f),
+                    Ground.CULVERT => Look.Teal.Darkened(0.35f),
+                    Ground.CANAL => Look.Teal,
+                    Ground.RAFTERS => Look.Oak,
+                    _ => stone,
+                };
+                color = (tile.X + tile.Y) % 2 == 0 ? color : color.Lightened(0.05f);
+                Tile(tile, color.Darkened(light));
+
+                var wall = stone.Lightened(0.25f).Darkened(light);
+                var (top, right, bottom, left) = Corners(tile);
+                if (!open.Contains(tile with { X = tile.X - 1 }))
+                {
+                    Wall(left, top, wall);
+                }
+
+                if (!open.Contains(tile with { Y = tile.Y - 1 }))
+                {
+                    Wall(top, right, wall.Darkened(0.2f));
+                }
+
+                if (!open.Contains(tile with { X = tile.X + 1 }))
+                {
+                    DrawLine(right, bottom, wall, 3);
+                }
+
+                if (!open.Contains(tile with { Y = tile.Y + 1 }))
+                {
+                    DrawLine(bottom, left, wall, 3);
+                }
+            }
+
+            DrawMess(sight);
+            DrawHiddenDoor(sight);
+            foreach (var trap in _owner._run.Play.Traps)
+            {
+                DrawCircle(Look.ToScreen(trap), 6, Look.Red);
+            }
+        }
+
+        private void DrawMess(GoblinSight sight)
+        {
+            foreach (var mess in _owner._floor!.Contents.Mess.Where(mess => sight.Explored.Contains(mess.Tile)))
+            {
+                var color = mess.Kind switch
+                {
+                    FightMessKind.BODY => Look.Bone.Darkened(0.3f),
+                    FightMessKind.BROKEN_GEAR => Look.SlateLight,
+                    _ => Look.Ink,
+                };
+                DrawCircle(Look.MiddleOf(mess.Tile), mess.Kind == FightMessKind.SCORCH_MARK ? 9 : 5, new Color(color, 0.7f));
+            }
+        }
+
+        private void DrawHiddenDoor(GoblinSight sight)
+        {
+            var goblin = _owner._run.Play.Goblin;
+            if (!goblin.PassageSpotted || goblin.PassageOpen)
+            {
+                return;
+            }
+
+            foreach (var tile in goblin.Map.PassageMouths.SelectMany(mouth => mouth).Where(tile => IsNextTo(sight, tile)))
+            {
+                Tile(tile, Look.Amber.Darkened(0.5f));
+                var (top, right, bottom, left) = Corners(tile);
+                DrawPolyline([left, top.Lerp(bottom, 0.4f), top.Lerp(bottom, 0.6f), right], Look.Ink, 3);
+            }
+        }
+
+        private static bool IsNextTo(GoblinSight sight, GridPoint tile) =>
+            sight.Explored.Contains(tile with { X = tile.X - 1 }) || sight.Explored.Contains(tile with { X = tile.X + 1 }) ||
+            sight.Explored.Contains(tile with { Y = tile.Y - 1 }) || sight.Explored.Contains(tile with { Y = tile.Y + 1 });
+
+        private void Tile(GridPoint tile, Color color)
+        {
+            var (top, right, bottom, left) = Corners(tile);
+            DrawColoredPolygon([top, right, bottom, left], color);
+        }
+
+        private void Wall(Vector2 from, Vector2 to, Color color)
+        {
+            var up = Up * WallHeight;
+            DrawColoredPolygon([from, to, to + up, from + up], color);
+            DrawLine(from + up, to + up, color.Lightened(0.2f), 2);
+        }
+
+        private static (Vector2 Top, Vector2 Right, Vector2 Bottom, Vector2 Left) Corners(GridPoint tile)
+        {
+            var middle = Look.MiddleOf(tile);
+            return (
+                middle + new Vector2(0, -Look.HalfTile.Y),
+                middle + new Vector2(Look.HalfTile.X, 0),
+                middle + new Vector2(0, Look.HalfTile.Y),
+                middle + new Vector2(-Look.HalfTile.X, 0));
+        }
+    }
+}

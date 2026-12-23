@@ -62,6 +62,9 @@ public sealed class FloorPlay
     /// <summary>Every group of monsters and lair owner on the floor, beaten ones included.</summary>
     public IReadOnlyList<Monster> Monsters => _monsters.All;
 
+    /// <summary>Where trapsmiths laid traps for heroes.</summary>
+    public IReadOnlyList<WorldPoint> Traps => _monsters.Traps;
+
     /// <summary>Barnaby's shop, or null while the goblin is not next to him.</summary>
     public BarnabyShop? Shop => _floor.Population.Denizens.Any(
         denizen => denizen.Id == DenizenId.BARNABY && Goblin.InReach(denizen.Tile)) ? _shop : null;

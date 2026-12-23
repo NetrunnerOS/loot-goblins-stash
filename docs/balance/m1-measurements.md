@@ -68,7 +68,7 @@ Skeletons cause most of the trouble in theme 3: 80% of the crews turned angry wi
 
 ## Does greed pay?
 
-60 runs each with a Sneak in theme 1, on `9209452`:
+60 runs each with a Sneak in theme 1. The results are the same with M1.7d (`9209452`) and with M1.10 (`44d90d9`):
 
 ```powershell
 dotnet run --project src/LGS.Cli -c Release -- play sneak 1 x60
@@ -81,7 +81,7 @@ dotnet run --project src/LGS.Cli -c Release -- play sneak 1 x60 1.6
 | 1.6 times the safe load | 68% | 30% | 2% | about 110 |
 
 Packing more did not pay for this test player, although greed is meant to be a bigger risk for a bigger reward. The sample
-is small, so check it again with real play in M1.10 before changing any numbers.
+is small, so check it against real play before changing any numbers.
 
 ## Can every floor be finished?
 

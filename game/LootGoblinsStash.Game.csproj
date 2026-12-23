@@ -1,0 +1,15 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>LGS.Game</RootNamespace>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\src\LGS.Art\LGS.Art.csproj" />
+    <ProjectReference Include="..\src\LGS.Headless\LGS.Headless.csproj" />
+    <ProjectReference Include="..\src\LGS.Save\LGS.Save.csproj" />
+  </ItemGroup>
+
+</Project>
