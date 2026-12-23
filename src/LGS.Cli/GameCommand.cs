@@ -12,8 +12,9 @@ public static class GameCommand
 {
     private const string Usage = """
         Usage: game <save file> [step ...]
-          start:<goblin>:<theme 1-4>   take:<item>   down   home   caught   spotted   hurt:<hp>   sell
-          An item is written as for the sack: [pocket:]<id>[x<units>]@<column>,<row>[r<turn>]
+          start:<goblin>:<theme 1-4>[:<stash id>@<column>,<row> ...]
+          take:<item>   down   home   caught   spotted   hurt:<hp>   sell
+          A taken item is written as for the sack: [pocket:]<id>[x<units>]@<column>,<row>[r<turn>]
         Example: game my.save start:SNEAK:1 take:046@0,0 down take:041x100@1,0 home sell
         """;
 
@@ -58,9 +59,9 @@ public static class GameCommand
         var (verb, rest) = step.Split(':', 2) is [var first, var second] ? (first, second) : (step, "");
         switch (verb, rest)
         {
-            case ("start", _) when rest.Split(':') is [var goblin, var theme]:
+            case ("start", _) when rest.Split(':') is [var goblin, var theme, .. var pack]:
                 campaign.StartRun(
-                    Enum.Parse<GoblinVariantId>(goblin, ignoreCase: true), Number(theme), RandomStream.FreshSeed());
+                    Enum.Parse<GoblinVariantId>(goblin, ignoreCase: true), Number(theme), RandomStream.FreshSeed(), [.. pack.Select(Pack)]);
                 break;
             case ("take", _):
                 var run = Run();
@@ -108,6 +109,11 @@ public static class GameCommand
         }
     }
 
+    private static PackedLoot Pack(string text) =>
+        text.Split('@', ',') is [var id, var x, var y]
+            ? new PackedLoot(id, SackArea.MAIN, new GridPoint(Number(x), Number(y)), 0)
+            : throw new FormatException($"'{text}' is not a stash item and a place for it.");
+
     private static void Print(Campaign campaign, TextWriter output)
     {
         output.WriteLine(Text(
@@ -115,6 +121,10 @@ public static class GameCommand
         output.WriteLine(campaign.Run is { } run
             ? Text($"{run.Goblin} on Floor {run.Floor}, {run.Hp} HP, {run.Sack.Items.Count} items in the sack, seed {run.Seed}")
             : "The goblin is at home.");
+        foreach (var item in campaign.Stash)
+        {
+            output.WriteLine($"  {item.InstanceId}  #{item.DefId}");
+        }
     }
 
     private static int Number(string text) => int.Parse(text, NumberStyles.None, CultureInfo.InvariantCulture);

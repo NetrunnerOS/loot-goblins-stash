@@ -136,6 +136,64 @@ public sealed class CampaignTests
         Assert.Equal(1.02, campaign.Heat - heat, 9); // only the ring, 120 GP less 15%
     }
 
+    private static Campaign GameWithStash(params string[] defIds)
+    {
+        var stash = defIds.Select((defId, index) => Item($"stash{index + 1}", defId)).ToArray();
+        return new(new CampaignState(0, 0, 0, stash.Length + 1, stash, null), Catalog, Balance);
+    }
+
+    private static PackedLoot Pack(string id, int x, bool pocket = false) =>
+        new(id, pocket ? SackArea.SECRET_POCKET : SackArea.MAIN, new GridPoint(x, 0), 0);
+
+    [Fact]
+    public void PackedItems_LeaveTheStash_AndAddNoHeatWhenTheyComeBack()
+    {
+        var campaign = GameWithStash(RoyalSword, Dagger, Ring);
+        campaign.StartRun(GoblinVariantId.SNEAK, 1, 5, [Pack("stash1", 0), Pack("stash2", 1)]);
+        Assert.Equal("stash3", Assert.Single(campaign.Stash).InstanceId);
+
+        campaign = Reload(campaign);
+        TakeOk(campaign.Run!, Item("a", Ring), x: 2);
+
+        // Dropping a packed item and picking it up again does not make it new loot.
+        campaign.Run!.Drop("stash2", Tile);
+        TakeOk(campaign.Run, Item("stash2", Dagger), x: 1);
+        var result = campaign.Leave(FloorExit.HOME, Tax)!;
+
+        Assert.Equal(3, result.Kept.Count);
+        Assert.Equal(4, campaign.Stash.Count);
+        Assert.Equal(1.02, campaign.Heat, 9); // only the new ring, 120 GP less 15%
+    }
+
+    [Fact]
+    public void PackedItems_AreLostWhenCaught_UnlessPocketed()
+    {
+        var campaign = GameWithStash(RoyalSword, Writ, Dagger);
+        campaign.StartRun(GoblinVariantId.SNEAK, 1, 5, [Pack("stash1", 0), Pack("stash2", 0, pocket: true)]);
+
+        Assert.Equal("stash1", Assert.Single(campaign.GetCaught(Tax).Lost).InstanceId);
+        Assert.Equal([Dagger, Writ], campaign.Stash.Select(item => item.DefId));
+        Assert.Equal(0, campaign.Heat);
+    }
+
+    [Fact]
+    public void ABadPack_StartsNoRun_AndKeepsTheStash()
+    {
+        var campaign = GameWithStash(RoyalSword, Dagger);
+        PackedLoot[][] bad =
+        [
+            [Pack("stash1", 0), Pack("stash2", 0)],
+            [Pack("stash1", 0), Pack("stash1", 2)],
+            [Pack("stash1", 0), Pack("nothing", 1)],
+            [Pack("stash1", 0, pocket: true)],
+        ];
+
+        Assert.All(bad, pack => Assert.Throws<ArgumentException>(
+            () => campaign.StartRun(GoblinVariantId.SNEAK, 1, 5, pack)));
+        Assert.Null(campaign.Run);
+        Assert.Equal(2, campaign.Stash.Count);
+    }
+
     [Fact]
     public void Heat_StopsAtTheTop()
     {
@@ -316,7 +374,7 @@ public sealed class CampaignTests
     public void BrokenSaves_AreRefused()
     {
         var item = Item("a", Dagger) with { Placement = new Placement(new GridPoint(0, 0), 0, false) };
-        var run = new RunState(5, 60, 1, GoblinVariantId.SNEAK, 10, false, [new CarriedItem(item, false)], ["a"], []);
+        var run = new RunState(5, 60, 1, GoblinVariantId.SNEAK, 10, false, [new CarriedItem(item, false)], [], ["a"], []);
         var good = new CampaignState(10, 5, 0, 1, [Item("s", Dagger)], run);
         Assert.NotNull(new Campaign(good, Catalog, Balance).Run);
 
@@ -339,6 +397,7 @@ public sealed class CampaignTests
             good with { Run = run with { Hp = 100_000 } },
             good with { Run = run with { Goblin = (GoblinVariantId)99 } },
             good with { Run = run with { Taken = null! } },
+            good with { Run = run with { Packed = null! } },
             good with { Run = run with { Dropped = [null!] } },
             good with { Run = run with { Carried = null! } },
             good with { Run = run with { Carried = [new CarriedItem(Item("a", Dagger), false)] } },

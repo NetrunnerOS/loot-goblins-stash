@@ -11,6 +11,7 @@ public sealed class Run
 {
     private readonly GoblinVariantDef _goblin;
     private readonly Action _changed;
+    private readonly HashSet<string> _packed;
     private readonly HashSet<string> _taken;
     private readonly List<DroppedItem> _dropped;
     private bool _ended;
@@ -19,6 +20,7 @@ public sealed class Run
     {
         _goblin = goblin;
         _changed = changed;
+        _packed = [.. state.Packed];
         _taken = [.. state.Taken];
         _dropped = [.. state.Dropped];
         Sack = sack;
@@ -50,6 +52,9 @@ public sealed class Run
 
     /// <summary>True once a hero has spotted the goblin, on any floor of this run.</summary>
     public bool Spotted { get; private set; }
+
+    /// <summary>Ids of the items brought from the stash. They add no Heat when they come home again.</summary>
+    public IReadOnlySet<string> Packed => _packed;
 
     /// <summary>Generated loot to leave out when this floor is rebuilt from the seed.</summary>
     public IReadOnlySet<string> Taken => _taken;
@@ -143,6 +148,7 @@ public sealed class Run
         Hp,
         Spotted,
         [.. Sack.Items.Select(item => new CarriedItem(item.Instance, item.Area == SackArea.SECRET_POCKET))],
+        [.. _packed.Order(StringComparer.Ordinal)],
         [.. _taken.Order(StringComparer.Ordinal)],
         [.. _dropped]);
 

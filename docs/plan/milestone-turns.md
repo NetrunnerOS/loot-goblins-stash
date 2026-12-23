@@ -51,7 +51,7 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 
 | Turn | Scope | Status |
 |---|---|---|
-| M2.1 | Art manifest, registry, validator, placeholder atlas | ☐ |
+| M2.1 | Art manifest, registry, validator, placeholder atlas | ✅ |
 | M2.2a | UI 9-slice art swap | ☐ |
 | M2.2b | 108 item icon swap | ☐ |
 | M2.3a | Floors 1–3 tileset swap (Sunken Cistern) | ☐ |
@@ -119,6 +119,8 @@ stash, Heat, unlocked themes and the current `Run`. `LGS.Save` writes it to disk
 - Heat rises on arrival by the after-tax value, plus royal items, plus being spotted once per run.
 - Being caught, or running out of health, loses the sack but not the secret pocket. Then only the
   pocket's contents add Heat.
+- A goblin can pack stash items for a run. They take up sack space, are lost like any other loot, and
+  add no Heat when they come home again.
 - Health carries over between floors and is full at the start of each run.
 - Every change is saved at once. Loading puts the goblin at the floor's entrance; taken loot stays
   taken and dropped items stay on their tiles.
@@ -130,4 +132,3 @@ stash, Heat, unlocked themes and the current `Run`. `LGS.Save` writes it to disk
 | M1.7 | Call `Run.MarkSpotted`, `Campaign.Hurt` and `Campaign.GetCaught`. Heroes are not in the save yet, so quitting would shake off a chase; add their state to `RunState`. |
 | M1.11 | Perks that change the tax pass a `TaxStatus`. The Royal curse's extra Heat is not counted yet. |
 | M2.4 | Raids change the stash and Heat, and need methods on `Campaign`. |
-| Open | **Decide:** whether a goblin can bring items from the stash into a run. Runs start with an empty sack for now. |
