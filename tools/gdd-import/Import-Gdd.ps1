@@ -299,6 +299,9 @@ for ($i = 0; $i -lt $lines.Count; $i++) {
         $rotatableProperty = $override.PSObject.Properties['rotatable']
         if ($null -ne $rotatableProperty) { $item.rotatable = [bool]$rotatableProperty.Value }
 
+        $cogsProperty = $override.PSObject.Properties['cogs']
+        if ($null -ne $cogsProperty) { $item['cogs'] = [int]$cogsProperty.Value }
+
         $specialRefsProperty = $override.PSObject.Properties['specialRefs']
         if ($null -ne $specialRefsProperty) { $item['specialRefs'] = @($specialRefsProperty.Value) }
     }

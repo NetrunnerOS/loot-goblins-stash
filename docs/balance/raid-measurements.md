@@ -1,6 +1,6 @@
 # Stash raid measurements
 
-Measured on 2026-12-23 with M2.4. The rules are in the [raid contract](../contracts/raid_contracts.md).
+Measured on 2026-12-23 with M2.4, and the upgrades with M2.5. The rules are in the [raid contract](../contracts/raid_contracts.md).
 
 ## Who wins
 
@@ -37,6 +37,30 @@ The change counts traps, bait, stolen loot and new gear. It leaves out the two t
   else, but raiders whose hands are full are hard to scare, so from level 3 on it also costs a good player the Total Repel.
 - 8% of the stash is the worst choice. It is almost never enough, and it makes the raiders harder to scare.
 - A raid takes 45 to 90 seconds.
+
+## What the burrow upgrades are worth
+
+100 raids for each line, on the same home. The test player also sets an Ooze Grate at the entrance when it has that place. It never uses
+the bigger lockbox.
+
+```powershell
+dotnet run --project src/LGS.Cli -c Release -- raid 3 x100 u4
+```
+
+| Raiders | Test player | Bait | Total Repel without upgrades | With all four |
+|---|---|---|---|---|
+| Level 1 | average | 2% | 27% | 100% |
+| Level 1 | average | 16% | 21% | 100% |
+| Level 3 | average | 2% | 0% | 100% |
+| Level 3 | average | 16% | 0% | 97% |
+| Level 3 | good | 16% | 22% | 100% |
+| Level 5 | average | 2% | 0% | 56% |
+| Level 5 | average | 16% | 0% | 33% |
+| Level 5 | good | 2% | 0% | 100% |
+| Level 5 | good | 16% | 0% | 100% |
+
+All four together are worth more than two raider levels. They cost 170 Cogs, which takes many trips: 17 Heart-Springs, or about 55 piles of
+loose Cogs.
 
 ## What bombs are worth
 

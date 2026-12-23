@@ -13,9 +13,7 @@ tunnels in `data/tuning/balance.json` (`unlock.tunnels`).
 
 - An unlocked goblin is never lost (`Campaign.Unlocked`).
 - A locked goblin cannot go on a trip or defend the stash (`Campaign.IsUnlocked`). `StartRun` and `StartRaid` refuse it.
-- **Nobody can be asked for something the game does not have yet.** The Hobgoblin is open to everyone while `RaidRules.ArePlayable`
-  is false. Set it to true, or take it out, in the same change that puts raids on the screen (M2.5). From then on, whoever has
-  not had a raid yet has to earn it. A trip that is already under way goes on.
+- A practice raid unlocks nobody.
 
 ## What counts as a crawled tunnel
 

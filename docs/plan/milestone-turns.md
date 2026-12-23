@@ -63,7 +63,7 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | M2.3b | Floors 4–6 tileset swap (Clockwork Reliquary) | ☐ |
 | M2.3c | Sneak animation set. Then write and freeze the art contract, `docs/contracts/art_manifest_contract.md` | ☐ |
 | M2.4 | Stash Raid simulation: 3 zones, traps, morale/greed. Then write and freeze the raid contract, `docs/contracts/raid_contracts.md` | ✅ |
-| M2.5 | Raid debug play + four upgrade tiers | ☐ |
+| M2.5 | Raid debug play + four upgrade tiers ([rules](../contracts/raid_contracts.md)) | ✅ |
 | M2.6 | Hobgoblin rules: vents, stance, bribe, combat hand, parry/sap | ☐ |
 | M2.7 | Unlock persistence + save migration ([rules](../contracts/unlocks.md)) | ✅ |
 | M2.8 | Art batch 3: denizens, F3/F4, Hobgoblin animations | ☐ |
@@ -111,9 +111,10 @@ draws bodies that step and lean.
 M1.11 makes curses, perks and [items](../contracts/items.md) work. Of the treasures and gifts, 20 do something, and 12 wait for
 later turns.
 M2.4 adds `LGS.StashRaid`: `RaidPlay` runs a raid on the goblin's burrow, with traps, morale and three endings. `Campaign` starts and
-ends it, and `RaidDefender` in `LGS.Headless` is a test player for it. No screen shows raids yet.
+ends it, and `RaidDefender` in `LGS.Headless` is a test player for it.
 M2.7 makes players [earn the Pry-Rat and the Hobgoblin](../contracts/unlocks.md), converts older saves, and adds a way to start over.
-The Hobgoblin stays open to everyone until raids are on the screen.
+M2.5 puts raids on the screen: `RaidSetupScreen` to prepare, `RaidScreen` to defend, and practice raids that change nothing. Cogs build
+four upgrades of the burrow. Trips wait while a raid is due.
 Milestone 0 is closed.
 Its follow-ups are below.
 
@@ -128,7 +129,7 @@ document (GDD) is not in this repo. [Vinny's summary of it](../design/design-sum
 | **Engine-agnostic core:** no engine, rendering, audio or input references in `LGS.Core` | **Met.** Enforced by `LGS.Architecture.Tests`. |
 | **Ambiguity sign-off:** at least D1–D5, D13 and D18 | **Met.** Vinny signed off all 18 on 2026-12-23, as the game works today. See the [register](ambiguity-register.md). |
 | **Frozen contracts:** `docs/contracts/*` frozen at v0.1, with golden random seeds passing | **Met for what is built.** Public API, tuning keys, golden seeds and golden runs are locked by tests. The data, math and dungeon contracts are frozen at v0.1. **Follow-up:** the hero contract came with M1.7c and raids with M2.4. Art comes with M2.3c. |
-| **Tuning traceability:** every constant in `balance.json` has a `gddRef`, verified by gdd-anchor-check | **Met as far as the repo can show.** `GddAnchorCheckTests` checks all 348 against `docs/contracts/gdd-anchors.txt`. 230 are marked as proposals. **Follow-up:** compare the anchor list with the GDD. |
+| **Tuning traceability:** every constant in `balance.json` has a `gddRef`, verified by gdd-anchor-check | **Met as far as the repo can show.** `GddAnchorCheckTests` checks all 360 against `docs/contracts/gdd-anchors.txt`. 242 are marked as proposals. **Follow-up:** compare the anchor list with the GDD. |
 
 ## What the dungeon layouts need from later turns
 
@@ -167,8 +168,6 @@ stash, Heat, unlocked themes and the current `Run`. `LGS.Save` writes it to disk
 |---|---|
 | All | Rebuild a loaded run with `RunGenerator.Generate(theme, Run.Seed, Run.StartHeat)`, leave out the ids in `Run.Taken` and add `Run.Dropped`. |
 | M1.11 | Six perks wait for things that are not in the game, see [perks](../contracts/perks.md). Take them out of `PerkIds.Later` when they work. The Royal curse's extra Heat is not counted yet. |
-| M2.5 | Trips are not blocked at 100 Heat yet, because no screen shows a raid. Block `StartRun` while `Campaign.RaidIsDue`, then follow the [raid contract](../contracts/raid_contracts.md). Ask Vinny how Cogs are earned. |
-| M2.5 | `Campaign.FinishRaid` already unlocks the Hobgoblin. Turn on `RaidRules.ArePlayable` together with the raid screens, offer only goblins with `Campaign.IsUnlocked`, and say who joined. |
 
 ## Agreed rules for M1.7
 

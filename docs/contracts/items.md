@@ -97,7 +97,9 @@ The hex:
 | 043 Dog-Tags | Each one on the shelf adds 1% to the XP of a trip, up to 10% |
 | 058 Debt Ledger | Once sold, tax is 5 points lower for the coins of the next trip and for all sales until the goblin leaves again |
 
-**Sell all unpacked** on the home screen keeps what helps on the shelf (`Campaign.ShelfHelp`).
+Seven clockwork items can be broken down into Cogs for the burrow, see [raids](raid_contracts.md#cogs-and-upgrades).
+
+**Sell all unpacked** on the home screen keeps what helps on the shelf (`Campaign.ShelfHelp`), and clockwork until every upgrade is built.
 
 These wait for something the game doesn't have yet: 001, 030, 040, 047, 052, 053, 054, 056, 062, 103, 107 and 108.
 

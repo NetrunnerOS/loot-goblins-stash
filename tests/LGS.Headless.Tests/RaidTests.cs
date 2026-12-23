@@ -113,6 +113,8 @@ public sealed class RaidTests
     [Theory]
     [InlineData(0, "1", "x1")]
     [InlineData(0, "5", "x2", "16")]
+    [InlineData(0, "1", "x1", "u4", "2")]
+    [InlineData(2, "1", "x1", "u5")]
     [InlineData(2)]
     [InlineData(2, "1", "3")]
     [InlineData(2, "one", "x1")]
@@ -123,6 +125,6 @@ public sealed class RaidTests
     {
         var output = new StringWriter();
         Assert.Equal(code, RaidCommand.Run(args, Samples.DataRoot, output));
-        Assert.Equal(code == 0 ? args.Length == 3 ? 3 : 9 : 1, output.ToString().Split('\n').Count(line => line.Contains("bait")));
+        Assert.Equal(code == 0 ? args.Length >= 3 ? 3 : 9 : 1, output.ToString().Split('\n').Count(line => line.Contains("bait")));
     }
 }

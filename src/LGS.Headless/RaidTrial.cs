@@ -28,10 +28,13 @@ public sealed class RaidTrial
     /// <summary>Plays one raid from start to end.</summary>
     /// <param name="baitShare">How much of the stash lies in the False Vault, from 0 to 1.</param>
     /// <param name="seed">For the stash, the raid and the test player.</param>
-    public RaidTrialResult Play(int level, DefenderSkill skill, double baitShare, long seed)
+    /// <param name="burrowLevel">How many upgrades the burrow has, 0 to 4.</param>
+    public RaidTrialResult Play(int level, DefenderSkill skill, double baitShare, long seed, int burrowLevel = 0)
     {
         var campaign = new Campaign(
-            new CampaignState(SampleHome.PurseGP, 100, 0, 1000, _home.Shelves(seed), null) { RaidLevel = level }, _catalog, _tuning);
+            new CampaignState(SampleHome.PurseGP, 100, 0, 1000, _home.Shelves(seed), null) { RaidLevel = level, BurrowLevel = burrowLevel },
+            _catalog,
+            _tuning);
         var bait = Bait(campaign.Stash, baitShare);
         var before = Worth(campaign);
         campaign.StartRaid(
@@ -45,6 +48,7 @@ public sealed class RaidTrial
                     bait.Count > 0
                         ? new TrapOrder(2, RaidTrapKind.FOOLS_JACKPOT, WithGold: true)
                         : new TrapOrder(2, RaidTrapKind.ROOK_NEST_CHANDELIER),
+                    .. RaidRules.IsBuilt(3, burrowLevel) ? [new TrapOrder(3, RaidTrapKind.OOZE_GRATE, WithGold: true)] : Array.Empty<TrapOrder>(),
                 ],
             },
             seed);
