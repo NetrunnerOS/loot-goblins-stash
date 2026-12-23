@@ -101,8 +101,20 @@ DETAILS = {  # item id -> material details for the bible's [ITEM NAME & MATERIAL
     "089": "short fat red paper firecracker tube (#9E2A2B) standing upright with two wide gold bands (#D9A738), a chunk of dark grey flint (#636D7A) strapped to the front, short thick rope fuse on top",
     "093": "wide horizontal rack of roasted ribs, thick glossy brown meat (#7C5D3F) with warm orange highlights (#E59A3C), five fat cream bone ends (#F3EAD6) sticking up along the top",
     "094": "big rounded iron warrior helmet (#636D7A) with a wide nose guard and dark eye holes, brass rim (#8F7039), two huge thick curved cream horns (#C8BFA8) rising from the sides, empty, no face",
+    "070": "tall wide heavy gold goblet (#D9A738), fat bowl with a wide open toothy mouth carved into the front, thick short stem, wide round foot, three big deep red gems (#9E2A2B), no glow",
+    "086": "fat pear-shaped animal bladder bag of shiny black tar (#26222C) with brown leather patches (#4E3928), neck tied shut with thick cream rope (#C8BFA8), two fat black drips running down the side",
+    "090": "short fat tin tube (#636D7A) lying diagonally, crimped flat at one end, thick curl of cream yellow wax (#D6C7B2) squeezed out of the open end, wide brown paper band (#7C5D3F) around the middle",
+    "091": "round chewy ball of leafy green moss (#647D3E) with darker green (#3B4D2B) tufts, two big bite marks, wrapped around the middle with one wide cream cloth strip (#D6C7B2)",
+    "092": "round fat ornate glass bottle of bright teal liquid (#3E7A78), two big gold wings (#D9A738) on the sides, gold crown-shaped stopper, wide gold collar",
+    "095": "one thick round coin-like token carved from cream bone (#C8BFA8), simple skull carved in the middle, five short deep tally notches cut around the rim, small hole at the top with a short red cord (#9E2A2B)",
+    "096": "short wide round clay jar (#A8845E) with an open top full of thick glossy cream paste (#F3EAD6) heaped in a swirl, wide dark brown band (#4E3928), a cream bone sticking out of the paste",
+    "097": "small plump brown leather drawstring pouch (#7C5D3F) open at the top, overflowing with four big chunky brass gear wheels (#8F7039, #D9A738)",
+    "098": "fat wooden thread spool (#A8845E) standing upright with wide round ends, wound very thick with shiny pale steel wire (#9BA5B0), one thick loose loop of wire curling off the side",
+    "103": "wide thick folded grey cloth sack lining (#9BA5B0), quilted in big square pads, dark grey bound edges (#636D7A), top corner folded over to show an orange lining (#A95B30), two big brass buckles (#8F7039)",
+    "107": "short heavy cudgel standing upright, very fat rounded head of dark brown stitched leather (#4E3928), dull grey lead lump (#636D7A) showing at the top through a split, thick wrapped handle (#7C5D3F), big leather wrist loop at the bottom",
+    "108": "tall fat glass jar full of thick amber slime (#C97A2B) with a few big bubbles, heavy iron lid (#636D7A) held by two thick iron straps, big red wax seal (#9E2A2B) on the front, no glow",
 }
-SOLID = {"003", "008", "010", "013", "014", "016", "017", "018", "020", "022", "026", "027", "028", "031", "032", "033", "034", "036", "040", "024", "035", "037", "038", "039", "041", "044", "047", "048", "049", "051", "050", "053", "054", "056", "058", "059", "060", "062", "067", "069", "073", "074", "063", "065", "077", "078", "079", "080", "081", "082", "083", "084", "085", "087", "088", "089", "093", "094"}  # no see-through holes, so never cut any inside these
+SOLID = {"003", "008", "010", "013", "014", "016", "017", "018", "020", "022", "026", "027", "028", "031", "032", "033", "034", "036", "040", "024", "035", "037", "038", "039", "041", "044", "047", "048", "049", "051", "050", "053", "054", "056", "058", "059", "060", "062", "067", "069", "073", "074", "063", "065", "077", "078", "079", "080", "081", "082", "083", "084", "085", "087", "088", "089", "093", "094", "070", "086", "090", "091", "092", "096", "097", "103", "108", "095"}  # no see-through holes, so never cut any inside these
 PALETTE = """16141A 26222C 1D222B 3A424E 636D7A F3EAD6 4E3928 7C5D3F A8845E E59A3C
 D9A738 8F7039 5A4640 9BA5B0 3B4D2B 647D3E 6E3820 A95B30 5C3A24 472254 9D4EDD 58B847
 C97A2B 9E2A2B 2F5241 264653 A45A3F C8BFA8 DCE2E5 D6C7B2""".split()
