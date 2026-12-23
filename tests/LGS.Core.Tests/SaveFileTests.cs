@@ -140,6 +140,10 @@ public sealed class SaveFileTests : IDisposable
     [InlineData("{}")]
     [InlineData("""{"version":1}""")]
     [InlineData("""{"version":1,"campaign":{}}""")]
+    [InlineData("""{"version":2,"campaign":{}}""")]
+    [InlineData("""{"version":0,"campaign":{}}""")]
+    [InlineData("""{"version":"1","campaign":{}}""")]
+    [InlineData("[]")]
     public void UnreadableSave_IsReported_AndNeverOverwritten(string text)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(SavePath)!);
@@ -156,10 +160,90 @@ public sealed class SaveFileTests : IDisposable
     {
         Open().StartRun(GoblinVariantId.SNEAK, 1, 5);
         File.Copy(SavePath, SavePath + ".bak");
-        File.WriteAllText(SavePath, """{"version":2}""");
+        File.WriteAllText(SavePath, """{"version":3}""");
 
         Assert.Contains("newer version", Assert.Throws<SaveException>(Open).Message);
     }
+
+    /// <summary>
+    /// version-1.save was written by the game before goblins had to be earned, in the middle of a trip with the Hobgoblin.
+    /// Never make it again with a newer game.
+    /// </summary>
+    [Fact]
+    public void AVersion1Save_KeepsEverything_AndEveryGoblin()
+    {
+        var old = Path.Combine(RepoPaths.Root(), "tests", "LGS.Core.Tests", "version-1.save");
+        Directory.CreateDirectory(Path.GetDirectoryName(SavePath)!);
+        File.Copy(old, SavePath);
+
+        var campaign = Open();
+        Assert.Equal((85, 320, 2.67, 145), (campaign.GoldGP, campaign.Xp, campaign.Heat, campaign.Run!.Hp));
+        Assert.Equal(["046", "006"], campaign.Stash.Select(item => item.DefId));
+        Assert.Equal("002", Assert.Single(campaign.Run.Sack.Items).Def.Id);
+        Assert.Equal(GoblinVariantId.HOBGOBLIN, campaign.Run.Goblin);
+        Assert.Equal([GoblinVariantId.PRY_RAT, GoblinVariantId.HOBGOBLIN], campaign.Unlocked);
+
+        // Converted on disk at once, with the old file kept as it was.
+        var kept = Path.Combine(Path.GetDirectoryName(SavePath)!, "game-version-1.json");
+        Assert.Contains("\"version\":2", File.ReadAllText(SavePath));
+        Assert.Equal(File.ReadAllText(old), File.ReadAllText(kept));
+
+        campaign.Leave(FloorExit.HOME, new TaxStatus());
+        campaign.StartRun(GoblinVariantId.PRY_RAT, 1, 5);
+        Assert.Equal(Text(campaign), Text(Open()));
+        Assert.Equal(["game-version-1.json", "game.json", "game.json.bak"], Files());
+    }
+
+    [Fact]
+    public void AVersion1Backup_IsConverted_WhenTheSaveIsDamaged()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(SavePath)!);
+        File.Copy(Path.Combine(RepoPaths.Root(), "tests", "LGS.Core.Tests", "version-1.save"), SavePath + ".bak");
+        File.WriteAllText(SavePath, """{"version":1,"camp""");
+
+        Assert.Equal(320, Open().Xp);
+        Assert.Equal(320, Open().Xp);
+        Assert.Contains("game-version-1.json", Files());
+    }
+
+    [Fact]
+    public void StartingOver_KeepsTheOldGame_AndNeverOverwritesOne()
+    {
+        var file = new SaveFile(SavePath, Catalog, Balance);
+        Assert.Null(file.StartOver().OldGame);
+
+        var campaign = file.Open();
+        campaign.StartRun(GoblinVariantId.SNEAK, 1, 5);
+        campaign.GetCaught(new TaxStatus());
+        var old = Text(campaign);
+
+        var (fresh, name) = file.StartOver();
+        Assert.Equal("game-old.json", name);
+        Assert.Null(fresh.Run);
+        Assert.Equal(Text(new Campaign(Catalog, Balance)), Text(Open()));
+        fresh.StartRun(GoblinVariantId.HOARDER, 1, 6);
+        Assert.Equal(GoblinVariantId.HOARDER, Open().Run!.Goblin);
+
+        Assert.Equal("game-old-2.json", file.StartOver().OldGame);
+        Assert.Equal(old, Text(new SaveFile(Path.Combine(Path.GetDirectoryName(SavePath)!, "game-old.json"), Catalog, Balance).Open()));
+    }
+
+    [Fact]
+    public void StartingOver_AlsoKeepsTheBackup_BecauseTheSaveMayBeDamaged()
+    {
+        Open().StartRun(GoblinVariantId.SNEAK, 1, 5);
+        Open().Run!.MarkSpotted();
+        File.WriteAllText(SavePath, "{");
+        var file = new SaveFile(SavePath, Catalog, Balance);
+        Assert.NotNull(file.Open().Run);
+
+        file.StartOver();
+        Assert.Null(Open().Run);
+        Assert.NotNull(new SaveFile(Path.Combine(Path.GetDirectoryName(SavePath)!, "game-old.json"), Catalog, Balance).Open().Run);
+    }
+
+    private IEnumerable<string?> Files() =>
+        Directory.GetFiles(Path.GetDirectoryName(SavePath)!).Select(Path.GetFileName).Order(StringComparer.Ordinal);
 
     [Fact]
     public void GameCommand_CarriesOnBetweenCalls()
@@ -187,6 +271,7 @@ public sealed class SaveFileTests : IDisposable
     [InlineData("start:DRAGON:1")]
     [InlineData("start:99:1")]
     [InlineData("start:SNEAK:2")]
+    [InlineData("start:PRY_RAT:1")]
     [InlineData("start:SNEAK:x")]
     [InlineData("start:SNEAK:1:stash1")]
     [InlineData("start:SNEAK:1:stash1@0,0")]

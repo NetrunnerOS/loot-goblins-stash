@@ -14,6 +14,11 @@ public sealed class RaidRules
     public static readonly IReadOnlyList<RaidZone> Places =
         [RaidZone.MUD_CHUTE, RaidZone.FALSE_VAULT, RaidZone.FALSE_VAULT];
 
+    /// <summary>
+    /// False until the game has a screen for raids (M2.5). Nobody can earn the Hobgoblin before that, so it is open to everyone.
+    /// </summary>
+    public static bool ArePlayable => false;
+
     // Keeps rounding from pushing an exact fit over the edge.
     private const double Tolerance = 1e-6;
 

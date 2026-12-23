@@ -147,6 +147,20 @@ helms, and gives Barnaby and the trapsmiths nothing.
 Each difference on its own can be chance. Together they say that treasures help a little and upset nothing. A player who plans
 around them will get more out of them.
 
+## How long the Pry-Rat takes
+
+The Pry-Rat joins after 15 different tunnels crawled from one end to the other (M2.7). 60 trips each on Floors 1 to 3 at the
+safe load, without perks, by the same test player, and then 4,000 random series of those trips. A tunnel counts even when
+the goblin is caught later. One of the Hoarder's trips never ended; its tunnels are counted.
+
+| Goblin | Tunnels in a trip | Trips until 15, median | 10% to 90% |
+|---|---|---|---|
+| Sneak | 2.5 | 6 | 5 to 8 |
+| Hoarder | 4.3 | 4 | 3 to 5 |
+| Alchemist | 2.9 | 6 | 4 to 7 |
+
+The test player uses tunnels as shortcuts and to hide, and never goes looking for them. Whoever does should be faster.
+
 ## Can every floor be finished?
 
 `check 10000` looked at 120,000 floors from 10,000 seeds with M1.9 (`5bf9f9d`) and found none that can't be finished. At the new

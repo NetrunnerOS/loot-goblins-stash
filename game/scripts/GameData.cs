@@ -53,6 +53,9 @@ public sealed class GameData
         return Def(item).Name + condition + (item.StackUnits > 1 ? $" x{item.StackUnits}" : "");
     }
 
+    /// <summary>What to say when a goblin is unlocked.</summary>
+    public string Joins(GoblinVariantId goblin) => $"The {Catalog.GoblinVariants[goblin].DisplayName} joins you!";
+
     public bool IsCursed(ItemInstance item) => Def(item).Curse is not null && item.CurseState is not { Active: false };
 
     /// <summary>A picture by its key. Keys without art give the picture for missing ones.</summary>

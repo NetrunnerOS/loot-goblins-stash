@@ -48,10 +48,22 @@ Trips earn XP, which all goblins share. At home, **Perks** shows what the chosen
 perk does. A goblin takes up to five along, besides the one it starts with. The rules are in
 [perks.md](../docs/contracts/perks.md).
 
+## Earning goblins
+
+The Sneak, the Hoarder and the Alchemist can go from the start. The Pry-Rat joins after 15 different tunnels, crawled from
+one end to the other with any goblin. The home screen counts them. The Hobgoblin will join after the first raid on the
+stash, and can be played by everyone until raids are in the game. The rules are in [unlocks.md](../docs/contracts/unlocks.md).
+
 ## Saves and recordings
 
-The game saves by itself. On Windows, saves are in `%APPDATA%\Godot\app_userdata\Loot Goblin's Stash`. Every run is
-recorded in the `replays` folder there. To check a recording:
+The game saves by itself. On Windows, saves are in `%APPDATA%\Godot\app_userdata\Loot Goblin's Stash`.
+
+- `game.save` is the current game, and `game.save.bak` the moment before its last change.
+- **New game** renames the current game to `game-old.save`. To play it again, close the game, give `game.save` another name, and
+  rename `game-old.save` to `game.save`.
+- A save from an older version is converted by itself. The file as it was stays beside it, as `game-version-1.save`.
+
+Every run is recorded in the `replays` folder there. To check a recording:
 
 ```
 dotnet run --project src/LGS.Cli -c Release -- replay <file>

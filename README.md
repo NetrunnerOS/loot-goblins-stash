@@ -3,10 +3,10 @@
 Reverse dungeon crawler / stealth-scavenger extraction RPG. This repository is the
 implementation workspace for the v2.0 Game Design Document.
 
-**Status:** The first playable version is in, see [game/README.md](game/README.md). Milestone 0, M1.1 to M1.10 and M2.1 are
+**Status:** The first playable version is in, see [game/README.md](game/README.md). Milestone 0, M1.1 to M1.10, M2.1 and M2.7 are
 complete: data catalogs, game math, the sack, random dungeons with goblin tunnels, loot, monsters and ways out, hero
-squads, goblin movement, chases and the floor clock, bribes and a shop, going home with loot, whole runs played and
-replayed without a screen, and the art tools. The first item icons and the effect overlays are in. See
+squads, goblin movement, chases and the floor clock, bribes and a shop, going home with loot, goblins to
+unlock, whole runs played and replayed without a screen, and the art tools. The first item icons and the effect overlays are in. See
 [docs/plan/milestone-turns.md](docs/plan/milestone-turns.md) for the execution roadmap.
 
 ## Requirements

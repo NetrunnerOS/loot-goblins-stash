@@ -273,6 +273,7 @@ stamina.recoveredAt
 stamina.restPerSecond
 stamina.sprintPerSecond
 stamina.walkPerSecond
+unlock.tunnels
 use.acid.radiusM
 use.chalk.marks
 use.consumeSeconds

@@ -542,8 +542,7 @@ public sealed class PerkTests
 
     private static (Campaign Campaign, FloorPlay Play) Start(RunFloor floor, GoblinVariantId goblin, params int[] perks)
     {
-        var campaign = new Campaign(
-            new CampaignState(0, 0, 0, 1, [], null) { Perks = perks }, Samples.Catalog, Samples.Balance);
+        var campaign = Samples.NewGame(0, perks);
         campaign.Equip(goblin, perks);
         campaign.StartRun(goblin, 1, floor.Dungeon.Seed);
         return (campaign, new FloorPlay(campaign, floor, Samples.Catalog, Samples.Balance, Tax));
