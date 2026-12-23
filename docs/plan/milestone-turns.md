@@ -108,8 +108,8 @@ rectangular, L-shaped, round, collapsed or pillared. A vault, on Floors 3, 6, 9 
 Built ahead of M1.5, so nothing in a dungeon calls it yet. `Campaign` is the whole game: the
 stash, Heat, unlocked themes and the current `Run`. `LGS.Save` writes it to disk.
 
-- A run is the three floors of one theme. Leaving by the way home ends it early with the loot.
-  Only the way down from the third floor finishes the theme and unlocks the next. There is no way back up.
+- A run is the three floors of one theme. Going home from the first or second floor ends it early with
+  the loot. Going home from the third finishes the theme and unlocks the next. There is no way back up.
 - Loot goes on the stash shelves as items, with no size limit yet, and is taxed when sold. Coins
   are taxed on arrival and go into the purse.
 - Heat rises on arrival by the after-tax value, plus royal items, plus being spotted once per run.
@@ -122,7 +122,7 @@ stash, Heat, unlocked themes and the current `Run`. `LGS.Save` writes it to disk
 | Turn | What it has to connect |
 |---|---|
 | All | Rebuild a loaded run with `RunGenerator.Generate(theme, Run.Seed, Run.StartHeat)`, leave out the ids in `Run.Taken` and add `Run.Dropped`. |
-| M1.5 | The way home calls `Campaign.Leave(FloorExit.HOME)` and the way down `Leave(FloorExit.DOWN)`. |
+| M1.5 | The way home calls `Campaign.Leave(FloorExit.HOME)` and the way down `Leave(FloorExit.DOWN)`. The third floor of a theme needs only a way home, which should be hard enough to reach that finishing means something. |
 | M1.7 | Call `Run.MarkSpotted`, `Campaign.Hurt` and `Campaign.GetCaught`. Heroes are not in the save yet, so quitting would shake off a chase; add their state to `RunState`. |
 | M1.11 | Perks that change the tax pass a `TaxStatus`. The Royal curse's extra Heat is not counted yet. |
 | M2.4 | Raids change the stash and Heat, and need methods on `Campaign`. |

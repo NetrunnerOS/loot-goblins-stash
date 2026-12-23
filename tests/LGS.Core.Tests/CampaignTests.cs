@@ -47,7 +47,8 @@ public sealed class CampaignTests
         Assert.Equal(3, run.Floor);
         Assert.Equal(1, campaign.DeepestTheme);
 
-        Assert.Equal(RunEnd.FINISHED, campaign.Leave(FloorExit.DOWN, Tax)!.End);
+        Assert.Throws<InvalidOperationException>(() => campaign.Leave(FloorExit.DOWN, Tax));
+        Assert.Equal(RunEnd.FINISHED, campaign.Leave(FloorExit.HOME, Tax)!.End);
         Assert.Null(campaign.Run);
         Assert.Equal(2, campaign.DeepestTheme);
         Assert.Equal(4, campaign.StartRun(GoblinVariantId.SNEAK, 2, 6).Floor);
@@ -65,17 +66,15 @@ public sealed class CampaignTests
         void Finish(int theme)
         {
             campaign.StartRun(GoblinVariantId.SNEAK, theme, 5);
-            for (var floor = 0; floor < 3; floor++)
-            {
-                campaign.Leave(FloorExit.DOWN, Tax);
-            }
+            campaign.Leave(FloorExit.DOWN, Tax);
+            campaign.Leave(FloorExit.DOWN, Tax);
+            campaign.Leave(FloorExit.HOME, Tax);
         }
     }
 
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
-    [InlineData(2)]
     public void GoingHomeEarly_KeepsTheLoot_ButTheNextRunStartsOver(int floorsDown)
     {
         var campaign = NewGame();

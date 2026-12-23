@@ -5,10 +5,10 @@ namespace LGS.Core.Rules;
 
 public enum FloorExit
 {
-    /// <summary>Ends the run early. It does not finish the theme, not even from its last floor.</summary>
+    /// <summary>Ends the run. On the theme's last floor this finishes the theme; before that it is leaving early.</summary>
     HOME,
 
-    /// <summary>Leads to the next floor. On a theme's last floor it finishes the theme and leads home.</summary>
+    /// <summary>Leads to the next floor. The theme's last floor has no way down.</summary>
     DOWN,
 }
 
@@ -120,11 +120,13 @@ public sealed class Campaign
         var run = RequireRun();
         switch (exit)
         {
+            case FloorExit.HOME when run.OnLastFloor:
+                FinishedThemes = Math.Max(FinishedThemes, run.Theme);
+                return EndRun(RunEnd.FINISHED, tax);
             case FloorExit.HOME:
                 return EndRun(RunEnd.WENT_HOME, tax);
             case FloorExit.DOWN when run.OnLastFloor:
-                FinishedThemes = Math.Max(FinishedThemes, run.Theme);
-                return EndRun(RunEnd.FINISHED, tax);
+                throw new InvalidOperationException("The last floor of a theme has no way down.");
             case FloorExit.DOWN:
                 run.GoDown();
                 OnChanged();
