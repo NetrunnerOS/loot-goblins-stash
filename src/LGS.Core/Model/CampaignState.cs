@@ -33,6 +33,9 @@ public sealed record RunState(
     /// <summary>How many tear checks the run has had, so that loading a save never rolls one again.</summary>
     public int TearChecks { get; init; }
 
+    /// <summary>Time until poison wears off, or 0. Quitting does not cure it.</summary>
+    public double PoisonSeconds { get; init; }
+
     /// <summary>Loot that Murk has already taken home. Getting caught does not lose it.</summary>
     public IReadOnlyList<ItemInstance> SentHome { get; init; } = [];
 

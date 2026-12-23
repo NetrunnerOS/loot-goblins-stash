@@ -32,7 +32,7 @@ public partial class Hud : Control
         ("Hold Ctrl", "crouch: slow, quiet and hard to see"),
         ("E", "pick up, open, call the dumbwaiter, leave"),
         ("Q", "choose something else in reach"),
-        ("Tab", "sack: drag to move, R turns, drag out to drop"),
+        ("Tab", "sack: drag to move, R turns, drag out to drop, right-click to eat or drink"),
         ("R", "flip a cursed hourglass"),
         ("Space", "stab"),
         ("M", "mend the sack"),
@@ -127,7 +127,13 @@ public partial class Hud : Control
             return;
         }
 
-        Bar(0, "Health", (double)run.Hp / _maxHp, Look.Red, $"{run.Hp}");
+        var poisoned = run.PoisonSeconds > 0;
+        Bar(
+            0,
+            "Health",
+            (double)run.Hp / _maxHp,
+            poisoned ? Look.Violet : Look.Red,
+            $"{run.Hp}" + (poisoned ? $"   poisoned, {Math.Ceiling(run.PoisonSeconds)} s" : ""));
         Bar(1, "Stamina", goblin.Stamina.Value / _maxStamina, goblin.Stamina.WornOut ? Look.Slate : Look.Green,
             !goblin.Load.CanSprint ? "too loaded to sprint" : goblin.Stamina.WornOut ? "out of breath" : "Shift: sprint");
         Bar(2, "Sack", run.SackDurability, Look.Burlap, $"{run.SackDurability:0%}");
@@ -156,7 +162,8 @@ public partial class Hud : Control
         var goblin = _run.Play.Goblin;
         return new Snapshot(
             run.Floor, run.Hp, run.Spotted, run.PassageOpen, goblin.PassageSpotted, goblin.DumbwaiterHere, goblin.DumbwaiterCalled,
-            goblin.LastTear, goblin.Task, run.Sack.Items.Count, _run.Play.Squads.Count, _run.Play.Known, _run.Play.Curses, _run.Play.Seconds);
+            goblin.LastTear, goblin.Task, run.Sack.Items.Count, _run.Play.Squads.Count, _run.Play.Known, _run.Play.Curses, _run.Play.Seconds,
+            run.PoisonSeconds);
     }
 
     public void After(Snapshot before)
@@ -169,8 +176,13 @@ public partial class Hud : Control
             return;
         }
 
+        Tell(before.Poison == 0 && after.Poison > 0, "Vespera's bite poisons you! Antivenom Moss cures it.");
+        Tell(before.Poison > 0 && after.Poison == 0, "The poison is gone.");
         var curses = ReferenceEquals(after.Curses, before.Curses) ? [] : after.Curses;
         var hurt = before.Hp - after.Hp - curses.Where(curse => curse.What == CurseHappening.DAMAGE).Sum(curse => curse.Amount);
+
+        // Poison hurts every second, which the health bar shows.
+        hurt -= Math.Max(0, Math.Ceiling(before.Poison) - Math.Ceiling(after.Poison)) * _data.Tuning.Value("monsters.poison.damagePerSecond");
         Tell(hurt > 0, $"Ouch! {hurt:0} damage.");
         foreach (var curse in curses)
         {
@@ -327,5 +339,6 @@ public partial class Hud : Control
         int Squads,
         bool Known,
         IReadOnlyList<CurseEvent> Curses,
-        double Seconds);
+        double Seconds,
+        double Poison);
 }

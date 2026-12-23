@@ -37,6 +37,8 @@ public sealed class AutoPlayer(HeadlessRun run, CatalogBundle catalog, Tuning tu
 
     private bool Hunted => run.Play.Squads.Any(squad => squad.IsHunting);
 
+    private bool Chased => run.Play.Monsters.Any(monster => monster.Mood == MonsterMood.ANGRY);
+
     private bool TimeToGo => run.Play.Seconds >= LeaveSeconds || Trip.Hp * 3 < _goblin.HpMax;
 
     /// <exception cref="InvalidOperationException">The goblin got stuck, which means the floor or the game is broken.</exception>
@@ -119,6 +121,11 @@ public sealed class AutoPlayer(HeadlessRun run, CatalogBundle catalog, Tuning tu
         if (TimeToGo)
         {
             GoOut(routes, exit, Stance.WALK);
+        }
+        else if (!Chased && Trip.Sack.Items.FirstOrDefault(item => Goblin.CanConsume(item.Instance.InstanceId)) is { } cure)
+        {
+            run.Do(new Consume(cure.Instance.InstanceId));
+            Work();
         }
         else if (Goblin.WaysToOpen() is [var way, ..])
         {

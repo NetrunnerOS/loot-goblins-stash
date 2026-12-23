@@ -267,7 +267,7 @@ internal sealed class MonstersOnFloor
             DenizenId.CLOCKWORK_TAX_CUSTODIAN => (near && _run.Sack.Items.Any(item => item.Def.Tags.Contains(ItemTag.ROYAL))) ||
                 (goblin.Presence.NoiseRadiusM > _tuning.Value("monsters.custodian.noiseM") &&
                     monster.Position.DistanceTo(goblin.Position) <= goblin.Presence.NoiseRadiusM),
-            DenizenId.CARRION_ROOKS => goblin.JustTook is { } robbed && IsBesideABody(robbed.Tile),
+            DenizenId.CARRION_ROOKS => goblin.JustTook is { } robbed && _floor.Contents.IsBesideABody(robbed.Tile),
             _ => false,
         };
 
@@ -282,12 +282,6 @@ internal sealed class MonstersOnFloor
     {
         orcs.Seconds = IsNear(orcs, goblin.Position, _tuning.Value("monsters.toll.distanceM")) ? orcs.Seconds + seconds : 0;
         return orcs.Seconds >= _tuning.Value("monsters.toll.seconds") - Tolerance;
-    }
-
-    private bool IsBesideABody(GridPoint tile)
-    {
-        var bodies = _floor.Contents.Mess.Where(mess => mess.Kind == FightMessKind.BODY).Select(mess => mess.Tile);
-        return bodies.Any(body => Math.Abs(body.X - tile.X) <= 1 && Math.Abs(body.Y - tile.Y) <= 1);
     }
 
     /// <returns>True when it hit the goblin.</returns>
@@ -315,6 +309,11 @@ internal sealed class MonstersOnFloor
         }
 
         monster.NextHitSeconds = _tuning.Value("monsters.hit.seconds");
+        if (monster.Def.Id == DenizenId.SKITTER_QUEEN_VESPERA)
+        {
+            _run.Poison(_tuning.Value("monsters.poison.seconds"));
+        }
+
         return true;
     }
 

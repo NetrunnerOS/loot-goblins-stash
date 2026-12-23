@@ -14,7 +14,7 @@ public readonly record struct GoblinInput(double X, double Y, Stance Stance)
     public static readonly GoblinInput Wait = new(0, 0, Stance.STILL);
 }
 
-public enum GoblinTask { PICK_UP, OPEN_PASSAGE, MEND_SACK }
+public enum GoblinTask { PICK_UP, OPEN_PASSAGE, MEND_SACK, CONSUME }
 
 public enum OpeningMethod
 {
@@ -38,7 +38,7 @@ public sealed record FloorNoise(WorldPoint At, double RadiusM);
 public sealed record LootOnFloor(ItemInstance Item, GridPoint Tile);
 
 /// <summary>
-/// PROPOSED: the player's goblin on one floor. It moves, tires, wears out and mends its sack, picks
+/// PROPOSED: the player's goblin on one floor. It moves, tires, wears out and mends its sack, eats and drinks, picks
 /// loot up, finds and opens the hidden passage, and leaves by the dumbwaiter or the stairs. Changes to the sack and the
 /// floor go through <see cref="Run"/>, so they are saved. Make a new one for each floor.
 /// </summary>
@@ -50,11 +50,14 @@ public sealed class GoblinOnFloor
     private const string PryBarId = "099";
     private const string AcidId = "081";
     private const string RepairKitId = "100";
+    private const string HookKnifeId = "101";
+    private const string AntivenomId = "091";
 
     private readonly Campaign _campaign;
     private readonly Run _run;
     private readonly RunFloor _floor;
     private readonly GoblinVariantDef _goblin;
+    private readonly CatalogBundle _catalog;
     private readonly Tuning _tuning;
     private readonly GoblinMap _map;
     private readonly LoadRules _load;
@@ -83,6 +86,7 @@ public sealed class GoblinOnFloor
 
         _floor = floor;
         _goblin = catalog.GoblinVariants[_run.Goblin];
+        _catalog = catalog;
         _tuning = tuning;
         _load = new LoadRules(tuning);
         _movement = new MovementRules(tuning);
@@ -245,6 +249,23 @@ public sealed class GoblinOnFloor
         return crash;
     }
 
+    /// <summary>
+    /// How long it takes to pick loot up. Armour that still lies next to a body has to be pulled off it
+    /// first, which a Hook Knife speeds up. Anything that was picked up before is loose.
+    /// </summary>
+    public double SecondsToTake(LootOnFloor loot)
+    {
+        var loose = _tuning.Value("loot.pickUpSeconds");
+        if (_catalog.Items[loot.Item.DefId].StripSeconds is not { } strip ||
+            _run.Dropped.Any(dropped => dropped.Item.InstanceId == loot.Item.InstanceId) ||
+            !_floor.Contents.IsBesideABody(loot.Tile))
+        {
+            return loose;
+        }
+
+        return Math.Max(loose, strip * (Carried(HookKnifeId) is null ? 1 : _tuning.Value("loot.strip.hookKnifeMult")));
+    }
+
     /// <summary>Starts to put loot in the sack. Stand still until it is done.</summary>
     /// <returns>False when the item is out of reach.</returns>
     public bool PickUp(string instanceId, SackArea area, GridPoint origin, int rotation) =>
@@ -338,6 +359,30 @@ public sealed class GoblinOnFloor
         return true;
     }
 
+    /// <summary>True for something carried that it could eat or drink now, and that would do something.</summary>
+    public bool CanConsume(string instanceId) => _run.PoisonSeconds > 0 &&
+        _run.Sack.Items.Any(item => item.Instance.InstanceId == instanceId && item.Def.Id == AntivenomId);
+
+    /// <summary>Starts to eat or drink something it carries. Stand still until it is done.</summary>
+    /// <returns>False when that would do nothing.</returns>
+    public bool Consume(string instanceId)
+    {
+        if (!CanConsume(instanceId))
+        {
+            return false;
+        }
+
+        _work = new Work(GoblinTask.CONSUME, _tuning.Value("use.consumeSeconds"), 0, () =>
+        {
+            // It can be dropped, or the poison can wear off, while the goblin chews.
+            if (CanConsume(instanceId))
+            {
+                _run.CurePoison(instanceId);
+            }
+        });
+        return true;
+    }
+
     /// <summary>Stabs the nearest hero in reach. Drops any task. The Hobgoblin has no shiv.</summary>
     /// <returns>The hero it struck, or null when it cannot stab yet or nobody is in reach.</returns>
     public Hero? Stab(IEnumerable<HeroSquad> squads)
@@ -413,7 +458,7 @@ public sealed class GoblinOnFloor
             return false;
         }
 
-        _work = new Work(GoblinTask.PICK_UP, _tuning.Value("loot.pickUpSeconds"), 0, () =>
+        _work = new Work(GoblinTask.PICK_UP, SecondsToTake(loot), 0, () =>
         {
             // A hero may have been quicker.
             LastPickUp = LootInReach.Any(left => left.Item.InstanceId == instanceId) ? take(loot) : null;

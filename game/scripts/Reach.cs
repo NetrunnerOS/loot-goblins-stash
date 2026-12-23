@@ -19,7 +19,7 @@ public sealed class Reach(GameData data, HeadlessRun run)
         var goblin = run.Play.Goblin;
         var options = goblin.LootInReach
             .OrderBy(loot => goblin.Position.DistanceTo(WorldPoint.MiddleOf(loot.Tile)))
-            .Select(loot => new Option(loot.Item.InstanceId, $"pick up {data.Name(loot.Item)}", loot.Item, null))
+            .Select(loot => new Option(loot.Item.InstanceId, TakeText(loot), loot.Item, null))
             .ToList();
         options.AddRange(goblin.WaysToOpen().Select(way => new Option(way.ToString(), way switch
         {
@@ -49,6 +49,14 @@ public sealed class Reach(GameData data, HeadlessRun run)
         }
 
         return options;
+    }
+
+    private string TakeText(LootOnFloor loot)
+    {
+        var seconds = run.Play.Goblin.SecondsToTake(loot);
+        return seconds > data.Tuning.Value("loot.pickUpSeconds")
+            ? $"pull {data.Name(loot.Item)} off the body ({seconds:0.#} s)"
+            : $"pick up {data.Name(loot.Item)}";
     }
 
     /// <summary>Onto a stack with room if there is one, otherwise into the first free place. Null when the sack is full.</summary>

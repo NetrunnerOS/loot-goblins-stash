@@ -274,6 +274,36 @@ public sealed class GoblinOnFloorTests
         Assert.Equal(["big", "near"], goblin.LootInReach.Select(loot => loot.Item.InstanceId));
     }
 
+    [Theory]
+    [InlineData("034", 5, 4.5)] // the Fluted Breastplate, next to the body
+    [InlineData("034", 7, 1)] // too far from it
+    [InlineData("035", 5, 1)] // a mask that comes off in 1 s
+    [InlineData("001", 5, 1)] // a sword
+    public void ArmourNextToABody_TakesItsOwnTimeToGrab(string item, int x, double seconds)
+    {
+        var (campaign, goblin) = StartByABody(item, x);
+        Assert.Equal(seconds, goblin.SecondsToTake(goblin.LootInReach.Single()));
+
+        Assert.True(goblin.PickUp("loot", SackArea.MAIN, new GridPoint(0, 0), 0));
+        goblin.Run(seconds - 0.1);
+        Assert.Empty(campaign.Run!.Sack.Items);
+        goblin.Run(0.1);
+        Assert.Single(campaign.Run.Sack.Items);
+
+        // Once taken off the body, it is as quick as anything else.
+        campaign.Run.Drop("loot", new GridPoint(5, 5));
+        Assert.Equal(1, goblin.SecondsToTake(goblin.LootInReach.Single()));
+    }
+
+    [Theory]
+    [InlineData("034", 2.25)]
+    [InlineData("027", 1)] // 1.5 s, and never quicker than a normal pick-up
+    public void AHookKnife_HalvesThatTime(string item, double seconds)
+    {
+        var (_, goblin) = StartByABody(item, 5, carried: "101");
+        Assert.Equal(seconds, goblin.SecondsToTake(goblin.LootInReach.Single()));
+    }
+
     [Fact]
     public void Coins_CanBeAddedToAStackInTheSack()
     {
@@ -408,6 +438,54 @@ public sealed class GoblinOnFloorTests
         Assert.Equal(Run.NewSack, campaign.Run.SackDurability);
         Assert.DoesNotContain(campaign.Run.Sack.Items, item => item.Def.Id == "100");
         Assert.False(goblin.MendSack());
+    }
+
+    [Fact]
+    public void ChewingMoss_TakesOneStillSecond_AndCuresPoison()
+    {
+        var (campaign, goblin) = Samples.Start(Samples.Floor(), carried: ["091", "077"]);
+        Assert.False(goblin.Consume("c0"));
+        campaign.Run!.Poison(10);
+        Assert.False(goblin.Consume("c1"));
+        Assert.False(goblin.Consume("nothing"));
+
+        Assert.True(goblin.Consume("c0"));
+        Assert.Equal(GoblinTask.CONSUME, goblin.Task);
+        goblin.Run(0.9);
+        goblin.Run(0.1, Right);
+        goblin.Run(1);
+        Assert.Equal(10, campaign.Run.PoisonSeconds);
+
+        Assert.True(goblin.Consume("c0"));
+        goblin.Run(1);
+        Assert.Equal(0, campaign.Run.PoisonSeconds);
+        Assert.Equal(["c1"], campaign.Run.Sack.Items.Select(item => item.Instance.InstanceId));
+    }
+
+    [Fact]
+    public void MossDroppedWhileChewing_CuresNothing()
+    {
+        var (campaign, goblin) = Samples.Start(Samples.Floor(), carried: ["091"]);
+        campaign.Run!.Poison(10);
+        Assert.True(goblin.Consume("c0"));
+        campaign.Run.Drop("c0", new GridPoint(4, 4));
+        goblin.Run(1);
+        Assert.Equal(10, campaign.Run.PoisonSeconds);
+    }
+
+    /// <summary>A body at (5, 4) and an item on row 5. The goblin stands at (5, 5) or next to it.</summary>
+    private static (Campaign Campaign, GoblinOnFloor Goblin) StartByABody(string item, int x, params string[] carried)
+    {
+        var floor = Samples.Floor();
+        floor = floor with
+        {
+            Contents = new DungeonContents(
+                [new PlacedLoot(new ItemInstance("loot", item), 0, new GridPoint(x, 5), Bonus: false)],
+                [new FightMess(FightMessKind.BODY, 0, new GridPoint(5, 4))]),
+        };
+        var (campaign, goblin) = Samples.Start(floor, carried: carried);
+        Assert.True(goblin.WalkTo(WorldPoint.MiddleOf(new GridPoint(6, 5))));
+        return (campaign, goblin);
     }
 
     [Fact]

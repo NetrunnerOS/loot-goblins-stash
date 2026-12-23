@@ -106,6 +106,8 @@ public sealed class HeadlessRun
                 return goblin.Open(open.Method);
             case MendSack:
                 return goblin.MendSack();
+            case Consume consume:
+                return goblin.Consume(consume.Item);
             case Stab:
                 return Play.Stab() is not null;
             case CallDumbwaiter:
