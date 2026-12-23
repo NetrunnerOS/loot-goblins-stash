@@ -1,0 +1,44 @@
+using LGS.Core.Model;
+
+namespace LGS.Headless.Tests;
+
+/// <summary>
+/// Plays whole runs and locks how they end, so that a change in any rule, number or dungeon shows up. To accept a
+/// deliberate change, run the tests once with LGS_UPDATE_CONTRACTS=1 and commit docs/contracts/golden-replays.txt.
+/// </summary>
+public sealed class GoldenReplayTests
+{
+    private static readonly (RunSetup Setup, double MaxLoad)[] Runs =
+    [
+        (new RunSetup(GoblinVariantId.SNEAK, 1, 1), 1),
+        (new RunSetup(GoblinVariantId.HOARDER, 2, 2), 1.6),
+        (new RunSetup(GoblinVariantId.ALCHEMIST, 3, 3), 1),
+        (new RunSetup(GoblinVariantId.PRY_RAT, 4, 4, Heat: 80), 1),
+        (new RunSetup(GoblinVariantId.HOBGOBLIN, 1, 5), 1.3),
+        (new RunSetup(GoblinVariantId.SNEAK, 4, 999_999_999_999), 1.6),
+    ];
+
+    [Fact]
+    public void WholeRuns_ReplayExactly_AndMatchTheGoldenOnes()
+    {
+        var lines = Runs.AsParallel().AsOrdered().Select(entry =>
+        {
+            var (setup, load) = entry;
+            var run = Samples.Play(setup, load);
+            var check = Replay.FromJson(run.ToReplay().ToJson()).Check(Samples.Catalog, Samples.Balance);
+            Assert.True(check.Matches, $"{setup} differs after {check.DifferentAfterSeconds} s.");
+            Assert.Equal(run.Result!.End, check.Run.Result!.End);
+            Assert.Equal(run.Ticks, check.Run.Ticks);
+            return $"{setup.Goblin} theme {setup.Theme} seed {setup.Seed} heat {setup.Heat} " +
+                $"{run.Result.End} after {run.Ticks} ticks {run.Fingerprints[^1]}";
+        }).ToArray();
+
+        var path = Path.Combine(Samples.Root, "docs", "contracts", "golden-replays.txt");
+        if (Environment.GetEnvironmentVariable("LGS_UPDATE_CONTRACTS") == "1")
+        {
+            File.WriteAllText(path, string.Join('\n', lines) + "\n");
+        }
+
+        Assert.Equal(File.ReadAllLines(path), lines);
+    }
+}

@@ -3,8 +3,8 @@
 Reverse dungeon crawler / stealth-scavenger extraction RPG. This repository is the
 implementation workspace for the v2.0 Game Design Document.
 
-**Status:** M1.5, M1.5b, M1.6, M1.7a to M1.7d and M1.8 complete (data catalogs, game math, the sack, and random dungeons with
-goblin tunnels, loot, monsters and ways out, hero squads, goblin movement, chases and the floor clock, and going home with loot). See [docs/plan/milestone-turns.md](docs/plan/milestone-turns.md)
+**Status:** M1.5, M1.5b, M1.6, M1.7a to M1.7d, M1.8 and M1.9 complete (data catalogs, game math, the sack, and random dungeons with
+goblin tunnels, loot, monsters and ways out, hero squads, goblin movement, chases and the floor clock, bribes and a shop, going home with loot, and whole runs played and replayed without a screen). See [docs/plan/milestone-turns.md](docs/plan/milestone-turns.md)
 for the execution roadmap.
 
 ## Requirements
@@ -29,6 +29,15 @@ dotnet run --project src/LGS.Cli -- dungeon 1
 dotnet run --project src/LGS.Cli -- squad 1
 ```
 
+Let the computer play whole runs, replay a recorded one, or look for dungeons that cannot be finished:
+
+```powershell
+dotnet run --project src/LGS.Cli -c Release -- play sneak 1 42 my.replay
+dotnet run --project src/LGS.Cli -c Release -- replay my.replay
+dotnet run --project src/LGS.Cli -c Release -- play hoarder 2 x20
+dotnet run --project src/LGS.Cli -c Release -- check 1000
+```
+
 Play a saved game by typed steps (run `game` with no arguments for the list):
 
 ```powershell
@@ -43,8 +52,9 @@ src/LGS.ProcGen/               Dungeon generation (depends only on LGS.Core)
 src/LGS.Art/                   Art checks, atlas packing and the picture registry
 src/LGS.HeroAI/                Hero squads: sight, suspicion, chases, fights and looting (Core and ProcGen only)
 src/LGS.Goblins/               The player's goblin: movement, stamina, tunnels, loot and exits
+src/LGS.Headless/              Whole runs without a screen: recording, replays and dungeon checks
 src/LGS.Save/                  Saved games on disk (depends only on LGS.Core)
-src/LGS.Cli/                   Debug command line: a sack, a dungeon, or a saved game
+src/LGS.Cli/                   Debug command line: a sack, a dungeon, a saved game, or whole runs
 tests/LGS.Architecture.Tests/  Boundary tests enforcing the Core isolation rule
 tests/LGS.Core.Tests/          Schema, loader, and generated-catalog tests
 data/items|perks|denizens|    Generated catalogs (validated by LGS.Core)

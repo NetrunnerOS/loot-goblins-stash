@@ -43,7 +43,7 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | M1.7b | HFSM states 5–8 (Investigate, Hunt, Panic, Extract) | ✅ |
 | M1.7c | 15-minute Encounter Director + overtime. Then write and freeze the hero contract, `docs/contracts/hfsm_contracts.md` | ✅ |
 | M1.8 | Extraction, valuation, Heat, save/load | ✅ |
-| M1.9 | Headless simulation harness + deterministic replay hash | ☐ |
+| M1.9 | Headless simulation harness + deterministic replay hash | ✅ |
 | M1.10 | Godot greybox debug slice | ☐ |
 | M1.7d | Monster behaviour, bribes and Barnaby's shop ([rules](../contracts/monsters.md)) | ✅ |
 | M1.11 | *Proposed:* remaining perk, curse and special item effects | ☐ |
@@ -94,7 +94,11 @@ without a vault, one lair at most per floor, Barnaby once per run before the vau
 ordinary monsters. On vault floors the dumbwaiter is past the camp and at least three rooms from the entrance.
 It only says where things are. M1.5b adds `LGS.Goblins`: `GoblinOnFloor` moves the player's goblin through rooms,
 vents and culverts, uses up its stamina, picks loot up, opens the hidden passage, and leaves the floor.
-The next turn is **M1.9**. Milestone 0 is closed.
+M1.9 adds `LGS.Headless`: `HeadlessRun` plays a whole run with no screen and records every action, `Replay` plays it
+again and compares a fingerprint of the whole game every 10 s, and `AutoPlayer` is a simple player for trying out runs.
+It knows the whole floor, so its results compare versions of the game and do not measure how hard it is.
+`FloorCheck` looks for floors that cannot be finished.
+The next turn is **M1.10**. Milestone 0 is closed.
 Its follow-ups are below.
 
 ## Milestone 0 exit review (2026-12-23)
@@ -118,7 +122,7 @@ rectangular, L-shaped, round, collapsed or pillared. A vault, on Floors 3, 6, 9 
 | Turn | What it has to handle |
 |---|---|
 | M1.7d | An overloaded sack now tears while the goblin moves: `GoblinOnFloor.Step` returns the crash for `HeroSquad.Hear`, and `Run` keeps the wear. 1 or 2 items at the sack's edge fall at the goblin's feet, and `GoblinOnFloor.MendSack` uses up a Sinew-and-Needle Kit. Every run starts with a mended sack. Barnaby mends the sack fully for 1 GP per 1% of wear. |
-| M1.10 | Give `FloorPlay.Step` the player's input, and call its `Stab` and `CallDumbwaiter`. See the [hero contract](../contracts/hfsm_contracts.md). |
+| M1.10 | Play through `HeadlessRun.Do`, so that every run in the debug slice can be recorded and replayed. It gives `FloorPlay.Step` the player's input, and calls its `Stab`, `Bribe` and `CallDumbwaiter`. See the [hero contract](../contracts/hfsm_contracts.md). |
 | M1.11 | An item wrapped in gossamer silk never spills, but nothing lets the player wrap one yet. Perk #9 (tougher sack) is only data. The Pry-Bar's 5 uses are not counted yet. Perks for faster vents, the dumbwaiter and barging through cracked walls, and the stamina tonic, are only data. The acid's data says 1.5 s; the approved rule is 2 s. |
 | M1.7d | Done: see [monsters, bribes and the shop](../contracts/monsters.md). No generated loot has a hidden bonus yet, so Barnaby has nothing to reveal. The silk wrap can be carried but not used until item effects are built (M1.11). |
 | M2.3 | Tiles need inner and outer wall corners, pillars, rubble, vent and culvert mouths, cracked walls and bolted doors, all on the 64 x 32 grid. |
