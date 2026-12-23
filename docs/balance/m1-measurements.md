@@ -107,6 +107,26 @@ earns as much XP, thanks to the bonus for escaping overloaded.
 3 of the 1,440 runs never ended and are left out. In the one that was looked at, the goblin hid deep in a vent while every
 hero waited outside. Heroes cannot strike into tunnels, so neither side could move. Runs get stuck at the old speed too.
 
+## What usable items change
+
+120 runs each in theme 1, without perks. With items, the test player eats what heals it when it is hurt enough, and throws or lays one
+thing at a time (smoke, flash, grease, tar or wire) at heroes who hunt it. It uses only 1 or 2 items a trip, because it picks up what is
+worth the most gold. Averages count all runs, also those that got caught.
+
+| Goblin, sack packed to | Items | Caught | Gold after tax |
+|---|---|---|---|
+| Sneak, the safe load | no | 44% | 165 |
+| Sneak, the safe load | yes | 33% | 195 |
+| Sneak, 1.6 times the safe load | no | 56% | 144 |
+| Sneak, 1.6 times the safe load | yes | 48% | 166 |
+| Hoarder, the safe load | no | 50% | 246 |
+| Hoarder, the safe load | yes | 35% | 316 |
+| Hoarder, 1.6 times the safe load | no | 61% | 230 |
+| Hoarder, 1.6 times the safe load | yes | 58% | 239 |
+
+With 120 runs, a difference of less than about 12 points can still be chance. The tables above were measured before items worked. One run
+never ended and is left out.
+
 ## Can every floor be finished?
 
 `check 10000` looked at 120,000 floors from 10,000 seeds with M1.9 (`5bf9f9d`) and found none that can't be finished. At the new

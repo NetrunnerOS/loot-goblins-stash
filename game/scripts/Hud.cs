@@ -32,8 +32,8 @@ public partial class Hud : Control
         ("Hold Ctrl", "crouch: slow, quiet and hard to see"),
         ("E", "pick up, open, call the dumbwaiter, leave"),
         ("Q", "choose something else in reach"),
-        ("1 to 5", "eat, drink, or throw at the mouse"),
-        ("Tab", "sack: drag to move, R turns, drag out to drop, 1 to 5 puts an item on a key"),
+        ("1 to 5", "use an item: eat, drink, or throw it at the mouse"),
+        ("Tab", "sack: drag to move, R turns, drag out to drop"),
         ("R", "flip a cursed hourglass"),
         ("Space", "stab"),
         ("M", "mend the sack"),
@@ -102,7 +102,7 @@ public partial class Hud : Control
         _messages.HorizontalAlignment = HorizontalAlignment.Center;
         Pin(_perks, LayoutPreset.BottomLeft, new Vector2(20, -230), new Vector2(420, 210));
         _perks.VerticalAlignment = VerticalAlignment.Bottom;
-        Pin(_prompt, LayoutPreset.CenterBottom, new Vector2(-400, -152), new Vector2(800, 80));
+        Pin(_prompt, LayoutPreset.CenterBottom, new Vector2(-400, -168), new Vector2(800, 80));
         _prompt.VerticalAlignment = VerticalAlignment.Bottom;
         _prompt.HorizontalAlignment = HorizontalAlignment.Center;
         foreach (var label in new[] { _status, _perks, _timer, _messages, _prompt })

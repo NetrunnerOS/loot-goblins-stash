@@ -44,6 +44,10 @@ Lair owners and Barnaby do not fight heroes, unless the goblin bribes the Tax-Cu
 up: a held hero stands still, cannot hit and notices half as fast, and the rest of the line waits. What monsters do to the
 goblin is in [monsters.md](monsters.md).
 
+What the goblin throws can blind a hero (`Blind`), trip them (`Trip`) or hold them (`Hold`). None of it tells them where the goblin is.
+`GoblinPresence.IsHiddenFrom` says from where smoke hides the goblin, which stops sight but not hearing. While `CampStinks` is set, a resting
+squad waits in the corridor outside its camp, with everyone looking around, and rests on afterwards. The items are in [items.md](items.md).
+
 ## Where the design differs
 
 The game wins, by Vinny's decision on 2026-12-23. The design column comes from Vinny's summary.

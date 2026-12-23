@@ -18,7 +18,8 @@ You need Godot 4.8 or later, .NET edition, and the .NET 10 SDK.
 | Hold Ctrl | Crouch: slow, quiet and hard to see |
 | E | Pick up, open, call the dumbwaiter, leave. Leaving a floor asks for a second press. |
 | Q | Choose something else in reach |
-| Tab | The sack: drag items to move them, R turns them, drag them out to drop them, right-click to eat or drink |
+| Tab | The sack: drag items to move them, R turns them, drag them out to drop them, right-click to eat or drink. Drag wax, silk or Holy Water onto an item to use it there. |
+| 1 to 5 | Use the item on that key: eat it, drink it, lay it, or throw it at the mouse. In the sack, point at an item and press a number to put it on that key. |
 | R | Flip a cursed hourglass, also with the sack closed |
 | Space | Stab |
 | M | Mend the sack with a Sinew-and-Needle Kit |
@@ -32,7 +33,7 @@ You need Godot 4.8 or later, .NET edition, and the .NET 10 SDK.
 | F1 | Show or hide the keys |
 
 The ring around the goblin is how far it can be heard. The bar over a hero is their suspicion: "?" means they are
-suspicious and "!" means they are after you. The game goes on while the sack is open.
+suspicious and "!" means they are after you. The small ring at the mouse is where something you throw lands. The game goes on while the sack is open.
 
 ## Perks
 
@@ -56,5 +57,6 @@ All rules stay in the `LGS.*` projects under `src/`. This folder only reads keys
 - `Main` opens the save and switches between `HomeScreen` and `RunScreen`.
 - `PerkScreen` buys and equips perks. `PerkText` says what each one does, with numbers from `data/`.
 - `RunScreen` steps `HeadlessRun` 30 times a second, and `Walker` draws the moves in between. `RunScreen.Do` is the only way anything changes.
+- `Belt` holds the keys 1 to 5. What the player puts on them is in `keys.json` next to the saves.
 - `FloorDrawing`, `Hud`, `SackPanel` and `DealPanel` show the state. `Reach` lists what E can do.
 - The game reads `data/` and `manifests/` from the folder above, or from next to an exported game.

@@ -28,6 +28,9 @@ floor or reloads, and can get it caught. Chewing Antivenom Moss takes 1 s standi
 Any deal except the Rooks' can be paid in gold instead: 40 per theme number, and 35% less for the Hobgoblin. A deal is struck within 8 m, in
 sight, once per group and floor. It also ends that group's anger for the floor.
 
+Smoke, grease, tar and flash powder also work on angry monsters, and Holy Water on skeletons, see [items.md](items.md). A stunned
+monster stands still and hits nobody. It still gives up when it does not see the goblin for 5 s.
+
 ## Barnaby
 
 `FloorPlay.Shop` is there while the goblin is next to him. He never fights.

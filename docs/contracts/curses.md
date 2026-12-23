@@ -23,5 +23,10 @@ Damage from a curse can get the goblin caught. Wrapping an item does not silence
 | 075 Phantom Shackle | The goblin cannot enter vents. If it is already in one, it can crawl out |
 | 076 Crown of Thorns | Takes 1 health every 15 s |
 
-`CurseRules.IsActive` is the one place that says whether an item's curse works right now. `FloorPlay.Curses` tells
+Holy Water puts one item's curse to sleep for 60 s, and more of it starts the time over. The clock of that curse stands
+still, the Iron Gauntlet can be moved or dropped, and the idol and the ring weigh what they look like. Buyers still count the item as
+cursed. The time only runs while the goblin carries the item.
+
+`CurseRules.IsActive` is the one place that says whether an item's curse works right now, and `CurseRules.IsCursed`
+whether it is still to be lifted. `FloorPlay.Curses` tells
 what curses did in the last step.

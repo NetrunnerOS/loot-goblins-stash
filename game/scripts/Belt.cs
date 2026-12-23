@@ -15,12 +15,17 @@ public partial class Belt : Control
     public const int Keys = 5;
 
     private const float Slot = 54;
-    private const float Gap = 6;
+    private const float Gap = 10;
+    private const float NameHeight = 16;
+
+    /// <summary>A key keeps an item that is used up for a moment, so that pressing twice never uses something else.</summary>
+    private const ulong KeepMilliseconds = 2000;
 
     private readonly GameData _data = null!;
     private readonly HeadlessRun _run = null!;
     private readonly string?[] _kinds = new string?[Keys];
     private readonly bool[] _picked = new bool[Keys];
+    private readonly ulong[] _lastSeen = new ulong[Keys];
 
     public Belt()
     {
@@ -35,8 +40,8 @@ public partial class Belt : Control
         var width = (Keys * Slot) + ((Keys - 1) * Gap);
         OffsetLeft = -width / 2;
         OffsetRight = width / 2;
-        OffsetTop = -Slot - 10;
-        OffsetBottom = -10;
+        OffsetTop = -Slot - NameHeight - 6;
+        OffsetBottom = -6;
         Load();
         Refresh();
     }
@@ -61,7 +66,7 @@ public partial class Belt : Control
         var old = Array.IndexOf(_kinds, defId);
         if (old >= 0)
         {
-            (_kinds[old], _picked[old]) = (_kinds[key], _picked[key]);
+            (_kinds[old], _picked[old], _lastSeen[old]) = (_kinds[key], _picked[key], _lastSeen[key]);
         }
 
         (_kinds[key], _picked[key]) = (defId, true);
@@ -79,7 +84,11 @@ public partial class Belt : Control
 
         for (var key = 0; key < Keys; key++)
         {
-            if (!_picked[key] && ItemOn(key) is null)
+            if (ItemOn(key) is not null)
+            {
+                _lastSeen[key] = Time.GetTicksMsec();
+            }
+            else if (!_picked[key] && Time.GetTicksMsec() - _lastSeen[key] > KeepMilliseconds)
             {
                 _kinds[key] = null;
             }
@@ -93,7 +102,7 @@ public partial class Belt : Control
                 break;
             }
 
-            _kinds[free] = kind;
+            (_kinds[free], _lastSeen[free]) = (kind, Time.GetTicksMsec());
         }
 
         QueueRedraw();
@@ -136,6 +145,10 @@ public partial class Belt : Control
         }
 
         Words(frame.End - new Vector2(16, 5), $"{count}", Look.Ivory);
+        var name = frame.Position + new Vector2(-10, Slot + NameHeight - 3);
+        DrawStringOutline(
+            ThemeDB.FallbackFont, name, GameData.ShortName(kind), HorizontalAlignment.Center, Slot + 20, 12, 5, Look.Ink);
+        DrawString(ThemeDB.FallbackFont, name, GameData.ShortName(kind), HorizontalAlignment.Center, Slot + 20, 12, Look.Ivory);
     }
 
     private void Words(Vector2 at, string words, Color color)

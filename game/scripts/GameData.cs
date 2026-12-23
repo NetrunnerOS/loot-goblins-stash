@@ -100,6 +100,29 @@ public sealed class GameData
         _ => null,
     };
 
+    /// <summary>One or two words for a supply on a number key.</summary>
+    public static string ShortName(string id) => id switch
+    {
+        SupplyIds.HealingDraught => "Healing",
+        SupplyIds.StaminaTonic => "Tonic",
+        SupplyIds.BatGrease => "Grease",
+        SupplyIds.SmokeBomb => "Smoke",
+        SupplyIds.FlashEgg => "Flash",
+        SupplyIds.StenchGourd => "Stench",
+        SupplyIds.HolyWater => "Holy water",
+        SupplyIds.LiquidShadow => "Shadow",
+        SupplyIds.TarBladder => "Tar",
+        SupplyIds.RatJerky => "Jerky",
+        SupplyIds.CaveShroom => "Shroom",
+        SupplyIds.DecoyCracker => "Decoy",
+        SupplyIds.MuffleWax => "Wax",
+        SupplyIds.AntivenomMoss => "Moss",
+        SupplyIds.ElixirOfHaste => "Haste",
+        SupplyIds.PianoWire => "Wire",
+        SupplyIds.SilkWrap => "Silk",
+        _ => "",
+    };
+
     private string N(string key) => $"{Tuning.Value(key):0.#}";
 
     private static string Tell(CurseEffect effect, GoblinPerks perks) => effect switch
