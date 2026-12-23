@@ -129,10 +129,12 @@ public sealed class SackNoiseTests
 
         Assert.Equal(6, loose.UnpaddedContacts.Count);
         Assert.Equal(2, packed.UnpaddedContacts.Count);
-        Assert.Equal(13.5, Noise.RadiusM(load, loose, sneak, Stance.WALK), 9);
-        Assert.Equal(10.9, Noise.RadiusM(load, packed, sneak, Stance.WALK), 9);
-        Assert.Equal(6.075, Noise.RadiusM(load, loose, sneak, Stance.CROUCH), 9);
-        Assert.Equal(4.905, Noise.RadiusM(load, packed, sneak, Stance.CROUCH), 9);
+
+        // Heavy base 4.5 + 12.8 * (10.7 / 9 - 1) = 6.918, plus 9 loose or 6.4 packed.
+        Assert.Equal(15.918, Noise.RadiusM(load, loose, sneak, Stance.WALK), 3);
+        Assert.Equal(13.318, Noise.RadiusM(load, packed, sneak, Stance.WALK), 3);
+        Assert.Equal(7.163, Noise.RadiusM(load, loose, sneak, Stance.CROUCH), 3);
+        Assert.Equal(5.993, Noise.RadiusM(load, packed, sneak, Stance.CROUCH), 3);
     }
 
     private static PackedItem Pack(string id, int x, int y, int rotation = 0, ItemWrap? wrap = null) =>

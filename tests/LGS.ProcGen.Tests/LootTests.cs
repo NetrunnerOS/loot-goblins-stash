@@ -273,8 +273,8 @@ public sealed class LootTests
             .Select(run => Load.Evaluate(GreedySackKg(variant.SackGrid, run), variant.SafeLoadKg).Tier)
             .ToArray();
 
-        Assert.InRange(tiers.Count(tier => tier >= LoadTier.HEAVY) / (double)tiers.Length, 0.20, 0.80);
-        Assert.InRange(tiers.Count(tier => tier >= LoadTier.SEAM_STRAIN) / (double)tiers.Length, 0.01, 0.30);
+        Assert.InRange(tiers.Count(tier => tier >= LoadTier.HEAVY) / (double)tiers.Length, 0.40, 0.85);
+        Assert.InRange(tiers.Count(tier => tier >= LoadTier.SEAM_STRAIN) / (double)tiers.Length, 0.15, 0.40);
     }
 
     private static double GreedySackKg(GridFootprint sack, RunFloor[] run)

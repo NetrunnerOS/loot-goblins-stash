@@ -15,7 +15,7 @@ public sealed class GoblinOnFloorTests
     [InlineData(Stance.SPRINT, 4.8)]
     public void Speeds_MatchTheRules(Stance stance, double metresPerSecond)
     {
-        // A load between Nimble and Standard: 5.5 to 11 kg for the Sneak.
+        // A load between Nimble and Standard: 4.5 to 9 kg for the Sneak.
         var (_, goblin) = Samples.Start(Samples.Floor(), carried: ["099", "099", "099"]);
         Assert.Equal(LoadTier.STANDARD, goblin.Load.Tier);
         var start = goblin.Position;
@@ -262,6 +262,38 @@ public sealed class GoblinOnFloorTests
         Assert.True(goblin.CanLeave(FloorExit.DOWN));
         Assert.Null(goblin.Leave(FloorExit.DOWN, new TaxStatus()));
         Assert.Equal(2, campaign.Run!.Floor);
+    }
+
+    [Fact]
+    public void AnOverloadedSack_IsCheckedEvery15Metres_AndTearsLoudly()
+    {
+        var (campaign, goblin) = Samples.Start(Samples.Floor(), carried: ["099", "099", "099", "099"]);
+        Assert.Equal(LoadTier.HEAVY, goblin.Load.Tier);
+        FloorNoise?[] Pace(double seconds) =>
+        [
+            .. Enumerable.Range(0, (int)(seconds * 10))
+                .Select(i => goblin.Step(Samples.Tick, new GoblinInput(i / 20 % 2 == 0 ? 1 : -1, 0, Stance.WALK))),
+        ];
+
+        // Heavy is safe, however far it goes.
+        Assert.All(Pace(100), Assert.Null);
+        Assert.Equal(0, campaign.ToState().Run!.TearChecks);
+
+        campaign.Run!.Take(new ItemInstance("bar", "099"), SackArea.MAIN, new GridPoint(4, 0), 0);
+        campaign.Run.Take(new ItemInstance("gauntlets", "031"), SackArea.MAIN, new GridPoint(0, 3), 0);
+        Assert.Equal(LoadTier.SEAM_STRAIN, goblin.Load.Tier);
+
+        // Standing still is safe too.
+        goblin.Run(60);
+        Assert.Equal(0, campaign.ToState().Run!.TearChecks);
+
+        // 55% of 3 m/s for 200 s is 330 m: 22 checks.
+        var crashes = Pace(200).OfType<FloorNoise>().ToArray();
+        Assert.Equal(22, campaign.ToState().Run!.TearChecks);
+        Assert.NotEmpty(crashes);
+        Assert.All(crashes, crash => Assert.Equal(15, crash.RadiusM));
+        Assert.True(goblin.LastTear!.Torn);
+        Assert.Equal(Math.Max(0, 1 - (0.2 * crashes.Length)), campaign.Run!.SackDurability, 9);
     }
 
     [Fact]

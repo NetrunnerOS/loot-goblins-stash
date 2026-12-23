@@ -247,6 +247,8 @@ public sealed class Campaign
             Require(run.StartHeat >= 0 && run.StartHeat <= maxHeat, $"run.startHeat must be in [0, {maxHeat}].");
             Require(run.Taken is not null && run.Taken.All(id => id is not null), "run.taken is invalid.");
             Require(run.Packed is not null && run.Packed.All(id => id is not null), "run.packed is invalid.");
+            Require(run.SackDurability is >= 0 and <= 1.5, "run.sackDurability must be in [0, 1.5].");
+            Require(run.TearChecks >= 0, "run.tearChecks cannot be negative.");
             CheckItems(run.Dropped?.Select(entry => entry?.Item), "run.dropped");
             CheckItems(run.Carried?.Select(entry => entry?.Item), "run.carried");
         }

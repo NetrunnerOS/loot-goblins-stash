@@ -371,6 +371,47 @@ public sealed class CampaignTests
     }
 
     [Fact]
+    public void ASackWearsForTheWholeRun_AndLoadingDoesNotChangeTheRolls()
+    {
+        var rules = new SeamTearRules(Balance);
+        var campaign = new Campaign(Catalog, Balance);
+        campaign.StartRun(GoblinVariantId.SNEAK, 1, seed: 5);
+        var loaded = new Campaign(Catalog, Balance);
+        loaded.StartRun(GoblinVariantId.SNEAK, 1, seed: 5);
+        var tears = 0;
+        for (var i = 0; i < 40; i++)
+        {
+            var outcome = campaign.Run!.CheckSeam(rules, 1.5);
+            loaded = new Campaign(loaded.ToState(), Catalog, Balance);
+            Assert.Equal(outcome, loaded.Run!.CheckSeam(rules, 1.5));
+            tears += outcome.Torn ? 1 : 0;
+            Assert.Equal(Math.Max(0, 1 - (0.2 * tears)), campaign.Run.SackDurability, 9);
+        }
+
+        Assert.InRange(tears, 10, 35);
+        Assert.False(campaign.Run!.CheckSeam(rules, 1.35).Torn);
+
+        campaign.Leave(FloorExit.DOWN, Tax);
+        Assert.True(campaign.Run.SackDurability < 1);
+        campaign.Leave(FloorExit.HOME, Tax);
+        Assert.Equal(1, campaign.StartRun(GoblinVariantId.SNEAK, 1, seed: 6).SackDurability);
+    }
+
+    [Fact]
+    public void OnlySharpItemsAtTheEdge_AddToTheTearChance()
+    {
+        // The Hoarder's sack is 7 x 6, and the pike-head (0.1) is 1 x 2.
+        var sack = new Sack(Catalog.GoblinVariants[GoblinVariantId.HOARDER], Catalog.Items);
+        sack.Place(Item("inside", "004"), SackArea.MAIN, new GridPoint(2, 2), 0);
+        sack.Place(Item("blunt", Dagger), SackArea.MAIN, new GridPoint(0, 0), 0);
+        Assert.Equal(0, sack.SharpPenalty);
+
+        sack.Place(Item("bottom", "004"), SackArea.MAIN, new GridPoint(4, 4), 0);
+        sack.Place(Item("right", "004"), SackArea.MAIN, new GridPoint(5, 2), 90);
+        Assert.Equal(0.2, sack.SharpPenalty, 9);
+    }
+
+    [Fact]
     public void BrokenSaves_AreRefused()
     {
         var item = Item("a", Dagger) with { Placement = new Placement(new GridPoint(0, 0), 0, false) };
@@ -398,6 +439,9 @@ public sealed class CampaignTests
             good with { Run = run with { Goblin = (GoblinVariantId)99 } },
             good with { Run = run with { Taken = null! } },
             good with { Run = run with { Packed = null! } },
+            good with { Run = run with { SackDurability = -0.1 } },
+            good with { Run = run with { SackDurability = double.NaN } },
+            good with { Run = run with { TearChecks = -1 } },
             good with { Run = run with { Dropped = [null!] } },
             good with { Run = run with { Carried = null! } },
             good with { Run = run with { Carried = [new CarriedItem(Item("a", Dagger), false)] } },

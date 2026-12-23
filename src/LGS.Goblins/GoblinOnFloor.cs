@@ -38,7 +38,7 @@ public sealed record FloorNoise(WorldPoint At, double RadiusM);
 public sealed record LootOnFloor(ItemInstance Item, GridPoint Tile);
 
 /// <summary>
-/// PROPOSED: the player's goblin on one floor. It moves, tires, picks loot up, finds and opens
+/// PROPOSED: the player's goblin on one floor. It moves, tires, wears out its sack, picks loot up, finds and opens
 /// the hidden passage, and leaves by the dumbwaiter or the stairs. Changes to the sack and the
 /// floor go through <see cref="Run"/>, so they are saved. Make a new one for each floor.
 /// </summary>
@@ -61,10 +61,12 @@ public sealed class GoblinOnFloor
     private readonly StaminaRules _staminaRules;
     private readonly NoiseRules _noise;
     private readonly SackContactResolver _contacts;
+    private readonly SeamTearRules _seams;
     private readonly double _reachM;
     private readonly double _callSeconds;
     private Work? _work;
     private double? _sinceCall;
+    private double _overloadedM;
     private bool _crouched;
 
     /// <param name="floor">The floor the campaign's run is on, rebuilt from the run's seed and starting Heat.</param>
@@ -86,6 +88,7 @@ public sealed class GoblinOnFloor
         _noise = new NoiseRules(tuning);
         _callSeconds = tuning.Value("exit.callSeconds");
         _contacts = new SackContactResolver(tuning);
+        _seams = new SeamTearRules(tuning);
         // Only a goblin too big for vents needs two tiles.
         var small = _goblin.Ventilation.OneTileVents;
         var width = tuning.Value(small ? "movement.bodyWidthM" : "movement.bodyWidthHobgoblinM");
@@ -116,6 +119,9 @@ public sealed class GoblinOnFloor
 
     /// <summary>How the last finished pick-up went. A refused item stays on the floor.</summary>
     public SackResult? LastPickUp { get; private set; }
+
+    /// <summary>The last time the sack tore on this floor, or null.</summary>
+    public SeamTearOutcome? LastTear { get; private set; }
 
     /// <summary>True once the goblin has noticed this floor's hidden passage.</summary>
     public bool PassageSpotted { get; private set; }
@@ -152,7 +158,8 @@ public sealed class GoblinOnFloor
     ];
 
     /// <summary>Moves time forward. Use small, equal steps, such as 0.1 s. Moving cancels a task.</summary>
-    public void Step(double seconds, GoblinInput input)
+    /// <returns>The crash of a sack that tore during this step, or null.</returns>
+    public FloorNoise? Step(double seconds, GoblinInput input)
     {
         if (!double.IsFinite(seconds) || seconds <= 0)
         {
@@ -171,6 +178,7 @@ public sealed class GoblinOnFloor
         // Waiting keeps the posture, so a crouched goblin stays low until it is told to stand.
         _crouched = low || input.Stance == Stance.CROUCH || (_crouched && input.Stance == Stance.STILL);
 
+        FloorNoise? crash = null;
         if (Stance != Stance.STILL)
         {
             _work = null;
@@ -180,7 +188,9 @@ public sealed class GoblinOnFloor
                 Stance.SPRINT => _movement.Sprint(load),
                 _ => _movement.Walk(load),
             };
-            Position = _map.Move(Position, input.X / length * metres, input.Y / length * metres);
+            var before = Position;
+            Position = _map.Move(before, input.X / length * metres, input.Y / length * metres);
+            crash = WearSack(load, before.DistanceTo(Position));
         }
 
         Stamina = _staminaRules.Step(Stamina, seconds, Stance, load, _goblin.StaminaRegenMult);
@@ -196,6 +206,8 @@ public sealed class GoblinOnFloor
                 finish();
             }
         }
+
+        return crash;
     }
 
     /// <summary>Starts to put loot in the sack. Stand still until it is done.</summary>
@@ -294,6 +306,30 @@ public sealed class GoblinOnFloor
     public RunResult? Leave(FloorExit exit, TaxStatus tax) => CanLeave(exit)
         ? _campaign.Leave(exit, tax)
         : throw new InvalidOperationException("The goblin cannot leave that way from here.");
+
+    // Only distance covered while overloaded counts toward the next check.
+    private FloorNoise? WearSack(LoadProfile load, double metres)
+    {
+        if (!_seams.IsAtRisk(load.Ratio))
+        {
+            return null;
+        }
+
+        var due = _seams.Advance(_overloadedM, metres);
+        _overloadedM = due.CarryM;
+        FloorNoise? crash = null;
+        for (var i = 0; i < due.Count; i++)
+        {
+            var outcome = _run.CheckSeam(_seams, load.Ratio);
+            if (outcome.Torn)
+            {
+                LastTear = outcome;
+                crash = new FloorNoise(Position, outcome.CrashRadiusM);
+            }
+        }
+
+        return crash;
+    }
 
     private bool StartPickUp(string instanceId, Func<LootOnFloor, SackResult> take)
     {

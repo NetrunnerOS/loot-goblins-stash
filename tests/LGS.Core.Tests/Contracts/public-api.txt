@@ -427,6 +427,7 @@ RoyalTagCurseEffect new(Int32 HeatPerExtraction)
 RoyalTagCurseEffect type
 RoyalTagCurseEffect.HeatPerExtraction get set Int32
 Run type
+Run.CheckSeam(SeamTearRules rules, Double loadRatio) SeamTearOutcome
 Run.Drop(String instanceId, GridPoint tile) SackResult
 Run.Dropped get IReadOnlyList<DroppedItem>
 Run.Floor get Int32
@@ -439,6 +440,7 @@ Run.OpenPassage(String usedUpId?) Void
 Run.Packed get IReadOnlySet<String>
 Run.PassageOpen get Boolean
 Run.Sack get Sack
+Run.SackDurability get Double
 Run.Seed get Int64
 Run.Spotted get Boolean
 Run.StartHeat get Double
@@ -464,10 +466,12 @@ RunState.Goblin get set GoblinVariantId
 RunState.Hp get set Int32
 RunState.Packed get set IReadOnlyList<String>
 RunState.PassageOpen get set Boolean
+RunState.SackDurability get set Double
 RunState.Seed get set Int64
 RunState.Spotted get set Boolean
 RunState.StartHeat get set Double
 RunState.Taken get set IReadOnlyList<String>
+RunState.TearChecks get set Int32
 Sack new(GoblinVariantDef goblin, IReadOnlyDictionary<String, ItemDef> catalog)
 Sack new(GridFootprint mainGrid, GridFootprint pocketGrid, IReadOnlyDictionary<String, ItemDef> catalog)
 Sack type
@@ -481,6 +485,7 @@ Sack.Move(String instanceId, SackArea area, GridPoint origin, Int32 rotation) Sa
 Sack.Place(ItemInstance item, SackArea area, GridPoint origin, Int32 rotation) SackResult
 Sack.PocketGrid get GridFootprint
 Sack.Remove(String instanceId, ItemInstance& removed) SackResult
+Sack.SharpPenalty get Double
 Sack.TopUp(ItemInstance loose, String intoId, ItemInstance& leftover) SackResult
 SackArea enum MAIN=0, SECRET_POCKET=1
 SackContactReport new(Int32 TotalClink, IReadOnlyList<HardContact> UnpaddedContacts)
@@ -510,6 +515,7 @@ SeamTearOutcome.Torn get set Boolean
 SeamTearRules new(Tuning tuning)
 SeamTearRules type
 SeamTearRules.Advance(Double carryM, Double movedM) SeamTearChecks
+SeamTearRules.IsAtRisk(Double ratio) Boolean
 SeamTearRules.Probability(Double ratio, Double durability, Double sharpPenalty?, Nullable<Double> thresholdL?) Double
 SeamTearRules.Resolve(Double probability, Double durability, Double tearRoll, Double spillRoll) SeamTearOutcome
 SecretPocketGridEffect new(Int32 Cols, Int32 Rows)

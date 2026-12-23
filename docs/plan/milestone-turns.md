@@ -101,7 +101,7 @@ rectangular, L-shaped, round, collapsed or pillared. A vault, on Floors 3, 6, 9 
 
 | Turn | What it has to handle |
 |---|---|
-| M1.7d | Carrying too much should tear the sack while the goblin moves. `SeamTearRules` has the math, but `Run` does not keep the sack's wear yet and nothing rolls the checks. *Proposed* for this turn, as no other covers it. |
+| M1.7d | An overloaded sack now tears while the goblin moves: `GoblinOnFloor.Step` returns the crash for `HeroSquad.Hear`, and `Run` keeps the wear. Still open: `GoblinOnFloor.LastTear` says how many items spill, but nothing falls out yet, nothing mends the sack, and each run starts with a new one. *Proposed* for this turn. The silk wrap (item 105) and perk #9 wait for M1.11. |
 | M1.10 | Give `GoblinOnFloor.Step` the player's input, pass `Presence` to `HeroSquad.Step` and the bell to `HeroSquad.Hear`. |
 | M1.11 | The Pry-Bar's 5 uses are not counted yet. Perks for faster vents, the dumbwaiter and barging through cracked walls, and the stamina tonic, are only data. The acid's data says 1.5 s; the approved rule is 2 s. |
 | M1.7a | A squad follows the main route, and `HeroSquad.Activity` never leaves `DELVE` yet. The Cleric's healing and the Vanguard's footing are only data so far. They only search side rooms when looking for the goblin. |

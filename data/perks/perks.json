@@ -112,7 +112,7 @@
         "effects":  [
                         {
                             "kind":  "SET_SAFE_LOAD",
-                            "kg":  23
+                            "kg":  18
                         },
                         {
                             "kind":  "SET_SACK_GRID",
@@ -504,7 +504,7 @@
         "effects":  [
                         {
                             "kind":  "SET_SAFE_LOAD",
-                            "kg":  19
+                            "kg":  15
                         }
                     ],
         "unlock":  {
