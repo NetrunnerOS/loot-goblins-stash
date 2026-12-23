@@ -123,6 +123,9 @@ public sealed class GoblinOnFloor
     /// <summary>Low, whether it moves or not.</summary>
     public bool Crouched => _crouched;
 
+    /// <summary>A carried curse bars the way into vents. A goblin already in one can still crawl out.</summary>
+    public bool KeptOutOfVents => CurseRules.Carried<VentLockCurseEffect>(_run.Sack).Any();
+
     internal bool InCanal => _map.GroundAt(Position) == Ground.CANAL;
 
     internal GoblinVariantDef Variant => _goblin;
@@ -162,9 +165,17 @@ public sealed class GoblinOnFloor
             var sack = _contacts.Resolve(
                 [.. _run.Sack.ItemsIn(SackArea.MAIN).Select(item => PackedItem.From(item.Def, item.Instance))]);
             var moving = _noise.RadiusM(Load, sack, _goblin, Stance);
+            if (Stance == Stance.SPRINT)
+            {
+                moving = Math.Max(moving, CurseRules.SprintNoiseM(_run.Sack));
+            }
+
             var posture = _crouched ? Posture.CROUCH : Posture.STAND;
             return new GoblinPresence(
-                Position, DetectionRules.Visibility(_goblin, posture), Math.Max(moving, _work?.NoiseM ?? 0));
+                Position, DetectionRules.Visibility(_goblin, posture), Math.Max(moving, _work?.NoiseM ?? 0))
+            {
+                PutsOutLightM = CurseRules.Carried<TorchSnubCurseEffect>(_run.Sack).Select(curse => curse.RadiusM).DefaultIfEmpty(0).Max(),
+            };
         }
     }
 
@@ -211,7 +222,8 @@ public sealed class GoblinOnFloor
                 _ => _movement.Walk(load),
             };
             var before = Position;
-            Position = _map.Move(before, input.X / length * metres, input.Y / length * metres);
+            Position = _map.Move(
+                before, input.X / length * metres, input.Y / length * metres, vents: !KeptOutOfVents || _map.IsInVent(before));
             crash = WearSack(before.DistanceTo(Position));
         }
 

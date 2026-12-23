@@ -4,6 +4,7 @@ barnaby.appraiseGP
 barnaby.markup
 barnaby.mendGPPerPercent
 barnaby.stock
+curse.lightOutSeconds
 detection.audioInterruptMinD
 detection.decayPerSecond
 detection.heroLevel.hearingBonus

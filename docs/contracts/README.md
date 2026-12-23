@@ -1,7 +1,7 @@
 # Frozen contracts, v0.1
 
 `ContractFreezeTests`, `GddAnchorCheckTests`, `GoldenRunTests` and `GoldenReplayTests` fail when the code or data no longer matches the `.txt` files.
-`data_schemas.md`, `math_contracts.md`, `procgen_contracts.md`, `hfsm_contracts.md` and `monsters.md` describe the rules in words, and where the
+`data_schemas.md`, `math_contracts.md`, `procgen_contracts.md`, `hfsm_contracts.md`, `monsters.md` and `curses.md` describe the rules in words, and where the
 design differs. Contracts for art (M2.3c) and raids (M2.4) come with those turns.
 
 | File | What it locks |

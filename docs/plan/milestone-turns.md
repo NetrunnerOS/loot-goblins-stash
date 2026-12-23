@@ -46,7 +46,9 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | M1.9 | Headless simulation harness + deterministic replay hash | ✅ |
 | M1.10 | Godot greybox debug slice ([how to play](../../game/README.md)) | ✅ |
 | M1.7d | Monster behaviour, bribes and Barnaby's shop ([rules](../contracts/monsters.md)) | ✅ |
-| M1.11 | *Proposed:* remaining perk, curse and special item effects | ☐ |
+| M1.11a | All 14 curses work ([rules](../contracts/curses.md)) | ✅ |
+| M1.11b | *Proposed:* usable items: potions, bombs, wraps | ☐ |
+| M1.11c | *Proposed:* perks and XP | ☐ |
 
 ## Milestone 2 — Art swap + first raid / Hobgoblin unlock
 
@@ -102,8 +104,8 @@ It knows the whole floor, so its results compare versions of the game and do not
 [Milestone 1 measurements](../balance/m1-measurements.md).
 M1.10 adds the Godot game in `game/`. `RunScreen` turns keys into actions for `HeadlessRun.Do` and records every run.
 `GoblinSight` works out what the player may see. The unlock rules for the Pry-Rat and the Hobgoblin are not built, so
-all five goblins can be picked for now. Only cursed items whose effects are built do anything (M1.11).
-The next turn is **M1.11**, once its rules are approved. Milestone 0 is closed.
+all five goblins can be picked for now.
+The next turns are **M1.11b** and **M1.11c**, once their rules are approved. Milestone 0 is closed.
 Its follow-ups are below.
 
 ## Milestone 0 exit review (2026-12-23)

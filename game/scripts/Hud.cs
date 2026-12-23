@@ -12,6 +12,18 @@ public partial class Hud : Control
     private const double MessageSeconds = 6;
     private const int MostMessages = 5;
     private const float BarWidth = 220;
+    private const double SoonestLieSeconds = 25;
+    private const double LatestLieSeconds = 60;
+    private const double FlipSoonSeconds = 15;
+
+    /// <summary>What the Hexed Mirror makes up. Only the player is fooled, nothing in the run changes.</summary>
+    private static readonly string[] Lies =
+    [
+        "Spotted! They are after you.",
+        "You hear armour clanking right behind you.",
+        "The sack tears with a crash!",
+        "Something growls in the dark.",
+    ];
 
     private static readonly (string Key, string Does)[] Keys =
     [
@@ -21,6 +33,7 @@ public partial class Hud : Control
         ("E", "pick up, open, call the dumbwaiter, leave"),
         ("Q", "choose something else in reach"),
         ("Tab", "sack: drag to move, R turns, drag out to drop"),
+        ("R", "flip a cursed hourglass"),
         ("Space", "stab"),
         ("M", "mend the sack"),
         ("B", "bribe a monster, or trade with Barnaby"),
@@ -31,7 +44,6 @@ public partial class Hud : Control
 
     /// <summary>Stays hidden for the next runs once the player has closed it.</summary>
     private static bool _showHelp = true;
-
 
     private readonly GameData _data = null!;
     private readonly HeadlessRun _run = null!;
@@ -46,6 +58,7 @@ public partial class Hud : Control
     private readonly List<(string Text, double Until)> _said = [];
     private Control _help = null!;
     private double _now;
+    private double _untilLie = SoonestLieSeconds;
 
     public Hud()
     {
@@ -139,7 +152,7 @@ public partial class Hud : Control
         var goblin = _run.Play.Goblin;
         return new Snapshot(
             run.Floor, run.Hp, run.Spotted, run.PassageOpen, goblin.PassageSpotted, goblin.DumbwaiterHere, goblin.DumbwaiterCalled,
-            goblin.LastTear, goblin.Task, run.Sack.Items.Count, _run.Play.Squads.Count, _run.Play.Known);
+            goblin.LastTear, goblin.Task, run.Sack.Items.Count, _run.Play.Squads.Count, _run.Play.Known, _run.Play.Curses, _run.Play.Seconds);
     }
 
     public void After(Snapshot before)
@@ -152,10 +165,21 @@ public partial class Hud : Control
             return;
         }
 
-        if (after.Hp < before.Hp)
+        var curses = ReferenceEquals(after.Curses, before.Curses) ? [] : after.Curses;
+        var hurt = before.Hp - after.Hp - curses.Where(curse => curse.What == CurseHappening.DAMAGE).Sum(curse => curse.Amount);
+        Tell(hurt > 0, $"Ouch! {hurt:0} damage.");
+        foreach (var curse in curses)
         {
-            Say($"Ouch! {before.Hp - after.Hp} damage.");
+            var name = _data.Def(curse.Item).Name;
+            Say(curse.What switch
+            {
+                CurseHappening.NOISE => $"The {name} makes a noise! Heard {curse.Amount:0} m away.",
+                CurseHappening.DAMAGE => $"The {name} takes {curse.Amount:0} health.",
+                _ => $"The {name} eats {curse.Amount:0} gold.",
+            });
         }
+
+        Lie(after.Seconds - before.Seconds);
 
         Tell(!before.Spotted && after.Spotted, "Spotted! They are after you.");
         Tell(!before.PassageSpotted && after.PassageSpotted, "You notice a hidden passage.");
@@ -206,6 +230,12 @@ public partial class Hud : Control
         _timer.AddThemeColorOverride("font_color", seconds < _overtime ? Look.Ivory : Look.Amber);
 
         var lines = new List<string>();
+        var flip = run.Sack.Items.Select(item => CurseRules.SecondsToFlip(item.Def, item.Instance)).Min();
+        if (flip < FlipSoonSeconds)
+        {
+            lines.Add($"R: flip the hourglass, {Math.Ceiling(flip.Value):0} s left!");
+        }
+
         if (goblin.Task is not null)
         {
             lines.Add("Stand still...");
@@ -222,6 +252,21 @@ public partial class Hud : Control
 
         _prompt.Text = string.Join('\n', lines);
         QueueRedraw();
+    }
+
+    private void Lie(double seconds)
+    {
+        if (!CurseRules.Carried<AudioParanoiaCurseEffect>(_run.Campaign.Run!.Sack).Any())
+        {
+            return;
+        }
+
+        _untilLie -= seconds;
+        if (_untilLie <= 0)
+        {
+            _untilLie = GD.RandRange(SoonestLieSeconds, LatestLieSeconds);
+            Say(Lies[GD.RandRange(0, Lies.Length - 1)]);
+        }
     }
 
     private void Tell(bool happened, string text)
@@ -276,5 +321,7 @@ public partial class Hud : Control
         GoblinTask? Task,
         int Items,
         int Squads,
-        bool Known);
+        bool Known,
+        IReadOnlyList<CurseEvent> Curses,
+        double Seconds);
 }

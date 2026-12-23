@@ -51,9 +51,8 @@ public sealed class Sack
 
     public IReadOnlyList<SackItem> Items => _items.AsReadOnly();
 
-    /// <summary>Weight of everything carried, pocket included. Curses that add weight are not counted yet.</summary>
-    public double CarriedKg => _items.Sum(item =>
-        item.Def.WeightKg + ((item.Instance.StackUnits - 1) * (item.Def.Stack?.WeightPerUnitKg ?? 0)));
+    /// <summary>Weight of everything carried, pocket and curses included.</summary>
+    public double CarriedKg => _items.Sum(item => CurseRules.WeightKg(item.Def, item.Instance));
 
     /// <summary>Extra tear chance from sharp items that touch the edge of the main sack.</summary>
     public double SharpPenalty => ItemsIn(SackArea.MAIN).Where(TouchesEdge).Sum(item => item.Def.SharpBorderPenalty ?? 0);
@@ -156,6 +155,31 @@ public sealed class Sack
         _items[index] = _items[index] with { Instance = change(_items[index].Instance) };
     }
 
+    /// <summary>Takes gold from a coin pouch that touches an item. An emptied pouch is gone.</summary>
+    /// <returns>False when no pouch beside it holds that much. Nothing is taken then.</returns>
+    internal bool TakeCoinsBeside(string instanceId, int gold)
+    {
+        var item = _items[IndexOf(instanceId)];
+        var index = _items.FindIndex(other => other.Def.Stack?.Unit == StackUnit.GOLD &&
+            other.Instance.StackUnits >= gold && other.Area == item.Area && Touch(item, other));
+        if (index < 0)
+        {
+            return false;
+        }
+
+        var left = _items[index].Instance.StackUnits - gold;
+        if (left == 0)
+        {
+            _items.RemoveAt(index);
+        }
+        else
+        {
+            _items[index] = _items[index] with { Instance = _items[index].Instance with { StackUnits = left } };
+        }
+
+        return true;
+    }
+
     /// <summary>Moves units between two stacks in the sack. What does not fit stays where it was.</summary>
     public SackResult Merge(string fromId, string intoId)
     {
@@ -208,7 +232,7 @@ public sealed class Sack
     {
         var index = IndexOf(instanceId);
         var item = _items[index];
-        if (!HasActiveCurse(item.Def, item.Instance))
+        if (!CurseRules.IsActive(item.Def, item.Instance))
         {
             return false;
         }
@@ -272,6 +296,16 @@ public sealed class Sack
         }
     }
 
+    /// <summary>True for items that share a side. Corners do not count.</summary>
+    private static bool Touch(SackItem item, SackItem other)
+    {
+        var (a, aSize) = Cells(item);
+        var (b, bSize) = Cells(other);
+        var gapX = Math.Max(a.X, b.X) - Math.Min(a.X + aSize.Width, b.X + bSize.Width);
+        var gapY = Math.Max(a.Y, b.Y) - Math.Min(a.Y + aSize.Height, b.Y + bSize.Height);
+        return (gapX == 0 && gapY < 0) || (gapY == 0 && gapX < 0);
+    }
+
     private bool TouchesEdge(SackItem item)
     {
         var (origin, size) = Cells(item);
@@ -285,12 +319,8 @@ public sealed class Sack
         return (packed.Origin, packed.Footprint);
     }
 
-    // A cursed item with no recorded state has not been cleansed.
-    private static bool HasActiveCurse(ItemDef def, ItemInstance item) =>
-        def.Curse is not null && (item.CurseState?.Active ?? true);
-
     private static bool IsGridLocked(ItemDef def, ItemInstance item) =>
-        HasActiveCurse(def, item) && def.Curse!.Effects.OfType<GridLockCurseEffect>().Any();
+        CurseRules.Effect<GridLockCurseEffect>(def, item) is not null;
 
     private int IndexOf(string instanceId)
     {

@@ -96,8 +96,10 @@ public sealed class HeadlessRun
             case Drop drop:
                 return Campaign.Run!.Drop(drop.Item, goblin.Position.Tile) == SackResult.OK;
             case Rearrange move:
-                return Campaign.Run!.Rearrange(
-                    move.Item, move.Area, new GridPoint(move.X, move.Y), move.Rotation) == SackResult.OK;
+                return EndIfCaught(Play.Rearrange(
+                    move.Item, move.Area, new GridPoint(move.X, move.Y), move.Rotation) == SackResult.OK);
+            case Flip flip:
+                return EndIfCaught(Play.Flip(flip.Item) == SackResult.OK);
             case Merge merge:
                 return Campaign.Run!.Merge(merge.From, merge.Into) == SackResult.OK;
             case OpenPassage open:
@@ -167,6 +169,16 @@ public sealed class HeadlessRun
                 TakeFingerprint();
             }
         }
+    }
+
+    private bool EndIfCaught(bool done)
+    {
+        if (Play.Caught is { } caught)
+        {
+            End(caught);
+        }
+
+        return done;
     }
 
     private bool LeaveFloor(FloorExit exit)

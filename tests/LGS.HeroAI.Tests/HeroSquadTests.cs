@@ -191,6 +191,28 @@ public sealed class HeroSquadTests
     }
 
     [Theory]
+    [InlineData(2.5, TileLight.DARK)]
+    [InlineData(4, TileLight.TORCHLIT)]
+    public void ACursedBook_PutsOutATorchNearby_UntilTheMageLightsItAgain(double metres, TileLight light)
+    {
+        var squad = Samples.Squad();
+        var mage = squad.Get(HeroClassId.MAGE).Position;
+        var goblin = new GoblinPresence(new WorldPoint(mage.X + metres, mage.Y), 0, 0) { PutsOutLightM = 3 };
+
+        squad.Step(0.01, goblin);
+        Assert.Equal(light, squad.LightAt(mage));
+
+        // It stays dark when the squad is saved and loaded.
+        Assert.Equal(light == TileLight.DARK, squad.Snapshot().Heroes.Any(hero => hero.LightOutSeconds > 0));
+        for (var i = 0; i < 101; i++)
+        {
+            squad.Step(Samples.Tick, null);
+        }
+
+        Assert.Equal(TileLight.TORCHLIT, squad.LightAt(squad.Get(HeroClassId.MAGE).Position));
+    }
+
+    [Theory]
     [InlineData(1.0, false)]
     [InlineData(1.25, true)]
     public void TheRogue_CatchesOnlyAGreedyGoblin(double loadRatio, bool gains)

@@ -94,7 +94,14 @@ public sealed class GoblinMap
     public bool CanSee(WorldPoint from, GridPoint tile) =>
         from.CanSee(WorldPoint.MiddleOf(tile), passed => passed == tile || _open.ContainsKey(passed));
 
-    public bool Fits(WorldPoint position)
+    /// <param name="vents">False for a goblin that a curse keeps out of vents.</param>
+    public bool Fits(WorldPoint position, bool vents = true) =>
+        TilesUnder(position).All(tile => _open.TryGetValue(tile, out var ground) && (vents || ground != Ground.VENT));
+
+    /// <summary>True when any part of the body is in a vent.</summary>
+    public bool IsInVent(WorldPoint position) => TilesUnder(position).Any(tile => _open.GetValueOrDefault(tile) == Ground.VENT);
+
+    private IEnumerable<GridPoint> TilesUnder(WorldPoint position)
     {
         var (left, right) = (TileAt(position.X - _halfBody), LastTileAt(position.X + _halfBody));
         var (top, bottom) = (TileAt(position.Y - _halfBody), LastTileAt(position.Y + _halfBody));
@@ -102,36 +109,32 @@ public sealed class GoblinMap
         {
             for (var x = left; x <= right; x++)
             {
-                if (!_open.ContainsKey(new GridPoint(x, y)))
-                {
-                    return false;
-                }
+                yield return new GridPoint(x, y);
             }
         }
-
-        return true;
     }
 
     /// <summary>
     /// Moves as far as walls allow. Walking into one at 45 degrees or less slides along it at full speed, and
     /// walking straight into one just beside an opening slips into the opening.
     /// </summary>
-    public WorldPoint Move(WorldPoint origin, double dx, double dy)
+    /// <param name="vents">False for a goblin that a curse keeps out of vents.</param>
+    public WorldPoint Move(WorldPoint origin, double dx, double dy, bool vents = true)
     {
         // Short steps, so that nothing solid is ever skipped.
         var steps = Math.Max(1, (int)Math.Ceiling(Math.Max(Math.Abs(dx), Math.Abs(dy)) / (WorldPoint.TileM / 2)));
         var position = origin;
         for (var i = 0; i < steps; i++)
         {
-            position = Step(position, dx / steps, dy / steps);
+            position = Step(position, dx / steps, dy / steps, vents);
         }
 
         return position;
     }
 
-    private WorldPoint Step(WorldPoint origin, double dx, double dy)
+    private WorldPoint Step(WorldPoint origin, double dx, double dy, bool vents)
     {
-        var position = Slide(Slide(origin, dx, alongX: true), dy, alongX: false);
+        var position = Slide(Slide(origin, dx, alongX: true, vents), dy, alongX: false, vents);
         var (movedX, movedY) = (Math.Abs(position.X - origin.X), Math.Abs(position.Y - origin.Y));
         var stoppedX = movedX < Math.Abs(dx) - Tolerance;
         var stoppedY = movedY < Math.Abs(dy) - Tolerance;
@@ -146,28 +149,28 @@ public sealed class GoblinMap
         var left = Math.Sqrt(Math.Max(0, (dx * dx) + (dy * dy) - (done * done)));
         if (along == 0)
         {
-            return SlipIn(position, into, left, intoX: stoppedX);
+            return SlipIn(position, into, left, intoX: stoppedX, vents);
         }
 
         var more = Math.Min(left, Math.Abs(along) * Math.Sqrt(2)) - Math.Abs(along);
-        return more > 0 ? Slide(position, Math.Sign(along) * more, alongX: !stoppedX) : position;
+        return more > 0 ? Slide(position, Math.Sign(along) * more, alongX: !stoppedX, vents) : position;
     }
 
     /// <summary>Goes sideways, towards the nearest opening in the wall ahead.</summary>
-    private WorldPoint SlipIn(WorldPoint origin, double into, double metres, bool intoX)
+    private WorldPoint SlipIn(WorldPoint origin, double into, double metres, bool intoX, bool vents)
     {
         var (left, right) = (true, true);
         for (var aside = CornerStepM; aside <= CornerHelpM + Tolerance; aside += CornerStepM)
         {
-            left = left && Fits(At(-aside, 0));
-            right = right && Fits(At(aside, 0));
+            left = left && Fits(At(-aside, 0), vents);
+            right = right && Fits(At(aside, 0), vents);
             var ahead = Math.Sign(into) * CornerStepM;
-            if (left && Fits(At(-aside, ahead)))
+            if (left && Fits(At(-aside, ahead), vents))
             {
                 return At(-Math.Min(aside, metres), 0);
             }
 
-            if (right && Fits(At(aside, ahead)))
+            if (right && Fits(At(aside, ahead), vents))
             {
                 return At(Math.Min(aside, metres), 0);
             }
@@ -180,10 +183,10 @@ public sealed class GoblinMap
             : new WorldPoint(origin.X + aside, origin.Y + ahead);
     }
 
-    private WorldPoint Slide(WorldPoint origin, double by, bool alongX)
+    private WorldPoint Slide(WorldPoint origin, double by, bool alongX, bool vents)
     {
         var start = alongX ? origin.X : origin.Y;
-        if (Fits(At(start + by)))
+        if (Fits(At(start + by), vents))
         {
             return At(start + by);
         }
@@ -193,7 +196,7 @@ public sealed class GoblinMap
             ? Math.Floor((start + by + _halfBody) / WorldPoint.TileM) * WorldPoint.TileM
             : Math.Ceiling((start + by - _halfBody) / WorldPoint.TileM) * WorldPoint.TileM;
         var touching = At(by > 0 ? wall - _halfBody : wall + _halfBody);
-        return Fits(touching) ? touching : origin;
+        return Fits(touching, vents) ? touching : origin;
 
         WorldPoint At(double value) => alongX ? origin with { X = value } : origin with { Y = value };
     }

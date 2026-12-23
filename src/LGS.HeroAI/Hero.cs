@@ -42,6 +42,11 @@ public sealed class Hero
     /// <summary>A blinded hero sees nothing, and one who carries the light loses it.</summary>
     public bool Blinded { get; set; }
 
+    /// <summary>Their light has been put out. They light it again after a while.</summary>
+    public bool LightOut => LightOutSeconds > 0;
+
+    internal double LightOutSeconds { get; set; }
+
     /// <summary>Left the floor, by the end of the route or in a panic.</summary>
     public bool Gone { get; internal set; }
 
@@ -83,6 +88,7 @@ public sealed class Hero
         Alert = Alert,
         LastKnown = LastKnown,
         Blinded = Blinded,
+        LightOutSeconds = LightOutSeconds,
         SearchedSeconds = SearchedSeconds,
         OnRoute = OnRoute,
         RejoinAt = RejoinAt,
@@ -102,6 +108,7 @@ public sealed class Hero
         Alert = saved.LastKnown is null ? null : saved.Alert;
         LastKnown = saved.LastKnown;
         Blinded = saved.Blinded;
+        LightOutSeconds = saved.LightOutSeconds;
         SearchedSeconds = saved.SearchedSeconds;
         OnRoute = saved.OnRoute;
         RejoinAt = saved.RejoinAt;
