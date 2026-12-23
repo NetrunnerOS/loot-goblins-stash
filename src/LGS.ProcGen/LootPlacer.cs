@@ -70,7 +70,39 @@ public sealed class LootPlacer
             FillSecretRoom(contents, secret, new RoomSpots(secret.Room, dungeon), theme, random);
         }
 
-        return new DungeonContents(contents.Loot, contents.Mess);
+        return new DungeonContents(contents.Loot, contents.Mess) { Cogs = PlaceCogs(contents, dungeon, population) };
+    }
+
+    /// <summary>Has its own random stream, so that it changes nothing else on the floor.</summary>
+    private CogPile? PlaceCogs(Builder contents, Dungeon dungeon, DungeonPopulation population)
+    {
+        var random = new RandomStream(dungeon.Seed, $"floor{dungeon.FloorNumber}.cogs");
+        var chance = _tuning.Value(dungeon.Theme == FloorId.F2_CLOCKWORK_RELIQUARY ? "cogs.loose.clockworkChance" : "cogs.loose.chance");
+        if (random.NextDouble() >= chance)
+        {
+            return null;
+        }
+
+        var cogs = random.Next((int)_tuning.Value("cogs.loose.min"), (int)_tuning.Value("cogs.loose.max"));
+        var taken = population.Tiles.Concat(contents.Loot.Select(loot => loot.Tile)).Concat(contents.Mess.Select(mess => mess.Tile))
+            .ToHashSet();
+        DungeonRoom[] rooms = [.. dungeon.AllRooms];
+        random.Shuffle(rooms);
+        foreach (var room in rooms)
+        {
+            var spots = new RoomSpots(room, dungeon);
+            foreach (var tile in taken.Where(tile => room.Contains(tile)))
+            {
+                spots.Remove(tile);
+            }
+
+            if (spots.Take(random) is { } spot)
+            {
+                return new CogPile($"floor{dungeon.FloorNumber}.cogs", cogs, spot);
+            }
+        }
+
+        return null;
     }
 
     private void PlaceMess(Builder contents, DungeonRoom room, RoomSpots spots, int floorNumber, RandomStream random)

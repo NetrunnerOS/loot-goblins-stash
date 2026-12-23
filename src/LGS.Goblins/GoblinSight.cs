@@ -19,14 +19,17 @@ public sealed class GoblinSight
     private readonly double _passageM;
     private readonly double _lanternMult;
     private readonly int _peekTiles;
+    private readonly bool _watchesAll;
     private readonly List<(GridPoint[] Grate, DungeonRoom Room)> _grates = [];
     private readonly Dictionary<GridPoint, DungeonRoom> _roomAt = [];
     private readonly HashSet<GridPoint> _explored = [];
     private readonly HashSet<GridPoint> _inSight = [];
     private readonly Dictionary<string, LootOnFloor> _loot = new(StringComparer.Ordinal);
 
-    public GoblinSight(GoblinOnFloor goblin, Run run, RunFloor floor, Tuning tuning)
+    /// <param name="watchesAll">True at home, where the goblin has peepholes everywhere.</param>
+    public GoblinSight(GoblinOnFloor goblin, Run run, RunFloor floor, Tuning tuning, bool watchesAll = false)
     {
+        _watchesAll = watchesAll;
         _goblin = goblin;
         _run = run;
         _floor = floor;
@@ -72,7 +75,7 @@ public sealed class GoblinSight
 
     /// <summary>True when nothing solid hides someone from the goblin, however dark it is there.</summary>
     public bool CanSee(WorldPoint point) =>
-        _goblin.Map.CanSee(_goblin.Position, point.Tile) || Peeked.Any(room => room.Contains(point.Tile));
+        _watchesAll || _goblin.Map.CanSee(_goblin.Position, point.Tile) || Peeked.Any(room => room.Contains(point.Tile));
 
     /// <summary>With the perk for it, a goblin at the end of a vent sees all of the room behind the grate.</summary>
     private IEnumerable<DungeonRoom> Peeked =>
@@ -81,6 +84,14 @@ public sealed class GoblinSight
     /// <summary>Call this after every step.</summary>
     public void Look()
     {
+        if (_watchesAll)
+        {
+            _explored.UnionWith(_goblin.Map.Tiles);
+            _inSight.UnionWith(_goblin.Map.Tiles);
+            LookForLoot();
+            return;
+        }
+
         if (RoomAt(_goblin.Position.Tile) is { } room)
         {
             _explored.UnionWith(room.Floor);

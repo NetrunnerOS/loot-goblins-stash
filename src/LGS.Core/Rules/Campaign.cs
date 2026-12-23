@@ -95,6 +95,8 @@ public sealed partial class Campaign
         RaidsSurvived = state.RaidsSurvived;
         TaxFreeTrips = state.TaxFreeTrips;
         TaxFree = state.TaxFree;
+        Cogs = state.Cogs;
+        BurrowLevel = state.BurrowLevel;
         _unlocked = [.. state.Unlocked];
         TunnelsCrawled = state.TunnelsCrawled;
         _perks = [.. state.Perks];
@@ -225,9 +227,15 @@ public sealed partial class Campaign
     /// <exception cref="ArgumentException">
     /// The goblin is locked, or something in the pack is not in the stash or does not fit. No run starts.
     /// </exception>
+    /// <exception cref="InvalidOperationException">The goblin is out already, or <see cref="RaidIsDue"/>.</exception>
     public Run StartRun(GoblinVariantId goblin, int theme, long seed, IReadOnlyList<PackedLoot>? pack = null)
     {
         RequireHome();
+        if (RaidIsDue)
+        {
+            throw new InvalidOperationException("Heroes stand at the door. The goblin has to defend its home first.");
+        }
+
         if (theme < 1 || theme > DeepestTheme)
         {
             throw new ArgumentOutOfRangeException(nameof(theme), theme, "This theme is not unlocked.");
@@ -340,6 +348,8 @@ public sealed partial class Campaign
             RaidsSurvived = RaidsSurvived,
             TaxFreeTrips = TaxFreeTrips,
             TaxFree = TaxFree,
+            Cogs = Cogs,
+            BurrowLevel = BurrowLevel,
         };
 
     /// <summary>Pays from the purse, which the goblin can use during a run too.</summary>
@@ -434,6 +444,27 @@ public sealed partial class Campaign
     private static bool IsWholeSerpent(ItemInstance item) =>
         item.DefId == TreasureIds.JadeSerpent && item.Condition != ConditionTier.SHATTERED;
 
+    /// <summary>Finds room in a goblin's empty sack for stash items, for <see cref="StartRun"/> or a <see cref="RaidSetup"/>.</summary>
+    /// <returns>Null when they do not all fit.</returns>
+    public IReadOnlyList<PackedLoot>? FindRoom(GoblinVariantId goblin, IEnumerable<string> instanceIds)
+    {
+        var sack = new Sack(_catalog.GoblinVariants[goblin], _catalog.Items, PerksOf(goblin));
+        var pack = new List<PackedLoot>();
+        string[] ids = [.. instanceIds];
+        foreach (var item in _stash.Where(item => ids.Contains(item.InstanceId)))
+        {
+            if (sack.FindPlace(item) is not { } place)
+            {
+                return null;
+            }
+
+            sack.Place(item, place.Area, place.Origin, place.Rotation);
+            pack.Add(new PackedLoot(item.InstanceId, place.Area, place.Origin, place.Rotation));
+        }
+
+        return pack;
+    }
+
     private Sack PackSack(GoblinVariantDef goblin, GoblinPerks perks, IReadOnlyList<PackedLoot> pack)
     {
         var sack = new Sack(goblin, _catalog.Items, perks);
@@ -512,6 +543,8 @@ public sealed partial class Campaign
 
         Require(state.RaidLevel >= 1 && state.RaidLevel <= _raids.MaxLevel, "raidLevel is out of range.");
         Require(state.RaidsSurvived >= 0 && state.TaxFreeTrips >= 0, "raidsSurvived or taxFreeTrips cannot be negative.");
+        Require(
+            state.Cogs >= 0 && state.BurrowLevel is >= 0 and <= RaidRules.TopBurrowLevel, "cogs or burrowLevel is out of range.");
         if (state.Raid is { } raid)
         {
             Require(state.Run is null, "raid and run cannot both be under way.");
@@ -521,7 +554,7 @@ public sealed partial class Campaign
                 raid.Locked is not null && raid.Locked.All(id => state.Stash?.Any(item => item?.InstanceId == id) == true) &&
                 raid.LockedGold >= 0 && raid.LockedGold <= state.GoldGP,
                 "raid.locked or raid.lockedGold is invalid.");
-            Require(IsFight(raid.Fight), "raid.fight is invalid.");
+            Require(IsFight(raid.Fight, state.BurrowLevel), "raid.fight is invalid.");
             if (raid.Defender is null)
             {
                 errors.Add("raid.defender is missing.");
@@ -613,12 +646,12 @@ public sealed partial class Campaign
         }
     }
 
-    private bool IsFight(RaidFight? fight) =>
+    private bool IsFight(RaidFight? fight, int burrowLevel) =>
         fight is { Traps: not null, Corroded: not null, Rusted: not null, Loaded: not null } &&
         fight.Morale >= 0 && fight.Morale <= _raids.StartMorale && (fight.SinceTrapSeconds is not { } since || IsTime(since)) &&
         fight.Traps.Count == RaidRules.Places.Count &&
-        fight.Traps.Zip(RaidRules.Places).All(entry => entry.First is not { } trap ||
-            (Enum.IsDefined(trap.Kind) && RaidRules.ZoneOf(trap.Kind) == entry.Second));
+        fight.Traps.Index().All(entry => entry.Item is not { } trap || (Enum.IsDefined(trap.Kind) &&
+            RaidRules.ZoneOf(trap.Kind) == RaidRules.Places[entry.Index] && RaidRules.IsBuilt(entry.Index, burrowLevel)));
 
     private static bool IsTime(double seconds) => seconds >= 0 && double.IsFinite(seconds);
 

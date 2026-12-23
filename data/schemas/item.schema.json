@@ -23,6 +23,7 @@
     "curse": { "$ref": "#/$defs/curse" },
     "stack": { "$ref": "#/$defs/stack" },
     "stripSeconds": { "type": "number", "minimum": 0 },
+    "cogs": { "type": "integer", "minimum": 1 },
     "specialRefs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
     "artKey": { "type": "string", "pattern": "^item\\.icon\\.[0-9]{3}$" }
   },

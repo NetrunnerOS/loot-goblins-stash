@@ -21,7 +21,7 @@ public sealed partial class Stonework : Node2D
     private const int Variants = 3;
 
     private readonly GameData _data = null!;
-    private readonly HeadlessRun _run = null!;
+    private readonly HeadlessStage _stage = null!;
     private readonly List<Piece> _pieces = [];
     private readonly HashSet<GridPoint> _lit = [];
     private readonly List<(Vector2 At, string Name)> _doors = [];
@@ -32,10 +32,10 @@ public sealed partial class Stonework : Node2D
     {
     }
 
-    public Stonework(GameData data, HeadlessRun run)
+    public Stonework(GameData data, HeadlessStage stage)
     {
         _data = data;
-        _run = run;
+        _stage = stage;
         ShowBehindParent = true;
     }
 
@@ -48,7 +48,7 @@ public sealed partial class Stonework : Node2D
     /// <summary>Call this after every step.</summary>
     public void Update(GoblinSight sight)
     {
-        var goblin = _run.Play.Goblin;
+        var goblin = _stage.Play.Goblin;
         var known = (sight, sight.Explored.Count, goblin.PassageSpotted && !goblin.PassageOpen);
         if (known == _laid && _lit.SetEquals(sight.InSight))
         {
@@ -76,13 +76,13 @@ public sealed partial class Stonework : Node2D
 
     /// <summary>Pillars and doors are as light as the floor beside them.</summary>
     private bool IsLit(GridPoint tile) =>
-        _lit.Contains(tile) || (!_run.Play.Goblin.Map.IsOpen(tile) && Around(tile).Any(_lit.Contains));
+        _lit.Contains(tile) || (!_stage.Play.Goblin.Map.IsOpen(tile) && Around(tile).Any(_lit.Contains));
 
     /// <summary>Lays all floor, and then what stands on it, from the back to the front.</summary>
     private void Lay(GoblinSight sight)
     {
-        var map = _run.Play.Goblin.Map;
-        var floor = _run.Floor;
+        var map = _stage.Play.Goblin.Map;
+        var floor = _stage.Floor;
         var plan = new WallPlan(map, sight.Explored);
         _theme = $"env.{floor.Dungeon.Theme.ToString()[..2].ToLowerInvariant()}";
         _pieces.Clear();

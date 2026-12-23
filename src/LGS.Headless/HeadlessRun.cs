@@ -14,27 +14,16 @@ public sealed record RunSetup(GoblinVariantId Goblin, int Theme, long Seed, doub
     public IReadOnlyList<int> Perks { get; init; } = [];
 }
 
-/// <summary>
-/// Plays one whole run with no screen, in fixed ticks. Every action goes through <see cref="Do"/>, which
-/// records it, so any run can be turned into a <see cref="Replay"/>.
-/// </summary>
-public sealed class HeadlessRun
+/// <summary>Plays one whole run with no screen.</summary>
+public sealed class HeadlessRun : HeadlessStage
 {
-    /// <summary>Often enough that a key press shows at once.</summary>
-    public const int TicksPerSecond = 30;
-
-    public const double TickSeconds = 1.0 / TicksPerSecond;
-
-    /// <summary>10 s between fingerprints, so that a replay that goes wrong shows about when it did.</summary>
-    public const int TicksPerFingerprint = 10 * TicksPerSecond;
-
     private static readonly TaxStatus Tax = new();
 
     private readonly CatalogBundle _catalog;
     private readonly Tuning _tuning;
     private readonly IReadOnlyList<RunFloor> _floors;
-    private readonly List<PlayerAction> _actions = [];
-    private readonly List<string> _fingerprints = [];
+    private RunFloor _floor = null!;
+    private FloorPlay _play = null!;
 
     /// <summary>Starts a new game and a run in it.</summary>
     public HeadlessRun(CatalogBundle catalog, Tuning tuning, RunSetup setup)
@@ -44,90 +33,42 @@ public sealed class HeadlessRun
 
     /// <summary>Plays on from the run under way in a game, which may be a loaded one.</summary>
     public HeadlessRun(CatalogBundle catalog, Tuning tuning, Campaign campaign)
+        : base(campaign)
     {
         _catalog = catalog;
         _tuning = tuning;
-        Campaign = campaign;
-        Start = campaign.ToState();
         var run = campaign.Run ?? throw new ArgumentException("The goblin is at home.", nameof(campaign));
         Goblin = run.Goblin;
         _floors = new RunGenerator(catalog, tuning).Generate(catalog.ThemeOf(run.Floor)!, run.Seed, run.StartHeat);
         Enter(run.Floor);
     }
 
-    /// <summary>The game as it was when the recording began.</summary>
-    public CampaignState Start { get; }
+    public override GoblinVariantId Goblin { get; }
 
-    public GoblinVariantId Goblin { get; }
+    public override RunFloor Floor => _floor;
 
-    public Campaign Campaign { get; }
+    /// <summary>The floor being played. Change it only through <see cref="HeadlessStage.Do"/>.</summary>
+    public override FloorPlay Play => _play;
 
-    public RunFloor Floor { get; private set; } = null!;
-
-    /// <summary>The floor being played. Change it only through <see cref="Do"/>.</summary>
-    public FloorPlay Play { get; private set; } = null!;
+    public override Run? Trip => Campaign.Run;
 
     /// <summary>Null until the run is over.</summary>
     public RunResult? Result { get; private set; }
 
-    /// <summary>Time played over all floors, in ticks.</summary>
-    public int Ticks { get; private set; }
+    public override bool IsOver => Result is not null;
 
-    /// <summary>One for every 10 s played and one for the end. Each also depends on all before it.</summary>
-    public IReadOnlyList<string> Fingerprints => _fingerprints.AsReadOnly();
-
-    public Replay ToReplay() => new(Replay.CurrentVersion, Start, [.. _actions], [.. _fingerprints]);
-
-    /// <returns>False when the game refused the action. The run then goes on unchanged.</returns>
-    public bool Do(PlayerAction action)
+    private protected override void Step(GoblinInput input)
     {
-        if (Result is not null)
-        {
-            throw new InvalidOperationException("This run is over.");
-        }
+        Play.Step(TickSeconds, input);
+        Result = Play.Caught;
+    }
 
-        Record(action);
-        var goblin = Play.Goblin;
+    private protected override bool Act(PlayerAction action)
+    {
         switch (action)
         {
-            case Go go:
-                Move(go);
-                return true;
-            case PickUp pick:
-                return goblin.PickUp(pick.Item, pick.Area, new GridPoint(pick.X, pick.Y), pick.Rotation);
-            case PickUpOnto pick:
-                return goblin.PickUpOnto(pick.Item, pick.Into);
-            case Drop drop:
-                return Play.Drop(drop.Item) == SackResult.OK;
-            case Rearrange move:
-                return EndIfCaught(Play.Rearrange(
-                    move.Item, move.Area, new GridPoint(move.X, move.Y), move.Rotation) == SackResult.OK);
-            case Flip flip:
-                return EndIfCaught(Play.Flip(flip.Item) == SackResult.OK);
-            case Merge merge:
-                return Campaign.Run!.Merge(merge.From, merge.Into) == SackResult.OK;
             case OpenPassage open:
-                return goblin.Open(open.Method);
-            case MendSack:
-                return goblin.MendSack();
-            case Consume consume:
-                return goblin.Consume(consume.Item);
-            case Use use:
-                return Play.Supplies.Use(use.Item, new WorldPoint(use.X, use.Y));
-            case UseOn use:
-                return Play.Supplies.UseOn(use.Item, use.Target);
-            case CastHex hex:
-                return Play.Supplies.CastHex(hex.Item, hex.Kind);
-            case Stab:
-                return Play.Stab() is not null;
-            case Steal:
-                return Play.Tricks.Steal();
-            case SnuffLight:
-                return Play.Tricks.SnuffLight() is not null;
-            case PlayDead:
-                return goblin.PlayDead();
-            case Crush crush:
-                return Play.Tricks.Crush(crush.Item);
+                return Play.Goblin.Open(open.Method);
             case CallDumbwaiter:
                 return Play.CallDumbwaiter();
             case Bribe bribe:
@@ -155,7 +96,11 @@ public sealed class HeadlessRun
             case Leave leave:
                 return LeaveFloor(leave.Exit);
             default:
-                throw new ArgumentOutOfRangeException(nameof(action), action, null);
+                var done = base.Act(action);
+
+                // Moving a cursed item can be the end of a goblin.
+                Result = Play.Caught;
+                return done;
         }
     }
 
@@ -170,46 +115,6 @@ public sealed class HeadlessRun
         return campaign;
     }
 
-    /// <summary>Joins equal moves in a row into one.</summary>
-    private void Record(PlayerAction action)
-    {
-        if (action is Go go && _actions is [.., Go last] && last with { Ticks = go.Ticks } == go)
-        {
-            _actions[^1] = last with { Ticks = last.Ticks + go.Ticks };
-            return;
-        }
-
-        _actions.Add(action);
-    }
-
-    private void Move(Go go)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(go.Ticks);
-        for (var i = 0; i < go.Ticks && Result is null; i++)
-        {
-            Play.Step(TickSeconds, new GoblinInput(go.X, go.Y, go.Stance));
-            Ticks++;
-            if (Play.Caught is not null)
-            {
-                End(Play.Caught);
-            }
-            else if (Ticks % TicksPerFingerprint == 0)
-            {
-                TakeFingerprint();
-            }
-        }
-    }
-
-    private bool EndIfCaught(bool done)
-    {
-        if (Play.Caught is { } caught)
-        {
-            End(caught);
-        }
-
-        return done;
-    }
-
     private bool LeaveFloor(FloorExit exit)
     {
         if (!Play.Goblin.CanLeave(exit))
@@ -219,7 +124,7 @@ public sealed class HeadlessRun
 
         if (Play.Goblin.Leave(exit, Tax) is { } result)
         {
-            End(result);
+            Result = result;
         }
         else
         {
@@ -231,16 +136,7 @@ public sealed class HeadlessRun
 
     private void Enter(int number)
     {
-        Floor = _floors.Single(floor => floor.Dungeon.FloorNumber == number);
-        Play = new FloorPlay(Campaign, Floor, _catalog, _tuning, Tax);
+        _floor = _floors.Single(floor => floor.Dungeon.FloorNumber == number);
+        _play = new FloorPlay(Campaign, Floor, _catalog, _tuning, Tax);
     }
-
-    private void End(RunResult result)
-    {
-        Result = result;
-        TakeFingerprint();
-    }
-
-    private void TakeFingerprint() =>
-        _fingerprints.Add(Fingerprint.Of(_fingerprints.LastOrDefault(""), Campaign, Play, Ticks));
 }

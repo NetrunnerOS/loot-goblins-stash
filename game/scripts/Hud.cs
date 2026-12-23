@@ -62,7 +62,7 @@ public partial class Hud : Control
     private static bool _showHelp;
 
     private readonly GameData _data = null!;
-    private readonly HeadlessRun _run = null!;
+    private readonly HeadlessStage _stage = null!;
     private readonly int _maxHp;
     private readonly double _safeKg;
     private readonly double _overtime;
@@ -84,17 +84,23 @@ public partial class Hud : Control
     {
     }
 
-    public Hud(GameData data, HeadlessRun run)
+    public Hud(GameData data, HeadlessStage stage)
     {
         _data = data;
-        _run = run;
-        _maxHp = data.Catalog.GoblinVariants[run.Goblin].HpMax;
-        _safeKg = data.Catalog.GoblinVariants[run.Goblin].SafeLoadKg;
+        _stage = stage;
+        _maxHp = data.Catalog.GoblinVariants[stage.Goblin].HpMax;
+        _safeKg = data.Catalog.GoblinVariants[stage.Goblin].SafeLoadKg;
         _overtime = data.Tuning.Value("floor.overtimeSeconds");
         _known = data.Tuning.Value("floor.knownSeconds");
         _maxStamina = data.Tuning.Value("stamina.max");
         _tears = new SeamTearRules(data.Tuning);
     }
+
+    /// <summary>Where the messages begin. Raids keep them below their own panel.</summary>
+    public float MessagesTop { get; init; } = 64;
+
+    /// <summary>Null in a raid, which has no clock, no curses and no monsters.</summary>
+    private FloorPlay? Dungeon => _stage.Play as FloorPlay;
 
     public override void _Ready()
     {
@@ -103,7 +109,7 @@ public partial class Hud : Control
         Pin(_status, LayoutPreset.TopLeft, new Vector2(20, 112), new Vector2(420, 30));
         Pin(_timer, LayoutPreset.CenterTop, new Vector2(-300, 14), new Vector2(600, 40));
         _timer.HorizontalAlignment = HorizontalAlignment.Center;
-        Pin(_messages, LayoutPreset.CenterTop, new Vector2(-300, 64), new Vector2(600, 130));
+        Pin(_messages, LayoutPreset.CenterTop, new Vector2(-300, MessagesTop), new Vector2(600, 130));
         _messages.HorizontalAlignment = HorizontalAlignment.Center;
         Pin(_perks, LayoutPreset.BottomLeft, new Vector2(20, -230), new Vector2(420, 210));
         _perks.VerticalAlignment = VerticalAlignment.Bottom;
@@ -118,8 +124,8 @@ public partial class Hud : Control
 
         var keys = new GridContainer { Columns = 2, MouseFilter = MouseFilterEnum.Ignore };
         keys.AddThemeConstantOverride("h_separation", 24);
-        var perks = _run.Campaign.Run!.Perks;
-        foreach (var (key, does) in Keys
+        var perks = _stage.Trip!.Perks;
+        foreach (var (key, does) in Keys.Where(key => key.Key != "B" || Dungeon is not null)
             .Concat(PerkKeys.Where(perk => perks.Has(perk.Perk)).Select(perk => (perk.Key, perk.Does)))
             .Concat(LastKeys))
         {
@@ -144,14 +150,17 @@ public partial class Hud : Control
 
     public override void _Draw()
     {
-        var goblin = _run.Play.Goblin;
-        var run = _run.Campaign.Run;
+        var goblin = _stage.Play.Goblin;
+        var run = _stage.Trip;
         if (run is null)
         {
             return;
         }
 
-        DrawStyleBox(_data.Skin.Frame("ui.panel.slim"), _plate);
+        if (Dungeon is not null)
+        {
+            DrawStyleBox(_data.Skin.Frame("ui.panel.slim"), _plate);
+        }
 
         var poisoned = run.PoisonSeconds > 0;
         Bar(
@@ -189,17 +198,18 @@ public partial class Hud : Control
     /// <summary>What to compare with after an action, so that changes can be told.</summary>
     public Snapshot Before()
     {
-        var run = _run.Campaign.Run!;
-        var goblin = _run.Play.Goblin;
+        var run = _stage.Trip!;
+        var goblin = _stage.Play.Goblin;
         return new Snapshot(
             run.Floor, run.Hp, run.Spotted, run.PassageOpen, goblin.PassageSpotted, goblin.DumbwaiterHere, goblin.DumbwaiterCalled,
-            goblin.LastTear, goblin.Task, run.Sack.Items.Count, _run.Play.Squads.Count, _run.Play.Known, _run.Play.Curses, _run.Play.Seconds,
-            run.PoisonSeconds, goblin.ChargeSeconds, goblin.FrenzySeconds, _run.Play.Tricks.Stolen, _run.Play.Tricks.Dust.Count, run.Food,
-            _run.Play.Supplies.Hazards.Count(hazard => hazard.Kind == HazardKind.WIRE),
-            _run.Play.Monsters.Count(monster => monster.Prey is not null),
-            _run.Play.Monsters.Count(monster => monster.Mood == MonsterMood.ASLEEP),
-            _run.Campaign.TunnelsCrawled,
-            [.. _run.Campaign.Unlocked]);
+            goblin.LastTear, goblin.Task, run.Sack.Items.Count, _stage.Play.Squads.Count, Dungeon?.Known == true, Dungeon?.Curses ?? [], _stage.Play.Seconds,
+            run.PoisonSeconds, goblin.ChargeSeconds, goblin.FrenzySeconds, _stage.Play.Tricks.Stolen, _stage.Play.Tricks.Dust.Count, run.Food,
+            _stage.Play.Supplies.Hazards.Count(hazard => hazard.Kind == HazardKind.WIRE),
+            _stage.Play.Monsters.Count(monster => monster.Prey is not null),
+            _stage.Play.Monsters.Count(monster => monster.Mood == MonsterMood.ASLEEP),
+            _stage.Campaign.Cogs,
+            _stage.Campaign.TunnelsCrawled,
+            [.. _stage.Campaign.Unlocked]);
     }
 
     public void After(Snapshot before)
@@ -212,6 +222,7 @@ public partial class Hud : Control
             return;
         }
 
+        Tell(after.Cogs > before.Cogs, $"+{after.Cogs - before.Cogs} Cogs");
         Tell(before.Poison == 0 && after.Poison > 0, "Poisoned!");
         Tell(before.Poison > 0 && after.Poison == 0, "The poison is gone.");
         var curses = ReferenceEquals(after.Curses, before.Curses) ? [] : after.Curses;
@@ -240,11 +251,11 @@ public partial class Hud : Control
         }
 
         // Curses run slower for some goblins, the made up ones too.
-        Lie((after.Seconds - before.Seconds) * _run.Campaign.Run!.Perks.CursePace);
+        Lie((after.Seconds - before.Seconds) * _stage.Trip!.Perks.CursePace);
 
         Tell(!before.Spotted && after.Spotted, "Spotted! They are after you.");
         Tell(!before.PassageSpotted && after.PassageSpotted, "You notice a hidden passage.");
-        Tell(!before.PassageOpen && after.PassageOpen, "The passage is open.");
+        Tell(Dungeon is not null && !before.PassageOpen && after.PassageOpen, "The passage is open.");
         TellTunnels(before, after);
         Tell(!before.Called && after.Called, "The dumbwaiter is coming.");
         Tell(!before.Here && after.Here, "The dumbwaiter is here.");
@@ -253,7 +264,7 @@ public partial class Hud : Control
         Tell(after.Dust > before.Dust, "Dust!");
         if (after.Stolen is { } stolen && stolen != before.Stolen)
         {
-            Say(_run.Campaign.Run.Sack.Items.Any(item => item.Instance.InstanceId == stolen.InstanceId)
+            Say(_stage.Trip.Sack.Items.Any(item => item.Instance.InstanceId == stolen.InstanceId)
                 ? $"You steal {_data.Name(stolen)}."
                 : $"You steal {_data.Name(stolen)}. No room: it lies at your feet.");
         }
@@ -268,7 +279,7 @@ public partial class Hud : Control
         }
 
         if (before.Task == GoblinTask.PICK_UP && after.Task is null && after.Items == before.Items &&
-            _run.Play.Goblin.LastPickUp is { } result and not SackResult.OK)
+            _stage.Play.Goblin.LastPickUp is { } result and not SackResult.OK)
         {
             Say(SackPanel.Why(result));
         }
@@ -276,19 +287,25 @@ public partial class Hud : Control
 
     public void Show(Option? option, int options, string? dealer)
     {
-        var run = _run.Campaign.Run!;
-        var goblin = _run.Play.Goblin;
-        _status.Text = $"{_run.Campaign.GoldGP} gold";
+        var run = _stage.Trip!;
+        var goblin = _stage.Play.Goblin;
+        _status.Text = _stage.Campaign.Raid is { } raid
+            ? $"{_stage.Campaign.GoldGP - raid.LockedGold} gold for traps"
+            : $"{_stage.Campaign.GoldGP} gold";
         _perks.Text = string.Join('\n', FoodLines().Concat(PerkLines()));
-        var seconds = _run.Play.Seconds;
-        _timer.Text = $"Floor {run.Floor}   " + (seconds < _overtime
-            ? Clock(_overtime - seconds)
-            : seconds < _known ? $"OVERTIME\nfound in {Clock(_known - seconds)}" : "\nTHEY KNOW WHERE YOU ARE");
-        _timer.AddThemeColorOverride("font_color", seconds < _overtime ? Look.Ivory : Look.Amber);
-        FitPlate();
+        if (Dungeon is not null)
+        {
+            var seconds = _stage.Play.Seconds;
+            _timer.Text = $"Floor {run.Floor}   " + (seconds < _overtime
+                ? Clock(_overtime - seconds)
+                : seconds < _known ? $"OVERTIME\nfound in {Clock(_known - seconds)}" : "\nTHEY KNOW WHERE YOU ARE");
+            _timer.AddThemeColorOverride("font_color", seconds < _overtime ? Look.Ivory : Look.Amber);
+            FitPlate();
+        }
 
         var lines = new List<string>();
-        var flip = run.Sack.Items.Select(item => CurseRules.SecondsToFlip(item.Def, item.Instance, run.Perks.CursePace)).Min();
+        var flip = Dungeon is null ? null
+            : run.Sack.Items.Select(item => CurseRules.SecondsToFlip(item.Def, item.Instance, run.Perks.CursePace)).Min();
         if (flip < FlipSoonSeconds)
         {
             lines.Add($"R: flip the hourglass! {Math.Ceiling(flip.Value):0} s");
@@ -303,7 +320,7 @@ public partial class Hud : Control
             lines.Add($"E: {option.Text}" + (options > 1 ? $"     Q: next of {options}" : ""));
         }
 
-        if (goblin.DartSeconds == 0 && _run.Play.Tricks.LightTarget is { } lit)
+        if (goblin.DartSeconds == 0 && _stage.Play.Tricks.LightTarget is { } lit)
         {
             lines.Add($"F: put out the {lit.Def.DisplayName}'s light");
         }
@@ -331,7 +348,7 @@ public partial class Hud : Control
     /// <summary>Counts tunnels until they have unlocked someone.</summary>
     private void TellTunnels(Snapshot before, Snapshot after)
     {
-        var campaign = _run.Campaign;
+        var campaign = _stage.Campaign;
         foreach (var goblin in after.Unlocked.Except(before.Unlocked))
         {
             Say(_data.Joins(goblin));
@@ -355,7 +372,7 @@ public partial class Hud : Control
     /// <summary>What the goblin ate, drank or smells.</summary>
     private IEnumerable<string> FoodLines()
     {
-        var food = _run.Campaign.Run!.Food;
+        var food = _stage.Trip!.Food;
         foreach (var (name, left, unit) in new[]
         {
             ("Healing", food.HealthLeft, ""),
@@ -371,7 +388,7 @@ public partial class Hud : Control
             }
         }
 
-        if (_run.Play.Goblin.InStench)
+        if (_stage.Play.Goblin.InStench)
         {
             yield return "Stench: no breath";
         }
@@ -380,8 +397,8 @@ public partial class Hud : Control
     /// <summary>What the goblin's perks are ready for.</summary>
     private IEnumerable<string> PerkLines()
     {
-        var goblin = _run.Play.Goblin;
-        var perks = _run.Campaign.Run!.Perks;
+        var goblin = _stage.Play.Goblin;
+        var perks = _stage.Trip!.Perks;
         if (goblin.FrenzySeconds > 0)
         {
             yield return $"Smelling blood {Math.Ceiling(goblin.FrenzySeconds)} s";
@@ -403,7 +420,7 @@ public partial class Hud : Control
 
     private void Lie(double seconds)
     {
-        if (!CurseRules.Carried<AudioParanoiaCurseEffect>(_run.Campaign.Run!.Sack).Any())
+        if (!CurseRules.Carried<AudioParanoiaCurseEffect>(_stage.Trip!.Sack).Any())
         {
             return;
         }
@@ -478,6 +495,7 @@ public partial class Hud : Control
         int Wires,
         int Framed,
         int Asleep,
+        int Cogs,
         int Tunnels,
         IReadOnlyList<GoblinVariantId> Unlocked);
 }

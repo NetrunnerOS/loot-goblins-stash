@@ -1,18 +1,22 @@
 # Raid contract, v0.1
 
-What stash raids promise to the rest of the game. Built in M2.4 from rules Vinny approved on 2026-12-23. The numbers are in
-`data/tuning/balance.json` (`raid.*`, `heat.after*`) and may still change. How raids go for a test player is in the
+What stash raids promise to the rest of the game. Built in M2.4 and M2.5 from rules Vinny approved on 2026-12-23. The numbers are in
+`data/tuning/balance.json` (`raid.*`, `heat.after*`, `burrow.*`, `cogs.*`) and may still change. How raids go for a test player is in the
 [measurements](../balance/raid-measurements.md).
 
 ## How to use it
 
-1. `Campaign.RaidIsDue` turns true at home at 100 Heat. **M2.4 has no screens, so trips are not blocked yet.** M2.5 must stop
-   `StartRun` while a raid is due, once it can show the raid.
-2. The player prepares without a time limit. `Campaign.StartRaid(RaidSetup, seed)` takes the goblin, its sack, traps, bait and the
-   lockbox. A setup that is not possible throws, and changes nothing. Use a fresh seed for every raid.
+1. `Campaign.RaidIsDue` turns true at home at 100 Heat. `StartRun` then throws until the raid is over. Selling, breaking clockwork
+   down and building upgrades still work.
+2. The player prepares without a time limit. `RaidPreparation` holds the choices and keeps them possible: no more in the lockbox or the
+   sack than fits, and no trap that cannot be paid. `Campaign.Forecast(RaidSetup)` says what a setup comes to.
+   `Campaign.StartRaid(RaidSetup, seed)` takes the goblin, its sack, traps, bait and the lockbox. A setup that is not possible throws,
+   and changes nothing. Use a fresh seed for every raid.
 3. Make one `RaidPlay` from the campaign and call `Step` with small, equal steps, such as 1/30 s. `PullRope`, `SetTrap` and `Stab` go
    through it. Everything else goes through its `Goblin`, `Tricks` and `Supplies`, as on any floor.
 4. Stop when `Result` is set. The stash, the purse, Heat and the raiders' level are then already changed and saved.
+
+`HeadlessRaid` does steps 3 and 4 with recorded actions, like `HeadlessRun` does for trips. The game and replays use it.
 
 `RaidPlay` also picks up a raid that was saved. `CanSet`, `AtRope`, `InTrap` and `HoldsLoot` tell a screen what is possible now. `Sprung`
 lists the traps that went off. Show the player only the range of `RaidRules.WantsRange`, never `Raid.WantsGP`.
@@ -21,7 +25,7 @@ lists the traps that went off. Show the player only the range of `RaidRules.Want
 
 | Zone | What is there |
 |---|---|
-| `MUD_CHUTE` | The only way in and out, with trap place 0 |
+| `MUD_CHUTE` | The only way in and out, with trap place 0. Place 3, right at the entrance, comes with an upgrade |
 | `FALSE_VAULT` | Bait, decoy chests, and trap places 1 and 2. Place 2 is in front of the hidden door |
 | `TRUE_HOARD` | Behind the hidden door. The stash, the gold and the lockbox |
 
@@ -69,12 +73,36 @@ catches nobody is wasted, and does not start a chain. Gold teeth and hexes stop,
 - A trap costs its part, the cheapest one outside the lockbox, or 40 gold for each theme reached. A Fool's Jackpot paid with its part smashes that bait.
   Paid with gold, it does not.
 - Traps with a rope catch everyone within 4 m when the goblin pulls it. The Fool's Jackpot and the Mimic Roulette go off by themselves.
-- During the raid a new trap goes into an empty place after 5 s of standing still at its rope. It is paid for at the end, so stopping early
+- During the raid a new trap goes into an empty place after 5 s of standing still at its rope, or 3 s with oiled ropes. It is paid for at the end, so stopping early
   costs nothing. A Mimic Roulette is too late once the chests are open.
+
+## Cogs and upgrades
+
+Cogs only build up the burrow. They are a number (`Campaign.Cogs`), take no room, and neither raiders nor getting caught can take them.
+
+- **Break clockwork down** at home (`Campaign.BreakDown`), for good. Its condition makes no difference: 052 Heart-Spring 10,
+  055 Astral Compass 8, 015 Clockwork Chakram 6, 030 Gear-Goggles 4, 045 Pocket Sundial 3, 097 Pouch of Sprockets 3, 005 Snapped Crossbow 2.
+- **Loose Cogs** lie on one floor in four, and on every second floor of the Clockwork Reliquary, 2 to 4 at a time. Walking over them is
+  enough (`FloorPlay.FoundCogs`). They count at once.
+
+`Campaign.BuyUpgrade` builds the next upgrade. The order is fixed, they stay for good, and raiders cannot break them.
+
+| Upgrade | Cogs | What it does |
+|---|---|---|
+| Oiled ropes | 15 | Setting a trap during a raid takes 3 s instead of 5 |
+| Bigger lockbox | 30 | 12 squares instead of 6 |
+| Second chute trap | 50 | Trap place 3, at the entrance |
+| Meaner traps | 75 | Every trap costs them 25% more morale |
+
+## Practice
+
+`Campaign.ForPractice` makes a copy of the game with raiders of any level at the door, and any number of upgrades. Nothing that happens
+there reaches the real game or its save. A goblin with less than 2,000 GP of loot and gold borrows a made-up home for it
+(`SampleHome.Practice`).
 
 ## The lockbox and bait
 
-The lockbox holds 6 sack squares. 150 gold take one square. Raiders never open it. Its items don't count toward what they want and
+The lockbox holds 6 sack squares, or 12 with its upgrade. 150 gold take one square. Raiders never open it. Its items don't count toward what they want and
 cannot pay for traps. Bait is any item from the shelves, but not gold.
 
 ## How it ends
@@ -91,8 +119,7 @@ What leaves the burrow decides.
 - Gear is T2 from raiders of level 1 or 2, T3 from 3 or 4, and T4 from level 5.
 - Bait and supplies that are left go back on the shelves.
 - Without tax means the next two trips, and everything sold until the first taxed trip begins.
-- `Campaign.RaidsSurvived` counts raids with any ending. The first one unlocks the Hobgoblin, see [unlocks](unlocks.md). Until raids are on
-  the screen (`RaidRules.ArePlayable`), everyone can play it.
+- `Campaign.RaidsSurvived` counts raids with any ending. The first one unlocks the Hobgoblin, see [unlocks](unlocks.md).
 
 ## What is guaranteed
 
@@ -112,6 +139,6 @@ The design column comes from [Vinny's summary](../design/design-summary.md). The
 | Subject | Design | Game |
 |---|---|---|
 | Sanctum Breach | 20 to 30% of loose gold | 20 to 30% of loot and gold |
-| Data files | `data/raid/traps.json`, `data/raid/upgrades.json` | Numbers are in `balance.json`. Upgrades come with M2.5 |
-| Upgrades | 15/30/50/75 Cogs | Not built. The game has no Cogs yet, so M2.5 must ask Vinny how they are earned |
+| Data files | `data/raid/traps.json`, `data/raid/upgrades.json` | Numbers are in `balance.json` |
+| Upgrades | 15/30/50/75 Cogs, without saying what they do | The same prices, for the four upgrades above |
 | Hobgoblin | Unlocked for good by the first raid | The same, see [unlocks](unlocks.md) |

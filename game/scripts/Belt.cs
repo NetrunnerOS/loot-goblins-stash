@@ -23,7 +23,7 @@ public partial class Belt : Control
     private const ulong KeepMilliseconds = 2000;
 
     private readonly GameData _data = null!;
-    private readonly HeadlessRun _run = null!;
+    private readonly HeadlessStage _stage = null!;
     private readonly string?[] _kinds = new string?[Keys];
     private readonly bool[] _picked = new bool[Keys];
     private readonly ulong[] _lastSeen = new ulong[Keys];
@@ -32,10 +32,10 @@ public partial class Belt : Control
     {
     }
 
-    public Belt(GameData data, HeadlessRun run)
+    public Belt(GameData data, HeadlessStage stage)
     {
         _data = data;
-        _run = run;
+        _stage = stage;
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsPreset(LayoutPreset.CenterBottom);
         var width = (Keys * Slot) + ((Keys - 1) * Gap);
@@ -82,7 +82,7 @@ public partial class Belt : Control
     /// <summary>Call this after every action.</summary>
     public void Refresh()
     {
-        if (_run.Campaign.Run is not { } run)
+        if (_stage.Trip is not { } run)
         {
             return;
         }
@@ -115,7 +115,7 @@ public partial class Belt : Control
 
     public override void _Draw()
     {
-        if (_run.Campaign.Run is null)
+        if (_stage.Trip is null)
         {
             return;
         }
@@ -142,7 +142,7 @@ public partial class Belt : Control
             atlas, new Rect2(frame.GetCenter() - (size / 2), size), region, count > 0 ? Colors.White : new Color(1, 1, 1, 0.25f));
 
         // Fills up until the next one can be thrown, or the hammer can slam again.
-        var goblin = _run.Play.Goblin;
+        var goblin = _stage.Play.Goblin;
         var wait = Math.Max(
             goblin.UseSeconds / _data.Tuning.Value("use.everySeconds"),
             kind == TreasureIds.Runehammer ? goblin.SlamSeconds / _data.Tuning.Value("use.slam.everySeconds") : 0);
@@ -165,7 +165,7 @@ public partial class Belt : Control
     }
 
     private IEnumerable<SackItem> Carried(string kind) =>
-        _run.Campaign.Run is { } run ? run.Sack.Items.Where(item => item.Def.Id == kind) : [];
+        _stage.Trip is { } run ? run.Sack.Items.Where(item => item.Def.Id == kind) : [];
 
     /// <summary>Without a readable file, all keys are free.</summary>
     private void Load()

@@ -574,6 +574,14 @@ public sealed class Run
         FloorNow = null;
     }
 
+    /// <summary>Leaves something out when this floor is rebuilt, without putting it in the sack.</summary>
+    /// <returns>False when it was already taken.</returns>
+    internal bool MarkTaken(string id)
+    {
+        RequireActive();
+        return _taken.Add(id);
+    }
+
     /// <returns>False when this tunnel has counted already.</returns>
     internal bool Crawl(int tunnel) => _crawled.Add(tunnel);
 

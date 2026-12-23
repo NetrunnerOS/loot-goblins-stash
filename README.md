@@ -38,7 +38,7 @@ dotnet run --project src/LGS.Cli -c Release -- play sneak 1 42 my.replay
 dotnet run --project src/LGS.Cli -c Release -- replay my.replay
 dotnet run --project src/LGS.Cli -c Release -- play hoarder 2 x20
 dotnet run --project src/LGS.Cli -c Release -- check 1000
-dotnet run --project src/LGS.Cli -c Release -- raid 1 x100
+dotnet run --project src/LGS.Cli -c Release -- raid 1 x100 u4
 ```
 
 Play a saved game by typed steps (run `game` with no arguments for the list):
@@ -55,12 +55,13 @@ src/LGS.ProcGen/               Dungeon generation (depends only on LGS.Core)
 src/LGS.Art/                   Art checks, atlas packing and the picture registry
 src/LGS.HeroAI/                Hero squads: sight, suspicion, chases, fights and looting (Core and ProcGen only)
 src/LGS.Goblins/               The player's goblin: movement, stamina, tunnels, loot and exits
+src/LGS.StashRaid/             Raids on the goblin's burrow: traps, morale, and preparing for them
 src/LGS.Headless/              Whole runs without a screen: recording, replays and dungeon checks
 src/LGS.Save/                  Saved games on disk (depends only on LGS.Core)
 src/LGS.Cli/                   Debug command line: a sack, a dungeon, a saved game, or whole runs
 tests/LGS.Architecture.Tests/  Boundary tests enforcing the Core isolation rule
 tests/LGS.Core.Tests/          Schema, loader, catalog and game math tests, and the frozen contracts
-tests/LGS.*.Tests/             One test project for each of ProcGen, HeroAI, Goblins, Headless and Art
+tests/LGS.*.Tests/             One test project for each of ProcGen, HeroAI, Goblins, StashRaid, Headless and Art
 data/items|perks|denizens|     Generated catalogs (validated by LGS.Core)
      variants|floors/
 data/heroes/                   Hero classes, written by hand

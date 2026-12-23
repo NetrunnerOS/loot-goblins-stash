@@ -323,6 +323,11 @@ public sealed class LootTests
             placed = [.. placed, (down.RoomIndex, down.Tile)];
         }
 
+        if (contents.Cogs is { } cogs)
+        {
+            placed = [.. placed, (dungeon.AllRooms.Single(room => room.Contains(cogs.Tile)).Index, cogs.Tile)];
+        }
+
         Assert.Equal(placed.Length, placed.Select(thing => thing.Tile).Distinct().Count());
 
         DungeonRoom[] secret = dungeon.HiddenPassage?.SecretRoom is { } found ? [found.Room] : [];
@@ -336,6 +341,24 @@ public sealed class LootTests
             var room = rooms[roomIndex];
             Assert.Contains(tile, room.Floor);
             Assert.DoesNotContain(Beside(tile), next => !room.Contains(next) && passages.Contains(next));
+        }
+    }
+
+    [Fact]
+    public void LooseCogs_LieOnAQuarterOfFloors_AndOnHalfOfThoseWithClockwork()
+    {
+        for (var theme = 1; theme <= 4; theme++)
+        {
+            var piles = Floors(theme).Select(floor => floor.Contents.Cogs).OfType<CogPile>().ToArray();
+            var share = theme == 2 ? 0.5 : 0.25;
+            Assert.InRange(piles.Length / (Runs * 3.0), share - 0.06, share + 0.06);
+            Assert.Equal([2, 3, 4], piles.Select(pile => pile.Cogs).Distinct().Order());
+
+            // They are found all over the floor, dens included, and never look like an item.
+            Assert.All(ByTheme[theme], run => Assert.Equal(
+                run.Count(floor => floor.Contents.Cogs is not null),
+                run.Select(floor => floor.Contents.Cogs?.Id).OfType<string>().Distinct().Count()));
+            Assert.All(piles, pile => Assert.EndsWith(".cogs", pile.Id));
         }
     }
 

@@ -142,6 +142,10 @@ public sealed record ItemDef(
     public CurseDef? Curse { get; init; }
     public StackProfile? Stack { get; init; }
     public double? StripSeconds { get; init; }
+
+    /// <summary>PROPOSED: what it gives when it is broken down at home. 0 for things that cannot be.</summary>
+    public int Cogs { get; init; }
+
     public IReadOnlyList<string>? SpecialRefs { get; init; }
 }
 

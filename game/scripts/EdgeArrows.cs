@@ -15,17 +15,17 @@ public partial class EdgeArrows : Control
     private const float IconSize = 30;
 
     private readonly GameData _data = null!;
-    private readonly HeadlessRun _run = null!;
+    private readonly HeadlessStage _stage = null!;
     private readonly FloorDrawing _floor = null!;
 
     public EdgeArrows()
     {
     }
 
-    public EdgeArrows(GameData data, HeadlessRun run, FloorDrawing floor)
+    public EdgeArrows(GameData data, HeadlessStage stage, FloorDrawing floor)
     {
         _data = data;
-        _run = run;
+        _stage = stage;
         _floor = floor;
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -35,7 +35,7 @@ public partial class EdgeArrows : Control
 
     public override void _Draw()
     {
-        if (_run.Campaign.Run is null)
+        if (_stage.Trip is null)
         {
             return;
         }
@@ -45,7 +45,7 @@ public partial class EdgeArrows : Control
             Point(TreasureIds.StarCompass, WorldPoint.MiddleOf(home), Look.Gold, known: _floor.Sight.Explored.Contains(home));
         }
 
-        if (_run.Play.Supplies.Marks is [.., var mark])
+        if (_stage.Play.Supplies.Marks is [.., var mark])
         {
             Point(SupplyIds.ChalkStub, mark, Look.Ivory, known: true);
         }

@@ -33,7 +33,16 @@ public enum TrapResult
 
     /// <summary>The raiders have already opened the decoy chests that Barnaby hides among.</summary>
     TOO_LATE,
+
+    /// <summary>This place comes with a burrow upgrade.</summary>
+    NOT_BUILT,
 }
+
+/// <param name="WorthGP">Everything outside the lockbox, bait and gold too.</param>
+/// <param name="WantsGP">The bait that sends the raiders home happy is somewhere in this range.</param>
+/// <param name="GoldGP">Gold left to pay for traps, without what is in the lockbox.</param>
+/// <param name="Traps">For each trap in the setup, OK or why it cannot be set after the ones before it.</param>
+public sealed record RaidForecast(int WorthGP, (int Min, int Max) WantsGP, int BaitGP, int GoldGP, IReadOnlyList<TrapResult> Traps);
 
 /// <param name="LostBait">Bait that raiders carried out.</param>
 /// <param name="Stolen">Taken from the True Hoard.</param>
@@ -88,36 +97,16 @@ public sealed partial class Campaign
             throw new InvalidOperationException("No raid is due.");
         }
 
-        string[] used = [.. setup.Locked, .. setup.Bait.Select(bait => bait.InstanceId), .. setup.Pack.Select(pack => pack.InstanceId)];
-        if (used.Distinct().Count() != used.Length || Array.Find(used, id => !_stash.Exists(item => item.InstanceId == id)) is not null)
+        var (sack, bait, stash, gold, fight, traps) = Prepare(setup);
+        if (traps.Index().FirstOrDefault(trap => trap.Item != TrapResult.OK) is { Item: not TrapResult.OK } bad)
         {
-            throw new ArgumentException("Something is not in the stash, or used twice.", nameof(setup));
-        }
-
-        if (setup.LockedGold < 0 || setup.LockedGold > GoldGP ||
-            !_raids.FitsLockbox(setup.Locked.Select(id => _catalog.Items[InStash(id).DefId]), setup.LockedGold))
-        {
-            throw new ArgumentException("This does not fit in the lockbox.", nameof(setup));
+            throw new ArgumentException($"{setup.Traps[bad.Index].Kind} cannot be set: {bad.Item}.", nameof(setup));
         }
 
         RequireUnlocked(setup.Goblin, nameof(setup));
         var goblin = _catalog.GoblinVariants[setup.Goblin];
         var perks = PerksOf(setup.Goblin);
-        var sack = PackSack(goblin, perks, setup.Pack);
-        DroppedItem[] bait = [.. setup.Bait.Select(spot => new DroppedItem(InStash(spot.InstanceId), spot.Tile))];
-        var stash = _stash.Where(item => setup.Locked.Contains(item.InstanceId) || !used.Contains(item.InstanceId)).ToList();
-        var (fight, gold) = (new RaidFight { Morale = _raids.StartMorale }, GoldGP);
-        foreach (var order in setup.Traps)
-        {
-            var result = Arm(order, bait, setup.Locked, setup.LockedGold, stash, ref gold, ref fight);
-            if (result != TrapResult.OK)
-            {
-                throw new ArgumentException($"{order.Kind} cannot be set: {result}.", nameof(setup));
-            }
-        }
-
-        var worth = (int)Math.Round(stash.Where(item => !setup.Locked.Contains(item.InstanceId))
-            .Concat(bait.Select(piece => piece.Item)).Sum(ValueOf)) + gold - setup.LockedGold;
+        var worth = WorthOf(setup, stash, bait, gold);
         string[] packed = [.. sack.Items.Select(item => item.Instance.InstanceId)];
         var defender = new RunState(seed, Heat, 0, setup.Goblin, goblin.HpMax, false, [], packed, [], bait)
         {
@@ -136,6 +125,42 @@ public sealed partial class Campaign
         Raid = new Raid(state, new Run(defender, goblin, sack, perks, OnChanged), OnChanged);
         OnChanged();
         return Raid;
+    }
+
+    /// <summary>
+    /// What a setup comes to, for showing it while the player still changes it. Nothing is paid or started. A trap that
+    /// cannot be set does not throw here.
+    /// </summary>
+    /// <exception cref="ArgumentException">
+    /// Something is not in the stash or used twice, or does not fit in the sack or the lockbox.
+    /// </exception>
+    public RaidForecast Forecast(RaidSetup setup)
+    {
+        RequireHome();
+        var (_, bait, stash, gold, _, traps) = Prepare(setup);
+        var worth = WorthOf(setup, stash, bait, gold);
+        return new RaidForecast(
+            worth, _raids.WantsRange(worth), (int)Math.Round(bait.Sum(piece => ValueOf(piece.Item))), gold - setup.LockedGold, traps);
+    }
+
+    /// <summary>
+    /// A copy of this game with raiders at the door, to practise on. Nothing that happens there changes this game.
+    /// </summary>
+    /// <param name="loan">More loot and gold to defend, for a goblin that has too little of its own.</param>
+    public Campaign ForPractice(int raidLevel, int burrowLevel, IReadOnlyList<ItemInstance>? loan = null, int loanGP = 0)
+    {
+        RequireHome();
+        return new Campaign(
+            ToState() with
+            {
+                Heat = _tuning.Value("heat.max"),
+                RaidLevel = raidLevel,
+                BurrowLevel = burrowLevel,
+                GoldGP = checked(GoldGP + loanGP),
+                Stash = [.. _stash, .. loan ?? []],
+            },
+            _catalog,
+            _tuning);
     }
 
     /// <summary>Sets a trap during the raid, and pays for it.</summary>
@@ -214,6 +239,40 @@ public sealed partial class Campaign
         return new RaidResult(outcome, lost, [.. stolen.Select(item => item.Instance)], stolenGold, gear);
     }
 
+    /// <summary>Works a setup out on copies of the shelves and the purse.</summary>
+    private (Sack Sack, DroppedItem[] Bait, List<ItemInstance> Stash, int Gold, RaidFight Fight, TrapResult[] Traps) Prepare(
+        RaidSetup setup)
+    {
+        string[] used = [.. setup.Locked, .. setup.Bait.Select(bait => bait.InstanceId), .. setup.Pack.Select(pack => pack.InstanceId)];
+        if (used.Distinct().Count() != used.Length || Array.Find(used, id => !_stash.Exists(item => item.InstanceId == id)) is not null)
+        {
+            throw new ArgumentException("Something is not in the stash, or used twice.", nameof(setup));
+        }
+
+        if (setup.LockedGold < 0 || setup.LockedGold > GoldGP ||
+            !_raids.FitsLockbox(setup.Locked.Select(id => _catalog.Items[InStash(id).DefId]), setup.LockedGold, BurrowLevel))
+        {
+            throw new ArgumentException("This does not fit in the lockbox.", nameof(setup));
+        }
+
+        var sack = PackSack(_catalog.GoblinVariants[setup.Goblin], PerksOf(setup.Goblin), setup.Pack);
+        DroppedItem[] bait = [.. setup.Bait.Select(spot => new DroppedItem(InStash(spot.InstanceId), spot.Tile))];
+        var stash = _stash.Where(item => setup.Locked.Contains(item.InstanceId) || !used.Contains(item.InstanceId)).ToList();
+        var (fight, gold) = (new RaidFight { Morale = _raids.StartMorale }, GoldGP);
+        var traps = new TrapResult[setup.Traps.Count];
+        for (var i = 0; i < traps.Length; i++)
+        {
+            traps[i] = Arm(setup.Traps[i], bait, setup.Locked, setup.LockedGold, stash, ref gold, ref fight);
+        }
+
+        return (sack, bait, stash, gold, fight, traps);
+    }
+
+    /// <summary>What everything outside the lockbox is worth, bait and gold too.</summary>
+    private int WorthOf(RaidSetup setup, List<ItemInstance> stash, DroppedItem[] bait, int gold) =>
+        (int)Math.Round(stash.Where(item => !setup.Locked.Contains(item.InstanceId))
+            .Concat(bait.Select(piece => piece.Item)).Sum(ValueOf)) + gold - setup.LockedGold;
+
     private TrapResult Arm(
         TrapOrder order,
         IReadOnlyList<DroppedItem> bait,
@@ -227,6 +286,11 @@ public sealed partial class Campaign
         if (RaidRules.Places[place] != RaidRules.ZoneOf(kind))
         {
             return TrapResult.WRONG_ZONE;
+        }
+
+        if (!RaidRules.IsBuilt(place, BurrowLevel))
+        {
+            return TrapResult.NOT_BUILT;
         }
 
         if (fight.Traps[place] is not null)

@@ -18,7 +18,7 @@ Outputs:
 - `artifacts/gdd-import/items-report.md`, `items-notes.md`
 - `artifacts/gdd-import/perks-notes.md`, `catalogs-report.md`
 
-`tools/gdd-import/overrides.json` carries review decisions that cannot be inferred mechanically: item tags, interaction refs, and the 14 structured curses. Its `safeLoadKg` block replaces the GDD safe loads (18/38/22/24/32 kg), which were cut by about half so that a full sack can overload a goblin. The script exits non-zero unless all 108 items parse and the per-category counts match the GDD (`A=20, B=20, C=22, D=14, E=16, F=16`).
+`tools/gdd-import/overrides.json` carries review decisions that cannot be inferred mechanically: item tags, interaction refs, the Cogs in clockwork items, and the 14 structured curses. Its `safeLoadKg` block replaces the GDD safe loads (18/38/22/24/32 kg), which were cut by about half so that a full sack can overload a goblin. The script exits non-zero unless all 108 items parse and the per-category counts match the GDD (`A=20, B=20, C=22, D=14, E=16, F=16`).
 
 Known drafts to review:
 

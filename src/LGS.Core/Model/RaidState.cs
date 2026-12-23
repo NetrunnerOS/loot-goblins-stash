@@ -38,7 +38,7 @@ public sealed record RaidTrap(RaidTrapKind Kind)
 public sealed record RaidFight
 {
     /// <summary>One for each trap place, or null where it is empty.</summary>
-    public IReadOnlyList<RaidTrap?> Traps { get; init; } = [null, null, null];
+    public IReadOnlyList<RaidTrap?> Traps { get; init; } = [null, null, null, null];
 
     /// <summary>The whole squad's, from 100 to 0.</summary>
     public double Morale { get; init; } = 100;

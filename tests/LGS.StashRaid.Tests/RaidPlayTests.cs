@@ -77,6 +77,41 @@ public sealed class RaidPlayTests
     }
 
     [Fact]
+    public void MeanerTraps_ScareAQuarterMore()
+    {
+        var raid = Samples.Raid(Samples.Built(4, 40), Bare with { Traps = [new TrapOrder(0, RaidTrapKind.CRISPY_BOOTLEG, true)] });
+        WaitForAll(raid, 0);
+        Assert.True(raid.PullRope());
+        Assert.Equal(60, raid.Fight.Morale, 6);
+    }
+
+    [Theory]
+    [InlineData(0, 5)]
+    [InlineData(1, 3)]
+    public void OiledRopes_MakeATrapFasterToSet(int burrowLevel, double seconds)
+    {
+        var raid = Samples.Raid(Samples.Built(burrowLevel, 40));
+        Assert.Equal(TrapResult.OK, raid.SetTrap(RaidTrapKind.CRISPY_BOOTLEG, withGold: true));
+        Assert.True(raid.WaitUntil(() => raid.Fight.Traps[0] is not null, 10));
+        Assert.Equal(seconds, raid.Seconds, 0.15);
+    }
+
+    [Fact]
+    public void ASecondChuteTrap_CatchesThemBeforeTheFirst()
+    {
+        var raid = Samples.Raid(Samples.Built(3, 80), Bare with
+        {
+            Traps = [new TrapOrder(0, RaidTrapKind.CRISPY_BOOTLEG, true), new TrapOrder(3, RaidTrapKind.OOZE_GRATE, true)],
+        });
+        raid.Walk(Stance.SPRINT, new WorldPoint(20, 5));
+        Assert.True(raid.WaitUntil(() => raid.InTrap(Burrow.Places[3]).Count == 4));
+        Assert.Empty(raid.InTrap(Burrow.Places[0]));
+        Assert.True(raid.PullRope());
+        Assert.Equal((RaidTrapKind.OOZE_GRATE, 4), (raid.Sprung[0].Kind, raid.Sprung[0].Caught.Count));
+        Assert.NotNull(raid.Fight.Traps[0]);
+    }
+
+    [Fact]
     public void OozeMakesLaterTrapsHurtMore_AndRustWeakensThem()
     {
         var raid = Samples.Raid(Samples.Due(40), Bare with { Traps = [new TrapOrder(0, RaidTrapKind.OOZE_GRATE, true)] });
@@ -410,5 +445,18 @@ public sealed class RaidPlayTests
         string[] all = [.. campaign.Stash.Concat(result.LostBait).Concat(result.Stolen).Select(item => item.InstanceId)];
         Assert.Equal(20, all.Length);
         Assert.Equal(20, all.Distinct().Count());
+    }
+
+    [Fact]
+    public void AnEmptyHome_IsNotWorthAFight()
+    {
+        var campaign = new Campaign(new CampaignState(0, 100, 0, 1, [], null), Samples.Catalog, Samples.Balance);
+        var raid = Samples.Raid(campaign);
+
+        var result = raid.Finish();
+
+        Assert.Equal(RaidOutcome.TOTAL_REPEL, result.Outcome);
+        Assert.Empty(result.Gear);
+        Assert.False(raid.Raiders.DoorBroken);
     }
 }

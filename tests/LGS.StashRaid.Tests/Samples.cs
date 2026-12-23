@@ -18,7 +18,10 @@ internal static class Samples
     public static readonly CatalogBundle Catalog = CatalogLoader.LoadFromDirectory(DataRoot);
 
     /// <param name="extra">Item ids that also lie on the shelves, as x0, x1 and so on. The swords are s0 to s19.</param>
-    public static Campaign Due(int gold = 0, int level = 1, params string[] extra) => new(
+    public static Campaign Due(int gold = 0, int level = 1, params string[] extra) => Built(0, gold, level, extra);
+
+    /// <param name="burrowLevel">How many upgrades are built.</param>
+    public static Campaign Built(int burrowLevel, int gold = 0, int level = 1, params string[] extra) => new(
         new CampaignState(
             gold,
             100,
@@ -31,6 +34,7 @@ internal static class Samples
             null)
         {
             RaidLevel = level,
+            BurrowLevel = burrowLevel,
             Unlocked = [.. Catalog.GoblinVariants.Keys],
         },
         Catalog,

@@ -35,6 +35,23 @@ public sealed class BurrowTests
         Assert.Equal(Burrow.Places[2], raid.AtRope);
         raid.Walk(Stance.WALK, HoardMouth, new WorldPoint(84, 10));
         Assert.True(Burrow.IsIn(RaiderSquad.TrueHoard, raid.Goblin.Position));
+
+        raid = Samples.Raid(Samples.Built(3), new RaidSetup(goblin));
+        raid.Walk(Stance.SPRINT, new WorldPoint(20, 5));
+        Assert.Equal(Burrow.Places[3], raid.AtRope);
+    }
+
+    [Fact]
+    public void TheSecondChuteTrap_ComesFirst_OnceItIsBuilt()
+    {
+        Assert.Equal([0, 1, 2], Burrow.PlacesAt(2).Select(place => place.Index));
+        Assert.Equal([3, 0, 1, 2], Burrow.PlacesAt(3).Select(place => place.Index));
+        Assert.All(Burrow.Places, place => Assert.True(Burrow.IsIn(place.Zone == RaidZone.MUD_CHUTE ? Burrow.MudChute : RaiderSquad.FalseVault, place.At)));
+
+        // Until then there is no rope there.
+        var raid = Samples.Raid(Samples.Built(2));
+        raid.Walk(Stance.SPRINT, new WorldPoint(20, 5));
+        Assert.Null(raid.AtRope);
     }
 
     [Fact]
@@ -84,4 +101,15 @@ public sealed class BurrowTests
 
     /// <summary>The biggest goblin only fits in the middle of the tunnel.</summary>
     private static WorldPoint Under(TrapPlace place) => new(WorldPoint.MiddleOf(place.Rope).X, Bend.Y);
+
+    [Fact]
+    public void ZonesAreNamedInTheOrderRaidersReachThem()
+    {
+        Assert.Equal([RaidZone.MUD_CHUTE, RaidZone.FALSE_VAULT, RaidZone.TRUE_HOARD], Burrow.Columns.Select(zone => zone.Zone));
+        Assert.All(Burrow.Places, place =>
+        {
+            var (_, from, to) = Burrow.Columns.Single(zone => zone.Zone == place.Zone);
+            Assert.InRange(place.At.Tile.X, from, to);
+        });
+    }
 }

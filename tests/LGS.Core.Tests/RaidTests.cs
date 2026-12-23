@@ -59,6 +59,7 @@ public sealed class RaidTests
 
         var campaign = Due(0);
         Assert.True(campaign.RaidIsDue);
+        Assert.Throws<InvalidOperationException>(() => campaign.StartRun(GoblinVariantId.SNEAK, 1, 1));
         campaign.StartRaid(Bare, 1);
         Assert.False(campaign.RaidIsDue);
         Assert.Throws<InvalidOperationException>(() => campaign.StartRaid(Bare, 1));
@@ -76,8 +77,10 @@ public sealed class RaidTests
     [Fact]
     public void ARaid_IsNotDue_DuringARun()
     {
-        var campaign = Due(0);
+        // A trip can only begin before Heat is full, but nothing says that it stays there.
+        var campaign = Load(State(heat: 99));
         campaign.StartRun(GoblinVariantId.SNEAK, 1, 1);
+        campaign = Load(campaign.ToState() with { Heat = 100 });
         Assert.False(campaign.RaidIsDue);
     }
 
@@ -102,7 +105,7 @@ public sealed class RaidTests
         Assert.Equal(460, campaign.GoldGP);
         Assert.Equal(["i2"], raid.Locked);
         Assert.Equal((300, 1, 7L, 100.0), (raid.LockedGold, raid.Level, raid.Seed, raid.Fight.Morale));
-        Assert.Equal([RaidTrapKind.CRISPY_BOOTLEG, RaidTrapKind.ROOK_NEST_CHANDELIER, null], raid.Fight.Traps.Select(trap => trap?.Kind));
+        Assert.Equal([RaidTrapKind.CRISPY_BOOTLEG, RaidTrapKind.ROOK_NEST_CHANDELIER, null, null], raid.Fight.Traps.Select(trap => trap?.Kind));
 
         // Two maces, the dagger and the loose gold count. The lockbox and the sack do not.
         Assert.Equal(95 + 95 + 22 + 160, raid.WorthGP);

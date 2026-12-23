@@ -17,12 +17,8 @@ public sealed partial class Campaign
     public int TunnelsToUnlock => (int)_tuning.Value("unlock.tunnels");
 
     /// <summary>True for a goblin that may go on trips and defend the stash.</summary>
-    public bool IsUnlocked(GoblinVariantId goblin) => _unlocked.Contains(goblin) || _catalog.GoblinVariants[goblin].Unlock.Kind switch
-    {
-        GoblinUnlockKind.START => true,
-        GoblinUnlockKind.RAID_SURVIVAL => !RaidRules.ArePlayable,
-        _ => false,
-    };
+    public bool IsUnlocked(GoblinVariantId goblin) =>
+        _unlocked.Contains(goblin) || _catalog.GoblinVariants[goblin].Unlock.Kind == GoblinUnlockKind.START;
 
     /// <summary>
     /// Remembers that the goblin crawled a tunnel on this floor from one end to the other. Each tunnel counts once, and

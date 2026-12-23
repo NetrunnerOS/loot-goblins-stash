@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using LGS.Core.Data;
 using LGS.Core.Rules;
 using LGS.Goblins;
+using LGS.StashRaid;
 
 namespace LGS.Headless;
 
@@ -15,7 +16,7 @@ namespace LGS.Headless;
 /// </summary>
 internal static class Fingerprint
 {
-    public static string Of(string before, Campaign campaign, FloorPlay play, int ticks)
+    public static string Of(string before, Campaign campaign, IGoblinPlay play, int ticks)
     {
         var goblin = play.Goblin;
         var state = JsonSerializer.SerializeToNode(
@@ -47,6 +48,7 @@ internal static class Fingerprint
                     monster.Mood, monster.Position, monster.Bribed, monster.Seconds, monster.LongGuard, monster.Stunned, monster.Prey,
                 }),
                 Squads = play.Squads.Select(squad => squad.Snapshot()),
+                (play as RaidPlay)?.Fight,
             },
             LgsJson.Options);
         var text = new StringBuilder(before);

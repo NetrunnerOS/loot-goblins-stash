@@ -89,7 +89,7 @@ public sealed class UnlockTests
     public void TheFirstRaid_UnlocksTheHobgoblin_HoweverItEnds(int escaped)
     {
         var campaign = Load(new CampaignState(500, 100, 0, 2, [new ItemInstance("stash1", "006")], null));
-        Assert.Equal(!RaidRules.ArePlayable, campaign.IsUnlocked(GoblinVariantId.HOBGOBLIN));
+        Assert.False(campaign.IsUnlocked(GoblinVariantId.HOBGOBLIN));
         Assert.Throws<ArgumentException>(() => campaign.StartRaid(new RaidSetup(GoblinVariantId.PRY_RAT), 1));
 
         campaign.StartRaid(new RaidSetup(GoblinVariantId.SNEAK), 1);

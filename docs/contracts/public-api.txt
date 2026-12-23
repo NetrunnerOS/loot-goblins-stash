@@ -24,20 +24,30 @@ BribeCostMultiplierEffect type
 BribeCostMultiplierEffect.Factions get set IReadOnlyList<DenizenId>
 BribeCostMultiplierEffect.Value get set Double
 BribeCurrency enum HP_TITHE=0, DOG_TAGS=1, LEECHES=2
+BurrowUpgrade enum OILED_ROPES=1, BIGGER_LOCKBOX=2, SECOND_CHUTE_TRAP=3, MEANER_TRAPS=4
 Campaign new(CampaignState state, CatalogBundle catalog, Tuning tuning)
 Campaign new(CatalogBundle catalog, Tuning tuning)
 Campaign type
 Campaign.ArmTrap(TrapOrder order) TrapResult
 Campaign.BarnabyCredit get Int32
+Campaign.BreakDown(IEnumerable<String> instanceIds) Int32
+Campaign.BurrowLevel get Int32
 Campaign.BuyPerk(Int32 perkId) PerkPurchase
+Campaign.BuyUpgrade() UpgradePurchase
 Campaign.CanArmTrap(TrapOrder order) TrapResult
+Campaign.Cogs get Int32
+Campaign.CogsIn(ItemInstance item) Int32
 Campaign.CrawlTunnel(Int32 tunnel) Void
 Campaign.DeepestTheme get Int32
 Campaign.DodgesTax get Boolean
 Campaign.Equip(GoblinVariantId goblin, IReadOnlyList<Int32> perkIds) Void
 Campaign.EquippedOn(GoblinVariantId goblin) IReadOnlyList<Int32>
+Campaign.FindCogs(String pileId, Int32 cogs) Boolean
+Campaign.FindRoom(GoblinVariantId goblin, IEnumerable<String> instanceIds) IReadOnlyList<PackedLoot>
 Campaign.FinishRaid() RaidResult
 Campaign.FinishedThemes get Int32
+Campaign.ForPractice(Int32 raidLevel, Int32 burrowLevel, IReadOnlyList<ItemInstance> loan?, Int32 loanGP?) Campaign
+Campaign.Forecast(RaidSetup setup) RaidForecast
 Campaign.GetCaught(TaxStatus tax) RunResult
 Campaign.GoldGP get Int32
 Campaign.Heat get Double
@@ -46,9 +56,11 @@ Campaign.IsUnlocked(GoblinVariantId goblin) Boolean
 Campaign.Leave(FloorExit exit, TaxStatus tax, Double loadWhenCalled?) RunResult
 Campaign.LedgerCounts get Boolean
 Campaign.LedgerSold get Boolean
+Campaign.NextUpgrade get Nullable<BurrowUpgrade>
 Campaign.Pay(Int32 gold) Boolean
 Campaign.Perks get IReadOnlyList<Int32>
 Campaign.PerksOf(GoblinVariantId goblin) GoblinPerks
+Campaign.PriceOf(BurrowUpgrade upgrade) Int32
 Campaign.PriceOf(PerkDef perk) Int32
 Campaign.Raid get Raid
 Campaign.RaidIsDue get Boolean
@@ -72,6 +84,8 @@ Campaign.Xp get Int32
 CampaignState new(Int32 GoldGP, Double Heat, Int32 FinishedThemes, Int32 NextItemNumber, IReadOnlyList<ItemInstance> Stash, RunState Run)
 CampaignState type
 CampaignState.BarnabyCredit get set Int32
+CampaignState.BurrowLevel get set Int32
+CampaignState.Cogs get set Int32
 CampaignState.DodgesTax get set Boolean
 CampaignState.Equipped get set IReadOnlyList<EquippedPerks>
 CampaignState.FinishedThemes get set Int32
@@ -447,6 +461,7 @@ ItemDef.ArtKey get set String
 ItemDef.BaseGP get set Int32
 ItemDef.Category get set ItemCategory
 ItemDef.Clink get set Int32
+ItemDef.Cogs get set Int32
 ItemDef.Condition get set ConditionProfile
 ItemDef.Curse get set CurseDef
 ItemDef.DisplayId get set String
@@ -636,6 +651,13 @@ RaidFight.Morale get set Double
 RaidFight.Rusted get set IReadOnlyList<HeroClassId>
 RaidFight.SinceTrapSeconds get set Nullable<Double>
 RaidFight.Traps get set IReadOnlyList<RaidTrap>
+RaidForecast new(Int32 WorthGP, ValueTuple<Int32, Int32> WantsGP, Int32 BaitGP, Int32 GoldGP, IReadOnlyList<TrapResult> Traps)
+RaidForecast type
+RaidForecast.BaitGP get set Int32
+RaidForecast.GoldGP get set Int32
+RaidForecast.Traps get set IReadOnlyList<TrapResult>
+RaidForecast.WantsGP get set ValueTuple<Int32, Int32>
+RaidForecast.WorthGP get set Int32
 RaidOutcome enum TOTAL_REPEL=0, SUCCESSFUL_CON=1, SANCTUM_BREACH=2
 RaidResult new(RaidOutcome Outcome, IReadOnlyList<ItemInstance> LostBait, IReadOnlyList<ItemInstance> Stolen, Int32 StolenGold, IReadOnlyList<ItemInstance> Gear)
 RaidResult type
@@ -646,22 +668,27 @@ RaidResult.Stolen get set IReadOnlyList<ItemInstance>
 RaidResult.StolenGold get set Int32
 RaidRules new(Tuning tuning)
 RaidRules type
-RaidRules.ArePlayable get Boolean
 RaidRules.BombMorale(Int32 level, Int32 emptyHanded, Int32 withLoot) Double
 RaidRules.BreachShare(Int32 thieves) Double
 RaidRules.FallenMorale(Int32 level, Int32 fallen) Double
-RaidRules.FitsLockbox(IEnumerable<ItemDef> items, Int32 gold) Boolean
+RaidRules.FitsLockbox(IEnumerable<ItemDef> items, Int32 gold, Int32 burrowLevel?) Boolean
 RaidRules.GearTier(Int32 level) ItemTier
 RaidRules.HasRope(RaidTrapKind kind) Boolean
+RaidRules.IsBuilt(Int32 place, Int32 burrowLevel) Boolean
 RaidRules.IsPart(RaidTrapKind kind, LootItem item) Boolean
+RaidRules.LockboxSquares(Int32 burrowLevel) Int32
 RaidRules.MaxLevel get Int32
 RaidRules.Places field IReadOnlyList<RaidZone>
 RaidRules.PriorityTargetRef field String
+RaidRules.SetSeconds(Int32 burrowLevel) Double
+RaidRules.SquaresUsed(IEnumerable<ItemDef> items, Int32 gold) Int32
 RaidRules.StartMorale get Double
 RaidRules.Steal(IReadOnlyCollection<LootItem> hoard, Func<LootItem, Double> valueOf, Int32 gold, Int32 thieves) ValueTuple<IReadOnlyList<LootItem>, Int32>
+RaidRules.TopBurrowLevel field Int32
 RaidRules.TrapDamage(RaidTrapKind kind, Boolean corroded) Int32
 RaidRules.TrapGold(Int32 deepestTheme) Int32
-RaidRules.TrapMorale(RaidTrapKind kind, Int32 level, Int32 emptyHanded, Int32 withLoot, Nullable<Double> sinceTrapSeconds) Double
+RaidRules.TrapMorale(RaidTrapKind kind, Int32 level, Int32 emptyHanded, Int32 withLoot, Nullable<Double> sinceTrapSeconds, Int32 burrowLevel?) Double
+RaidRules.UpgradeCogs(BurrowUpgrade upgrade) Int32
 RaidRules.Wants(Int32 worthGP, Int64 seed) Int32
 RaidRules.WantsRange(Int32 worthGP) ValueTuple<Int32, Int32>
 RaidRules.ZoneOf(RaidTrapKind kind) RaidZone
@@ -967,7 +994,7 @@ TrapOrder type
 TrapOrder.Kind get set RaidTrapKind
 TrapOrder.Place get set Int32
 TrapOrder.WithGold get set Boolean
-TrapResult enum OK=0, PLACE_TAKEN=1, WRONG_ZONE=2, NO_PART=3, NOT_ENOUGH_GOLD=4, NO_BAIT=5, BARNABY_PLAYED=6, NOT_AT_A_ROPE=7, TOO_LATE=8
+TrapResult enum OK=0, PLACE_TAKEN=1, WRONG_ZONE=2, NO_PART=3, NOT_ENOUGH_GOLD=4, NO_BAIT=5, BARNABY_PLAYED=6, NOT_AT_A_ROPE=7, TOO_LATE=8, NOT_BUILT=9
 TreasureIds type
 TreasureIds.ClockworkChakram field String
 TreasureIds.DebtLedger field String
@@ -996,6 +1023,7 @@ TuningConstant.Value get set Double
 TuningLoader type
 TuningLoader.Load(String json) Tuning
 TuningLoader.LoadFromFile(String path) Tuning
+UpgradePurchase enum OK=0, NOT_ENOUGH_COGS=1, ALL_BUILT=2
 ValuationRules new(Tuning tuning)
 ValuationRules type
 ValuationRules.BarnabyCreditGP(LootItem item) Double

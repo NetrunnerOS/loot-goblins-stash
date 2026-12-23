@@ -1,10 +1,11 @@
 using Godot;
+using LGS.Core.Model;
 using LGS.Core.Rules;
 using LGS.Save;
 
 namespace LGS.Game;
 
-/// <summary>Opens the saved game and switches between home and a run.</summary>
+/// <summary>Opens the saved game and switches between home, runs and raids.</summary>
 public partial class Main : Node
 {
     private GameData _data = null!;
@@ -35,7 +36,7 @@ public partial class Main : Node
         // Everything that matters is saved as it happens. This only finishes the recording.
         if (what == NotificationWMCloseRequest)
         {
-            (_screen as RunScreen)?.SaveRecording();
+            (_screen as StageScreen)?.SaveRecording();
             GetTree().Quit();
         }
     }
@@ -45,12 +46,36 @@ public partial class Main : Node
         var home = new HomeScreen(_data, _campaign!, news);
         home.Entered += () =>
         {
-            var run = new RunScreen(_data, _campaign!);
+            if (_campaign!.Raid is not null)
+            {
+                Raid(_campaign, null);
+                return;
+            }
+
+            var run = new RunScreen(_data, _campaign);
             run.Left += GoHome;
             Show(run);
         };
         home.StartedOver += StartOver;
+        home.Preparing += PrepareRaid;
         Show(home);
+    }
+
+    /// <param name="practice">Null for a real raid.</param>
+    private void PrepareRaid(GoblinVariantId goblin, Practice? practice)
+    {
+        var setup = new RaidSetupScreen(_data, _campaign!, goblin, practice);
+        setup.Back += () => GoHome(null);
+        setup.Started += Raid;
+        Show(setup);
+    }
+
+    private void Raid(Campaign campaign, Practice? practice)
+    {
+        var raid = new RaidScreen(_data, campaign, practice is not null);
+        raid.Left += GoHome;
+        raid.Again += () => PrepareRaid(practice!.Plan!.Goblin, practice);
+        Show(raid);
     }
 
     private void StartOver()

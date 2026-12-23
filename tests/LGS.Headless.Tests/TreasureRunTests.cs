@@ -58,7 +58,7 @@ public sealed class TreasureRunTests
         run.Do(Go.Wait(10 * HeadlessRun.TicksPerSecond));
         var check = Replay.FromJson(run.ToReplay().ToJson()).Check(Samples.Catalog, Samples.Balance);
         Assert.True(check.Matches);
-        Assert.Equal(run.Campaign.GoldGP, check.Run.Campaign.GoldGP);
+        Assert.Equal(run.Campaign.GoldGP, check.Stage.Campaign.GoldGP);
     }
 
     /// <summary>The first run of a theme with this creature on its first floor, with the goblin close to it.</summary>

@@ -1,6 +1,6 @@
 # The game
 
-A first playable version (M1.10). Items, panels, buttons and bars have their art. Characters and rooms are still plain
+A first playable version (M1.10). Items, rooms, panels, buttons and bars have their art. Characters are still plain
 shapes, and there is no sound yet.
 
 ## Play it
@@ -17,7 +17,7 @@ You need Godot 4.8 or later, .NET edition, and the .NET 10 SDK.
 | W A S D or arrows | Move |
 | Hold Shift | Sprint, which uses stamina |
 | Hold Ctrl | Crouch: slow, quiet and hard to see |
-| E | Pick up, open, call the dumbwaiter, leave. Leaving a floor asks for a second press. |
+| E | Pick up, open, call the dumbwaiter, leave. Leaving a floor asks for a second press. In a raid: pull a rope, or set a new trap. |
 | Q | Choose something else in reach |
 | Tab | The sack: drag items to move them, R turns them, drag them out to drop them, right-click to eat or drink. Drag wax, silk or Holy Water onto an item to use it there. |
 | 1 to 5 | Use the item on that key: eat it, drink it, lay it, throw it at the mouse, or slam with it. In the sack, point at an item and press a number to put it on that key. |
@@ -48,11 +48,30 @@ Trips earn XP, which all goblins share. At home, **Perks** shows what the chosen
 perk does. A goblin takes up to five along, besides the one it starts with. The rules are in
 [perks.md](../docs/contracts/perks.md).
 
+## Raids
+
+At 100 Heat heroes come for their loot, and no trip starts until you have defended your stash. **Defend** opens the
+preparation, without a time limit:
+
+- **Traps:** pick one for each place. Another click pays with gold instead of its part, and one more takes it away.
+- **Bait** lies in the decoy vault. Raiders who find enough of it go home. **Lock** puts something in the lockbox, which
+  they never open. **Pack** puts it in the goblin's sack.
+
+In the raid, E at a rope in the wall tunnels sets off its trap. At an empty place, E sets a new trap and Q picks another
+kind, while the raiders carry on. The panel at the top shows their morale, the traps, and where everyone is. A raid can be
+left and goes on later.
+
+**Practice raid** plays one on a copy of your stash, at any level and with any upgrades. Nothing is lost or won. With little
+of your own you borrow some loot for it.
+
+**Cogs** come from clockwork, which **Break down** takes apart for good, and from loose piles in the dungeon. **Burrow** at
+home turns them into four upgrades. The rules are in [raid_contracts.md](../docs/contracts/raid_contracts.md).
+
 ## Earning goblins
 
 The Sneak, the Hoarder and the Alchemist can go from the start. The Pry-Rat joins after 15 different tunnels, crawled from
-one end to the other with any goblin. The home screen counts them. The Hobgoblin will join after the first raid on the
-stash, and can be played by everyone until raids are in the game. The rules are in [unlocks.md](../docs/contracts/unlocks.md).
+one end to the other with any goblin. The home screen counts them. The Hobgoblin joins after the first raid on the
+stash, won or lost. The rules are in [unlocks.md](../docs/contracts/unlocks.md).
 
 ## Saves and recordings
 
@@ -63,7 +82,7 @@ The game saves by itself. On Windows, saves are in `%APPDATA%\Godot\app_userdata
   rename `game-old.save` to `game.save`.
 - A save from an older version is converted by itself. The file as it was stays beside it, as `game-version-1.save`.
 
-Every run is recorded in the `replays` folder there. To check a recording:
+Every run and raid is recorded in the `replays` folder there. To check a recording:
 
 ```
 dotnet run --project src/LGS.Cli -c Release -- replay <file>
@@ -73,9 +92,12 @@ dotnet run --project src/LGS.Cli -c Release -- replay <file>
 
 All rules stay in the `LGS.*` projects under `src/`. This folder only reads keys, draws, and passes on actions.
 
-- `Main` opens the save and switches between `HomeScreen` and `RunScreen`.
+- `Main` opens the save and switches between `HomeScreen`, `RunScreen`, `RaidSetupScreen` and `RaidScreen`.
 - `PerkScreen` buys and equips perks. `PerkText` says what each one does, with numbers from `data/`.
-- `RunScreen` steps `HeadlessRun` 30 times a second, and `Walker` draws the moves in between. `RunScreen.Do` is the only way anything changes.
+- `StageScreen` is what trips and raids share: keys, camera, tips and the pause menu. It steps a `HeadlessStage` 30 times a second, and
+  `Walker` draws the moves in between. `StageScreen.Do` is the only way anything changes. `RunScreen` adds deals and leaving a floor,
+  and `RaidScreen` adds `RaidPanel` and `RaidResultPanel`.
+- `RaidSetupScreen` changes a `RaidPreparation`, which checks every choice. `BurrowScreen` builds upgrades. `TrapText` has the words about traps.
 - `TipBook` has the tips and when each one fits, `TipWindow` shows one, and `SeenTips` remembers in `tips.json`, next to
   the saves, which ones were read.
 - `Belt` holds the keys 1 to 5. What the player puts on them is in `keys.json` next to the saves.
@@ -83,7 +105,8 @@ All rules stay in the `LGS.*` projects under `src/`. This folder only reads keys
   colours and ready-made controls.
 - `Stonework` lays the floors and walls from the painted tiles in [tools/tile-maker](../tools/tile-maker/README.md). Who
   walks on them is still drawn as a plain shape, in `FloorDrawing`.
-- `FloorDrawing`, `EdgeArrows`, `Hud`, `SackPanel` and `DealPanel` show the state, and `HexPanel` asks which hex to cast. `Reach` lists what E can do.
+- `FloorDrawing`, `EdgeArrows`, `Hud`, `SackPanel` and `DealPanel` show the state, and `HexPanel` asks which hex to cast. `BurrowDrawing` adds
+  ropes, traps and the hoard for raids. `RunReach` and `RaidReach` list what E can do.
 - `ItemText` says what items do, with numbers from `data/`.
 - The game reads `data/` and `manifests/` from the folder above, or from next to an exported game.
 
@@ -93,6 +116,6 @@ Keep the words on a screen short: names, numbers and what a key does. Everything
 
 - **A tip**, for something the player has to know once. Add a line to a list in `TipBook`: an id, a title, one or two short
   sentences, and when it fits. Tips in `_atOnce` show right away. Tips in `_whenCalm` wait until nobody hunts the goblin
-  and the last tip is at least 8 seconds ago. Put stars around a key, as in `*Tab*`, to make it stand out.
+  and the last tip is at least 8 seconds ago. Tips in `_inRaid` show right away during a raid. Put stars around a key, as in `*Tab*`, to make it stand out.
 - **An entry in `ItemText.Use`**, for what an item does. It gives the item its label in the sack and its own tip.
 - **`Look.Hint`**, for details that show when the mouse rests on a button or a row.

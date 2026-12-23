@@ -237,4 +237,30 @@ public sealed class FloorPlayTests
         Assert.True(play.Squads[0].IsHunting);
         Assert.NotNull(campaign.Run);
     }
+
+    [Fact]
+    public void WalkingOverLooseCogs_TakesThemAlong_EvenWhenTheGoblinIsThenCaught()
+    {
+        var floor = Samples.Floor();
+        floor = floor with { Contents = floor.Contents with { Cogs = new CogPile("floor1.cogs", 3, new GridPoint(7, 4)) } };
+        var (campaign, play) = Stage.Start(floor);
+        var pile = WorldPoint.MiddleOf(new GridPoint(7, 4));
+        var found = 0;
+        for (var i = 0; i < 60; i++)
+        {
+            Assert.True(campaign.Cogs == 0 || found == 3);
+            play.Step(Samples.Tick, new GoblinInput(pile.X - play.Goblin.Position.X, pile.Y - play.Goblin.Position.Y, Stance.WALK));
+            found += play.FoundCogs;
+        }
+
+        Assert.Equal((3, 3), (found, campaign.Cogs));
+        Assert.Empty(campaign.Run!.Sack.Items);
+
+        // They stay gone after loading, and stay in the count whatever happens next.
+        (campaign, play) = Stage.Reload(campaign, floor);
+        play.Step(Samples.Tick, GoblinInput.Wait);
+        Assert.Equal((0, 3), (play.FoundCogs, campaign.Cogs));
+        campaign.GetCaught(new TaxStatus());
+        Assert.Equal(3, campaign.Cogs);
+    }
 }

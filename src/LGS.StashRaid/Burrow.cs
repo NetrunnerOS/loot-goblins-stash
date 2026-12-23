@@ -33,13 +33,21 @@ public static class Burrow
         Room(RaiderSquad.TrueHoard, 37, 4, 10, 10),
     ];
 
-    /// <summary>In the order raiders reach them. The last one also catches the two who work on the hidden door.</summary>
+    /// <summary>
+    /// By <see cref="TrapPlace.Index"/>. The third also catches the two who work on the hidden door, and the fourth comes
+    /// with an upgrade.
+    /// </summary>
     public static readonly IReadOnlyList<TrapPlace> Places =
     [
         new(0, Corner(10, 9), new GridPoint(9, 5)),
         new(1, Corner(23, 9), new GridPoint(23, TunnelRow)),
         new(2, Corner(32, 9), new GridPoint(32, TunnelRow)),
+        new(3, Corner(5, 9), new GridPoint(9, 2)),
     ];
+
+    /// <summary>The trap places a burrow of some level has, in the order raiders reach them.</summary>
+    public static IReadOnlyList<TrapPlace> PlacesAt(int burrowLevel) =>
+        [.. Places.Where(place => RaidRules.IsBuilt(place.Index, burrowLevel)).OrderBy(place => place.At.X)];
 
     /// <summary>Spots for bait around the two trap places of the False Vault, the best ones first.</summary>
     public static readonly IReadOnlyList<GridPoint> BaitTiles =
@@ -50,6 +58,9 @@ public static class Burrow
             }
             .SelectMany(by => new[] { new GridPoint(23 + by.X, 9 + by.Y), new GridPoint(32 + by.X, 9 + by.Y) }),
     ];
+
+    /// <summary>Decoy chests in the False Vault, one for each raider.</summary>
+    public static readonly IReadOnlyList<WorldPoint> Chests = [Corner(22, 5), Corner(31, 5), Corner(22, 13), Corner(31, 13)];
 
     /// <summary>The goblin starts at the first rope.</summary>
     public static readonly WorldPoint Start = Corner(10, 5);
@@ -65,7 +76,7 @@ public static class Burrow
             HiddenPassage = null,
         },
         Corner(1, 9),
-        [Corner(22, 5), Corner(31, 5), Corner(22, 13), Corner(31, 13)],
+        Chests,
         [Corner(33, 8), Corner(33, 10), Corner(31, 9), Corner(33, 12)],
         DoorM: (33 - 27) * WorldPoint.TileM);
 
@@ -78,6 +89,10 @@ public static class Burrow
     /// <summary>Lays bait on the best spots, in the order given.</summary>
     public static IReadOnlyList<BaitSpot> LayOut(IEnumerable<string> instanceIds) =>
         [.. instanceIds.Select((id, index) => new BaitSpot(id, BaitTiles[index % BaitTiles.Count]))];
+
+    /// <summary>The first and the last column of tiles of each zone, from the Mud-Chute inwards.</summary>
+    public static IReadOnlyList<(RaidZone Zone, int From, int To)> Columns { get; } =
+        [.. Zones.Skip(1).Select((zone, index) => ((RaidZone)index, zone.Origin.X, zone.Origin.X + zone.Size.Width - 1))];
 
     public static bool IsIn(int room, WorldPoint point) => Zones[room].Contains(point.Tile);
 

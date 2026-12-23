@@ -64,4 +64,18 @@ public sealed class GoblinSightTests
 
         Assert.InRange(goblin.Position.X, x - 0.3, x + 0.3);
     }
+
+    [Fact]
+    public void AtHome_TheGoblinSeesEverything_WhereverItIs()
+    {
+        var floor = Samples.Floor(loot: new PlacedLoot(new ItemInstance("gem", "059"), 1, new GridPoint(38, 8), false));
+        var (campaign, goblin) = Samples.Start(floor);
+        var sight = new GoblinSight(goblin, campaign.Run!, floor, Samples.Balance, watchesAll: true);
+        Assert.Equal(goblin.Map.Tiles.Order(ByPlace).ToArray(), sight.Explored.Order(ByPlace).ToArray());
+        Assert.Equal(sight.Explored.Count, sight.InSight.Count);
+        Assert.True(sight.CanSee(new WorldPoint(70, 10)));
+        Assert.Equal("gem", Assert.Single(sight.Loot).Item.InstanceId);
+    }
+
+    private static readonly Comparer<GridPoint> ByPlace = Comparer<GridPoint>.Create((a, b) => (a.X, a.Y).CompareTo((b.X, b.Y)));
 }

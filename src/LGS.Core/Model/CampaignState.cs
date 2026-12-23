@@ -125,4 +125,9 @@ public sealed record CampaignState(
 
     /// <summary>True until the first trip after those begins.</summary>
     public bool TaxFree { get; init; }
+
+    public int Cogs { get; init; }
+
+    /// <summary>How many of the <see cref="BurrowUpgrade"/>s are built.</summary>
+    public int BurrowLevel { get; init; }
 }
