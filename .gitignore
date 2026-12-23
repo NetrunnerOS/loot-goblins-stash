@@ -28,3 +28,6 @@ coverage.json
 *.save
 *.save.bak
 *.save.tmp
+
+# Python
+__pycache__/

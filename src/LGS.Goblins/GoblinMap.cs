@@ -81,6 +81,8 @@ public sealed class GoblinMap
     /// <summary>The tiles at each end of the hidden passage, just outside the rooms it joins. Empty when there is none.</summary>
     public IReadOnlyList<IReadOnlyList<GridPoint>> PassageMouths { get; }
 
+    public bool IsOpen(GridPoint tile) => _open.ContainsKey(tile);
+
     public Ground GroundAt(WorldPoint point) => _open.GetValueOrDefault(point.Tile);
 
     public void OpenPassage()

@@ -22,6 +22,18 @@
     { "prefix": "fx.item.wrap-wax.", "profile": "STRICT", "pivot": [0.5, 0.5], "sizes": ["192x192"], "keyIncludesVariant": true, "translucent": true },
     { "prefix": "fx.item.wrap-wax-pour.", "profile": "STRICT", "pivot": [0.5, 0.0], "sizes": ["48x34", "96x42"], "keyIncludesVariant": true },
     { "prefix": "fx.actor.", "profile": "STRICT", "pivot": [0.5, 0.9], "sizes": ["96x96"] },
-    { "prefix": "fx.marker.", "profile": "STRICT", "pivot": [0.5, 1.0], "sizes": ["48x48"] }
+    { "prefix": "fx.marker.", "profile": "STRICT", "pivot": [0.5, 1.0], "sizes": ["48x48"] },
+    { "prefix": "env.*.", "profile": "PAINTERLY", "pivot": [0.5, 0.5], "sizes": ["64x32"] },
+    { "prefix": "env.*.wall.", "profile": "PAINTERLY", "pivot": [0.5, 1.0], "sizes": ["32x96"] },
+    { "prefix": "env.*.cap.", "profile": "PAINTERLY", "pivot": [0.5, 1.0], "sizes": ["16x96"] },
+    { "prefix": "env.*.grate.", "profile": "PAINTERLY", "pivot": [0.5, 1.0], "sizes": ["32x96"] },
+    { "prefix": "env.*.door.", "profile": "PAINTERLY", "pivot": [0.5, 1.0], "sizes": ["32x96"] },
+    { "prefix": "env.*.slab.", "profile": "PAINTERLY", "pivot": [0.5, 0.5], "sizes": ["64x32"] },
+    { "prefix": "env.*.edge.", "profile": "PAINTERLY", "pivot": [0.5, 0.0], "sizes": ["32x40"] },
+    { "prefix": "env.*.pillar.", "profile": "PAINTERLY", "pivot": [0.5, 1.0], "sizes": ["64x80"] },
+    { "prefix": "env.*.stairs", "profile": "PAINTERLY", "pivot": [0.5, 0.5], "sizes": ["64x40"] },
+    { "prefix": "env.prop.", "profile": "PAINTERLY", "pivot": [0.5, 0.5], "sizes": ["48x32"] },
+    { "prefix": "env.prop.dumbwaiter", "profile": "PAINTERLY", "pivot": [0.5, 1.0], "sizes": ["64x96"] },
+    { "prefix": "env.prop.shadow.", "profile": "PAINTERLY", "pivot": [0.5, 0.5], "sizes": ["64x32"], "translucent": true }
   ]
 }

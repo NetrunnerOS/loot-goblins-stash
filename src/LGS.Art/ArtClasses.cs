@@ -19,6 +19,7 @@ public enum CanvasRule
 /// <summary>What one kind of art must look like. Kept in manifests/art/art-classes.json.</summary>
 public sealed record ArtClass
 {
+    /// <summary>How the keys start. A * stands for one whole part, so env.*.wall. covers env.f1.wall.tall.</summary>
     public required string Prefix { get; init; }
     public required string Profile { get; init; }
     public required IReadOnlyList<double> Pivot { get; init; }
@@ -61,7 +62,7 @@ public sealed partial class ArtClasses
         var variant = match.Groups["variant"].Value;
         var full = $"{key}.{variant}";
         var found = _classes.FirstOrDefault(entry =>
-                (entry.KeyIncludesVariant ? full : key).StartsWith(entry.Prefix, StringComparison.Ordinal))
+                Covers(entry.Prefix, entry.KeyIncludesVariant ? full : key))
             ?? throw new ArtException($"No entry in art-classes.json covers '{key}'.", "class");
 
         return new ArtAsset(
@@ -70,6 +71,9 @@ public sealed partial class ArtClasses
             int.Parse(match.Groups["scale"].Value),
             found);
     }
+
+    private static bool Covers(string prefix, string key) =>
+        Regex.IsMatch(key, $"^{Regex.Escape(prefix).Replace(@"\*", "[^.]+", StringComparison.Ordinal)}");
 
     [GeneratedRegex(@"^(?<key>[a-z0-9-]+/[a-z0-9-]+/[a-z0-9.-]+)(__(?<variant>[a-z0-9-]+))?@(?<scale>[1-9])x\.png$")]
     private static partial Regex NamePattern();

@@ -9,10 +9,12 @@ using LGS.ProcGen;
 
 namespace LGS.Game;
 
-/// <summary>Draws what the player knows of a floor, in plain shapes. It reads the game and never changes it.</summary>
+/// <summary>
+/// Draws what the player knows of a floor. Floors and walls are painted, see <see cref="Stonework"/>. Who walks there
+/// is still a plain shape. It reads the game and never changes it.
+/// </summary>
 public partial class FloorDrawing : Node2D
 {
-    private const float WallHeight = 26;
     private const float LegHeight = 5;
 
     /// <summary>How far the Wisp-Lantern's glow is drawn. Heroes notice it from anywhere they could see the goblin.</summary>
@@ -26,6 +28,7 @@ public partial class FloorDrawing : Node2D
 
     private readonly GameData _data = null!;
     private readonly HeadlessRun _run = null!;
+    private readonly Stonework _stone = null!;
     private readonly GroundLayer _ground = null!;
     private readonly double _suspicious;
     private readonly float _dustM;
@@ -48,6 +51,8 @@ public partial class FloorDrawing : Node2D
         _run = run;
         _suspicious = data.Tuning.Value("detection.suspicionThreshold");
         _dustM = (float)data.Tuning.Value("perk.dust.radiusM");
+        _stone = new Stonework(data, run);
+        AddChild(_stone);
         _ground = new GroundLayer(this);
         AddChild(_ground);
         AfterStep();
@@ -79,6 +84,7 @@ public partial class FloorDrawing : Node2D
         }
 
         _scents = _run.Play.Tricks.Bodies;
+        _stone.Update(_sight);
         _ground.QueueRedraw();
     }
 
@@ -132,6 +138,11 @@ public partial class FloorDrawing : Node2D
                 var at = Look.MiddleOf(exit.Tile);
                 things.Add((at.Y - 6, () => DrawExit(exit, at)));
             }
+        }
+
+        foreach (var (at, name) in _stone.HiddenDoors)
+        {
+            things.Add((at.Y, () => DrawWords(at, name, Look.Ivory)));
         }
 
         foreach (var barnaby in _floor.Population.Denizens.Where(denizen => denizen.Id == DenizenId.BARNABY))
@@ -528,16 +539,15 @@ public partial class FloorDrawing : Node2D
     {
         if (exit == _floor!.Population.WayDown)
         {
-            Diamond(at, 0.9f, Look.Ink);
-            Diamond(at + new Vector2(0, 3), 0.6f, Look.Slate);
             DrawWords(at + new Vector2(0, -20), "Stairs down", Look.Ivory);
             return;
         }
 
-        var goblin = _run.Play.Goblin;
-        DrawRect(new Rect2(at + new Vector2(-18, -44), 36, 44), goblin.DumbwaiterHere ? Look.Amber : Look.Oak);
-        DrawRect(new Rect2(at + new Vector2(-18, -44), 36, 44), Look.Bone, false, 2);
-        DrawWords(at + new Vector2(0, -52), goblin.DumbwaiterHere ? "Dumbwaiter is here" : "Dumbwaiter", Look.Ivory);
+        var here = _run.Play.Goblin.DumbwaiterHere;
+        var (atlas, region) = _data.Picture(here ? "env.prop.dumbwaiter-here" : "env.prop.dumbwaiter");
+        var dim = _sight.InSight.Contains(exit.Tile) ? Colors.White : Stonework.OutOfSight;
+        DrawTextureRectRegion(atlas, new Rect2(at - new Vector2(region.Size.X / 2, 88), region.Size), region, dim);
+        DrawWords(at + new Vector2(0, -92), here ? "Dumbwaiter is here" : "Dumbwaiter", Look.Ivory);
     }
 
     /// <summary>A rounded post with a head on top and two feet that step out from under it.</summary>
@@ -572,13 +582,6 @@ public partial class FloorDrawing : Node2D
         DrawSetTransform(Vector2.Zero);
     }
 
-    private void Diamond(Vector2 middle, float scale, Color color) => DrawColoredPolygon(
-        [
-            middle + new Vector2(0, -Look.HalfTile.Y * scale), middle + new Vector2(Look.HalfTile.X * scale, 0),
-            middle + new Vector2(0, Look.HalfTile.Y * scale), middle + new Vector2(-Look.HalfTile.X * scale, 0),
-        ],
-        color);
-
     private void DrawBar(Vector2 middle, float share, Color color)
     {
         var frame = new Rect2(middle - new Vector2(20, 3), 40, 6);
@@ -599,7 +602,7 @@ public partial class FloorDrawing : Node2D
         DrawString(ThemeDB.FallbackFont, at, words, HorizontalAlignment.Center, 200, 12, color);
     }
 
-    /// <summary>Floors and walls. They only change after a step, so they are drawn apart from what moves.</summary>
+    /// <summary>What was spilled, set or marked on the floor. It only changes after a step, so it is drawn apart from what moves.</summary>
     private sealed partial class GroundLayer : Node2D
     {
         private readonly FloorDrawing _owner = null!;
@@ -616,55 +619,6 @@ public partial class FloorDrawing : Node2D
 
         public override void _Draw()
         {
-            var sight = _owner._sight;
-            var map = _owner._run.Play.Goblin.Map;
-            var open = map.Tiles as ICollection<GridPoint> ?? [.. map.Tiles];
-            var stone = _owner._floor!.Dungeon.Theme switch
-            {
-                FloorId.F1_SUNKEN_CISTERN => Look.Slate,
-                FloorId.F2_CLOCKWORK_RELIQUARY => Look.Burlap.Darkened(0.35f),
-                FloorId.F3_ASHFALL_OSSUARY => Look.Bone.Darkened(0.6f),
-                _ => Look.Violet.Lerp(Look.Slate, 0.75f),
-            };
-            foreach (var tile in sight.Explored.OrderBy(tile => tile.X + tile.Y))
-            {
-                var light = sight.InSight.Contains(tile) ? 0 : 0.45f;
-                var color = map.GroundAt(WorldPoint.MiddleOf(tile)) switch
-                {
-                    Ground.VENT => Look.Ink.Lightened(0.12f),
-                    Ground.CULVERT => Look.Teal.Darkened(0.35f),
-                    Ground.CANAL => Look.Teal,
-                    Ground.RAFTERS => Look.Oak,
-                    _ => stone,
-                };
-                color = (tile.X + tile.Y) % 2 == 0 ? color : color.Lightened(0.05f);
-                Tile(tile, color.Darkened(light));
-
-                var wall = stone.Lightened(0.25f).Darkened(light);
-                var (top, right, bottom, left) = Corners(tile);
-                if (!open.Contains(tile with { X = tile.X - 1 }))
-                {
-                    Wall(left, top, wall);
-                }
-
-                if (!open.Contains(tile with { Y = tile.Y - 1 }))
-                {
-                    Wall(top, right, wall.Darkened(0.2f));
-                }
-
-                if (!open.Contains(tile with { X = tile.X + 1 }))
-                {
-                    DrawLine(right, bottom, wall, 3);
-                }
-
-                if (!open.Contains(tile with { Y = tile.Y + 1 }))
-                {
-                    DrawLine(bottom, left, wall, 3);
-                }
-            }
-
-            DrawMess(sight);
-            DrawHiddenDoor(sight);
             foreach (var dust in _owner._run.Play.Tricks.Dust)
             {
                 DrawColoredPolygon(Circle(Look.ToScreen(dust.At), _owner._dustM)[..^1], new Color(Look.Bone, 0.55f));
@@ -712,63 +666,6 @@ public partial class FloorDrawing : Node2D
                     DrawLine(right, right + new Vector2(0, -9), Look.Oak, 4);
                     break;
             }
-        }
-
-        private void DrawMess(GoblinSight sight)
-        {
-            foreach (var mess in _owner._floor!.Contents.Mess.Where(mess => sight.Explored.Contains(mess.Tile)))
-            {
-                var color = mess.Kind switch
-                {
-                    FightMessKind.BODY => Look.Bone.Darkened(0.3f),
-                    FightMessKind.BROKEN_GEAR => Look.SlateLight,
-                    _ => Look.Ink,
-                };
-                DrawCircle(Look.MiddleOf(mess.Tile), mess.Kind == FightMessKind.SCORCH_MARK ? 9 : 5, new Color(color, 0.7f));
-            }
-        }
-
-        private void DrawHiddenDoor(GoblinSight sight)
-        {
-            var goblin = _owner._run.Play.Goblin;
-            if (!goblin.PassageSpotted || goblin.PassageOpen)
-            {
-                return;
-            }
-
-            foreach (var tile in goblin.Map.PassageMouths.SelectMany(mouth => mouth).Where(tile => IsNextTo(sight, tile)))
-            {
-                Tile(tile, Look.Amber.Darkened(0.5f));
-                var (top, right, bottom, left) = Corners(tile);
-                DrawPolyline([left, top.Lerp(bottom, 0.4f), top.Lerp(bottom, 0.6f), right], Look.Ink, 3);
-            }
-        }
-
-        private static bool IsNextTo(GoblinSight sight, GridPoint tile) =>
-            sight.Explored.Contains(tile with { X = tile.X - 1 }) || sight.Explored.Contains(tile with { X = tile.X + 1 }) ||
-            sight.Explored.Contains(tile with { Y = tile.Y - 1 }) || sight.Explored.Contains(tile with { Y = tile.Y + 1 });
-
-        private void Tile(GridPoint tile, Color color)
-        {
-            var (top, right, bottom, left) = Corners(tile);
-            DrawColoredPolygon([top, right, bottom, left], color);
-        }
-
-        private void Wall(Vector2 from, Vector2 to, Color color)
-        {
-            var up = Up * WallHeight;
-            DrawColoredPolygon([from, to, to + up, from + up], color);
-            DrawLine(from + up, to + up, color.Lightened(0.2f), 2);
-        }
-
-        private static (Vector2 Top, Vector2 Right, Vector2 Bottom, Vector2 Left) Corners(GridPoint tile)
-        {
-            var middle = Look.MiddleOf(tile);
-            return (
-                middle + new Vector2(0, -Look.HalfTile.Y),
-                middle + new Vector2(Look.HalfTile.X, 0),
-                middle + new Vector2(0, Look.HalfTile.Y),
-                middle + new Vector2(-Look.HalfTile.X, 0));
         }
     }
 }

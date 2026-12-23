@@ -13,4 +13,33 @@ public sealed class RepoArtTests
     public void AtlasesAndManifest_AreUpToDate() => Assert.True(
         Project.StaleFiles().Count == 0,
         "Art changed. Run: dotnet run --project tools/atlas-pack");
+
+    /// <summary>The names that game/scripts/Stonework.cs asks for.</summary>
+    [Theory]
+    [InlineData("f1")]
+    [InlineData("f2")]
+    [InlineData("f3")]
+    [InlineData("f4")]
+    public void EveryTheme_HasAllTiles(string theme)
+    {
+        string[] sides = ["left", "right"];
+        string[] heights = ["low", "mid", "tall"];
+        string[] doors = ["cracked", "bolted"];
+        string[] wanted =
+        [
+            .. Numbered("floor", 36), .. Numbered("vent", 9), .. Numbered("culvert", 9), .. Numbered("canal", 9),
+            .. Numbered("rafters", 9), .. Numbered("pillar", 3), "stairs", .. doors.Select(door => $"slab.{door}"),
+            .. sides.SelectMany(side => (string[])
+            [
+                $"grate.{side}", .. Numbered($"edge.{side}", 4), .. doors.Select(door => $"door.{door}.{side}"),
+                .. heights.Select(height => $"cap.{height}.{side}"),
+                .. heights.SelectMany(height => Numbered($"wall.{height}.{side}", 4)).SelectMany(wall => (string[])[wall, $"{wall}-start"]),
+            ]),
+        ];
+        var there = Project.Build().Manifest.Entries;
+
+        Assert.Empty(wanted.Where(name => !there.ContainsKey($"env.{theme}.{name}")));
+
+        static IEnumerable<string> Numbered(string name, int count) => Enumerable.Range(0, count).Select(i => $"{name}.{i}");
+    }
 }

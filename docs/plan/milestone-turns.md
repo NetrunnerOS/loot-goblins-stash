@@ -59,14 +59,14 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | M2.2a | UI 9-slice art swap: panels, buttons, bars, belt and the sack ([how they are made](../../tools/ui-maker/README.md)) | ✅ |
 | M2.2a+ | Fewer words on the screens, and tips that show once, the first time something comes up ([how to add one](../../game/README.md#words-and-tips)) | ✅ |
 | M2.2b | 108 item icon swap. Batches 01 and 02 (36 icons) are finished and show in the game | ☐ |
-| M2.3a | Floors 1–3 tileset swap (Sunken Cistern) | ☐ |
-| M2.3b | Floors 4–6 tileset swap (Clockwork Reliquary) | ☐ |
+| M2.3a | Floors 1–3 tileset swap (Sunken Cistern) ([how they are made](../../tools/tile-maker/README.md)) | ✅ |
+| M2.3b | Floors 4–6 tileset swap (Clockwork Reliquary) | ✅ |
 | M2.3c | Sneak animation set. Then write and freeze the art contract, `docs/contracts/art_manifest_contract.md` | ☐ |
 | M2.4 | Stash Raid simulation: 3 zones, traps, morale/greed. Then write and freeze the raid contract, `docs/contracts/raid_contracts.md` | ✅ |
 | M2.5 | Raid debug play + four upgrade tiers | ☐ |
 | M2.6 | Hobgoblin rules: vents, stance, bribe, combat hand, parry/sap | ☐ |
 | M2.7 | Unlock persistence + save migration | ☐ |
-| M2.8 | Art batch 3: denizens, F3/F4, Hobgoblin animations | ☐ |
+| M2.8 | Art batch 3: denizens, F3/F4, Hobgoblin animations. The tiles for Floors 7–12 are finished. Denizens and Hobgoblin come next, in the look of the painted goblin | ☐ |
 | M2.9 | End-to-end acceptance + performance capture | ☐ |
 
 ## Current position
@@ -140,8 +140,7 @@ rectangular, L-shaped, round, collapsed or pillared. A vault, on Floors 3, 6, 9 
 | M1.10 | Done: it plays through `HeadlessRun.Do`, so that every run in the debug slice can be recorded and replayed. It gives `FloorPlay.Step` the player's input, and calls its `Stab`, `Bribe` and `CallDumbwaiter`. See the [hero contract](../contracts/hfsm_contracts.md). |
 | M1.11 | The perk for barging through cracked walls is only data. The acid's data says 1.5 s; the approved rule is 2 s. |
 | M1.7d | Done: see [monsters, bribes and the shop](../contracts/monsters.md). No generated loot has a hidden bonus yet, so Barnaby has nothing to reveal. |
-| M2.3 | Tiles need inner and outer wall corners, pillars, rubble, vent and culvert mouths, cracked walls and bolted doors, all on the 64 x 32 grid. |
-| M2.3, M2.8 | Tilesets for Floors 7 to 9 and 10 to 12 are only listed in M2.8. |
+| M2.3, M2.8 | Done for all four themes: walls with corners and ends, pillars, vent grates, water, rafters, stairs, cracked walls and bolted doors, on the 64 x 32 grid. There is no rubble: a collapsed room only has less floor. Walls are tall, but low where a tall one would hide floor that the player knows. |
 
 ## Going home, the stash and saving (M1.8)
 
