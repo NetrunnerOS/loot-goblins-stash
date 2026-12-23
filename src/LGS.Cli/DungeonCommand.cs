@@ -38,8 +38,10 @@ public static class DungeonCommand
         var map = Enumerable.Range(0, dungeon.Size.Height)
             .Select(_ => Enumerable.Repeat(' ', dungeon.Size.Width).ToArray())
             .ToArray();
+        Passage[] hidden = dungeon.HiddenPassage is null ? [] : [dungeon.HiddenPassage.Route];
+
         // Vents go first, so that a culvert shows where the two share tiles.
-        foreach (var passage in dungeon.Tunnels.OrderByDescending(tunnel => tunnel.Kind).Concat(dungeon.Corridors))
+        foreach (var passage in dungeon.Tunnels.OrderByDescending(tunnel => tunnel.Kind).Concat(dungeon.Corridors).Concat(hidden))
         {
             foreach (var tile in passage.Tiles)
             {
@@ -47,6 +49,7 @@ public static class DungeonCommand
                 {
                     PassageKind.VENT => '-',
                     PassageKind.CULVERT => '=',
+                    PassageKind.HIDDEN => '?',
                     _ => '+',
                 };
             }
@@ -68,7 +71,12 @@ public static class DungeonCommand
             output.WriteLine(row);
         }
 
-        output.WriteLine("E entrance, F fight, H hall, C camp, V vault, D den, + corridor, = culvert, - vent");
+        output.WriteLine("E entrance, F fight, H hall, C camp, V vault, D den, + corridor, = culvert, - vent, ? hidden");
+        if (dungeon.HiddenPassage is not null)
+        {
+            output.WriteLine($"Hidden passage: {dungeon.HiddenPassage.Kind}");
+        }
+
         output.WriteLine(string.Join(", ", dungeon.Rooms.Concat(dungeon.Dens).Select(room => $"{Symbol(room)} {room.LootBudgetGP}")) + " GP");
     }
 

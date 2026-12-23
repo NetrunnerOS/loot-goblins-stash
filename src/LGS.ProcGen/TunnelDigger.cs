@@ -22,14 +22,14 @@ internal sealed class TunnelDigger
         GridFootprint size,
         int plotTiles,
         IReadOnlyList<DungeonRoom> rooms,
-        IEnumerable<Passage> corridors,
+        IEnumerable<Passage> obstacles,
         RandomStream random)
     {
         _size = size;
         _closed = new bool[size.Width, size.Height];
-        foreach (var tile in corridors.SelectMany(corridor => corridor.Tiles))
+        foreach (var tile in obstacles.SelectMany(passage => passage.Tiles))
         {
-            // One tile of rock on every side of a corridor stays solid.
+            // One tile of rock on every side of an existing passage stays solid.
             foreach (var near in Passage.Brush(new GridPoint(tile.X - 1, tile.Y - 1), 3))
             {
                 _closed[near.X, near.Y] = true;
@@ -49,7 +49,11 @@ internal sealed class TunnelDigger
         _mouths = [.. rooms.Select(room => Mouths(room, plotTiles, random))];
     }
 
-    public Passage Dig(PassageKind kind, int from, int to)
+    /// <summary>Always finds a way when corridors are the only obstacles.</summary>
+    public Passage Dig(PassageKind kind, int from, int to) => TryDig(kind, from, to)
+        ?? throw new InvalidOperationException($"No tunnel fits between rooms {from} and {to}.");
+
+    public Passage? TryDig(PassageKind kind, int from, int to)
     {
         var walkable = (bool[,])_lanes.Clone();
         foreach (var tile in _mouths[from].Concat(_mouths[to]).SelectMany(mouth => mouth))
@@ -83,7 +87,7 @@ internal sealed class TunnelDigger
             }
         }
 
-        throw new InvalidOperationException($"No tunnel fits between rooms {from} and {to}.");
+        return null;
     }
 
     private static GridPoint[] Trace(Dictionary<GridPoint, GridPoint> cameFrom, GridPoint end)

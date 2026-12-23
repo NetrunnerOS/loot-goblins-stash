@@ -25,7 +25,31 @@ public enum PassageKind
 
     /// <summary>One tile wide. Every goblin but the Hobgoblin fits.</summary>
     VENT,
+
+    /// <summary>Two tiles wide. See <see cref="HiddenPassage"/>.</summary>
+    HIDDEN,
 }
+
+public enum HiddenPassageKind
+{
+    /// <summary>Must be smashed open.</summary>
+    CRACKED_WALL,
+
+    /// <summary>Must be unbolted.</summary>
+    BOLTED_SHORTCUT,
+
+    /// <summary>Open, but home to Sump-Warden Murk.</summary>
+    CANAL,
+
+    /// <summary>Open, but home to the Carrion Rooks.</summary>
+    RAFTERS,
+}
+
+/// <summary>
+/// A rare secret way between two main rooms that skips at least one other. It never joins a
+/// tunnel. Finding, opening and guarding it are for the turns that add movement and monsters.
+/// </summary>
+public sealed record HiddenPassage(HiddenPassageKind Kind, Passage Route);
 
 /// <summary>
 /// A way between two rooms. <paramref name="Path"/> is in walking order; a passage two tiles wide
@@ -52,7 +76,8 @@ public sealed record Passage(PassageKind Kind, int FromRoom, int ToRoom, IReadOn
 
 /// <summary>
 /// <paramref name="Rooms"/> runs in walking order: the entrance is first and the vault is last.
-/// Room indexes carry on into <paramref name="Dens"/>, which only tunnels reach.
+/// Room indexes carry on into <paramref name="Dens"/>, which only tunnels reach. Most floors
+/// have no hidden passage.
 /// </summary>
 public sealed record Dungeon(
     long Seed,
@@ -61,4 +86,5 @@ public sealed record Dungeon(
     IReadOnlyList<DungeonRoom> Rooms,
     IReadOnlyList<DungeonRoom> Dens,
     IReadOnlyList<Passage> Corridors,
-    IReadOnlyList<Passage> Tunnels);
+    IReadOnlyList<Passage> Tunnels,
+    HiddenPassage? HiddenPassage);

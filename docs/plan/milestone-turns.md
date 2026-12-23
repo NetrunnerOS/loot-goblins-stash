@@ -69,5 +69,6 @@ detection are in `LGS.Core.Rules`. The public API and tuning keys are frozen by
 sack itself (`Sack`) and a command that packs and prints one (`src/LGS.Cli`). M1.2
 adds `LGS.ProcGen`: a fresh seed gives each run its own main route, and the same seed
 replays it. M1.3 adds vents, culverts and hidden dens that only goblins can
-use. The next turn is **M1.4: aftermath simulation and socket weighting**. The M0 exit review is still open
+use, and an 8% chance per floor of one hidden passage. Opening hidden passages, and the
+monsters in them, still need rules in M1.5 and M1.6. The next turn is **M1.4: aftermath simulation and socket weighting**. The M0 exit review is still open
 because its five exit criteria are not written down.

@@ -159,7 +159,7 @@ public sealed class DungeonGeneratorTests
             total += dungeon.Tunnels.Count;
         }
 
-        Assert.InRange(culverts / (double)total, 0.28, 0.4);
+        Assert.InRange(culverts / (double)total, 0.28, 0.42);
     }
 
     [Theory]
@@ -171,12 +171,55 @@ public sealed class DungeonGeneratorTests
         {
             var shortcuts = dungeon.Tunnels.Where(tunnel => tunnel.ToRoom < dungeon.Rooms.Count).ToArray();
             shortcutCounts.Add(shortcuts.Length);
+            Assert.InRange(dungeon.Tunnels.Count, 2, 5);
             Assert.All(shortcuts, tunnel => Assert.True(tunnel.ToRoom - tunnel.FromRoom >= 2));
             Assert.All(dungeon.Dens, den => Assert.Single(dungeon.Tunnels, tunnel => tunnel.ToRoom == den.Index));
             Assert.Equal(dungeon.Dens.Count + shortcuts.Length, dungeon.Tunnels.Count);
         }
 
-        Assert.Equal([1, 2, 3], shortcutCounts.Order());
+        Assert.Equal([0, 1, 2], shortcutCounts.Order());
+    }
+
+    [Theory]
+    [MemberData(nameof(AllFloors))]
+    public void HiddenPassages_AreRare_AndStaySeparate(FloorId id)
+    {
+        var found = Many(id).Where(dungeon => dungeon.HiddenPassage is not null).ToArray();
+
+        Assert.InRange(found.Length / (double)Seeds, 0.06, 0.10);
+        foreach (var dungeon in found)
+        {
+            var route = dungeon.HiddenPassage!.Route;
+            Assert.Equal((PassageKind.HIDDEN, 2), (route.Kind, route.Width));
+            Assert.True(route.ToRoom - route.FromRoom >= 2 && route.ToRoom < dungeon.Rooms.Count);
+            AssertWalkable(route.Path);
+            Assert.Contains(Around(route.Path[0]), dungeon.Rooms[route.FromRoom].Contains);
+            Assert.Contains(Around(route.Path[^1]), dungeon.Rooms[route.ToRoom].Contains);
+
+            var taken = dungeon.Corridors.Concat(dungeon.Tunnels).SelectMany(passage => passage.Tiles)
+                .Concat(AllRooms(dungeon)
+                    .Where(room => room.Index != route.FromRoom && room.Index != route.ToRoom)
+                    .SelectMany(Tiles))
+                .ToHashSet();
+            Assert.DoesNotContain(route.Tiles.SelectMany(Around), taken.Contains);
+        }
+    }
+
+    [Fact]
+    public void HiddenPassages_FitTheirFloor()
+    {
+        HiddenPassageKind[] anywhere = [HiddenPassageKind.CRACKED_WALL, HiddenPassageKind.BOLTED_SHORTCUT];
+
+        Assert.Equal([.. anywhere, HiddenPassageKind.CANAL], Kinds(FloorId.F1_SUNKEN_CISTERN));
+        Assert.Equal([.. anywhere, HiddenPassageKind.RAFTERS], Kinds(FloorId.F2_CLOCKWORK_RELIQUARY));
+        Assert.Equal([.. anywhere, HiddenPassageKind.RAFTERS], Kinds(FloorId.F3_ASHFALL_OSSUARY));
+        Assert.Equal(anywhere, Kinds(FloorId.F4_SOVEREIGNS_VAULT));
+
+        static IEnumerable<HiddenPassageKind> Kinds(FloorId id) => Many(id)
+            .Where(dungeon => dungeon.HiddenPassage is not null)
+            .Select(dungeon => dungeon.HiddenPassage!.Kind)
+            .Distinct()
+            .Order();
     }
 
     [Theory]

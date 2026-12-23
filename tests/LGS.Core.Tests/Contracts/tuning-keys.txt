@@ -57,6 +57,7 @@ procgen.den.countMin
 procgen.den.lootShare
 procgen.den.maxTiles
 procgen.den.minTiles
+procgen.hidden.chance
 procgen.room.cellTiles
 procgen.room.maxTiles
 procgen.room.minTiles
@@ -64,6 +65,7 @@ procgen.spine.extraRoomsMax
 procgen.spine.firstFloorMinRooms
 procgen.spine.roomsPerFloor
 procgen.tunnel.culvertShare
+procgen.tunnel.keepShare
 procgen.tunnel.shortcutsMax
 procgen.tunnel.shortcutsMin
 procgen.vault.lootShareMax

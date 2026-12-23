@@ -32,6 +32,8 @@ public sealed class DungeonGenerator
     private readonly double _culvertShare;
     private readonly int _minShortcuts;
     private readonly int _maxShortcuts;
+    private readonly double _tunnelsKept;
+    private readonly double _hiddenChance;
 
     public DungeonGenerator(Tuning tuning)
     {
@@ -54,6 +56,8 @@ public sealed class DungeonGenerator
         _culvertShare = tuning.Value("procgen.tunnel.culvertShare");
         _minShortcuts = (int)tuning.Value("procgen.tunnel.shortcutsMin");
         _maxShortcuts = (int)tuning.Value("procgen.tunnel.shortcutsMax");
+        _tunnelsKept = tuning.Value("procgen.tunnel.keepShare");
+        _hiddenChance = tuning.Value("procgen.hidden.chance");
 
         // A route needs an entrance, a fight, a camp and a vault. In its plot, a room keeps clear
         // of the two-tile tunnel lane and of one tile of rock on each side. A route of four rooms
@@ -61,7 +65,8 @@ public sealed class DungeonGenerator
         if (_firstFloorMinRooms < 4 || _minRoom < 5 || _maxRoom < _minRoom || _maxRoom > _plot - 4 ||
             _minDens < 1 || _maxDens < _minDens || _maxDens > 4 || _minDen < 3 || _maxDen < _minDen ||
             _maxDen > _plot - 4 || _vaultMax + _denLoot >= 1 ||
-            _minShortcuts < 0 || _maxShortcuts < _minShortcuts || _culvertShare is < 0 or > 0.5)
+            _minShortcuts < 0 || _maxShortcuts < _minShortcuts || _culvertShare is < 0 or > 0.5 ||
+            _tunnelsKept is < 0 or > 1 || _hiddenChance is < 0 or > 1)
         {
             throw new DataValidationException(
                 "Tuning data is invalid.", ["procgen: room counts or sizes do not fit together."]);
@@ -111,7 +116,43 @@ public sealed class DungeonGenerator
             .Select((link, index) => digger.Dig(
                 index < culverts ? PassageKind.CULVERT : PassageKind.VENT, link.From, link.To))
             .ToArray();
-        return new Dungeon(seed, floor.Id, size, rooms, denRooms, corridors, tunnels);
+        var hidden = Hidden(floor, size, rooms, [.. corridors, .. tunnels], new RandomStream(seed, $"{floor.Id}.hidden"));
+        return new Dungeon(seed, floor.Id, size, rooms, denRooms, corridors, tunnels, hidden);
+    }
+
+    /// <summary>One roll per floor. When it succeeds, the kind and the two rooms are random too.</summary>
+    private HiddenPassage? Hidden(
+        FloorDef floor, GridFootprint size, DungeonRoom[] rooms, Passage[] obstacles, RandomStream random)
+    {
+        if (random.NextDouble() >= _hiddenChance)
+        {
+            return null;
+        }
+
+        List<HiddenPassageKind> kinds = [HiddenPassageKind.CRACKED_WALL, HiddenPassageKind.BOLTED_SHORTCUT];
+        if (floor.SpecialistLairs.Contains(RoomArchetypeId.MURK_CANAL))
+        {
+            kinds.Add(HiddenPassageKind.CANAL);
+        }
+
+        if (floor.SpecialistLairs.Contains(RoomArchetypeId.CARRION_RAFTERS))
+        {
+            kinds.Add(HiddenPassageKind.RAFTERS);
+        }
+
+        var kind = kinds[random.Next(0, kinds.Count - 1)];
+        var pairs = (
+            from a in rooms
+            from b in rooms
+            where b.Index > a.Index + 1
+            select (From: a.Index, To: b.Index)).ToArray();
+        random.Shuffle(pairs);
+
+        // Tunnels can cut some rooms off from each other, so this takes the first pair that fits.
+        var digger = new TunnelDigger(size, _plot, rooms, obstacles, random);
+        var route = pairs.Select(pair => digger.TryDig(PassageKind.HIDDEN, pair.From, pair.To))
+            .FirstOrDefault(passage => passage is not null);
+        return route is null ? null : new HiddenPassage(kind, route);
     }
 
     // Plot (0, 0) starts at tile (1, 1): its lane fills offsets 0 and 1, rock offset 2, and the
@@ -133,8 +174,8 @@ public sealed class DungeonGenerator
     }
 
     /// <summary>
-    /// Pairs of rooms to join: one tunnel per den, to a main room beside it, and a few shortcuts
-    /// that skip at least one main room. The order is random, except that a den comes last:
+    /// Pairs of rooms to join: one tunnel per den, to a main room beside it, and up to a few
+    /// shortcuts that skip at least one main room. The order is random, except that a den comes last:
     /// culverts are taken from the front, so the Hobgoblin can never reach every den.
     /// </summary>
     private (int From, int To)[] Links(GridPoint[] plots, int roomCount, RandomStream random)
@@ -152,7 +193,9 @@ public sealed class DungeonGenerator
             select (From: a, To: b)).ToArray();
         random.Shuffle(shortcuts);
 
-        (int, int)[] links = [.. dens[1..], .. shortcuts.Take(random.Next(_minShortcuts, _maxShortcuts))];
+        var rolled = dens.Length + Math.Min(shortcuts.Length, random.Next(_minShortcuts, _maxShortcuts));
+        var kept = Math.Max(dens.Length, (int)Math.Floor((rolled * _tunnelsKept) + 1e-9));
+        (int, int)[] links = [.. dens[1..], .. shortcuts.Take(kept - dens.Length)];
         random.Shuffle(links);
         return [.. links, dens[0]];
 
