@@ -1,0 +1,46 @@
+[
+    {
+        "id": "VANGUARD",
+        "displayName": "Vanguard",
+        "health": 160,
+        "chaseSpeedPct": 110,
+        "sightMult": 1.0,
+        "canBeKnockedOver": false,
+        "seesThroughPlayingDead": false,
+        "carriesLight": false,
+        "healsAtCamp": false
+    },
+    {
+        "id": "ROGUE",
+        "displayName": "Rogue",
+        "health": 90,
+        "chaseSpeedPct": 145,
+        "sightMult": 1.25,
+        "canBeKnockedOver": true,
+        "seesThroughPlayingDead": true,
+        "carriesLight": false,
+        "healsAtCamp": false
+    },
+    {
+        "id": "MAGE",
+        "displayName": "Mage",
+        "health": 70,
+        "chaseSpeedPct": 120,
+        "sightMult": 1.0,
+        "canBeKnockedOver": true,
+        "seesThroughPlayingDead": false,
+        "carriesLight": true,
+        "healsAtCamp": false
+    },
+    {
+        "id": "CLERIC",
+        "displayName": "Cleric",
+        "health": 110,
+        "chaseSpeedPct": 120,
+        "sightMult": 1.0,
+        "canBeKnockedOver": true,
+        "seesThroughPlayingDead": false,
+        "carriesLight": false,
+        "healsAtCamp": true
+    }
+]

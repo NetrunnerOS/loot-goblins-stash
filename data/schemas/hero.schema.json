@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lootgoblinsstash.local/schemas/hero.schema.json",
+  "title": "Loot Goblin's Stash hero class definition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "displayName", "health", "chaseSpeedPct", "sightMult", "canBeKnockedOver", "seesThroughPlayingDead", "carriesLight", "healsAtCamp"],
+  "properties": {
+    "id": { "enum": ["VANGUARD", "ROGUE", "MAGE", "CLERIC"] },
+    "displayName": { "type": "string", "minLength": 1 },
+    "health": { "type": "integer", "minimum": 1 },
+    "chaseSpeedPct": { "type": "number", "exclusiveMinimum": 0 },
+    "sightMult": { "type": "number", "exclusiveMinimum": 0 },
+    "canBeKnockedOver": { "type": "boolean" },
+    "seesThroughPlayingDead": { "type": "boolean" },
+    "carriesLight": { "type": "boolean" },
+    "healsAtCamp": { "type": "boolean" }
+  }
+}

@@ -34,6 +34,7 @@ public static class CatalogSchemas
     public static JsonSchemaValidator Denizen { get; } = Load("denizen");
     public static JsonSchemaValidator GoblinVariant { get; } = Load("goblin-variant");
     public static JsonSchemaValidator Floor { get; } = Load("floor");
+    public static JsonSchemaValidator Hero { get; } = Load("hero");
     public static JsonSchemaValidator Tuning { get; } = Load("tuning");
 
     private static JsonSchemaValidator Load(string name) =>

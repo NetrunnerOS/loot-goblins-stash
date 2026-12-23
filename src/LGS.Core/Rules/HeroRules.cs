@@ -1,0 +1,56 @@
+using LGS.Core.Data;
+using LGS.Core.Model;
+
+namespace LGS.Core.Rules;
+
+/// <summary>PROPOSED hero health and speed, and what high Heat adds: tougher heroes and a richer vault.</summary>
+public sealed class HeroRules
+{
+    private readonly Tuning _tuning;
+
+    public HeroRules(Tuning tuning)
+    {
+        _tuning = tuning;
+        if (tuning.Value("heat.boost.firstAt") > tuning.Value("heat.boost.secondAt"))
+        {
+            throw new DataValidationException(
+                "Tuning data is invalid.", ["heat.boost: firstAt cannot be above secondAt."]);
+        }
+    }
+
+    public int MaxHealth(HeroClassDef hero, int level)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(level, 1);
+
+        // Decimal, because 90 * 1.15 as a double falls just short of 103.5.
+        var perLevel = (decimal)_tuning.Value("hero.healthPerLevel");
+        return (int)Math.Round(hero.Health * (1 + (perLevel * (level - 1))), MidpointRounding.AwayFromZero);
+    }
+
+    public double ChaseMetresPerSecond(HeroClassDef hero) =>
+        _tuning.Value("movement.walkMetresPerSecond") * hero.ChaseSpeedPct / 100;
+
+    /// <summary>0 for low Heat, then 1, then 2.</summary>
+    public int HeatBoost(double heat)
+    {
+        if (!double.IsFinite(heat) || heat < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(heat), heat, "Must be finite and not negative.");
+        }
+
+        return heat >= _tuning.Value("heat.boost.secondAt") ? 2
+            : heat >= _tuning.Value("heat.boost.firstAt") ? 1
+            : 0;
+    }
+
+    /// <param name="floorLevel">From <see cref="FloorDef.HeroLevelOn"/>.</param>
+    public int Level(int floorLevel, double heat)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(floorLevel, 1);
+        return floorLevel + HeatBoost(heat);
+    }
+
+    /// <summary>Multiplies the vault's gold. The extra comes on top of the floor's loot budget.</summary>
+    public double VaultGoldMultiplier(double heat) =>
+        1 + (_tuning.Value("heat.boost.vaultGoldPerStep") * HeatBoost(heat));
+}

@@ -16,6 +16,7 @@
     <EmbeddedResource Include="..\..\data\schemas\denizen.schema.json" LogicalName="LGS.Core.Schemas.denizen.schema.json" />
     <EmbeddedResource Include="..\..\data\schemas\goblin-variant.schema.json" LogicalName="LGS.Core.Schemas.goblin-variant.schema.json" />
     <EmbeddedResource Include="..\..\data\schemas\floor.schema.json" LogicalName="LGS.Core.Schemas.floor.schema.json" />
+    <EmbeddedResource Include="..\..\data\schemas\hero.schema.json" LogicalName="LGS.Core.Schemas.hero.schema.json" />
     <EmbeddedResource Include="..\..\data\schemas\tuning.schema.json" LogicalName="LGS.Core.Schemas.tuning.schema.json" />
   </ItemGroup>
 

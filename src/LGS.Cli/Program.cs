@@ -15,6 +15,9 @@ if (root is null)
 }
 
 var dataRoot = Path.Combine(root.FullName, "data");
-return args is ["dungeon", ..]
-    ? DungeonCommand.Run(args[1..], dataRoot, Console.Out)
-    : SackCommand.Run(args, dataRoot, Console.Out);
+return args switch
+{
+    ["dungeon", ..] => DungeonCommand.Run(args[1..], dataRoot, Console.Out),
+    ["squad", ..] => SquadCommand.Run(args[1..], dataRoot, Console.Out),
+    _ => SackCommand.Run(args, dataRoot, Console.Out),
+};
