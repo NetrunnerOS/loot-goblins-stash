@@ -390,7 +390,7 @@ public partial class FloorDrawing : Node2D
     {
         var goblin = _stage.Play.Goblin;
         var big = _stage.Goblin == GoblinVariantId.HOBGOBLIN;
-        if (goblin.PlayingDead)
+        if (goblin.PlayingDead || _stage.Trip!.Hp == 0)
         {
             // Flat on the back, ears and all.
             var skin = big ? Look.Hobgoblin : Look.Goblin;
@@ -407,7 +407,7 @@ public partial class FloorDrawing : Node2D
             DrawColoredPolygon(Shape(goblin.Position, GlowM / 2), new Color(Look.Gold, 0.09f));
         }
 
-        var food = _stage.Trip!.Food;
+        var food = _stage.Trip.Food;
         var color = new Color(big ? Look.Hobgoblin : Look.Goblin, food.ShadowSeconds > 0 ? 0.35f : 1);
         var height = (big ? 40 : 28) * (goblin.Crouched ? 0.65f : 1);
         var pose = PoseOf(goblin);

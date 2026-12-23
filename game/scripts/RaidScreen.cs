@@ -2,6 +2,7 @@ using Godot;
 using LGS.Core.Model;
 using LGS.Core.Rules;
 using LGS.Headless;
+using LGS.StashRaid;
 
 namespace LGS.Game;
 
@@ -15,6 +16,9 @@ public partial class RaidScreen : StageScreen
 
     /// <summary>From the tunnels along the top of the burrow, the rooms with the raiders are below.</summary>
     private static readonly Vector2 TowardRooms = new(-40, 80);
+
+    /// <summary>The first row of tiles with rooms.</summary>
+    private static readonly int TunnelsEnd = Burrow.Places.Max(place => place.Rope.Y) + 1;
 
     private readonly HeadlessRaid _raid = null!;
     private readonly bool _practice;
@@ -66,7 +70,7 @@ public partial class RaidScreen : StageScreen
     protected override Vector2 Watched =>
         _raid.Play.GoblinIsOut && _raid.Play.Raiders.Heroes.FirstOrDefault(hero => !hero.Gone && !hero.Fallen) is { } raider
             ? Look.ToScreen(raider.Position)
-            : base.Watched + TowardRooms;
+            : base.Watched + (_raid.Play.Goblin.Position.Tile.Y < TunnelsEnd ? TowardRooms : Vector2.Zero);
 
     protected override float MessagesTop => RaidPanel.Bottom + 6;
 
@@ -133,7 +137,8 @@ public partial class RaidScreen : StageScreen
                 Hud.Say("Not enough bait. They look for your hoard.");
                 break;
             case HeroState.EXTRACT:
-                Hud.Say(_raid.Play.Raiders.DoorBroken ? "Their bags are full. Stop them!" : "They have what they want, and leave.");
+                Hud.Say(!_raid.Play.Raiders.DoorBroken ? "They have what they want, and leave."
+                    : _raid.Play.GoblinIsOut ? "Their bags are full." : "Their bags are full. Stop them!");
                 break;
         }
     }
