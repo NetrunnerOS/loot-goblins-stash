@@ -2,26 +2,6 @@ using LGS.Core.Model;
 
 namespace LGS.HeroAI;
 
-/// <summary>
-/// The eight things a hero can be doing. The squad shares one of them, and a hero's own suspicion
-/// overrides it with INVESTIGATE or GOBLIN_HUNT. M1.6 switches between DELVE and those two; what
-/// starts the others arrives with M1.7a and M1.7b.
-/// </summary>
-public enum HeroState
-{
-    /// <summary>Walking the route.</summary>
-    DELVE,
-    COMBAT_ENGAGED,
-    LOOT,
-    CAMP_RECOVERY,
-
-    /// <summary>Checking where the goblin was last seen or heard.</summary>
-    INVESTIGATE,
-    GOBLIN_HUNT,
-    PANIC,
-    EXTRACT,
-}
-
 /// <summary>One member of a <see cref="HeroSquad"/>, which moves them and updates their suspicion.</summary>
 public sealed class Hero
 {
@@ -29,6 +9,7 @@ public sealed class Hero
     {
         Def = def;
         MaxHealth = maxHealth;
+        Health = maxHealth;
         ChaseMetresPerSecond = chaseMetresPerSecond;
         Position = position;
     }
@@ -36,6 +17,11 @@ public sealed class Hero
     public HeroClassDef Def { get; }
 
     public int MaxHealth { get; }
+
+    public int Health { get; internal set; }
+
+    /// <summary>A fallen hero stays where they fell and does nothing more.</summary>
+    public bool Fallen => Health == 0;
 
     public double ChaseMetresPerSecond { get; }
 
@@ -56,6 +42,16 @@ public sealed class Hero
     /// <summary>A blinded hero sees nothing, and one who carries the light loses it.</summary>
     public bool Blinded { get; set; }
 
+    /// <summary>Struck off balance: they cannot move or hit until it passes.</summary>
+    public bool Staggered => StaggeredSeconds > 0;
+
+    internal double StaggeredSeconds { get; set; }
+
+    /// <summary>Time until they can be staggered again.</summary>
+    internal double SteadySeconds { get; set; }
+
+    internal double NextHitSeconds { get; set; }
+
     internal double SearchedSeconds { get; set; }
 
     /// <summary>Metres along the route, or null when away from it.</summary>
@@ -67,4 +63,34 @@ public sealed class Hero
     internal Queue<WorldPoint> Path { get; set; } = new();
 
     internal WorldPoint? PathGoal { get; set; }
+
+    internal HeroSnapshot Snapshot() => new(Def.Id, Health, Position, FacingDegrees, Meter)
+    {
+        Alert = Alert,
+        LastKnown = LastKnown,
+        Blinded = Blinded,
+        SearchedSeconds = SearchedSeconds,
+        OnRoute = OnRoute,
+        RejoinAt = RejoinAt,
+        NextHitSeconds = NextHitSeconds,
+        StaggeredSeconds = StaggeredSeconds,
+        SteadySeconds = SteadySeconds,
+    };
+
+    internal void Restore(HeroSnapshot saved)
+    {
+        Health = Math.Min(saved.Health, MaxHealth);
+        Position = saved.Position;
+        FacingDegrees = saved.FacingDegrees;
+        Meter = saved.Meter;
+        Alert = saved.LastKnown is null ? null : saved.Alert;
+        LastKnown = saved.LastKnown;
+        Blinded = saved.Blinded;
+        SearchedSeconds = saved.SearchedSeconds;
+        OnRoute = saved.OnRoute;
+        RejoinAt = saved.RejoinAt;
+        NextHitSeconds = saved.NextHitSeconds;
+        StaggeredSeconds = saved.StaggeredSeconds;
+        SteadySeconds = saved.SteadySeconds;
+    }
 }

@@ -249,6 +249,7 @@ public sealed class Campaign
             Require(run.Packed is not null && run.Packed.All(id => id is not null), "run.packed is invalid.");
             Require(run.SackDurability is >= 0 and <= 1.5, "run.sackDurability must be in [0, 1.5].");
             Require(run.TearChecks >= 0, "run.tearChecks cannot be negative.");
+            Require(run.FloorNow is null || IsValid(run.FloorNow), "run.floorNow is invalid.");
             CheckItems(run.Dropped?.Select(entry => entry?.Item), "run.dropped");
             CheckItems(run.Carried?.Select(entry => entry?.Item), "run.carried");
         }
@@ -292,6 +293,28 @@ public sealed class Campaign
                 }
             }
         }
+    }
+
+    private static bool IsValid(FloorState floor)
+    {
+        return floor.Squads is { Count: > 0 } && floor.Squads.All(IsSquad) &&
+            (floor.Hunted is null || (floor.Hunted.Stamina is { Value: >= 0 and <= 1000, RestedSeconds: >= 0 } &&
+                IsSpot(floor.Hunted.Position)));
+
+        static bool IsSquad(SquadSnapshot? squad) =>
+            squad is { Level: >= 1 and <= 100, ProgressM: >= 0, Heroes: not null } && double.IsFinite(squad.ProgressM) &&
+            squad.Heroes.All(IsHero) &&
+            squad.Heroes.Select(hero => hero.Class).SequenceEqual(Enum.GetValues<HeroClassId>());
+
+        static bool IsHero(HeroSnapshot? hero) =>
+            hero is { Health: >= 0, Meter: >= 0 and <= 100, Alert: null or HeroState.INVESTIGATE or HeroState.GOBLIN_HUNT } &&
+            IsSpot(hero.Position) && (hero.LastKnown is not { } known || IsSpot(known)) && double.IsFinite(hero.FacingDegrees) &&
+            new[]
+            {
+                hero.OnRoute ?? 0, hero.RejoinAt, hero.SearchedSeconds, hero.NextHitSeconds, hero.StaggeredSeconds, hero.SteadySeconds,
+            }.All(value => value >= 0 && double.IsFinite(value));
+
+        static bool IsSpot(WorldPoint point) => double.IsFinite(point.X) && double.IsFinite(point.Y);
     }
 
     private Run Restore(RunState state, List<string> errors)

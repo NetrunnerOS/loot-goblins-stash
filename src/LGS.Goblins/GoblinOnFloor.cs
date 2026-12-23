@@ -68,6 +68,7 @@ public sealed class GoblinOnFloor
     private Work? _work;
     private double? _sinceCall;
     private double _overloadedM;
+    private double _nextStabSeconds;
     private bool _crouched;
 
     /// <param name="floor">The floor the campaign's run is on, rebuilt from the run's seed and starting Heat.</param>
@@ -100,6 +101,12 @@ public sealed class GoblinOnFloor
             ? WorldPoint.MiddleOf(start)
             : new WorldPoint((start.X + 1) * WorldPoint.TileM, (start.Y + 1) * WorldPoint.TileM);
         Stamina = _staminaRules.Full;
+        if (_run.FloorNow?.Hunted is { } hunted && _map.Fits(hunted.Position))
+        {
+            Position = hunted.Position;
+            Stamina = hunted.Stamina;
+        }
+
         LookForPassage();
     }
 
@@ -196,6 +203,7 @@ public sealed class GoblinOnFloor
 
         Stamina = _staminaRules.Step(Stamina, seconds, Stance, load, _goblin.StaminaRegenMult);
         _sinceCall += seconds;
+        _nextStabSeconds = Math.Max(0, _nextStabSeconds - seconds);
         LookForPassage();
         if (_work is not null)
         {
@@ -302,6 +310,25 @@ public sealed class GoblinOnFloor
             }
         });
         return true;
+    }
+
+    /// <summary>Stabs the nearest hero in reach. Drops any task. The Hobgoblin has no shiv.</summary>
+    /// <returns>The hero it struck, or null when it cannot stab yet or nobody is in reach.</returns>
+    public Hero? Stab(IEnumerable<HeroSquad> squads)
+    {
+        if (_goblin.Id == GoblinVariantId.HOBGOBLIN || _nextStabSeconds > Tolerance)
+        {
+            return null;
+        }
+
+        var struck = squads.Select(squad => squad.Stab(Position)).FirstOrDefault(hero => hero is not null);
+        if (struck is not null)
+        {
+            _work = null;
+            _nextStabSeconds = _tuning.Value("shiv.seconds");
+        }
+
+        return struck;
     }
 
     /// <summary>Calls the dumbwaiter. It comes on its own, so the goblin can wait elsewhere.</summary>

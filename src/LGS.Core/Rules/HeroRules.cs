@@ -18,14 +18,10 @@ public sealed class HeroRules
         }
     }
 
-    public int MaxHealth(HeroClassDef hero, int level)
-    {
-        ArgumentOutOfRangeException.ThrowIfLessThan(level, 1);
+    public int MaxHealth(HeroClassDef hero, int level) => AtLevel(hero.Health, level, "hero.healthPerLevel");
 
-        // Decimal, because 90 * 1.15 as a double falls just short of 103.5.
-        var perLevel = (decimal)_tuning.Value("hero.healthPerLevel");
-        return (int)Math.Round(hero.Health * (1 + (perLevel * (level - 1))), MidpointRounding.AwayFromZero);
-    }
+    /// <summary>What one hit takes from a goblin.</summary>
+    public int HitDamage(HeroClassDef hero, int level) => AtLevel(hero.HitDamage, level, "hero.hit.damagePerLevel");
 
     public double ChaseMetresPerSecond(HeroClassDef hero) =>
         _tuning.Value("movement.walkMetresPerSecond") * hero.ChaseSpeedPct / 100;
@@ -53,4 +49,13 @@ public sealed class HeroRules
     /// <summary>Multiplies the vault's gold. The extra comes on top of the floor's loot budget.</summary>
     public double VaultGoldMultiplier(double heat) =>
         1 + (_tuning.Value("heat.boost.vaultGoldPerStep") * HeatBoost(heat));
+
+    private int AtLevel(int value, int level, string perLevelKey)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(level, 1);
+
+        // Decimal, because 90 * 1.15 as a double falls just short of 103.5.
+        var perLevel = (decimal)_tuning.Value(perLevelKey);
+        return (int)Math.Round(value * (1 + (perLevel * (level - 1))), MidpointRounding.AwayFromZero);
+    }
 }

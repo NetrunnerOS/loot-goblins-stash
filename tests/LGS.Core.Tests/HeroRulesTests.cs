@@ -28,6 +28,20 @@ public sealed class HeroRulesTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Rules.MaxHealth(hero, 0));
     }
 
+    [Theory]
+    [InlineData(HeroClassId.VANGUARD, 30, 35, 48)]
+    [InlineData(HeroClassId.ROGUE, 20, 23, 32)]
+    [InlineData(HeroClassId.MAGE, 25, 29, 40)]
+    [InlineData(HeroClassId.CLERIC, 15, 17, 24)]
+    public void HitDamage_RisesBy15PercentPerLevel(HeroClassId id, int levelOne, int levelTwo, int levelFive)
+    {
+        var hero = Catalog.Heroes[id];
+
+        Assert.Equal(levelOne, Rules.HitDamage(hero, 1));
+        Assert.Equal(levelTwo, Rules.HitDamage(hero, 2));
+        Assert.Equal(levelFive, Rules.HitDamage(hero, 5));
+    }
+
     [Fact]
     public void EachClass_HasItsOwnSpecial()
     {
@@ -35,6 +49,7 @@ public sealed class HeroRulesTests
         Assert.Equal([HeroClassId.ROGUE], Only(hero => hero.SeesThroughPlayingDead));
         Assert.Equal([HeroClassId.ROGUE], Only(hero => hero.SightMult == 1.25));
         Assert.Equal([HeroClassId.MAGE], Only(hero => hero.CarriesLight));
+        Assert.Equal([HeroClassId.MAGE], Only(hero => hero.HitReachM > 2));
         Assert.Equal([HeroClassId.CLERIC], Only(hero => hero.HealsAtCamp));
 
         static IEnumerable<HeroClassId> Only(Func<HeroClassDef, bool> special) =>

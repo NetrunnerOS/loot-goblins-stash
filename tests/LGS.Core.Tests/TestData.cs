@@ -102,6 +102,8 @@ internal static class TestData
           "health": 90,
           "chaseSpeedPct": 145,
           "sightMult": 1.25,
+          "hitDamage": 20,
+          "hitReachM": 2,
           "canBeKnockedOver": true,
           "seesThroughPlayingDead": true,
           "carriesLight": false,

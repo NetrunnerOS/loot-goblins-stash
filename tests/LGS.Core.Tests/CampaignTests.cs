@@ -478,6 +478,70 @@ public sealed class CampaignTests
     }
 
     [Fact]
+    public void TheHeroes_AreSaved_UntilTheNextFloor()
+    {
+        var campaign = NewGame();
+        var run = campaign.StartRun(GoblinVariantId.SNEAK, 1, 5);
+        Assert.Null(run.FloorNow);
+        var floor = Heroes();
+
+        run.KeepFloor(floor);
+        Assert.Same(floor, Reload(campaign).Run!.FloorNow);
+
+        campaign.Leave(FloorExit.DOWN, Tax);
+        Assert.Null(run.FloorNow);
+    }
+
+    [Fact]
+    public void BrokenHeroes_AreRefused()
+    {
+        var campaign = NewGame();
+        campaign.StartRun(GoblinVariantId.SNEAK, 1, 5);
+        var good = campaign.ToState();
+        var floor = Heroes();
+        var squad = floor.Squads[0];
+        var spot = new WorldPoint(double.NaN, 0);
+        _ = Load(floor);
+
+        FloorState[] broken =
+        [
+            floor with { Squads = null! },
+            floor with { Squads = [] },
+            floor with { Squads = [null!] },
+            floor with { Squads = [squad with { Level = 0 }] },
+            floor with { Squads = [squad with { ProgressM = -1 }] },
+            floor with { Squads = [squad with { ProgressM = double.PositiveInfinity }] },
+            floor with { Squads = [squad with { Heroes = null! }] },
+            floor with { Squads = [squad with { Heroes = [null!] }] },
+            floor with { Squads = [squad with { Heroes = [.. squad.Heroes.Skip(1)] }] },
+            Vanguard(hero => hero with { Health = -1 }),
+            Vanguard(hero => hero with { Meter = 101 }),
+            Vanguard(hero => hero with { Alert = HeroState.LOOT }),
+            Vanguard(hero => hero with { Position = spot }),
+            Vanguard(hero => hero with { LastKnown = spot }),
+            Vanguard(hero => hero with { FacingDegrees = double.NaN }),
+            Vanguard(hero => hero with { OnRoute = -1 }),
+            Vanguard(hero => hero with { StaggeredSeconds = double.PositiveInfinity }),
+            floor with { Hunted = new HuntedGoblin(spot, new Stamina(1, 0, false)) },
+            floor with { Hunted = new HuntedGoblin(default, null!) },
+            floor with { Hunted = new HuntedGoblin(default, new Stamina(-1, 0, false)) },
+        ];
+        Assert.All(broken, state => Assert.Throws<DataValidationException>(() => Load(state)));
+
+        Campaign Load(FloorState state) => new(good with { Run = good.Run! with { FloorNow = state } }, Catalog, Balance);
+
+        FloorState Vanguard(Func<HeroSnapshot, HeroSnapshot> change) =>
+            floor with { Squads = [squad with { Heroes = [change(squad.Heroes[0]), .. squad.Heroes.Skip(1)] }] };
+    }
+
+    private static FloorState Heroes() => new(
+        [
+            new SquadSnapshot(1, 12, [.. Enum.GetValues<HeroClassId>().Select(id =>
+                new HeroSnapshot(id, 50, new WorldPoint(1, 2), 90, 70) { LastKnown = new WorldPoint(3, 4) })]),
+        ],
+        new HuntedGoblin(new WorldPoint(5, 6), new Stamina(40, 0, true)));
+
+    [Fact]
     public void BrokenSaves_AreRefused()
     {
         var item = Item("a", Dagger) with { Placement = new Placement(new GridPoint(0, 0), 0, false) };
