@@ -446,4 +446,17 @@ public sealed class RaidPlayTests
         Assert.Equal(20, all.Length);
         Assert.Equal(20, all.Distinct().Count());
     }
+
+    [Fact]
+    public void AnEmptyHome_IsNotWorthAFight()
+    {
+        var campaign = new Campaign(new CampaignState(0, 100, 0, 1, [], null), Samples.Catalog, Samples.Balance);
+        var raid = Samples.Raid(campaign);
+
+        var result = raid.Finish();
+
+        Assert.Equal(RaidOutcome.TOTAL_REPEL, result.Outcome);
+        Assert.Empty(result.Gear);
+        Assert.False(raid.Raiders.DoorBroken);
+    }
 }
