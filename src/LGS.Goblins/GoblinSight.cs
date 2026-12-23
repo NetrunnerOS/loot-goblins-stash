@@ -17,6 +17,8 @@ public sealed class GoblinSight
     private readonly Run _run;
     private readonly RunFloor _floor;
     private readonly double _passageM;
+    private readonly int _peekTiles;
+    private readonly List<(GridPoint[] Grate, DungeonRoom Room)> _grates = [];
     private readonly Dictionary<GridPoint, DungeonRoom> _roomAt = [];
     private readonly HashSet<GridPoint> _explored = [];
     private readonly HashSet<GridPoint> _inSight = [];
@@ -42,6 +44,12 @@ public sealed class GoblinSight
             }
         }
 
+        _peekTiles = (int)tuning.Value("perk.vent.peekTiles");
+        if (run.Perks.Has(PerkIds.VentGremlin))
+        {
+            FindGrates();
+        }
+
         Look();
     }
 
@@ -57,7 +65,12 @@ public sealed class GoblinSight
     public DungeonRoom? RoomAt(GridPoint tile) => _roomAt.GetValueOrDefault(tile);
 
     /// <summary>True when nothing solid hides someone from the goblin, however dark it is there.</summary>
-    public bool CanSee(WorldPoint point) => _goblin.Map.CanSee(_goblin.Position, point.Tile);
+    public bool CanSee(WorldPoint point) =>
+        _goblin.Map.CanSee(_goblin.Position, point.Tile) || Peeked.Any(room => room.Contains(point.Tile));
+
+    /// <summary>With the perk for it, a goblin at the end of a vent sees all of the room behind the grate.</summary>
+    private IEnumerable<DungeonRoom> Peeked =>
+        _grates.Where(grate => grate.Grate.Contains(_goblin.Position.Tile)).Select(grate => grate.Room);
 
     /// <summary>Call this after every step.</summary>
     public void Look()
@@ -84,7 +97,24 @@ public sealed class GoblinSight
             }
         }
 
+        foreach (var peeked in Peeked)
+        {
+            _explored.UnionWith(peeked.Floor);
+            _inSight.UnionWith(peeked.Floor);
+        }
+
         LookForLoot();
+    }
+
+    private void FindGrates()
+    {
+        var rooms = _floor.Dungeon.AllRooms.ToDictionary(room => room.Index);
+        foreach (var vent in _floor.Dungeon.Tunnels.Where(tunnel => tunnel.Kind == PassageKind.VENT))
+        {
+            var inside = vent.Path.Where(tile => !_roomAt.ContainsKey(tile)).ToArray();
+            _grates.Add(([.. inside.Take(_peekTiles)], rooms[vent.FromRoom]));
+            _grates.Add(([.. inside.TakeLast(_peekTiles)], rooms[vent.ToRoom]));
+        }
     }
 
     private void LookForLoot()

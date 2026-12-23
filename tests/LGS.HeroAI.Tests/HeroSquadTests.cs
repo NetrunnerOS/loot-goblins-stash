@@ -168,14 +168,83 @@ public sealed class HeroSquadTests
     }
 
     [Fact]
-    public void PlayingDead_FoolsEveryoneButTheRogue()
+    public void PlayingDead_FoolsEveryoneButARogueWhoIsClose()
     {
         var squad = Samples.Squad();
-        var goblin = Samples.Standing(16, 6, playingDead: true);
+        var rogue = squad.Get(HeroClassId.ROGUE);
+        squad.Step(Samples.Tick, Samples.Standing(rogue.Position.X + 4.5, 6, playingDead: true));
+        Assert.All(squad.Heroes, hero => Assert.Equal(0, hero.Meter));
 
-        squad.Step(Samples.Tick, goblin);
+        squad.Step(Samples.Tick, Samples.Standing(rogue.Position.X + 3, 6, playingDead: true));
+        Assert.All(squad.Heroes, hero => Assert.Equal(hero == rogue, hero.Meter > 0));
+    }
 
-        Assert.All(squad.Heroes, hero => Assert.Equal(hero.Def.Id == HeroClassId.ROGUE, hero.Meter > 0));
+    [Fact]
+    public void PlayingDead_DoesNotFoolAHunter()
+    {
+        var squad = Samples.Squad();
+        while (!squad.IsHunting)
+        {
+            squad.Step(Samples.Tick, Samples.Standing(16, 6));
+        }
+
+        var hunter = squad.Heroes.First(hero => squad.StateOf(hero) == HeroState.GOBLIN_HUNT);
+        squad.Run(8, Samples.Standing(16, 6, playingDead: true));
+
+        Assert.Equal(HeroState.GOBLIN_HUNT, squad.StateOf(hunter));
+    }
+
+    [Theory]
+    [InlineData(18, 1)] // bright
+    [InlineData(24, 0.35)] // dim
+    [InlineData(28, 0.35)] // dark
+    public void Shadows_HelpOnlyOutsideBrightLight(double x, double mult)
+    {
+        // Nothing fades, so that the share can be measured.
+        var tuning = Samples.WithTuning(("detection.decayPerSecond", 0));
+        var plain = Samples.Squad(tuning: tuning);
+        var hidden = Samples.Squad(tuning: tuning);
+        plain.Step(Samples.Tick, Samples.Standing(x, 6));
+        hidden.Step(Samples.Tick, Samples.Standing(x, 6) with { ShadowSightMult = 0.35 });
+
+        Assert.True(plain.Heroes[0].Meter > 0);
+        Assert.Equal(mult, hidden.Heroes[0].Meter / plain.Heroes[0].Meter, 6);
+    }
+
+    [Fact]
+    public void ASlowedHero_FallsBehind_AlsoAfterALoad()
+    {
+        var squad = Samples.Squad();
+        var mage = squad.Get(HeroClassId.MAGE);
+        squad.Run(3);
+        var gap = squad.ProgressM - mage.OnRoute;
+        squad.Slow(mage, 3);
+        squad = new HeroSquad(Samples.Straight, Samples.Catalog.Heroes, squad.Snapshot(), Samples.Balance);
+        mage = squad.Get(HeroClassId.MAGE);
+        Assert.Equal(3, mage.SlowSeconds);
+
+        // The line waits for nobody it is not held up with.
+        squad.Run(2);
+        Assert.InRange(mage.SlowSeconds, 0.99, 1.01);
+        var before = mage.Position;
+        squad.Run(0.1);
+        Assert.InRange(before.DistanceTo(mage.Position), 0, mage.ChaseMetresPerSecond * 0.1 * 0.61);
+        squad.Run(5);
+        Assert.Equal(0, mage.SlowSeconds);
+        Assert.Equal(gap!.Value, squad.ProgressM - mage.OnRoute!.Value, 6);
+    }
+
+    [Fact]
+    public void ALightPutOut_ComesBackByItself()
+    {
+        var squad = Samples.Squad();
+        var mage = squad.Get(HeroClassId.MAGE);
+        squad.PutOutLight(mage, 8);
+
+        squad.Run(7.8);
+        Assert.Equal(TileLight.DARK, squad.LightAt(mage.Position));
+        squad.Run(0.3);
+        Assert.Equal(TileLight.TORCHLIT, squad.LightAt(mage.Position));
     }
 
     [Fact]

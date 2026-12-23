@@ -29,7 +29,7 @@ public sealed class BarnabyShop
         var supplies = catalog.Items.Values.Where(item => item.Tier == ItemTier.UTIL)
             .OrderBy(item => item.Id, StringComparer.Ordinal).ToArray();
         new RandomStream(_run.Seed, "run.barnaby.stock").Shuffle(supplies);
-        _stock = [.. supplies.Take((int)tuning.Value("barnaby.stock")).Select((item, slot) => new ShopItem(
+        _stock = [.. supplies.Take(_run.Perks.ShopStock).Select((item, slot) => new ShopItem(
             slot, item, (int)Math.Round(item.BaseGP * tuning.Value("barnaby.markup"), MidpointRounding.AwayFromZero)))];
     }
 
@@ -38,7 +38,7 @@ public sealed class BarnabyShop
 
     /// <summary>0 for a sack with no wear.</summary>
     public int MendPriceGP => (int)Math.Ceiling(
-        Math.Round(Math.Max(0, Run.NewSack - _run.SackDurability) * 100, 6) * _tuning.Value("barnaby.mendGPPerPercent"));
+        Math.Round(Math.Max(0, _run.Perks.NewSack - _run.SackDurability) * 100, 6) * _tuning.Value("barnaby.mendGPPerPercent"));
 
     public int AppraisePriceGP => (int)_tuning.Value("barnaby.appraiseGP");
 
@@ -48,7 +48,7 @@ public sealed class BarnabyShop
         var item = Carried(instanceId);
         return item.Def.Curse is null || item.Instance.CurseState is { Active: false } || item.Placement.Locked
             ? null
-            : (int)Math.Floor(_valuation.BarnabyCreditGP(new LootItem(item.Def, item.Instance)) + 1e-9);
+            : (int)Math.Floor((_valuation.BarnabyCreditGP(new LootItem(item.Def, item.Instance)) * _run.Perks.CursedCreditMult) + 1e-9);
     }
 
     /// <summary>Trades a cursed item for credit.</summary>

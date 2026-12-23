@@ -18,6 +18,8 @@ internal sealed class MonstersOnFloor
     /// <summary>Paths end on a corner of the tile, so a monster never stands exactly on its post again.</summary>
     private const double HomeM = 1.5;
     private const string SilkWrapId = "105";
+    private const string BoarRibsId = "093";
+    private const string CaveShroomId = "088";
 
     private readonly Campaign _campaign;
     private readonly Run _run;
@@ -133,7 +135,7 @@ internal sealed class MonstersOnFloor
                     break;
                 case MonsterMood.GUARDING:
                     monster.Seconds += seconds;
-                    if (monster.Seconds >= monster.Def.Bribe.GuardSeconds - Tolerance)
+                    if (monster.Seconds >= GuardSeconds(monster) - Tolerance)
                     {
                         Turn(monster, MonsterMood.CALM);
                     }
@@ -180,7 +182,10 @@ internal sealed class MonstersOnFloor
         _tuning.Value("monsters.bribe.goldPerTheme") * _run.Theme * goblin.Variant.BribeCostMultiplier,
         MidpointRounding.AwayFromZero);
 
-    /// <param name="forItems">What the deal is for: one item to improve or free of its curse, or the loot to ferry.</param>
+    /// <param name="forItems">
+    /// What the deal is for: one item to improve or free of its curse, or the loot to ferry. Or, for an Alchemist with
+    /// the stew perk who pays orcs with ribs, the shroom to cook them with.
+    /// </param>
     public BribeResult Bribe(
         Monster monster, MonsterDeal deal, BribePayment payment, IReadOnlyList<string> forItems, GoblinOnFloor goblin)
     {
@@ -216,6 +221,10 @@ internal sealed class MonstersOnFloor
         });
         switch (deal)
         {
+            case MonsterDeal.GUARD when chosen.Length > 0:
+                _run.Give(forItems[0]);
+                monster.LongGuard = true;
+                break;
             case MonsterDeal.TRAP:
                 _traps.Add(goblin.Position);
                 break;
@@ -388,6 +397,8 @@ internal sealed class MonstersOnFloor
 
         return deal switch
         {
+            MonsterDeal.GUARD => chosen.Length == 0 || (_run.Perks.Has(PerkIds.BribeStew) &&
+                payment.ItemId is { } meal && Carried(meal).Def.Id == BoarRibsId && chosen is [{ Def.Id: CaveShroomId }]),
             MonsterDeal.IMPROVE => chosen is [var item] && Run.CanImprove(item),
             MonsterDeal.LIFT_CURSE => chosen is [{ Def.Curse: not null } item] && item.Instance.CurseState is not { Active: false },
             MonsterDeal.FERRY => chosen.Length > 0 && chosen.All(item => !item.Placement.Locked) &&
@@ -428,6 +439,10 @@ internal sealed class MonstersOnFloor
                 return _campaign.Pay(GoldPrice(goblin)) ? BribeResult.OK : BribeResult.CANNOT_AFFORD;
         }
     }
+
+    /// <summary>How long bribed orcs stand guard.</summary>
+    private static int GuardSeconds(Monster monster) =>
+        (monster.LongGuard ? monster.Def.Bribe.GuardSecondsBoosted : monster.Def.Bribe.GuardSeconds) ?? 0;
 
     private void Turn(Monster monster, MonsterMood mood, WorldPoint? anchor = null)
     {

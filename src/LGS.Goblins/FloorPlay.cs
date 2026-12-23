@@ -53,9 +53,14 @@ public sealed class FloorPlay
             // The heroes went in first, and are already in the second main room.
             _squads = [new HeroSquad(floor.Dungeon, catalog.Heroes, HeroLevel, tuning, startRoom: 1, _world)];
         }
+
+        Tricks = new PerkTricks(_run, floor, Goblin, _squads, catalog, tuning, Keep);
     }
 
     public GoblinOnFloor Goblin { get; }
+
+    /// <summary>What the goblin's perks let it do to heroes.</summary>
+    public PerkTricks Tricks { get; }
 
     public IReadOnlyList<HeroSquad> Squads => _squads.AsReadOnly();
 
@@ -112,6 +117,11 @@ public sealed class FloorPlay
             Hear(crash);
         }
 
+        if (Tricks.Step(seconds) is not null)
+        {
+            Spotted();
+        }
+
         Curses = _run.StepCurses(seconds);
         foreach (var noise in Curses.Where(curse => curse.What == CurseHappening.NOISE))
         {
@@ -127,6 +137,7 @@ public sealed class FloorPlay
             Hear(noise);
         }
 
+        SmellBlood(before.Fallen);
         AfterStep(before, seconds, hits.Sum(hit => hit.Damage) + damage + DamageOf(Curses) + poison);
         return hits;
     }
@@ -144,9 +155,11 @@ public sealed class FloorPlay
     /// <returns>The hero it struck, or null.</returns>
     public Hero? Stab()
     {
+        var fallen = Milestones.Fallen;
         var struck = Goblin.Stab(_squads);
         if (struck is not null)
         {
+            SmellBlood(fallen);
             Spotted();
             Keep();
         }
@@ -203,7 +216,7 @@ public sealed class FloorPlay
             _run.Sack.Items.First(other => other.Instance.InstanceId == instanceId) is var now &&
             (now.Area, now.Placement) != (item.Area, item.Placement);
         Curses = moved && CurseRules.Effect<HpOnGridMoveCurseEffect>(item.Def, item.Instance) is { } bite
-            ? [new CurseEvent(item.Instance, CurseHappening.DAMAGE, bite.Damage)]
+            ? [new CurseEvent(item.Instance, CurseHappening.DAMAGE, _run.Perks.CurseDamage(bite.Damage))]
             : [];
         if (Curses.Count > 0)
         {
@@ -220,15 +233,16 @@ public sealed class FloorPlay
         _catalog.ThemeOf(_run.Floor)!.HeroLevelOn(_run.Floor), _run.StartHeat);
 
     /// <summary>Saves when any of this changes, and otherwise now and then.</summary>
-    private (bool Hunted, int Squads, int Standing, int Changes) Milestones => (
+    private (bool Hunted, int Squads, int Fallen, int Gone, int Changes) Milestones => (
         IsHunted,
         _squads.Count,
-        _squads.Sum(squad => squad.Heroes.Count(hero => !hero.Fallen && !hero.Gone)),
+        _squads.Sum(squad => squad.Heroes.Count(hero => hero.Fallen)),
+        _squads.Sum(squad => squad.Heroes.Count(hero => hero.Gone)),
         _world.Changes + _monsters.Changes);
 
     private bool IsHunted => _squads.Exists(squad => squad.IsHunting);
 
-    private void AfterStep((bool, int, int, int) before, double seconds, int damage)
+    private void AfterStep((bool, int, int, int, int) before, double seconds, int damage)
     {
         _sinceKept += seconds;
         if (IsHunted)
@@ -247,9 +261,17 @@ public sealed class FloorPlay
         }
     }
 
+    private void SmellBlood(int fallenBefore)
+    {
+        if (Milestones.Fallen > fallenBefore)
+        {
+            Goblin.SmellBlood();
+        }
+    }
+
     private void Spotted()
     {
-        if (!_run.Spotted)
+        if (!_run.SpottedHere)
         {
             _run.MarkSpotted();
         }
@@ -265,6 +287,7 @@ public sealed class FloorPlay
             Seconds = Seconds,
             Monsters = [.. Monsters.Select(monster => monster.Snapshot())],
             Traps = [.. _monsters.Traps],
+            Dust = [.. Tricks.Dust],
         });
     }
 

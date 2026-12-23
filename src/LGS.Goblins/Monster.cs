@@ -78,6 +78,9 @@ public sealed class Monster
     /// <summary>It makes one deal per floor, and then leaves the goblin alone.</summary>
     public bool Bribed { get; internal set; }
 
+    /// <summary>Its guard lasts longer, because it was fed the Alchemist's stew.</summary>
+    public bool LongGuard { get; internal set; }
+
     /// <summary>Time in this mood. For calm orcs, how long the goblin has kept them waiting for the toll.</summary>
     public double Seconds { get; internal set; }
 
@@ -117,12 +120,13 @@ public sealed class Monster
 
     internal MonsterSnapshot Snapshot() => new(Mood, Position, Bribed)
     {
-        Anchor = Anchor, Seconds = Seconds, NextHitSeconds = NextHitSeconds,
+        Anchor = Anchor, Seconds = Seconds, NextHitSeconds = NextHitSeconds, LongGuard = LongGuard,
     };
 
     internal void Restore(MonsterSnapshot saved)
     {
         (Mood, Position, Bribed) = (saved.Mood, saved.Position, saved.Bribed);
         (Anchor, Seconds, NextHitSeconds) = (saved.Anchor, saved.Seconds, saved.NextHitSeconds);
+        LongGuard = saved.LongGuard;
     }
 }

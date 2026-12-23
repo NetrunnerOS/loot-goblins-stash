@@ -199,10 +199,19 @@ public partial class RunScreen : Node
             case Key.Space:
                 Stab();
                 break;
+            case Key.F:
+                SnuffLight();
+                break;
+            case Key.X:
+                PlayDead();
+                break;
+            case Key.C:
+                _sack.Crush();
+                break;
             case Key.M:
                 if (!Do(new MendSack()))
                 {
-                    _hud.Say(_run.Campaign.Run!.SackDurability >= Run.NewSack
+                    _hud.Say(_run.Campaign.Run!.SackDurability >= _run.Campaign.Run.Perks.NewSack
                         ? "The sack has no tears."
                         : "Mending takes a Sinew-and-Needle Kit.");
                 }
@@ -266,6 +275,48 @@ public partial class RunScreen : Node
         else if (Do(new Stab()))
         {
             _hud.Say("You stab a hero.");
+        }
+    }
+
+    private void SnuffLight()
+    {
+        var play = _run.Play;
+        if (!_run.Campaign.Run!.Perks.Has(PerkIds.SnuffDart))
+        {
+            _hud.Say("This goblin can't put out lights.");
+        }
+        else if (play.Tricks.LightTarget is not { } hero)
+        {
+            _hud.Say("No light near enough.");
+        }
+        else if (Do(new SnuffLight()))
+        {
+            _hud.Say($"The {hero.Def.DisplayName}'s light goes out.");
+        }
+        else
+        {
+            _hud.Say($"Not yet. {Math.Ceiling(play.Goblin.DartSeconds)} s.");
+        }
+    }
+
+    private void PlayDead()
+    {
+        var goblin = _run.Play.Goblin;
+        if (!_run.Campaign.Run!.Perks.Has(PerkIds.PlayPossum))
+        {
+            _hud.Say("This goblin can't play dead.");
+        }
+        else if (goblin.PlayingDead)
+        {
+            _hud.Say("You are playing dead. Move to get up.");
+        }
+        else if (Do(new PlayDead()))
+        {
+            _hud.Say("You play dead. Don't move.");
+        }
+        else
+        {
+            _hud.Say($"Not yet. {Math.Ceiling(goblin.PossumSeconds)} s.");
         }
     }
 
@@ -387,12 +438,29 @@ public partial class RunScreen : Node
     private static string Tell(RunResult result)
     {
         var loot = $"{Count(result.Kept.Count)} in the stash, {result.CoinsGP} gold in the purse, Heat +{result.HeatGained:0.#}.";
-        return result.End switch
+        var end = result.End switch
         {
             RunEnd.CAUGHT => $"Caught! {Count(result.Lost.Count)} lost. Safe at home: {loot}",
             RunEnd.FINISHED => $"Theme finished! {loot}",
             _ => $"Home early. {loot}",
         };
+        return $"{end}\n{Tell(result.Xp)}";
+    }
+
+    private static string Tell(EarnedXp xp)
+    {
+        var parts = new List<string> { $"{xp.Loot:N0} for the loot" };
+        if (xp.Overload > 0)
+        {
+            parts.Add($"{xp.Overload:N0} for coming home overloaded");
+        }
+
+        if (xp.Unseen > 0)
+        {
+            parts.Add($"{xp.Unseen:N0} for floors where nobody hunted you");
+        }
+
+        return $"+{xp.Total:N0} XP" + (parts.Count > 1 ? $": {string.Join(", ", parts)}" : "");
     }
 
     private static string Count(int items) => items == 1 ? "1 item" : $"{items} items";

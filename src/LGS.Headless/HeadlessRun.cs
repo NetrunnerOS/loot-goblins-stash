@@ -8,7 +8,11 @@ namespace LGS.Headless;
 
 /// <summary>What a run in a new game starts from. The goblin brings nothing along.</summary>
 /// <param name="Theme">1 to 4.</param>
-public sealed record RunSetup(GoblinVariantId Goblin, int Theme, long Seed, double Heat = 0);
+public sealed record RunSetup(GoblinVariantId Goblin, int Theme, long Seed, double Heat = 0)
+{
+    /// <summary>What the goblin has equipped, without its starting perk.</summary>
+    public IReadOnlyList<int> Perks { get; init; } = [];
+}
 
 /// <summary>
 /// Plays one whole run with no screen, in fixed ticks. Every action goes through <see cref="Do"/>, which
@@ -110,6 +114,14 @@ public sealed class HeadlessRun
                 return goblin.Consume(consume.Item);
             case Stab:
                 return Play.Stab() is not null;
+            case Steal:
+                return Play.Tricks.Steal();
+            case SnuffLight:
+                return Play.Tricks.SnuffLight() is not null;
+            case PlayDead:
+                return goblin.PlayDead();
+            case Crush crush:
+                return Play.Tricks.Crush(crush.Item);
             case CallDumbwaiter:
                 return Play.CallDumbwaiter();
             case Bribe bribe:
@@ -138,7 +150,9 @@ public sealed class HeadlessRun
 
     private static Campaign NewGame(CatalogBundle catalog, Tuning tuning, RunSetup setup)
     {
-        var campaign = new Campaign(new CampaignState(0, setup.Heat, setup.Theme - 1, 1, [], null), catalog, tuning);
+        var campaign = new Campaign(
+            new CampaignState(0, setup.Heat, setup.Theme - 1, 1, [], null) { Perks = setup.Perks }, catalog, tuning);
+        campaign.Equip(setup.Goblin, setup.Perks);
         campaign.StartRun(setup.Goblin, setup.Theme, setup.Seed);
         return campaign;
     }

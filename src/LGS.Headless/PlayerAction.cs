@@ -17,6 +17,10 @@ namespace LGS.Headless;
 [JsonDerivedType(typeof(MendSack), "mend")]
 [JsonDerivedType(typeof(Consume), "consume")]
 [JsonDerivedType(typeof(Stab), "stab")]
+[JsonDerivedType(typeof(Steal), "steal")]
+[JsonDerivedType(typeof(SnuffLight), "snuff")]
+[JsonDerivedType(typeof(PlayDead), "playDead")]
+[JsonDerivedType(typeof(Crush), "crush")]
 [JsonDerivedType(typeof(CallDumbwaiter), "call")]
 [JsonDerivedType(typeof(Bribe), "bribe")]
 [JsonDerivedType(typeof(SellCursed), "sell")]
@@ -55,6 +59,17 @@ public sealed record MendSack : PlayerAction;
 public sealed record Consume(string Item) : PlayerAction;
 
 public sealed record Stab : PlayerAction;
+
+/// <summary>Picks the pocket of the nearest busy hero.</summary>
+public sealed record Steal : PlayerAction;
+
+/// <summary>Puts out the nearest hero's light with a pebble.</summary>
+public sealed record SnuffLight : PlayerAction;
+
+public sealed record PlayDead : PlayerAction;
+
+/// <summary>Crushes something shattered into dust.</summary>
+public sealed record Crush(string Item) : PlayerAction;
 
 public sealed record CallDumbwaiter : PlayerAction;
 

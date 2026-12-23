@@ -51,6 +51,12 @@ public sealed record HeroSnapshot(
 
     public double SteadySeconds { get; init; }
 
+    /// <summary>How long they still walk slower, after stepping in dust.</summary>
+    public double SlowSeconds { get; init; }
+
+    /// <summary>True once the goblin has picked their pocket.</summary>
+    public bool Robbed { get; init; }
+
     /// <summary>True once the hero has left the floor.</summary>
     public bool Gone { get; init; }
 
@@ -104,7 +110,13 @@ public sealed record MonsterSnapshot(MonsterMood Mood, WorldPoint Position, bool
     public double Seconds { get; init; }
 
     public double NextHitSeconds { get; init; }
+
+    /// <summary>It was fed well enough to stand guard for longer.</summary>
+    public bool LongGuard { get; init; }
 }
+
+/// <summary>Sharp dust that the goblin has left on the floor. It slows heroes who cross it.</summary>
+public sealed record DustPatch(WorldPoint At, double SecondsLeft);
 
 /// <summary>Where a hunted goblin was, so that loading a save does not shake the hunters off.</summary>
 public sealed record HuntedGoblin(WorldPoint Position, Stamina Stamina);
@@ -121,4 +133,6 @@ public sealed record FloorState(IReadOnlyList<SquadSnapshot> Squads, HuntedGobli
 
     /// <summary>Armed traps that trapsmiths have laid for heroes.</summary>
     public IReadOnlyList<WorldPoint> Traps { get; init; } = [];
+
+    public IReadOnlyList<DustPatch> Dust { get; init; } = [];
 }

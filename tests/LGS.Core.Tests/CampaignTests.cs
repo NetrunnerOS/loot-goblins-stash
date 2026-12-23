@@ -476,7 +476,7 @@ public sealed class CampaignTests
         run.MendSack("k1", 0.45);
         Assert.Equal(0.85, run.SackDurability, 9);
         run.MendSack("k2", 0.45);
-        Assert.Equal(Run.NewSack, run.SackDurability);
+        Assert.Equal(run.Perks.NewSack, run.SackDurability);
         Assert.Empty(run.Sack.Items);
         Assert.Throws<ArgumentException>(() => run.MendSack("k2", 0.45));
     }

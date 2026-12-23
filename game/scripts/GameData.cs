@@ -51,7 +51,8 @@ public sealed class GameData
     public int Worth(ItemInstance item) => (int)_valuation.GrossGP(new LootItem(Def(item), item));
 
     /// <summary>What the player may know about an item, on a few short lines.</summary>
-    public string Describe(ItemInstance item)
+    /// <param name="perks">Of the goblin who carries it.</param>
+    public string Describe(ItemInstance item, GoblinPerks perks)
     {
         var def = Def(item);
         var lines = new List<string> { Name(item), $"{CurseRules.WeightKg(def, item):0.##} kg, worth {Worth(item)} gold" };
@@ -67,7 +68,7 @@ public sealed class GameData
 
         if (IsCursed(item))
         {
-            lines.AddRange(def.Curse!.Effects.Select(effect => $"Cursed: {Tell(effect)}"));
+            lines.AddRange(def.Curse!.Effects.Select(effect => $"Cursed: {Tell(effect, perks)}"));
         }
 
         if (WhatItDoes(item.DefId) is { } use)
@@ -90,18 +91,18 @@ public sealed class GameData
         _ => null,
     };
 
-    private static string Tell(CurseEffect effect) => effect switch
+    private static string Tell(CurseEffect effect, GoblinPerks perks) => effect switch
     {
-        WeightGrowthCurseEffect grow => $"gains {grow.KgPerMinute:0.##} kg a minute, up to {grow.MaxKg:0.#} kg",
-        NoisePulseCurseEffect pulse => $"rattles every {pulse.EverySeconds:0} s, heard {pulse.RadiusM:0} m away",
-        HpOnGridMoveCurseEffect bite => $"bites for {bite.Damage} health when you move or turn it",
-        HpDrainCurseEffect drain => $"takes {drain.Damage} health every {drain.EverySeconds:0} s",
-        RequireUiFlipCurseEffect flip => $"flip it with R within {flip.EverySeconds:0} s, or lose {flip.FailDamage} health",
+        WeightGrowthCurseEffect grow => $"gains {grow.KgPerMinute * perks.CursePace:0.##} kg a minute, up to {grow.MaxKg:0.#} kg",
+        NoisePulseCurseEffect pulse => $"rattles every {pulse.EverySeconds / perks.CursePace:0} s, heard {pulse.RadiusM:0} m away",
+        HpOnGridMoveCurseEffect bite => $"bites for {perks.CurseDamage(bite.Damage)} health when you move or turn it",
+        HpDrainCurseEffect drain => $"takes {perks.CurseDamage(drain.Damage)} health every {drain.EverySeconds / perks.CursePace:0} s",
+        RequireUiFlipCurseEffect flip => $"flip it with R within {flip.EverySeconds / perks.CursePace:0} s, or lose {perks.CurseDamage(flip.FailDamage)} health",
         GridLockCurseEffect => "can't be moved or dropped",
         VentLockCurseEffect => "you can't enter vents",
         AudioParanoiaCurseEffect => "shows false warnings",
         GoldDrainCurseEffect eat =>
-            $"eats {eat.GpPerMinute} gold a minute from a coin pouch beside it, and is worth {eat.ResaleBonusPerMeal} more each time",
+            $"eats {eat.GpPerMinute * perks.CursePace:0.#} gold a minute from a coin pouch beside it, and is worth {eat.ResaleBonusPerMeal} more each time",
         RevealToFactionCurseEffect => "Skeletons attack on sight, bone or no bone",
         TorchSnubCurseEffect snub => $"puts out hero torches within {snub.RadiusM:0} m",
         SpecialCurseEffect { Hook: "curse:heavy-conscience" } => "far heavier than it looks",

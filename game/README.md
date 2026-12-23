@@ -23,12 +23,22 @@ You need Godot 4.8 or later, .NET edition, and the .NET 10 SDK.
 | Space | Stab |
 | M | Mend the sack with a Sinew-and-Needle Kit |
 | B | Bribe a monster, or trade with Barnaby |
+| E | With Velvet Fingers: steal from a hero who is resting or fighting |
+| F | With Snuff-Dart: put out the Mage's light |
+| X | With Play Possum: play dead, for as long as you lie still |
+| C | With Volatile Recycling: crush something shattered into dust. It takes what the mouse points at in the sack, or else the least valuable thing. |
 | Mouse wheel | Zoom |
 | Esc | Pause, or close an open panel |
 | F1 | Show or hide the keys |
 
 The ring around the goblin is how far it can be heard. The bar over a hero is their suspicion: "?" means they are
 suspicious and "!" means they are after you. The game goes on while the sack is open.
+
+## Perks
+
+Trips earn XP, which all goblins share. At home, **Perks** shows what the chosen goblin can buy and wear, and what each
+perk does. A goblin takes up to five along, besides the one it starts with. The rules are in
+[perks.md](../docs/contracts/perks.md).
 
 ## Saves and recordings
 
@@ -44,6 +54,7 @@ dotnet run --project src/LGS.Cli -c Release -- replay <file>
 All rules stay in the `LGS.*` projects under `src/`. This folder only reads keys, draws, and passes on actions.
 
 - `Main` opens the save and switches between `HomeScreen` and `RunScreen`.
+- `PerkScreen` buys and equips perks. `PerkText` says what each one does, with numbers from `data/`.
 - `RunScreen` steps `HeadlessRun` 30 times a second, and `Walker` draws the moves in between. `RunScreen.Do` is the only way anything changes.
 - `FloorDrawing`, `Hud`, `SackPanel` and `DealPanel` show the state. `Reach` lists what E can do.
 - The game reads `data/` and `manifests/` from the folder above, or from next to an exported game.

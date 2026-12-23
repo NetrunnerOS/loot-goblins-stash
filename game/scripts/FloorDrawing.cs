@@ -1,6 +1,7 @@
 using Godot;
 using LGS.Core.Data;
 using LGS.Core.Model;
+using LGS.Core.Rules;
 using LGS.Goblins;
 using LGS.Headless;
 using LGS.HeroAI;
@@ -20,9 +21,11 @@ public partial class FloorDrawing : Node2D
     private readonly HeadlessRun _run = null!;
     private readonly GroundLayer _ground = null!;
     private readonly double _suspicious;
+    private readonly float _dustM;
     private readonly Dictionary<object, Walker> _walkers = [];
     private RunFloor? _floor;
     private GoblinSight _sight = null!;
+    private IReadOnlyList<BodyScent> _scents = [];
 
     /// <summary>How far time is between the last two steps, from 0 to 1.</summary>
     private float _between;
@@ -36,6 +39,7 @@ public partial class FloorDrawing : Node2D
         _data = data;
         _run = run;
         _suspicious = data.Tuning.Value("detection.suspicionThreshold");
+        _dustM = (float)data.Tuning.Value("perk.dust.radiusM");
         _ground = new GroundLayer(this);
         AddChild(_ground);
         AfterStep();
@@ -62,6 +66,7 @@ public partial class FloorDrawing : Node2D
             _sight.Look();
         }
 
+        _scents = _run.Play.Tricks.Bodies;
         _ground.QueueRedraw();
     }
 
@@ -140,6 +145,12 @@ public partial class FloorDrawing : Node2D
         {
             draw();
         }
+
+        // On top of everything, because walls do not stop a smell.
+        foreach (var scent in _scents)
+        {
+            DrawScent(scent);
+        }
     }
 
     private Walker WalkerOf(object who)
@@ -170,22 +181,66 @@ public partial class FloorDrawing : Node2D
             return;
         }
 
-        // A circle on the floor, seen at an angle.
+        var circle = Circle(GoblinAt, radius);
+        DrawColoredPolygon(circle[..^1], new Color(Look.Amber, 0.05f));
+        DrawPolyline(circle, new Color(Look.Amber, 0.7f), 2);
+    }
+
+    /// <summary>A circle on the floor, seen at an angle. It ends where it starts.</summary>
+    private static Vector2[] Circle(Vector2 middle, float radiusM)
+    {
         var points = new Vector2[65];
         for (var i = 0; i < points.Length; i++)
         {
             var (sin, cos) = Math.SinCos(Math.Tau * i / (points.Length - 1));
-            points[i] = GoblinAt + Look.ToScreen(new WorldPoint(cos * radius, sin * radius));
+            points[i] = middle + Look.ToScreen(new WorldPoint(cos * radiusM, sin * radiusM));
         }
 
-        DrawColoredPolygon(points[..^1], new Color(Look.Amber, 0.05f));
-        DrawPolyline(points, new Color(Look.Amber, 0.7f), 2);
+        return points;
+    }
+
+    /// <summary>Wisps over a body, in the colour of the best loot beside it.</summary>
+    private void DrawScent(BodyScent scent)
+    {
+        var at = Look.MiddleOf(scent.Tile);
+        var color = scent.Best switch
+        {
+            null => Look.SlateLight,
+            ItemTier.T2 => Look.Green,
+            ItemTier.T3 => Look.Violet,
+            ItemTier.T4 => Look.Amber,
+            ItemTier.CURSED => Look.Red,
+            _ => Look.Ivory,
+        };
+        DrawEllipse(at, 9, 5, new Color(color, 0.6f));
+        for (var wisp = -1; wisp <= 1; wisp++)
+        {
+            var points = new Vector2[9];
+            for (var i = 0; i < points.Length; i++)
+            {
+                points[i] = at + new Vector2((wisp * 8) + (3 * MathF.Sin((i * 0.9f) + wisp)), -8 - (i * 3));
+            }
+
+            DrawPolyline(points, new Color(Look.Ink, 0.7f), 5);
+            DrawPolyline(points, color, 2.5f);
+        }
     }
 
     private void DrawGoblin()
     {
         var goblin = _run.Play.Goblin;
         var big = _run.Goblin == GoblinVariantId.HOBGOBLIN;
+        if (goblin.PlayingDead)
+        {
+            // Flat on the back, ears and all.
+            var skin = big ? Look.Hobgoblin : Look.Goblin;
+            DrawEllipse(GoblinAt, big ? 24 : 19, big ? 10 : 8, skin.Darkened(0.25f));
+            var face = GoblinAt + new Vector2(big ? 24 : 19, -3);
+            DrawLine(face + new Vector2(-3, -9), face + new Vector2(3, 9), skin, 4);
+            DrawCircle(face, big ? 9 : 7, skin.Lightened(0.15f));
+            return;
+        }
+
         var height = (big ? 40 : 28) * (goblin.Crouched ? 0.65f : 1);
         var pose = PoseOf(goblin);
         DrawBody(GoblinAt, big ? Look.Hobgoblin : Look.Goblin, height, big ? 14 : 10, null, pose);
@@ -220,6 +275,22 @@ public partial class FloorDrawing : Node2D
         var facing = WalkerOf(hero).FacingAt(_between) * Math.PI / 180;
         DrawLine(at, at + (Look.ToScreen(new WorldPoint(Math.Cos(facing), Math.Sin(facing))) * 1.2f), color, 4);
         DrawBody(at, color, 44, 11, hero.Def.DisplayName, PoseOf(hero));
+        if (hero.Def.CarriesLight && !hero.LightOut && !hero.Blinded)
+        {
+            DrawCircle(at + new Vector2(16, -34), 9, new Color(Look.Amber, 0.35f));
+            DrawCircle(at + new Vector2(16, -34), 4, Look.Gold);
+        }
+
+        if (hero.Staggered)
+        {
+            DrawPicture("fx.actor.stunned", at + new Vector2(0, -44), 40);
+        }
+
+        if (hero.SlowSeconds > 0)
+        {
+            DrawEllipse(at, 17, 8, new Color(Look.Bone, 0.6f));
+        }
+
         var top = at + new Vector2(0, -70);
         if (hero.Meter > 0)
         {
@@ -418,6 +489,11 @@ public partial class FloorDrawing : Node2D
 
             DrawMess(sight);
             DrawHiddenDoor(sight);
+            foreach (var dust in _owner._run.Play.Tricks.Dust)
+            {
+                DrawColoredPolygon(Circle(Look.ToScreen(dust.At), _owner._dustM)[..^1], new Color(Look.Bone, 0.55f));
+            }
+
             foreach (var trap in _owner._run.Play.Traps)
             {
                 DrawCircle(Look.ToScreen(trap), 6, Look.Red);

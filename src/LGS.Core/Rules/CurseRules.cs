@@ -50,9 +50,10 @@ public static class CurseRules
             : 0);
 
     /// <summary>Time left to flip an item, or null when it needs no flipping.</summary>
-    public static double? SecondsToFlip(ItemDef def, ItemInstance item) =>
+    /// <param name="pace">From <see cref="GoblinPerks.CursePace"/>.</param>
+    public static double? SecondsToFlip(ItemDef def, ItemInstance item, double pace = 1) =>
         Effect<RequireUiFlipCurseEffect>(def, item) is { } flip
-            ? Clock(def, item, flip) is { } clock ? clock.NextTickAt - clock.ElapsedSeconds : flip.EverySeconds
+            ? (Clock(def, item, flip) is { } clock ? clock.NextTickAt - clock.ElapsedSeconds : flip.EverySeconds) / pace
             : null;
 
     /// <summary>How far a sprint is heard at the least, or 0.</summary>

@@ -9,12 +9,17 @@ namespace LGS.HeroAI;
 /// <summary>What heroes could notice about the goblin right now.</summary>
 /// <param name="Visibility">From <see cref="DetectionRules.Visibility"/>.</param>
 /// <param name="NoiseRadiusM">From <see cref="NoiseRules"/>.</param>
-/// <param name="PlayingDead">Lying still as a "dead goblin", which fools most heroes who are not hunting.</param>
+/// <param name="PlayingDead">
+/// Lying still as a "dead goblin", which fools heroes who are not hunting, except a Rogue who is close.
+/// </param>
 public sealed record GoblinPresence(
     WorldPoint Position, double Visibility, double NoiseRadiusM, bool PlayingDead = false)
 {
     /// <summary>Heroes this close lose their light for a while. 0 for a goblin that carries no such curse.</summary>
     public double PutsOutLightM { get; init; }
+
+    /// <summary>How fast it is noticed outside bright light, compared with other goblins.</summary>
+    public double ShadowSightMult { get; init; } = 1;
 }
 
 /// <summary>A hero struck the goblin.</summary>
@@ -194,6 +199,7 @@ public sealed class HeroSquad
             var hero = Heroes[i];
             hero.SteadySeconds = Math.Max(0, hero.SteadySeconds - seconds);
             hero.NextHitSeconds = Math.Max(0, hero.NextHitSeconds - seconds);
+            hero.SlowSeconds = Math.Max(0, hero.SlowSeconds - seconds);
             if (!hero.Active)
             {
                 continue;
@@ -253,15 +259,7 @@ public sealed class HeroSquad
                 hero.SteadySeconds = _tuning.Value("shiv.staggerEverySeconds");
             }
 
-            if (Activity != HeroState.PANIC)
-            {
-                hero.LastKnown = from;
-                hero.Meter = 100;
-                if (hero.Alert != HeroState.GOBLIN_HUNT)
-                {
-                    StartHunt(hero);
-                }
-            }
+            Provoke(hero, from);
         }
         else
         {
@@ -271,6 +269,41 @@ public sealed class HeroSquad
         Hear(from, _tuning.Value("shiv.noiseM"));
         return hero;
     }
+
+    /// <summary>The goblin runs a hero over. They lose something, and hunt it once they are back on their feet.</summary>
+    /// <param name="loses">Something they carry, or null.</param>
+    public void KnockOver(Hero hero, WorldPoint from, double seconds, ItemInstance? loses)
+    {
+        if (loses is not null && hero.Loot.Remove(loses))
+        {
+            _world!.Drop(loses, hero.Position.Tile);
+        }
+
+        hero.StaggeredSeconds = seconds;
+        hero.SteadySeconds = _tuning.Value("shiv.staggerEverySeconds");
+        Provoke(hero, from);
+    }
+
+    /// <summary>True for a hero who fights monsters or rests, and does not feel a hand in their bag.</summary>
+    public bool IsBusy(Hero hero) => hero.Active && hero.Alert != HeroState.GOBLIN_HUNT &&
+        (IsHeld(hero) || (hero.Alert is null && Activity is HeroState.COMBAT_ENGAGED or HeroState.CAMP_RECOVERY));
+
+    /// <summary>The goblin takes something out of a hero's bag.</summary>
+    public void Rob(Hero hero, ItemInstance item)
+    {
+        if (!hero.Loot.Remove(item))
+        {
+            throw new ArgumentException($"The hero does not carry '{item.InstanceId}'.", nameof(item));
+        }
+
+        hero.Robbed = true;
+    }
+
+    /// <summary>Puts a hero's light out. They light it again after a while.</summary>
+    public void PutOutLight(Hero hero, double seconds) => hero.LightOutSeconds = Math.Max(hero.LightOutSeconds, seconds);
+
+    /// <summary>Makes a hero walk and run slower for a while.</summary>
+    public void Slow(Hero hero, double seconds) => hero.SlowSeconds = Math.Max(hero.SlowSeconds, seconds);
 
     /// <summary>Something other than the goblin hurts a hero, such as a trap.</summary>
     public void Hurt(Hero hero, int damage)
@@ -355,10 +388,12 @@ public sealed class HeroSquad
 
         var distance = hero.Position.DistanceTo(goblin.Position);
         var clear = _map.CanSee(hero.Position, goblin.Position);
-        var fooled = goblin.PlayingDead && !hero.Def.SeesThroughPlayingDead && hero.Alert != HeroState.GOBLIN_HUNT;
+        var fooled = goblin.PlayingDead && hero.Alert != HeroState.GOBLIN_HUNT &&
+            !(hero.Def.SeesThroughPlayingDead && distance <= _tuning.Value("perk.possum.rogueM"));
+        var visibility = goblin.Visibility * (light == TileLight.TORCHLIT ? 1 : goblin.ShadowSightMult);
         var sight = clear && !fooled && !hero.Blinded
             ? Attention(hero) * hero.Def.SightMult * _detection.SightPerSecond(
-                Level, _detection.Zone(DegreesOffFacing(hero, goblin.Position)), light, goblin.Visibility, distance)
+                Level, _detection.Zone(DegreesOffFacing(hero, goblin.Position)), light, visibility, distance)
             : 0;
         var heard = _detection.Hears(Level, goblin.NoiseRadiusM, distance, blocked: !clear);
 
@@ -442,6 +477,21 @@ public sealed class HeroSquad
         }
     }
 
+    private void Provoke(Hero hero, WorldPoint from)
+    {
+        if (Activity == HeroState.PANIC)
+        {
+            return;
+        }
+
+        hero.LastKnown = from;
+        hero.Meter = 100;
+        if (hero.Alert != HeroState.GOBLIN_HUNT)
+        {
+            StartHunt(hero);
+        }
+    }
+
     private void StartHunt(Hero hero)
     {
         hero.Alert = HeroState.GOBLIN_HUNT;
@@ -485,7 +535,7 @@ public sealed class HeroSquad
     {
         var goal = hero.LastKnown!.Value;
         SetPath(hero, goal);
-        var speed = hero.Alert == HeroState.GOBLIN_HUNT ? hero.ChaseMetresPerSecond : _routeSpeed;
+        var speed = hero.Alert == HeroState.GOBLIN_HUNT ? RunSpeed(hero) : WalkSpeed(hero);
         var left = Walk(hero, speed * seconds);
         if (hero.Path.Count == 0 && hero.Alert == HeroState.INVESTIGATE && !noticed)
         {
@@ -683,7 +733,7 @@ public sealed class HeroSquad
         if (Activity == HeroState.PANIC)
         {
             SetPath(hero, _map.Route[0]);
-            Walk(hero, hero.ChaseMetresPerSecond * seconds);
+            Walk(hero, RunSpeed(hero) * seconds);
             hero.Gone = hero.Path.Count == 0;
             return;
         }
@@ -737,7 +787,7 @@ public sealed class HeroSquad
             hero.RejoinAt = hero.OnRoute ?? hero.RejoinAt;
             hero.OnRoute = null;
             SetPath(hero, WorldPoint.MiddleOf(best.Tile));
-            Walk(hero, _routeSpeed * seconds);
+            Walk(hero, WalkSpeed(hero) * seconds);
             if (hero.Path.Count > 0)
             {
                 return;
@@ -764,7 +814,7 @@ public sealed class HeroSquad
 
     private void FollowRoute(Hero hero, double slotM, double seconds)
     {
-        var metres = hero.ChaseMetresPerSecond * seconds;
+        var metres = RunSpeed(hero) * seconds;
         if (hero.OnRoute is null)
         {
             metres = Walk(hero, metres);
@@ -782,6 +832,12 @@ public sealed class HeroSquad
         hero.OnRoute = after;
         MoveTo(hero, RoutePoint(after));
     }
+
+    private double WalkSpeed(Hero hero) => _routeSpeed * SlowMult(hero);
+
+    private double RunSpeed(Hero hero) => hero.ChaseMetresPerSecond * SlowMult(hero);
+
+    private double SlowMult(Hero hero) => hero.SlowSeconds > 0 ? _tuning.Value("perk.dust.speedMult") : 1;
 
     /// <summary>Tunnels count as solid, so nobody can strike into or out of one.</summary>
     private bool IsInReach(Hero hero, WorldPoint point, double metres) =>
