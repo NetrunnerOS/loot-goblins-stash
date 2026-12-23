@@ -199,6 +199,11 @@ public sealed class HeroSquad
                 continue;
             }
 
+            if (IsHeld(hero))
+            {
+                continue;
+            }
+
             if (hero.Alert is null)
             {
                 Carry(hero, SlotM(i), seconds);
@@ -260,6 +265,25 @@ public sealed class HeroSquad
         Hear(from, _tuning.Value("shiv.noiseM"));
         return hero;
     }
+
+    /// <summary>Something other than the goblin hurts a hero, such as a trap.</summary>
+    public void Hurt(Hero hero, int damage)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(damage);
+        if (!hero.Active)
+        {
+            return;
+        }
+
+        hero.Health = Math.Max(0, hero.Health - damage);
+        if (hero.Fallen)
+        {
+            Fall(hero);
+        }
+    }
+
+    /// <summary>The main room whose monsters they are fighting, or null.</summary>
+    public int? FightingIn => Activity == HeroState.COMBAT_ENGAGED ? _nextRoom : null;
 
     public SquadSnapshot Snapshot() => new(Level, ProgressM, [.. Heroes.Select(hero => hero.Snapshot())])
     {
@@ -462,9 +486,10 @@ public sealed class HeroSquad
     /// <summary>Walks the line on, and works through what there is to do in each main room.</summary>
     private void Delve(double seconds)
     {
-        // The line only waits when nobody is left in it.
-        if (!Heroes.Where((hero, index) =>
-                hero.Active && hero.Alert is null && hero.OnRoute >= SlotM(index) - SlackM).Any())
+        // The line waits when nobody is left in it, and for anyone in it whom monsters hold up.
+        var line = Heroes.Where((hero, index) =>
+            hero.Active && hero.Alert is null && hero.OnRoute >= SlotM(index) - SlackM).ToArray();
+        if (line.Length == 0 || line.Any(IsHeld))
         {
             return;
         }
@@ -559,11 +584,7 @@ public sealed class HeroSquad
             var hero = fighters[0].Def.Id == HeroClassId.VANGUARD && random.NextDouble() < _tuning.Value("hero.fight.vanguardShare")
                 ? fighters[0]
                 : fighters[random.Next(0, fighters.Length - 1)];
-            hero.Health = Math.Max(0, hero.Health - _rules.MonsterDamage(Level));
-            if (hero.Fallen)
-            {
-                Fall(hero);
-            }
+            Hurt(hero, _rules.MonsterDamage(Level));
         }
 
         if (Activity == HeroState.COMBAT_ENGAGED && _activitySeconds >= _tuning.Value("hero.fight.seconds") - SlackM)
@@ -598,7 +619,10 @@ public sealed class HeroSquad
     /// <summary>The first hero in line who is not the Cleric, who is busy.</summary>
     private Hero? Watch => Heroes.Where(hero => hero.Active && hero.Alert is null).MinBy(hero => hero.Def.HealsAtCamp);
 
-    private double Attention(Hero hero) => (hero.Alert, Activity) switch
+    /// <summary>Held up by monsters. Nothing stops a hero who panics.</summary>
+    private bool IsHeld(Hero hero) => Activity != HeroState.PANIC && _world?.IsHeld(hero.Position) == true;
+
+    private double Attention(Hero hero) => IsHeld(hero) ? _tuning.Value("hero.fight.sightMult") : (hero.Alert, Activity) switch
     {
         (null, HeroState.COMBAT_ENGAGED) => _tuning.Value("hero.fight.sightMult"),
         (null, HeroState.CAMP_RECOVERY) => hero == Watch ? 1 : 0,

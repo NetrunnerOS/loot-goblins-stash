@@ -3,7 +3,7 @@
 Reverse dungeon crawler / stealth-scavenger extraction RPG. This repository is the
 implementation workspace for the v2.0 Game Design Document.
 
-**Status:** M1.5, M1.5b, M1.6, M1.7a to M1.7c and M1.8 complete (data catalogs, game math, the sack, and random dungeons with
+**Status:** M1.5, M1.5b, M1.6, M1.7a to M1.7d and M1.8 complete (data catalogs, game math, the sack, and random dungeons with
 goblin tunnels, loot, monsters and ways out, hero squads, goblin movement, chases and the floor clock, and going home with loot). See [docs/plan/milestone-turns.md](docs/plan/milestone-turns.md)
 for the execution roadmap.
 

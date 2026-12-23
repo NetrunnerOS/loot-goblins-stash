@@ -33,6 +33,15 @@ public sealed record RunState(
     /// <summary>How many tear checks the run has had, so that loading a save never rolls one again.</summary>
     public int TearChecks { get; init; }
 
+    /// <summary>Loot that Murk has already taken home. Getting caught does not lose it.</summary>
+    public IReadOnlyList<ItemInstance> SentHome { get; init; } = [];
+
+    /// <summary>How many items monsters and Barnaby have handed over, to keep their ids unique.</summary>
+    public int Handed { get; init; }
+
+    /// <summary>Which of Barnaby's items are sold, counted from 0.</summary>
+    public IReadOnlyList<int> Sold { get; init; } = [];
+
     /// <summary>Null on a floor nothing has happened on yet, and in older saves.</summary>
     public FloorState? FloorNow { get; init; }
 }
@@ -46,4 +55,8 @@ public sealed record CampaignState(
     int FinishedThemes,
     int NextItemNumber,
     IReadOnlyList<ItemInstance> Stash,
-    RunState? Run);
+    RunState? Run)
+{
+    /// <summary>Trade credit that only Barnaby accepts. It lasts between runs.</summary>
+    public int BarnabyCredit { get; init; }
+}

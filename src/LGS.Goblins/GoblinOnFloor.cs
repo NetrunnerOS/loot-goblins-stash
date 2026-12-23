@@ -117,6 +117,10 @@ public sealed class GoblinOnFloor
     /// <summary>What it did in the last step, which can differ from what the player asked for.</summary>
     public Stance Stance { get; private set; } = Stance.STILL;
 
+    internal bool InCanal => _map.GroundAt(Position) == Ground.CANAL;
+
+    internal GoblinVariantDef Variant => _goblin;
+
     public LoadProfile Load => _load.Evaluate(_run.Sack.CarriedKg, _goblin.SafeLoadKg);
 
     /// <summary>Null when it is not busy with anything.</summary>
@@ -127,6 +131,9 @@ public sealed class GoblinOnFloor
 
     /// <summary>How the last finished pick-up went. A refused item stays on the floor. Null when a hero took it first.</summary>
     public SackResult? LastPickUp { get; private set; }
+
+    /// <summary>What it picked up during the last step, and from where.</summary>
+    internal LootOnFloor? JustTook { get; private set; }
 
     /// <summary>The last time the sack tore on this floor, or null.</summary>
     public SeamTear? LastTear { get; private set; }
@@ -174,6 +181,7 @@ public sealed class GoblinOnFloor
             throw new ArgumentOutOfRangeException(nameof(seconds), seconds, "Must be finite and positive.");
         }
 
+        JustTook = null;
         var load = Load;
         var length = Math.Sqrt((input.X * input.X) + (input.Y * input.Y));
         var ground = _map.GroundAt(Position);
@@ -391,6 +399,7 @@ public sealed class GoblinOnFloor
         {
             // A hero may have been quicker.
             LastPickUp = LootInReach.Any(left => left.Item.InstanceId == instanceId) ? take(loot) : null;
+            JustTook = LastPickUp == SackResult.OK ? loot : null;
         });
         return true;
     }
@@ -398,7 +407,7 @@ public sealed class GoblinOnFloor
     private void LookForPassage() => PassageSpotted = PassageSpotted || _map.PassageMouths.Any(mouth =>
         mouth.Any(tile => IsNear(tile, _tuning.Value("hidden.spotM"))));
 
-    private bool InReach(GridPoint tile) => IsNear(tile, _reachM);
+    internal bool InReach(GridPoint tile) => IsNear(tile, _reachM);
 
     private bool IsNear(GridPoint tile, double metres) =>
         Position.DistanceTo(WorldPoint.MiddleOf(tile)) <= metres && _map.CanSee(Position, tile);

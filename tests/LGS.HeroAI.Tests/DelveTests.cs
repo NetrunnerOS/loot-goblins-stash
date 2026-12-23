@@ -229,7 +229,11 @@ public sealed class DelveTests
 
         public List<DroppedItem> Dropped { get; } = [];
 
+        public Func<WorldPoint, bool>? Held { get; set; }
+
         public WorldPoint? MonstersIn(int room) => Monsters.TryGetValue(room, out var spot) ? spot : null;
+
+        public bool IsHeld(WorldPoint hero) => Held?.Invoke(hero) == true;
 
         public void Beat(int room) => Monsters.Remove(room);
 

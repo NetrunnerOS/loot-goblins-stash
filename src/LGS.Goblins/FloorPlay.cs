@@ -8,8 +8,8 @@ namespace LGS.Goblins;
 
 /// <summary>
 /// PROPOSED: one floor being played. It passes the goblin's noise and looks to the heroes, takes their hits
-/// from its health, marks the run as spotted, sends a second squad when time runs out, and saves it all. Step it, stab and call the
-/// dumbwaiter here, and do everything else through <see cref="Goblin"/>. Make a new one for each floor.
+/// from its health, marks the run as spotted, runs the
+/// monsters, sends a second squad when time runs out, and saves it all. Step it, stab, bribe and call the dumbwaiter here, and do everything else through <see cref="Goblin"/>. Make a new one for each floor.
 /// </summary>
 public sealed class FloorPlay
 {
@@ -22,6 +22,8 @@ public sealed class FloorPlay
     private readonly CatalogBundle _catalog;
     private readonly Tuning _tuning;
     private readonly HeroWorld _world;
+    private readonly MonstersOnFloor _monsters;
+    private readonly BarnabyShop _shop;
     private readonly List<HeroSquad> _squads;
     private double _sinceKept;
 
@@ -36,7 +38,9 @@ public sealed class FloorPlay
         _floor = floor;
         _catalog = catalog;
         _tuning = tuning;
-        _world = new HeroWorld(_run, floor, catalog, tuning);
+        _monsters = new MonstersOnFloor(campaign, floor, catalog, tuning);
+        _world = new HeroWorld(_run, floor, catalog, tuning, _monsters);
+        _shop = new BarnabyShop(campaign, catalog, tuning);
 
         if (_run.FloorNow is { } saved)
         {
@@ -55,6 +59,16 @@ public sealed class FloorPlay
 
     public IReadOnlyList<HeroSquad> Squads => _squads.AsReadOnly();
 
+    /// <summary>Every group of monsters and lair owner on the floor, beaten ones included.</summary>
+    public IReadOnlyList<Monster> Monsters => _monsters.All;
+
+    /// <summary>Barnaby's shop, or null while the goblin is not next to him.</summary>
+    public BarnabyShop? Shop => _floor.Population.Denizens.Any(
+        denizen => denizen.Id == DenizenId.BARNABY && Goblin.InReach(denizen.Tile)) ? _shop : null;
+
+    /// <summary>The gold price of any bribe on this floor.</summary>
+    public int BribeGold => _monsters.GoldPrice(Goblin);
+
     /// <summary>Time since the goblin entered the floor.</summary>
     public double Seconds { get; private set; }
 
@@ -67,7 +81,7 @@ public sealed class FloorPlay
     public RunResult? Caught { get; private set; }
 
     /// <summary>Moves time forward. Use small, equal steps, such as 0.1 s.</summary>
-    /// <returns>The hits the goblin took. Check <see cref="Caught"/> after each step.</returns>
+    /// <returns>The heroes' hits on the goblin. Monsters' hits only show in its health. Check <see cref="Caught"/> after each step.</returns>
     public IReadOnlyList<HeroHit> Step(double seconds, GoblinInput input)
     {
         if (Caught is not null)
@@ -94,7 +108,13 @@ public sealed class FloorPlay
 
         var presence = Goblin.Presence;
         var hits = _squads.SelectMany(squad => squad.Step(seconds, presence, Known)).ToArray();
-        AfterHeroes(before, seconds, hits);
+        var (damage, noises) = _monsters.Step(seconds, Goblin, _squads);
+        foreach (var noise in noises)
+        {
+            Hear(noise);
+        }
+
+        AfterStep(before, seconds, hits.Sum(hit => hit.Damage) + damage);
         return hits;
     }
 
@@ -110,6 +130,26 @@ public sealed class FloorPlay
         }
 
         return struck;
+    }
+
+    /// <summary>The deals a monster still offers.</summary>
+    public static IReadOnlyList<MonsterDeal> DealsWith(Monster monster) => MonstersOnFloor.DealsWith(monster);
+
+    /// <summary>The items a monster takes for a deal. Gold always works too.</summary>
+    public static IReadOnlyList<string> Accepts(Monster monster, MonsterDeal deal) =>
+        MonstersOnFloor.Accepts(monster, deal);
+
+    /// <summary>Pays a monster to calm down and do its deal. A refusal costs nothing.</summary>
+    /// <param name="forItems">What the deal is for: one item to improve or free of its curse, or the loot to ferry.</param>
+    public BribeResult Bribe(Monster monster, MonsterDeal deal, BribePayment payment, params string[] forItems)
+    {
+        var result = _monsters.Bribe(monster, deal, payment, forItems, Goblin);
+        if (result == BribeResult.OK)
+        {
+            Keep();
+        }
+
+        return result;
     }
 
     /// <returns>False when it is out of reach or already called.</returns>
@@ -132,11 +172,11 @@ public sealed class FloorPlay
         IsHunted,
         _squads.Count,
         _squads.Sum(squad => squad.Heroes.Count(hero => !hero.Fallen && !hero.Gone)),
-        _world.Changes);
+        _world.Changes + _monsters.Changes);
 
     private bool IsHunted => _squads.Exists(squad => squad.IsHunting);
 
-    private void AfterHeroes((bool, int, int, int) before, double seconds, HeroHit[] hits)
+    private void AfterStep((bool, int, int, int) before, double seconds, int damage)
     {
         _sinceKept += seconds;
         if (IsHunted)
@@ -144,14 +184,14 @@ public sealed class FloorPlay
             Spotted();
         }
 
-        if (Milestones != before || hits.Length > 0 || _sinceKept >= KeepEverySeconds)
+        if (Milestones != before || damage > 0 || _sinceKept >= KeepEverySeconds)
         {
             Keep();
         }
 
-        if (hits.Length > 0)
+        if (damage > 0)
         {
-            Caught = _campaign.Hurt(hits.Sum(hit => hit.Damage), _tax);
+            Caught = _campaign.Hurt(damage, _tax);
         }
     }
 
@@ -168,9 +208,11 @@ public sealed class FloorPlay
         _sinceKept = 0;
         _run.KeepFloor(new FloorState(
             [.. _squads.Select(squad => squad.Snapshot())],
-            IsHunted ? new HuntedGoblin(Goblin.Position, Goblin.Stamina) : null)
+            IsHunted || _monsters.AnyAngry ? new HuntedGoblin(Goblin.Position, Goblin.Stamina) : null)
         {
-            Seconds = Seconds, BeatenRooms = [.. _world.BeatenRooms],
+            Seconds = Seconds,
+            Monsters = [.. Monsters.Select(monster => monster.Snapshot())],
+            Traps = [.. _monsters.Traps],
         });
     }
 

@@ -65,7 +65,20 @@ public sealed class SaveFileTests : IDisposable
                         Alert = HeroState.INVESTIGATE, LastKnown = new WorldPoint(3, 4), OnRoute = 7,
                     })]),
             ],
-            new HuntedGoblin(new WorldPoint(5, 6), new Stamina(40, 0, true))));
+            new HuntedGoblin(new WorldPoint(5, 6), new Stamina(40, 0, true)))
+        {
+            Monsters =
+            [
+                new MonsterSnapshot(MonsterMood.ANGRY, new WorldPoint(1, 2), true)
+                {
+                    Anchor = new WorldPoint(3, 4), Seconds = 1.5, NextHitSeconds = 0.5,
+                },
+            ],
+            Traps = [new WorldPoint(7, 8)],
+        });
+        Check();
+        run.Receive("002", new GridPoint(3, 4));
+        run.SendHome(["a"]);
         Check();
         campaign.Leave(FloorExit.DOWN, new TaxStatus());
         Check();

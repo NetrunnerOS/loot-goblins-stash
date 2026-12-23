@@ -13,35 +13,26 @@ internal sealed class HeroWorld : IHeroWorld
     private readonly RunFloor _floor;
     private readonly CatalogBundle _catalog;
     private readonly ValuationRules _valuation;
-    private readonly SortedSet<int> _beaten;
+    private readonly MonstersOnFloor _monsters;
 
-    public HeroWorld(Run run, RunFloor floor, CatalogBundle catalog, Tuning tuning)
+    public HeroWorld(Run run, RunFloor floor, CatalogBundle catalog, Tuning tuning, MonstersOnFloor monsters)
     {
         _run = run;
         _floor = floor;
         _catalog = catalog;
         _valuation = new ValuationRules(tuning);
-        _beaten = [.. run.FloorNow?.BeatenRooms ?? []];
+        _monsters = monsters;
     }
-
-    public IReadOnlyCollection<int> BeatenRooms => _beaten;
 
     /// <summary>Goes up with every change, to know when to save.</summary>
     public int Changes { get; private set; }
 
     /// <summary>Lair owners and Barnaby keep out of the squad's way. Only ordinary groups and oozes fight.</summary>
-    public WorldPoint? MonstersIn(int room)
-    {
-        var monsters = _beaten.Contains(room) ? null : _floor.Population.Denizens.FirstOrDefault(denizen =>
-            denizen.RoomIndex == room && _catalog.Denizens[denizen.Id].Role is DenizenRole.CORE_FACTION or DenizenRole.ANOMALY);
-        return monsters is null ? null : WorldPoint.MiddleOf(monsters.Tile);
-    }
+    public WorldPoint? MonstersIn(int room) => _monsters.FightersIn(room)?.Position;
 
-    public void Beat(int room)
-    {
-        _beaten.Add(room);
-        Changes++;
-    }
+    public void Beat(int room) => _monsters.Beat(room);
+
+    public bool IsHeld(WorldPoint hero) => _monsters.IsHeld(hero);
 
     public HeroLoot? BestLootIn(int room) => _floor.Contents.Loot
         .Where(loot => loot.RoomIndex == room && !_run.Taken.Contains(loot.Item.InstanceId))

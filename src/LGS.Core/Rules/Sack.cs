@@ -112,6 +112,28 @@ public sealed class Sack
         return SackResult.OK;
     }
 
+    /// <summary>Takes one unit off a stack, or the whole item when it is the last.</summary>
+    public SackResult RemoveOne(string instanceId, out ItemInstance? removed)
+    {
+        var index = IndexOf(instanceId);
+        var item = _items[index].Instance;
+        if (item.StackUnits == 1 || _items[index].Placement.Locked)
+        {
+            return Remove(instanceId, out removed);
+        }
+
+        removed = item with { StackUnits = 1, Placement = null };
+        _items[index] = _items[index] with { Instance = item with { StackUnits = item.StackUnits - 1 } };
+        return SackResult.OK;
+    }
+
+    /// <summary>Replaces an item with a better version of itself, in the same place.</summary>
+    internal void Improve(string instanceId, Func<ItemInstance, ItemInstance> change)
+    {
+        var index = IndexOf(instanceId);
+        _items[index] = _items[index] with { Instance = change(_items[index].Instance) };
+    }
+
     /// <summary>Moves units between two stacks in the sack. What does not fit stays where it was.</summary>
     public SackResult Merge(string fromId, string intoId)
     {

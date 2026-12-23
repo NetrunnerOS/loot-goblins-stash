@@ -66,6 +66,7 @@ public sealed class Campaign
         }
 
         GoldGP = state.GoldGP;
+        BarnabyCredit = state.BarnabyCredit;
         Heat = state.Heat;
         FinishedThemes = state.FinishedThemes;
         _nextItemNumber = state.NextItemNumber;
@@ -76,6 +77,9 @@ public sealed class Campaign
     public event Action? Changed;
 
     public int GoldGP { get; private set; }
+
+    /// <summary>Trade credit that only Barnaby accepts. It lasts between runs.</summary>
+    public int BarnabyCredit { get; private set; }
 
     public double Heat { get; private set; }
 
@@ -190,7 +194,33 @@ public sealed class Campaign
     }
 
     public CampaignState ToState() =>
-        new(GoldGP, Heat, FinishedThemes, _nextItemNumber, [.. _stash], Run?.ToState());
+        new(GoldGP, Heat, FinishedThemes, _nextItemNumber, [.. _stash], Run?.ToState())
+        {
+            BarnabyCredit = BarnabyCredit,
+        };
+
+    /// <summary>Pays from the purse, which the goblin can use during a run too.</summary>
+    /// <returns>False when there is not enough gold. Nothing is paid then.</returns>
+    public bool Pay(int gold)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(gold);
+        if (gold > GoldGP)
+        {
+            return false;
+        }
+
+        GoldGP -= gold;
+        OnChanged();
+        return true;
+    }
+
+    /// <summary>Changes the credit and the purse together, so that a sale is saved in one piece.</summary>
+    internal void Trade(int credit, int gold)
+    {
+        BarnabyCredit = checked(BarnabyCredit + credit);
+        GoldGP += gold;
+        OnChanged();
+    }
 
     private RunResult EndRun(RunEnd end, TaxStatus tax)
     {
@@ -199,7 +229,8 @@ public sealed class Campaign
         var home = run.Sack.Items.Where(item => !caught || item.Area == SackArea.SECRET_POCKET).ToArray();
         var lost = run.Sack.Items.Except(home).Select(item => item.Instance with { Placement = null }).ToArray();
 
-        var loot = home.Select(item => new LootItem(item.Def, item.Instance)).ToArray();
+        var loot = home.Select(item => new LootItem(item.Def, item.Instance))
+            .Concat(run.SentHome.Select(ToLoot)).ToArray();
         var coins = _valuation.Extract(loot.Where(IsCoins), tax).NetGP;
         var newLoot = loot.Where(item => !run.Packed.Contains(item.Instance.InstanceId)).ToArray();
         var net = _valuation.Extract(newLoot, tax).NetGP;
@@ -234,6 +265,7 @@ public sealed class Campaign
         Require(state.Heat >= 0 && state.Heat <= maxHeat, $"heat must be in [0, {maxHeat}].");
         Require(state.FinishedThemes is >= 0 and <= FloorDef.ThemeCount, "finishedThemes is out of range.");
         Require(state.NextItemNumber >= 1, "nextItemNumber must be at least 1.");
+        Require(state.BarnabyCredit >= 0, "barnabyCredit cannot be negative.");
         CheckItems(state.Stash, "stash");
 
         if (state.Run is { } run)
@@ -253,6 +285,8 @@ public sealed class Campaign
             CheckItems(
                 run.FloorNow?.Squads?.SelectMany(squad => squad?.Heroes ?? []).SelectMany(hero => hero?.Carried ?? []) ?? [],
                 "run.floorNow");
+            Require(run.Handed >= 0 && run.Sold is not null, "run.handed or run.sold is invalid.");
+            CheckItems(run.SentHome, "run.sentHome");
             CheckItems(run.Dropped?.Select(entry => entry?.Item), "run.dropped");
             CheckItems(run.Carried?.Select(entry => entry?.Item), "run.carried");
         }
@@ -300,7 +334,9 @@ public sealed class Campaign
 
     private static bool IsValid(FloorState floor)
     {
-        return floor.Seconds >= 0 && double.IsFinite(floor.Seconds) && floor.BeatenRooms is not null && floor.Squads is { Count: > 0 } && floor.Squads.All(IsSquad) &&
+        return floor.Seconds >= 0 && double.IsFinite(floor.Seconds) && floor.Monsters is not null &&
+            floor.Monsters.All(IsMonster) && floor.Traps is not null && floor.Traps.All(IsSpot) &&
+            floor.Squads is { Count: > 0 } && floor.Squads.All(IsSquad) &&
             (floor.Hunted is null || (floor.Hunted.Stamina is { Value: >= 0 and <= 1000, RestedSeconds: >= 0 } &&
                 IsSpot(floor.Hunted.Position)));
 
@@ -317,6 +353,11 @@ public sealed class Campaign
             {
                 hero.OnRoute ?? 0, hero.RejoinAt, hero.SearchedSeconds, hero.NextHitSeconds, hero.StaggeredSeconds, hero.SteadySeconds,
             }.All(value => value >= 0 && double.IsFinite(value));
+
+        static bool IsMonster(MonsterSnapshot? monster) =>
+            monster is { Seconds: >= 0, NextHitSeconds: >= 0 } && Enum.IsDefined(monster.Mood) &&
+            double.IsFinite(monster.Seconds) && double.IsFinite(monster.NextHitSeconds) &&
+            IsSpot(monster.Position) && IsSpot(monster.Anchor);
 
         static bool IsSpot(WorldPoint point) => double.IsFinite(point.X) && double.IsFinite(point.Y);
     }

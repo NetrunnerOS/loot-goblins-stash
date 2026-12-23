@@ -45,7 +45,7 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | M1.8 | Extraction, valuation, Heat, save/load | ✅ |
 | M1.9 | Headless simulation harness + deterministic replay hash | ☐ |
 | M1.10 | Godot greybox debug slice | ☐ |
-| M1.7d | *Proposed:* monster behaviour, bribes and Barnaby's shop | ☐ |
+| M1.7d | Monster behaviour, bribes and Barnaby's shop ([rules](../contracts/monsters.md)) | ✅ |
 | M1.11 | *Proposed:* remaining perk, curse and special item effects | ☐ |
 
 ## Milestone 2 — Art swap + first raid / Hobgoblin unlock
@@ -75,7 +75,7 @@ adds `LGS.ProcGen`: a fresh seed gives each run its own main route, and the same
 replays it. M1.3 adds vents, culverts and hidden dens that only goblins can
 use, and an 8% chance per floor of one hidden passage. One hidden passage in 100 leads to a
 super secret room with a boon. Monsters in
-hidden passages still need rules in M1.7d. There are 12 floors: each of
+hidden passages still need rules. There are 12 floors: each of
 the four themes covers three floors in a row. A run covers
 three floors and loot is banked at home after it. The player can also leave for home early,
 and can never go back into a floor they have left.
@@ -87,13 +87,14 @@ side rooms hold about twice as much as main rooms.
 M1.6 adds `LGS.HeroAI`, built ahead of M1.5: a squad of four walks the main route, and each
 hero has their own suspicion, investigates, hunts, shouts, and rejoins the line. From 50 Heat, heroes gain a
 level and the vault holds more. M1.7a to M1.7c add the rest of the heroes: fights, loot, rests, panic, hits, getting
-caught, the shiv, and the floor clock. `FloorPlay` runs a whole floor.
+caught, the shiv, and the floor clock. `FloorPlay` runs a whole floor. M1.7d adds monsters that chase the goblin, bribes,
+and Barnaby's shop.
 M1.5 adds `RunFloor.Population`: a dumbwaiter home on every floor, stairs down in the last room of floors
 without a vault, one lair at most per floor, Barnaby once per run before the vault floor, and one or two groups of
 ordinary monsters. On vault floors the dumbwaiter is past the camp and at least three rooms from the entrance.
 It only says where things are. M1.5b adds `LGS.Goblins`: `GoblinOnFloor` moves the player's goblin through rooms,
 vents and culverts, uses up its stamina, picks loot up, opens the hidden passage, and leaves the floor.
-The next turn is **M1.7d**, whose rules still have to be agreed, or **M1.9**. Milestone 0 is closed.
+The next turn is **M1.9**. Milestone 0 is closed.
 Its follow-ups are below.
 
 ## Milestone 0 exit review (2026-12-23)
@@ -107,7 +108,7 @@ document (GDD) is not in this repo. Vinny's summary of it is the source for the 
 | **Engine-agnostic core:** no engine, rendering, audio or input references in `LGS.Core` | **Met.** Enforced by `LGS.Architecture.Tests`. |
 | **Ambiguity sign-off:** at least D1–D5, D13 and D18 | **Met.** Vinny signed off all 18 on 2026-12-23, as the game works today. See the [register](ambiguity-register.md). |
 | **Frozen contracts:** `docs/contracts/*` frozen at v0.1, with golden random seeds passing | **Met for what is built.** Public API, tuning keys, golden seeds and golden runs are locked by tests. The data, math and dungeon contracts are frozen at v0.1. **Follow-up:** the hero contract came with M1.7c, art comes with M2.3c and raids with M2.4. |
-| **Tuning traceability:** every constant in `balance.json` has a `gddRef`, verified by gdd-anchor-check | **Met as far as the repo can show.** `GddAnchorCheckTests` checks all 187 against `docs/contracts/gdd-anchors.txt`. 113 are marked as proposals. **Follow-up:** compare the anchor list with the GDD. |
+| **Tuning traceability:** every constant in `balance.json` has a `gddRef`, verified by gdd-anchor-check | **Met as far as the repo can show.** `GddAnchorCheckTests` checks all 210 against `docs/contracts/gdd-anchors.txt`. 136 are marked as proposals. **Follow-up:** compare the anchor list with the GDD. |
 
 ## What the dungeon layouts need from later turns
 
@@ -116,10 +117,10 @@ rectangular, L-shaped, round, collapsed or pillared. A vault, on Floors 3, 6, 9 
 
 | Turn | What it has to handle |
 |---|---|
-| M1.7d | An overloaded sack now tears while the goblin moves: `GoblinOnFloor.Step` returns the crash for `HeroSquad.Hear`, and `Run` keeps the wear. 1 or 2 items at the sack's edge fall at the goblin's feet, and `GoblinOnFloor.MendSack` uses up a Sinew-and-Needle Kit. Every run starts with a mended sack. Still open: Barnaby mends the sack fully for gold. **Decide:** the price. |
+| M1.7d | An overloaded sack now tears while the goblin moves: `GoblinOnFloor.Step` returns the crash for `HeroSquad.Hear`, and `Run` keeps the wear. 1 or 2 items at the sack's edge fall at the goblin's feet, and `GoblinOnFloor.MendSack` uses up a Sinew-and-Needle Kit. Every run starts with a mended sack. Barnaby mends the sack fully for 1 GP per 1% of wear. |
 | M1.10 | Give `FloorPlay.Step` the player's input, and call its `Stab` and `CallDumbwaiter`. See the [hero contract](../contracts/hfsm_contracts.md). |
 | M1.11 | An item wrapped in gossamer silk never spills, but nothing lets the player wrap one yet. Perk #9 (tougher sack) is only data. The Pry-Bar's 5 uses are not counted yet. Perks for faster vents, the dumbwaiter and barging through cracked walls, and the stamina tonic, are only data. The acid's data says 1.5 s; the approved rule is 2 s. |
-| M1.7d | No existing turn covers monsters or trading. `Population` only gives each one a tile. Heroes already fight ordinary groups and oozes in main rooms, which are then beaten (`FloorState.BeatenRooms`). **Decide:** how many are in a group, how far they roam, and what they do to the goblin. |
+| M1.7d | Done: see [monsters, bribes and the shop](../contracts/monsters.md). No generated loot has a hidden bonus yet, so Barnaby has nothing to reveal. The silk wrap can be carried but not used until item effects are built (M1.11). |
 | M2.3 | Tiles need inner and outer wall corners, pillars, rubble, vent and culvert mouths, cracked walls and bolted doors, all on the 64 x 32 grid. |
 | M2.3, M2.8 | Tilesets for Floors 7 to 9 and 10 to 12 are only listed in M2.8. |
 

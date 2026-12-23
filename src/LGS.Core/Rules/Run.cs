@@ -18,6 +18,9 @@ public sealed class Run
     private readonly HashSet<string> _packed;
     private readonly HashSet<string> _taken;
     private readonly List<DroppedItem> _dropped;
+    private readonly List<ItemInstance> _sentHome;
+    private readonly SortedSet<int> _sold;
+    private int _handed;
     private int _tearChecks;
     private bool _ended;
 
@@ -38,6 +41,9 @@ public sealed class Run
         SackDurability = state.SackDurability;
         _tearChecks = state.TearChecks;
         FloorNow = state.FloorNow;
+        _sentHome = [.. state.SentHome];
+        _sold = [.. state.Sold];
+        _handed = state.Handed;
     }
 
     public GoblinVariantId Goblin => _goblin.Id;
@@ -190,6 +196,107 @@ public sealed class Run
         _changed();
     }
 
+    /// <summary>Loot that Murk has already taken home.</summary>
+    public IReadOnlyList<ItemInstance> SentHome => _sentHome.AsReadOnly();
+
+    /// <summary>Hands one item over for good, or one unit of a stack.</summary>
+    /// <returns>False when a curse keeps it in the sack.</returns>
+    public bool Give(string instanceId)
+    {
+        RequireActive();
+        if (Sack.RemoveOne(instanceId, out _) != SackResult.OK)
+        {
+            return false;
+        }
+
+        _changed();
+        return true;
+    }
+
+    /// <summary>Puts an item a monster gives the goblin on the floor.</summary>
+    public ItemInstance Receive(string defId, GridPoint tile)
+    {
+        RequireActive();
+        var item = new ItemInstance(NextHandedId(), defId);
+        _dropped.Add(new DroppedItem(item, tile));
+        _changed();
+        return item;
+    }
+
+    /// <summary>Raises an item's condition by one step.</summary>
+    /// <returns>False when it cannot get any better.</returns>
+    public bool ImproveCondition(string instanceId)
+    {
+        RequireActive();
+        var item = Sack.Items.First(item => item.Instance.InstanceId == instanceId);
+        if (!CanImprove(item))
+        {
+            return false;
+        }
+
+        Sack.Improve(instanceId, old => old with { Condition = old.Condition + 1 });
+        _changed();
+        return true;
+    }
+
+    /// <summary>Supplies and stacks have no condition to improve.</summary>
+    public static bool CanImprove(SackItem item) =>
+        item.Def.Stack is null && item.Def.Category is not (ItemCategory.E or ItemCategory.F) &&
+        item.Instance.Condition != ConditionTier.MASTERWORK;
+
+    /// <summary>Lifts a carried item's curse for good.</summary>
+    /// <returns>False when it has none.</returns>
+    public bool LiftCurse(string instanceId)
+    {
+        RequireActive();
+        var lifted = Sack.Cleanse(instanceId);
+        if (lifted)
+        {
+            _changed();
+        }
+
+        return lifted;
+    }
+
+    /// <summary>Sends loot home ahead of the goblin. Items a curse keeps in the sack cannot go.</summary>
+    public void SendHome(IEnumerable<string> instanceIds)
+    {
+        RequireActive();
+        foreach (var id in instanceIds)
+        {
+            if (Sack.Remove(id, out var item) == SackResult.OK)
+            {
+                _sentHome.Add(item!);
+            }
+        }
+
+        _changed();
+    }
+
+    internal IReadOnlySet<int> Sold => _sold;
+
+    /// <summary>Puts a bought item straight in the sack. Like packed items, it adds no Heat.</summary>
+    internal SackResult Buy(int slot, string defId, SackArea area, GridPoint origin, int rotation)
+    {
+        RequireActive();
+        var item = new ItemInstance($"handed{_handed + 1}", defId);
+        var result = Sack.Place(item, area, origin, rotation);
+        if (result == SackResult.OK)
+        {
+            _handed++;
+            _sold.Add(slot);
+            _packed.Add(item.InstanceId);
+        }
+
+        return result;
+    }
+
+    internal void Appraise(string instanceId) => Sack.Improve(instanceId, old => old with { Identified = true });
+
+    internal void MendFully() => SackDurability = Math.Max(SackDurability, NewSack);
+
+    private string NextHandedId() => $"handed{++_handed}";
+
     /// <summary>A hero picks up loot. <see cref="KeepFloor"/> saves it together with who carries it.</summary>
     /// <returns>The item as it lay there.</returns>
     public ItemInstance HeroTakes(ItemInstance loot)
@@ -257,6 +364,9 @@ public sealed class Run
         SackDurability = SackDurability,
         TearChecks = _tearChecks,
         FloorNow = FloorNow,
+        SentHome = [.. _sentHome],
+        Handed = _handed,
+        Sold = [.. _sold],
     };
 
     // A dropped item is used as it was dropped, because it can differ from the generated one.

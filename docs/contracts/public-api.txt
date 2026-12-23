@@ -4,6 +4,16 @@ AddSackRowsEffect.Rows get set Int32
 AlertLevel enum CALM=0, SUSPICIOUS=1, HUNTING=2
 AudioParanoiaCurseEffect new()
 AudioParanoiaCurseEffect type
+BarnabyShop new(Campaign campaign, CatalogBundle catalog, Tuning tuning)
+BarnabyShop type
+BarnabyShop.Appraise(String instanceId) Boolean
+BarnabyShop.AppraisePriceGP get Int32
+BarnabyShop.Buy(Int32 slot, SackArea area, GridPoint origin, Int32 rotation) Nullable<SackResult>
+BarnabyShop.CreditFor(String instanceId) Nullable<Int32>
+BarnabyShop.MendPriceGP get Int32
+BarnabyShop.MendSack() Boolean
+BarnabyShop.Sell(String instanceId) Boolean
+BarnabyShop.Stock get IReadOnlyList<ShopItem>
 BribeCostMultiplierEffect new(IReadOnlyList<DenizenId> Factions, Double Value)
 BribeCostMultiplierEffect type
 BribeCostMultiplierEffect.Factions get set IReadOnlyList<DenizenId>
@@ -12,6 +22,7 @@ BribeCurrency enum HP_TITHE=0, DOG_TAGS=1, LEECHES=2
 Campaign new(CampaignState state, CatalogBundle catalog, Tuning tuning)
 Campaign new(CatalogBundle catalog, Tuning tuning)
 Campaign type
+Campaign.BarnabyCredit get Int32
 Campaign.DeepestTheme get Int32
 Campaign.FinishedThemes get Int32
 Campaign.GetCaught(TaxStatus tax) RunResult
@@ -19,6 +30,7 @@ Campaign.GoldGP get Int32
 Campaign.Heat get Double
 Campaign.Hurt(Int32 damage, TaxStatus tax) RunResult
 Campaign.Leave(FloorExit exit, TaxStatus tax) RunResult
+Campaign.Pay(Int32 gold) Boolean
 Campaign.Run get Run
 Campaign.Sell(IEnumerable<String> instanceIds, TaxStatus tax) ExtractionValue
 Campaign.StartRun(GoblinVariantId goblin, Int32 theme, Int64 seed, IReadOnlyList<PackedLoot> pack?) Run
@@ -26,6 +38,7 @@ Campaign.Stash get IReadOnlyList<ItemInstance>
 Campaign.ToState() CampaignState
 CampaignState new(Int32 GoldGP, Double Heat, Int32 FinishedThemes, Int32 NextItemNumber, IReadOnlyList<ItemInstance> Stash, RunState Run)
 CampaignState type
+CampaignState.BarnabyCredit get set Int32
 CampaignState.FinishedThemes get set Int32
 CampaignState.GoldGP get set Int32
 CampaignState.Heat get set Double
@@ -185,10 +198,11 @@ FloorExit enum HOME=0, DOWN=1
 FloorId enum F1_SUNKEN_CISTERN=0, F2_CLOCKWORK_RELIQUARY=1, F3_ASHFALL_OSSUARY=2, F4_SOVEREIGNS_VAULT=3
 FloorState new(IReadOnlyList<SquadSnapshot> Squads, HuntedGoblin Hunted)
 FloorState type
-FloorState.BeatenRooms get set IReadOnlyList<Int32>
 FloorState.Hunted get set HuntedGoblin
+FloorState.Monsters get set IReadOnlyList<MonsterSnapshot>
 FloorState.Seconds get set Double
 FloorState.Squads get set IReadOnlyList<SquadSnapshot>
+FloorState.Traps get set IReadOnlyList<WorldPoint>
 GoblinStanceProfile new(Double CrouchNoiseMult, Double VisibilityCrouch, Double VisibilityStand, Double VisibilityLimp)
 GoblinStanceProfile type
 GoblinStanceProfile.CrouchNoiseMult get set Double
@@ -365,6 +379,15 @@ LootItem new(ItemDef Def, ItemInstance Instance)
 LootItem type
 LootItem.Def get set ItemDef
 LootItem.Instance get set ItemInstance
+MonsterMood enum CALM=0, ANGRY=1, GUARDING=2, ATTACKING=3, BEATEN=4
+MonsterSnapshot new(MonsterMood Mood, WorldPoint Position, Boolean Bribed)
+MonsterSnapshot type
+MonsterSnapshot.Anchor get set WorldPoint
+MonsterSnapshot.Bribed get set Boolean
+MonsterSnapshot.Mood get set MonsterMood
+MonsterSnapshot.NextHitSeconds get set Double
+MonsterSnapshot.Position get set WorldPoint
+MonsterSnapshot.Seconds get set Double
 MoveMode enum CROUCH=0, ALL=1, SPRINT_RECOVERY=2
 MoveSpeedMultiplierEffect new(MoveMode Mode, Double Value)
 MoveSpeedMultiplierEffect type
@@ -461,17 +484,21 @@ RoyalTagCurseEffect new(Int32 HeatPerExtraction)
 RoyalTagCurseEffect type
 RoyalTagCurseEffect.HeatPerExtraction get set Int32
 Run type
+Run.CanImprove(SackItem item) Boolean
 Run.CheckSeam(SeamTearRules rules, Double loadRatio, GridPoint tile) SeamTear
 Run.Drop(String instanceId, GridPoint tile) SackResult
 Run.Dropped get IReadOnlyList<DroppedItem>
 Run.Floor get Int32
 Run.FloorNow get FloorState
+Run.Give(String instanceId) Boolean
 Run.Goblin get GoblinVariantId
 Run.Heal(Int32 hp) Void
 Run.HeroDrops(ItemInstance item, GridPoint tile) Void
 Run.HeroTakes(ItemInstance loot) ItemInstance
 Run.Hp get Int32
+Run.ImproveCondition(String instanceId) Boolean
 Run.KeepFloor(FloorState state) Void
+Run.LiftCurse(String instanceId) Boolean
 Run.MarkSpotted() Void
 Run.MendSack(String kitId, Double amount) Void
 Run.NewSack field Double
@@ -479,9 +506,12 @@ Run.OnLastFloor get Boolean
 Run.OpenPassage(String usedUpId?) Void
 Run.Packed get IReadOnlySet<String>
 Run.PassageOpen get Boolean
+Run.Receive(String defId, GridPoint tile) ItemInstance
 Run.Sack get Sack
 Run.SackDurability get Double
 Run.Seed get Int64
+Run.SendHome(IEnumerable<String> instanceIds) Void
+Run.SentHome get IReadOnlyList<ItemInstance>
 Run.Spotted get Boolean
 Run.StartHeat get Double
 Run.Take(ItemInstance loot, SackArea area, GridPoint origin, Int32 rotation) SackResult
@@ -504,11 +534,14 @@ RunState.Dropped get set IReadOnlyList<DroppedItem>
 RunState.Floor get set Int32
 RunState.FloorNow get set FloorState
 RunState.Goblin get set GoblinVariantId
+RunState.Handed get set Int32
 RunState.Hp get set Int32
 RunState.Packed get set IReadOnlyList<String>
 RunState.PassageOpen get set Boolean
 RunState.SackDurability get set Double
 RunState.Seed get set Int64
+RunState.SentHome get set IReadOnlyList<ItemInstance>
+RunState.Sold get set IReadOnlyList<Int32>
 RunState.Spotted get set Boolean
 RunState.StartHeat get set Double
 RunState.Taken get set IReadOnlyList<String>
@@ -527,6 +560,7 @@ Sack.Move(String instanceId, SackArea area, GridPoint origin, Int32 rotation) Sa
 Sack.Place(ItemInstance item, SackArea area, GridPoint origin, Int32 rotation) SackResult
 Sack.PocketGrid get GridFootprint
 Sack.Remove(String instanceId, ItemInstance& removed) SackResult
+Sack.RemoveOne(String instanceId, ItemInstance& removed) SackResult
 Sack.SharpPenalty get Double
 Sack.TopUp(ItemInstance loose, String intoId, ItemInstance& leftover) SackResult
 SackArea enum MAIN=0, SECRET_POCKET=1
@@ -581,6 +615,11 @@ SetSafeLoadEffect.Kg get set Double
 ShiftTearThresholdEffect new(Double ToL)
 ShiftTearThresholdEffect type
 ShiftTearThresholdEffect.ToL get set Double
+ShopItem new(Int32 Slot, ItemDef Def, Int32 PriceGP)
+ShopItem type
+ShopItem.Def get set ItemDef
+ShopItem.PriceGP get set Int32
+ShopItem.Slot get set Int32
 SpecialCurseEffect new(String Hook, Nullable<JsonElement> Params)
 SpecialCurseEffect type
 SpecialCurseEffect.Hook get set String

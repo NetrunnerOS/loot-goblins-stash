@@ -161,8 +161,8 @@ public sealed class FloorPlayTests
         var again = new FloorPlay(loaded, floor, Samples.Catalog, Samples.Balance, Tax);
 
         Assert.InRange(again.Seconds, 39.9, 45.1);
-        Assert.Equal([1], loaded.Run!.FloorNow!.BeatenRooms);
-        Assert.Contains("ring", loaded.Run.Taken);
+        Assert.Equal(MonsterMood.BEATEN, again.Monsters.Single().Mood);
+        Assert.Contains("ring", loaded.Run!.Taken);
         Assert.Single(again.Squads[0].Heroes.SelectMany(hero => hero.Carried));
     }
 

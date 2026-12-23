@@ -12,4 +12,8 @@
     <ProjectReference Include="..\LGS.HeroAI\LGS.HeroAI.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="LGS.Goblins.Tests" />
+  </ItemGroup>
+
 </Project>

@@ -6,8 +6,8 @@ What `LGS.HeroAI` and `FloorPlay` (in `LGS.Goblins`) promise to the rest of the 
 ## How to use it
 
 Make one `FloorPlay` per floor and call `Step` with small, equal steps, such as 0.1 s. It moves the goblin and
-every squad, takes hits from the goblin's health, marks the run as spotted, runs the clock and saves. `Stab` and
-`CallDumbwaiter` go through it too. Everything else goes through `FloorPlay.Goblin`. Stop when `Caught` is set.
+every squad, takes hits from the goblin's health, marks the run as spotted, runs the clock and saves. `Stab`,
+`Bribe` and `CallDumbwaiter` go through it too. Everything else goes through `FloorPlay.Goblin`. Stop when `Caught` is set.
 
 ## The eight states
 
@@ -37,10 +37,12 @@ A squad shares one `Activity`. A hero's own suspicion overrides it. `HeroSquad.S
 | Shiv | Small goblins only. 8 damage, or 16 to a hero with no suspicion. Counts as being spotted |
 | Fallen heroes | Stay where they fell, with their loot beside them |
 | Clock | Starts anew on each floor. At 5 minutes a second squad, one level higher, comes in and searches every main and side room. It never leaves by itself. From 8 minutes every hero knows where the goblin is |
-| Saving | Squads, their loot, beaten monsters and the clock are saved on every event, and otherwise every 5 s. A hunted goblin comes back where it was. Any other goblin comes back at the entrance |
+| Saving | Squads, their loot, monsters, traps and the clock are saved on every event, and otherwise every 5 s. A hunted goblin comes back where it was. Any other goblin comes back at the entrance |
 | Same rolls | Monster hits depend only on the seed, floor, room and hit number, so loading a save never rolls one again |
 
-Lair owners and Barnaby do not fight heroes. Monsters do nothing to the goblin yet (M1.7d).
+Lair owners and Barnaby do not fight heroes, unless the goblin bribes the Tax-Custodian to. Bribed monsters can hold heroes
+up: a held hero stands still, cannot hit and notices half as fast, and the rest of the line waits. What monsters do to the
+goblin is in [monsters.md](monsters.md).
 
 ## Where the design differs
 

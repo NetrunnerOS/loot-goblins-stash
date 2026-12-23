@@ -14,6 +14,9 @@ public interface IHeroWorld
     /// <summary>The squad has beaten the monsters in a room, for good.</summary>
     void Beat(int room);
 
+    /// <summary>True for a hero who is held up by monsters that the goblin has bribed.</summary>
+    bool IsHeld(WorldPoint hero);
+
     /// <summary>The most valuable thing lying in a room, or null when it is empty.</summary>
     HeroLoot? BestLootIn(int room);
 

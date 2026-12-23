@@ -72,16 +72,50 @@ public sealed record SquadSnapshot(int Level, double ProgressM, IReadOnlyList<He
     public bool Searching { get; init; }
 }
 
+public enum MonsterMood
+{
+    /// <summary>At its post. It leaves the goblin alone unless provoked.</summary>
+    CALM,
+
+    /// <summary>Chasing the goblin.</summary>
+    ANGRY,
+
+    /// <summary>Holding up heroes who come into its room.</summary>
+    GUARDING,
+
+    /// <summary>On its way to fight the heroes, or fighting them.</summary>
+    ATTACKING,
+
+    /// <summary>Beaten by heroes, for good.</summary>
+    BEATEN,
+}
+
+/// <summary>A group of monsters, or a lair's owner, as plain data for a save.</summary>
+/// <param name="Bribed">It makes one deal per floor, and then leaves the goblin alone.</param>
+public sealed record MonsterSnapshot(MonsterMood Mood, WorldPoint Position, bool Bribed)
+{
+    /// <summary>Where its chase began. It gives up too far from here.</summary>
+    public WorldPoint Anchor { get; init; }
+
+    /// <summary>How long it has been waiting for its toll, looking for the goblin, guarding or fighting.</summary>
+    public double Seconds { get; init; }
+
+    public double NextHitSeconds { get; init; }
+}
+
 /// <summary>Where a hunted goblin was, so that loading a save does not shake the hunters off.</summary>
 public sealed record HuntedGoblin(WorldPoint Position, Stamina Stamina);
 
 /// <summary>What is happening on the run's current floor, besides its loot.</summary>
-/// <param name="Hunted">Null when nobody is hunting. The goblin then starts from the entrance.</param>
+/// <param name="Hunted">Null when neither heroes nor monsters are after it. The goblin then starts from the entrance.</param>
 public sealed record FloorState(IReadOnlyList<SquadSnapshot> Squads, HuntedGoblin? Hunted)
 {
     /// <summary>Time since the goblin entered the floor.</summary>
     public double Seconds { get; init; }
 
-    /// <summary>Rooms where heroes have beaten the monsters.</summary>
-    public IReadOnlyList<int> BeatenRooms { get; init; } = [];
+    /// <summary>In the order they were placed. Empty while none has done anything yet.</summary>
+    public IReadOnlyList<MonsterSnapshot> Monsters { get; init; } = [];
+
+    /// <summary>Armed traps that trapsmiths have laid for heroes.</summary>
+    public IReadOnlyList<WorldPoint> Traps { get; init; } = [];
 }
