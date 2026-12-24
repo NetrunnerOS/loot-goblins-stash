@@ -61,7 +61,7 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | M2.2b | 108 item icon swap. Batches 01 and 02 (36 icons) are finished and show in the game | ☐ |
 | M2.3a | Floors 1–3 tileset swap (Sunken Cistern) ([how they are made](../../tools/tile-maker/README.md)) | ✅ |
 | M2.3b | Floors 4–6 tileset swap (Clockwork Reliquary) | ✅ |
-| M2.3c | Sneak animation set. Then write and freeze the art contract, `docs/contracts/art_manifest_contract.md` | ☐ |
+| M2.3c | Sneak animation set ([how it is made](../../tools/goblin-maker/README.md)) and the art contract ([rules](../contracts/art_manifest_contract.md)) | ✅ |
 | M2.4 | Stash Raid simulation: 3 zones, traps, morale/greed. Then write and freeze the raid contract, `docs/contracts/raid_contracts.md` | ✅ |
 | M2.5 | Raid debug play + four upgrade tiers ([rules](../contracts/raid_contracts.md)) | ✅ |
 | M2.6 | Hobgoblin rules: vents, stance, bribe, combat hand, parry/sap ([rules](../contracts/hobgoblin.md)). His four perks wait until Vinny has played with him | ✅ |

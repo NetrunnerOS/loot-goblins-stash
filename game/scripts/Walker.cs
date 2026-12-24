@@ -31,16 +31,36 @@ public sealed class Walker(WorldPoint start, double facing = 0)
     /// <summary>How fast a walk starts and settles again, per second.</summary>
     private const double SettleRate = 14;
 
+    /// <summary>Metres per second. Someone who stops for less than a moment keeps walking on the screen.</summary>
+    private const double StandingStill = 1;
+
+    /// <summary>How far to the side, as a share of the way, counts as walking to that side.</summary>
+    private const float SideShare = 0.3f;
+
     private WorldPoint _before = start;
     private WorldPoint _now = start;
     private double _facingBefore = facing;
     private double _facing = facing;
     private double _walked;
     private double _lastM;
-    private Vector2 _heading;
+    private double _cycles;
+
+    /// <summary>Everyone starts out facing the viewer.</summary>
+    private Vector2 _heading = new Vector2(-2, 1).Normalized();
 
     /// <summary>Metres per second, eased, so that nobody snaps between standing and walking.</summary>
     private double _speed;
+
+    /// <summary>Where it goes, or went last, on the screen.</summary>
+    public Vector2 Heading => _heading;
+
+    /// <summary>It keeps its side when it walks straight up or down the screen.</summary>
+    public bool FacesRight { get; private set; }
+
+    public bool Moving => _lastM > 0 || _speed > StandingStill;
+
+    /// <summary>How many metres one round of the walking pictures covers.</summary>
+    public double CycleM { get; set; } = Gait.Walk.CycleM;
 
     public void Step(WorldPoint now, double facing = 0)
     {
@@ -48,9 +68,11 @@ public sealed class Walker(WorldPoint start, double facing = 0)
         (_facingBefore, _facing) = (_facing, facing);
         _lastM = _before.DistanceTo(now);
         _walked += _lastM;
+        _cycles += _lastM / CycleM;
         if (_lastM > 0)
         {
             _heading = (Look.ToScreen(_now) - Look.ToScreen(_before)).Normalized();
+            FacesRight = Math.Abs(_heading.X) > SideShare ? _heading.X > 0 : FacesRight;
         }
     }
 
@@ -63,6 +85,9 @@ public sealed class Walker(WorldPoint start, double facing = 0)
 
     /// <summary>In degrees.</summary>
     public double FacingAt(float between) => _facingBefore + (Math.IEEERemainder(_facing - _facingBefore, 360) * between);
+
+    /// <summary>How many rounds of the walking pictures it has walked.</summary>
+    public double CyclesAt(float between) => _cycles - (_lastM * (1 - between) / CycleM);
 
     public Pose PoseAt(float between)
     {

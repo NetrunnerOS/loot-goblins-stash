@@ -415,14 +415,12 @@ public partial class FloorDrawing : Node2D
     {
         var goblin = _stage.Play.Goblin;
         var big = _stage.Goblin == GoblinVariantId.HOBGOBLIN;
+
+        // The smaller goblins share the Sneak's pictures until they get their own.
+        var who = big ? "char.goblin.hobgoblin" : "char.goblin.sneak";
         if (goblin.PlayingDead || _stage.Trip!.Hp == 0)
         {
-            // Flat on the back, ears and all.
-            var skin = big ? Look.Hobgoblin : Look.Goblin;
-            DrawEllipse(GoblinAt, big ? 24 : 19, big ? 10 : 8, skin.Darkened(0.25f));
-            var face = GoblinAt + new Vector2(big ? 24 : 19, -3);
-            DrawLine(face + new Vector2(-3, -9), face + new Vector2(3, 9), skin, 4);
-            DrawCircle(face, big ? 9 : 7, skin.Lightened(0.15f));
+            DrawDeadGoblin(who, big);
             return;
         }
 
@@ -433,31 +431,90 @@ public partial class FloorDrawing : Node2D
         }
 
         var food = _stage.Trip.Food;
-        var color = new Color(big ? Look.Hobgoblin : Look.Goblin, food.ShadowSeconds > 0 ? 0.35f : 1);
-        var height = (big ? 40 : 28) * (goblin.Crouched ? 0.65f : 1);
-        var pose = PoseOf(goblin);
-        DrawBody(GoblinAt, color, height, big ? 14 : 10, null, pose);
+        var strength = food.ShadowSeconds > 0 ? 0.35f : 1;
+        var top = GoblinAt + (Up * (big ? 83 : 62) * (goblin.Crouched ? 0.87f : 1));
+        if (!DrawSprite(goblin, who, GaitOf(goblin), strength))
+        {
+            var color = new Color(big ? Look.Hobgoblin : Look.Goblin, strength);
+            var height = (big ? 40 : 28) * (goblin.Crouched ? 0.65f : 1);
+            var pose = PoseOf(goblin);
+            DrawBody(GoblinAt, color, height, big ? 14 : 10, null, pose);
 
-        // Ears, so that nobody takes it for a hero.
-        var head = GoblinAt + (Up * height) + pose.Head;
-        var ear = big ? 16 : 13;
-        DrawLine(head, head + new Vector2(-ear, -4), color, 4);
-        DrawLine(head, head + new Vector2(ear, -4), color, 4);
-        DrawHands(GoblinAt + pose.Body - new Vector2(0, height * 0.35f), color.A);
+            // Ears, so that nobody takes it for a hero.
+            top = GoblinAt + (Up * height) + pose.Head;
+            var ear = big ? 16 : 13;
+            DrawLine(top, top + new Vector2(-ear, -4), color, 4);
+            DrawLine(top, top + new Vector2(ear, -4), color, 4);
+            DrawHands(GoblinAt + pose.Body - new Vector2(0, height * 0.35f), color.A);
+        }
+
         if (food.HealthLeft > 0)
         {
-            DrawPicture("fx.actor.healing", GoblinAt - new Vector2(0, height / 2), 44);
+            DrawPicture("fx.actor.healing", (GoblinAt + top) / 2, 44);
         }
 
         if (food.HasteSeconds > 0)
         {
-            DrawPicture("fx.marker.haste", head + new Vector2(22, -10), 22);
+            DrawPicture("fx.marker.haste", top + new Vector2(22, -10), 22);
         }
 
         if (goblin.Task is not null)
         {
-            DrawBar(head + new Vector2(0, -18), (float)goblin.TaskProgress, Look.Green);
+            DrawBar(top + new Vector2(0, -18), (float)goblin.TaskProgress, Look.Green);
         }
+    }
+
+    /// <summary>Flat on the back.</summary>
+    private void DrawDeadGoblin(string who, bool big)
+    {
+        var key = $"{who}.dead.sw.0";
+        if (_data.HasPicture(key))
+        {
+            DrawEllipse(GoblinAt, big ? 32 : 24, big ? 12 : 9, new Color(Look.Ink, 0.45f));
+            DrawFigure(key, GoblinAt, WalkerOf(_stage.Play.Goblin).FacesRight, 1);
+            return;
+        }
+
+        // Ears and all.
+        var skin = big ? Look.Hobgoblin : Look.Goblin;
+        DrawEllipse(GoblinAt, big ? 24 : 19, big ? 10 : 8, skin.Darkened(0.25f));
+        var face = GoblinAt + new Vector2(big ? 24 : 19, -3);
+        DrawLine(face + new Vector2(-3, -9), face + new Vector2(3, 9), skin, 4);
+        DrawCircle(face, big ? 9 : 7, skin.Lightened(0.15f));
+    }
+
+    private static Gait GaitOf(GoblinOnFloor goblin) =>
+        goblin.Crouched ? Gait.Sneak
+        : goblin.Stance == Stance.SPRINT ? Gait.Run
+        : goblin.Load.Ratio > 1 ? Gait.Heavy
+        : Gait.Walk;
+
+    /// <summary>Draws someone with their painted pictures, on their shadow.</summary>
+    /// <param name="who">The start of the pictures' keys, such as char.goblin.sneak.</param>
+    /// <param name="strength">Below 1 for someone who is hard to see.</param>
+    /// <returns>False when they have no pictures yet. Then nothing is drawn.</returns>
+    private bool DrawSprite(object body, string who, Gait gait, float strength = 1)
+    {
+        var walker = WalkerOf(body);
+        walker.CycleM = gait.CycleM;
+        if (BodySprite.KeyOf(_data, who, gait, walker, _between) is not { } key)
+        {
+            return false;
+        }
+
+        var at = walker.At(_between);
+        var width = _data.Picture(key).Region.Size.X;
+        DrawEllipse(at, width * 0.18f, width * 0.083f, new Color(Look.Ink, 0.45f * strength));
+        DrawFigure(key, at, walker.FacesRight, strength);
+        return true;
+    }
+
+    private void DrawFigure(string key, Vector2 feet, bool mirrored, float strength)
+    {
+        var (atlas, region) = _data.Picture(key);
+        DrawSetTransform(feet, 0, new Vector2(mirrored ? -1 : 1, 1));
+        DrawTextureRectRegion(atlas, new Rect2(-_data.PivotOf(key), region.Size), region, new Color(1, 1, 1, strength));
+        DrawSetTransform(Vector2.Zero);
     }
 
     /// <summary>What the Hobgoblin holds, and an arc in front of him while he wards off a blow.</summary>
