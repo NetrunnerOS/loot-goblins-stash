@@ -39,7 +39,24 @@ public sealed class RepoArtTests
         var there = Project.Build().Manifest.Entries;
 
         Assert.Empty(wanted.Where(name => !there.ContainsKey($"env.{theme}.{name}")));
-
-        static IEnumerable<string> Numbered(string name, int count) => Enumerable.Range(0, count).Select(i => $"{name}.{i}");
     }
+
+    /// <summary>The names that game/scripts/BodySprite.cs asks for.</summary>
+    [Fact]
+    public void Goblin_HasAllMoves()
+    {
+        string[] moving = ["walk", "run", "sneak", "heavy"];
+        string[] still = ["stand", "crouch", "strain"];
+        string[] wanted =
+        [
+            .. moving.SelectMany(move => new[] { "sw", "w", "s", "nw", "n" }.SelectMany(view => Numbered($"{move}.{view}", 8))),
+            .. still.SelectMany(move => new[] { "sw", "nw", "n" }.SelectMany(view => Numbered($"{move}.{view}", 4))),
+            "dead.sw.0",
+        ];
+        var there = Project.Build().Manifest.Entries;
+
+        Assert.Empty(wanted.Where(name => !there.ContainsKey($"char.goblin.sneak.{name}")));
+    }
+
+    private static IEnumerable<string> Numbered(string name, int count) => Enumerable.Range(0, count).Select(i => $"{name}.{i}");
 }

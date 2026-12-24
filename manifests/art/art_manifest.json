@@ -1,6 +1,2764 @@
 {
   "version": 1,
   "entries": {
+    "char.goblin.sneak.crouch.n.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 2,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.crouch.n.0@1x.png",
+      "sha256": "bed0015147279848b40f5906c2eaf610bfec3b34ac9fa15fc53dcfdec10d9182"
+    },
+    "char.goblin.sneak.crouch.n.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 102,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.crouch.n.1@1x.png",
+      "sha256": "f2a302879e4fba752fbdcbec4c0d89d6735c2e37401d16a5299b416aca83f10e"
+    },
+    "char.goblin.sneak.crouch.n.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 202,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.crouch.n.2@1x.png",
+      "sha256": "bed0015147279848b40f5906c2eaf610bfec3b34ac9fa15fc53dcfdec10d9182"
+    },
+    "char.goblin.sneak.crouch.n.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 302,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.crouch.n.3@1x.png",
+      "sha256": "48f4401803a6ca9960bddbb55628595204bd4a835269f33c95e62699e3683ca3"
+    },
+    "char.goblin.sneak.crouch.nw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 402,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.crouch.nw.0@1x.png",
+      "sha256": "8e5941d9022c4f0e922163d7e886284dba2b0923ba4a8673b1b3399837115b62"
+    },
+    "char.goblin.sneak.crouch.nw.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 502,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.crouch.nw.1@1x.png",
+      "sha256": "b496564705963efaedf38d064e679ccfc4a972a96fea5302bee81ec96066610f"
+    },
+    "char.goblin.sneak.crouch.nw.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 602,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.crouch.nw.2@1x.png",
+      "sha256": "8e5941d9022c4f0e922163d7e886284dba2b0923ba4a8673b1b3399837115b62"
+    },
+    "char.goblin.sneak.crouch.nw.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 702,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.crouch.nw.3@1x.png",
+      "sha256": "ea75d86864b9095cc38dac25a7ceedfb8acbd952ecfefc7ebd37151b295ccba3"
+    },
+    "char.goblin.sneak.crouch.sw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 802,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.crouch.sw.0@1x.png",
+      "sha256": "c9f593d74596d249fa5d199a9ef404b9a8002cec29d6cb027a84a1375fea54c9"
+    },
+    "char.goblin.sneak.crouch.sw.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 902,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.crouch.sw.1@1x.png",
+      "sha256": "9b55852388668aa8929919e8fb124e4198e1fdb55f6d59e1fac1f3624b83ed91"
+    },
+    "char.goblin.sneak.crouch.sw.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1002,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.crouch.sw.2@1x.png",
+      "sha256": "c9f593d74596d249fa5d199a9ef404b9a8002cec29d6cb027a84a1375fea54c9"
+    },
+    "char.goblin.sneak.crouch.sw.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1102,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.crouch.sw.3@1x.png",
+      "sha256": "fa08ec905d4786e5786b2113742948149a0e2de92423ec408d70319551cb1864"
+    },
+    "char.goblin.sneak.dead.sw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1202,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.dead.sw.0@1x.png",
+      "sha256": "79d4a1b2d72f305649dc43ca6eba4632968384c33b3bfadc04904acbf56cf5ff"
+    },
+    "char.goblin.sneak.heavy.n.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1302,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.n.0@1x.png",
+      "sha256": "ee306dcc07d29076f8eb9d9edd3d329956b5a8eb2d324aabd2020a223d096ac6"
+    },
+    "char.goblin.sneak.heavy.n.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1402,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.n.1@1x.png",
+      "sha256": "a9be758ab6e7ef788537bac7464759ba1344f4f0f2c0d24c4819ce216c4b24bb"
+    },
+    "char.goblin.sneak.heavy.n.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1502,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.n.2@1x.png",
+      "sha256": "b4603f8070749d275175f6b7488ad2fcb91b31843dc2aaabc1608e9594af06bb"
+    },
+    "char.goblin.sneak.heavy.n.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1602,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.n.3@1x.png",
+      "sha256": "bf4e5fbfbaedf3b9e8a9580143cff304dae582bb60dbc6f35f1e8009091414a2"
+    },
+    "char.goblin.sneak.heavy.n.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1702,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.n.4@1x.png",
+      "sha256": "d95a5f97b4a4acf1f3718e19a50c0cd524d2df980e14f071edf691c4824d2646"
+    },
+    "char.goblin.sneak.heavy.n.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1802,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.n.5@1x.png",
+      "sha256": "42b011b1d2e7d333eb338cf34d36ca950ca2f23d8e5c3daf65a0bfa4a7204967"
+    },
+    "char.goblin.sneak.heavy.n.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1902,
+      "y": 2,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.n.6@1x.png",
+      "sha256": "f4c8259cda4f14733e28b6bec637870e68e40ca1662fa52d91eb6349735a78d2"
+    },
+    "char.goblin.sneak.heavy.n.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 2,
+      "y": 102,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.n.7@1x.png",
+      "sha256": "039a76c4d9da9bbe6a7bf492b1dc8e4a618ca202c29b928bfe3989fe6aa32421"
+    },
+    "char.goblin.sneak.heavy.nw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 102,
+      "y": 102,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.nw.0@1x.png",
+      "sha256": "20713f90587deb5a442ffe1e1e656f1872e80cb8a7b83d6a990c4787316f37d2"
+    },
+    "char.goblin.sneak.heavy.nw.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 202,
+      "y": 102,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.nw.1@1x.png",
+      "sha256": "0836d424bf61e85414b4b7fa55869a66218176749c14b524091654357aa7c0c5"
+    },
+    "char.goblin.sneak.heavy.nw.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 302,
+      "y": 102,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.nw.2@1x.png",
+      "sha256": "a6cced7334ac8da3b2de7447d01db9106d6301c2d299328ac4cd6792efa361d1"
+    },
+    "char.goblin.sneak.heavy.nw.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 402,
+      "y": 102,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.nw.3@1x.png",
+      "sha256": "116e236e2eea09a0c5e316a58824e6b33550d7c7b5b4306e77ae7c38790fb1c8"
+    },
+    "char.goblin.sneak.heavy.nw.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 502,
+      "y": 102,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.nw.4@1x.png",
+      "sha256": "463aaac3323b960913514ec9cfb04d46b6ba18d9bd15fb9814c06466136506c8"
+    },
+    "char.goblin.sneak.heavy.nw.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 602,
+      "y": 102,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.nw.5@1x.png",
+      "sha256": "ff6eeb75745b6f3faa3878c8ad3c7f7ebc608bd664f5406aa9947e3ab521a07a"
+    },
+    "char.goblin.sneak.heavy.nw.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 702,
+      "y": 102,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.nw.6@1x.png",
+      "sha256": "b37e802dc0869d93dd90b0aaed5974cb08331f4e892d87ca17f521aaf1586405"
+    },
+    "char.goblin.sneak.heavy.nw.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 802,
+      "y": 102,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.nw.7@1x.png",
+      "sha256": "9b7d1bbe7147192ade6f6997c05567c4aca3647eeccf3f0985a1f051c80000ce"
+    },
+    "char.goblin.sneak.heavy.s.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 902,
+      "y": 102,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.s.0@1x.png",
+      "sha256": "bec42594c7fdc0e776692ed469d03e546bf126825fd248eaa7577bc94c898946"
+    },
+    "char.goblin.sneak.heavy.s.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1002,
+      "y": 102,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.s.1@1x.png",
+      "sha256": "e45a26c95f782ea8f2b07e86797f318f8312fd1af11ab68e4014d553b81b3220"
+    },
+    "char.goblin.sneak.heavy.s.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1102,
+      "y": 102,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.s.2@1x.png",
+      "sha256": "653521bb5591ddf2e98af8458dfa202a1534f38e67f3183ca9acbe1dde400ade"
+    },
+    "char.goblin.sneak.heavy.s.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1202,
+      "y": 102,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.s.3@1x.png",
+      "sha256": "72aa9c4f447e114409a4defb69d93b01975568a9d37a1bf17e06c0f65c6822a8"
+    },
+    "char.goblin.sneak.heavy.s.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1302,
+      "y": 102,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.s.4@1x.png",
+      "sha256": "9a655b2223194b1f2c70b57628b15c995f5415868bff3beec2779cb8709a9bf4"
+    },
+    "char.goblin.sneak.heavy.s.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1402,
+      "y": 102,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.s.5@1x.png",
+      "sha256": "4eececd54172186ec440357828003afa66e9734694921f1b0c2fd331b25b07bf"
+    },
+    "char.goblin.sneak.heavy.s.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1502,
+      "y": 102,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.s.6@1x.png",
+      "sha256": "c7b54086e8bf801b2557ef42283a18fb42ee11c0dc2c9f2955832a754479de34"
+    },
+    "char.goblin.sneak.heavy.s.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1602,
+      "y": 102,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.s.7@1x.png",
+      "sha256": "78fef1bac8a7e825f3c640b04850b5214d0104e9c2c8deb1ea71307e4f3fc551"
+    },
+    "char.goblin.sneak.heavy.sw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1702,
+      "y": 102,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.sw.0@1x.png",
+      "sha256": "247bdf999689fda1b7b2b18180a4ec3374102df93b81310aaf5f64409d41a3d0"
+    },
+    "char.goblin.sneak.heavy.sw.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1802,
+      "y": 102,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.sw.1@1x.png",
+      "sha256": "a3b2e88325dc4eb712631aa3931cafe54ceae072c60845cb1d4ccb8c13d3c8dd"
+    },
+    "char.goblin.sneak.heavy.sw.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1902,
+      "y": 102,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.sw.2@1x.png",
+      "sha256": "961a1e9e8a22b5db7641a24e13104f530f0bea58554bcdfb185288bf080ba133"
+    },
+    "char.goblin.sneak.heavy.sw.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 2,
+      "y": 202,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.sw.3@1x.png",
+      "sha256": "18d381aed10381ab663e327b2efb920b7b48002691bb971934e1ebeb592622ec"
+    },
+    "char.goblin.sneak.heavy.sw.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 102,
+      "y": 202,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.sw.4@1x.png",
+      "sha256": "8f588ad8a6d5a3f1533bb7aa8702c69fff8cf27b6091bfbe3bee67fed9bdab3d"
+    },
+    "char.goblin.sneak.heavy.sw.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 202,
+      "y": 202,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.sw.5@1x.png",
+      "sha256": "80d7f1cc72c20a1b50b0fcbbb96dd7cd67abc60a3446e221757e70ca2029888f"
+    },
+    "char.goblin.sneak.heavy.sw.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 302,
+      "y": 202,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.sw.6@1x.png",
+      "sha256": "16b27b9c019f1a9530ef4ed684c417c351190896d1ef22c952ef965b0f558d5e"
+    },
+    "char.goblin.sneak.heavy.sw.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 402,
+      "y": 202,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.sw.7@1x.png",
+      "sha256": "e64cfd64ea296a4914349104b2934045854b7cc2d6df4e033ac3739f5e593ecc"
+    },
+    "char.goblin.sneak.heavy.w.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 502,
+      "y": 202,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.w.0@1x.png",
+      "sha256": "5d8fd0a0d2170a47811f7b0bedad1a409e3f77fb3f27d9e6020af35369a14198"
+    },
+    "char.goblin.sneak.heavy.w.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 602,
+      "y": 202,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.w.1@1x.png",
+      "sha256": "5993011a78f29fb4f4cc10ffc414305c6311fd7b319305364b8a9b424ab99410"
+    },
+    "char.goblin.sneak.heavy.w.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 702,
+      "y": 202,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.w.2@1x.png",
+      "sha256": "6e87737fee54fcac5adf01bf48a1152725e05966c5e6fd5fc7540506cbcca514"
+    },
+    "char.goblin.sneak.heavy.w.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 802,
+      "y": 202,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.w.3@1x.png",
+      "sha256": "a33736301b8ae7f26b912ce0b35160812cbbbf268a11c16ee23bcb8828050ea6"
+    },
+    "char.goblin.sneak.heavy.w.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 902,
+      "y": 202,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.w.4@1x.png",
+      "sha256": "222c223d47a66dddd5f976e755c462251611f1215f2d80b6cc42172bc6c74e4a"
+    },
+    "char.goblin.sneak.heavy.w.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1002,
+      "y": 202,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.w.5@1x.png",
+      "sha256": "6ca8d895e081f717f6f135ddfe65f4b14b290b89d74f1d375f9b1bdc4c1be8f2"
+    },
+    "char.goblin.sneak.heavy.w.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1102,
+      "y": 202,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.w.6@1x.png",
+      "sha256": "34cadab0352cd51f065fbeff8678ae0fa9c3b20043c8618c65ecd55089813f5b"
+    },
+    "char.goblin.sneak.heavy.w.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1202,
+      "y": 202,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.heavy.w.7@1x.png",
+      "sha256": "70e22947401514a464d9eceb0b9e0e987a7cebea99cad675d420cce7328c383d"
+    },
+    "char.goblin.sneak.run.n.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1302,
+      "y": 202,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.n.0@1x.png",
+      "sha256": "a09ebb9bdc07fe848bf9e0f3aa39c0371140a6690fcc2dfb2e4a416669926195"
+    },
+    "char.goblin.sneak.run.n.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1402,
+      "y": 202,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.n.1@1x.png",
+      "sha256": "a019c8052c738e7f382dec057586095f908b2ae14e92bef610b875288421ba08"
+    },
+    "char.goblin.sneak.run.n.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1502,
+      "y": 202,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.n.2@1x.png",
+      "sha256": "ee5d8d12df94e5f73074c307041acec59da50b7e7018831843d74ce0d8f14296"
+    },
+    "char.goblin.sneak.run.n.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1602,
+      "y": 202,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.n.3@1x.png",
+      "sha256": "b6fed0c4df2768540cf6f0f19eccd63cdc78ee2183bee3eccff7de6dcf7b59d3"
+    },
+    "char.goblin.sneak.run.n.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1702,
+      "y": 202,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.n.4@1x.png",
+      "sha256": "497440f99a65a1edf379a06d274e3fe05a51d6fcf782a3572da1b9e3e0991c1f"
+    },
+    "char.goblin.sneak.run.n.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1802,
+      "y": 202,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.n.5@1x.png",
+      "sha256": "ff1f9922940d1d9ea7ef34d399dba0d07e62dde27f109df86a1a3fcd11f0fb27"
+    },
+    "char.goblin.sneak.run.n.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1902,
+      "y": 202,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.n.6@1x.png",
+      "sha256": "103735eb36e3a1194834fe3af480c474823f2002c79e22ef96fc54c8b1dc41b0"
+    },
+    "char.goblin.sneak.run.n.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 2,
+      "y": 302,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.n.7@1x.png",
+      "sha256": "d0c825b530cbcb97c9e121e4f5b96eddb181e8be72f654927fa6b53ac57d8355"
+    },
+    "char.goblin.sneak.run.nw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 102,
+      "y": 302,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.nw.0@1x.png",
+      "sha256": "14732431c6103c55abe3d45c1046eaa068174251a6c2d635f5df66c7cbe1cd4e"
+    },
+    "char.goblin.sneak.run.nw.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 202,
+      "y": 302,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.nw.1@1x.png",
+      "sha256": "14d090f7b9f5ac458dcd1e58772a96ab56946f527a9f86b2120ad92a183dc96d"
+    },
+    "char.goblin.sneak.run.nw.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 302,
+      "y": 302,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.nw.2@1x.png",
+      "sha256": "40fb2a690dc8d5079c09436c3b3dd7e8f456423fa32c66f064c81fa491978d9b"
+    },
+    "char.goblin.sneak.run.nw.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 402,
+      "y": 302,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.nw.3@1x.png",
+      "sha256": "5d99b280124c305b7448e8a00a2366ba410ed1b44a86d0f809c1d136582c4e0b"
+    },
+    "char.goblin.sneak.run.nw.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 502,
+      "y": 302,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.nw.4@1x.png",
+      "sha256": "0cf08f532cfa0d5dea0074fd9dcadab82ad4148fca019eeb9fb4bfb42d42c225"
+    },
+    "char.goblin.sneak.run.nw.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 602,
+      "y": 302,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.nw.5@1x.png",
+      "sha256": "6ef0f0ba39d9a51f60f70879bc2ebf12e143293b587a7b63efe671d38f419dd8"
+    },
+    "char.goblin.sneak.run.nw.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 702,
+      "y": 302,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.nw.6@1x.png",
+      "sha256": "c53cf95e9bfaaa81c25bcdd879cabaa600882ac6d504b5d848f437946493bb52"
+    },
+    "char.goblin.sneak.run.nw.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 802,
+      "y": 302,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.nw.7@1x.png",
+      "sha256": "c9a9ee4d1d19da545a0cc3a48d47ad29732384294f24f289a797989a15fa9e33"
+    },
+    "char.goblin.sneak.run.s.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 902,
+      "y": 302,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.s.0@1x.png",
+      "sha256": "b239aaf202a8e3171397b94a7f6273fa2ce91ed7cbad2578a3e30c0e72c07d9a"
+    },
+    "char.goblin.sneak.run.s.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1002,
+      "y": 302,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.s.1@1x.png",
+      "sha256": "c457ce39f995cfc1073a4fa20fdd5a362fac1776af6a9f187d5b0c8f6f737bdd"
+    },
+    "char.goblin.sneak.run.s.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1102,
+      "y": 302,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.s.2@1x.png",
+      "sha256": "50244e1f4492634f92c92e9ab569203743c776e1cd1100d998d245c940ad1c77"
+    },
+    "char.goblin.sneak.run.s.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1202,
+      "y": 302,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.s.3@1x.png",
+      "sha256": "71acaf352dc556447a57b48a5bd17f94904a6f1c7d7f056f5c3d1e0a449a172c"
+    },
+    "char.goblin.sneak.run.s.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1302,
+      "y": 302,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.s.4@1x.png",
+      "sha256": "e0d6df81ba6417a5e66d3b0bd679c7056b75c6ea3823869354376c2ef3f0d3fb"
+    },
+    "char.goblin.sneak.run.s.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1402,
+      "y": 302,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.s.5@1x.png",
+      "sha256": "97ef21f7831429a797f22a7653c9bee37e9c4592e356562b1f9bdd93b2f8ddf8"
+    },
+    "char.goblin.sneak.run.s.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1502,
+      "y": 302,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.s.6@1x.png",
+      "sha256": "70f899abd3bff187cbea2c42e6925d623e779fb256af5391a941b0ab132af8f5"
+    },
+    "char.goblin.sneak.run.s.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1602,
+      "y": 302,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.s.7@1x.png",
+      "sha256": "76ec190712bf6c430c45e1b195347f54de8e31ee3e5b4d8e567b2ed75854c875"
+    },
+    "char.goblin.sneak.run.sw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1702,
+      "y": 302,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.sw.0@1x.png",
+      "sha256": "cf4d97e1ff1fdd0f0533ee84dcb1ceee6c1c0a48fd500c7b97d1c0a14cad468c"
+    },
+    "char.goblin.sneak.run.sw.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1802,
+      "y": 302,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.sw.1@1x.png",
+      "sha256": "b310128041cb7272b02b7ab0e69f64f2b99fe1a9b2733f8f3237dffe6751e30f"
+    },
+    "char.goblin.sneak.run.sw.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1902,
+      "y": 302,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.sw.2@1x.png",
+      "sha256": "0009f89d4dcd2b2d2211a0ba832f44dd263e2d4084a1d7b5f22f61f1c17922a8"
+    },
+    "char.goblin.sneak.run.sw.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 2,
+      "y": 402,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.sw.3@1x.png",
+      "sha256": "531750fe8ac8708d808a3cc06cf9f7672fc2594e2fd136a719d9ebbb82d627d4"
+    },
+    "char.goblin.sneak.run.sw.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 102,
+      "y": 402,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.sw.4@1x.png",
+      "sha256": "7e4c58264742ce163dc35da8de63207b11bc3691bbc9f3b64f463b2897046211"
+    },
+    "char.goblin.sneak.run.sw.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 202,
+      "y": 402,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.sw.5@1x.png",
+      "sha256": "f38e90d23638bb06e4cf18bf68cd02526c2946a857dcb7408faae7a136876269"
+    },
+    "char.goblin.sneak.run.sw.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 302,
+      "y": 402,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.sw.6@1x.png",
+      "sha256": "71d39745b04d2d039d9f009d4589cf5543423d7552633b5415ad92d4d458cfb4"
+    },
+    "char.goblin.sneak.run.sw.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 402,
+      "y": 402,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.sw.7@1x.png",
+      "sha256": "4efebef0c8271f1dc3e197e4d034fd7fafd34fa37c3c7d6a03777927dbed5337"
+    },
+    "char.goblin.sneak.run.w.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 502,
+      "y": 402,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.w.0@1x.png",
+      "sha256": "8129f9760640ccc0d3f913f78e8ae4698f87ffef58a824d0fe886b8e5fe8049d"
+    },
+    "char.goblin.sneak.run.w.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 602,
+      "y": 402,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.w.1@1x.png",
+      "sha256": "e8873f319a3722e8557a3ba9009220a3b10490dc482ff0f267f79918ad0546ac"
+    },
+    "char.goblin.sneak.run.w.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 702,
+      "y": 402,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.w.2@1x.png",
+      "sha256": "25ebced8fb9421480eacfb708562c66ff34d90d2de1346f33c5246165a31430d"
+    },
+    "char.goblin.sneak.run.w.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 802,
+      "y": 402,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.w.3@1x.png",
+      "sha256": "5dcb979047ad2641fcff420244e0bc822c13496d3220214e5516bdfc50a2347a"
+    },
+    "char.goblin.sneak.run.w.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 902,
+      "y": 402,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.w.4@1x.png",
+      "sha256": "de88ca8c856ab35c416911f5d646065254108179815dd33dacc55beb5d8e03dc"
+    },
+    "char.goblin.sneak.run.w.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1002,
+      "y": 402,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.w.5@1x.png",
+      "sha256": "6c46514861380e2ac68291ded558c9add108507db440ddc1fd1902b15eb4c758"
+    },
+    "char.goblin.sneak.run.w.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1102,
+      "y": 402,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.w.6@1x.png",
+      "sha256": "c01e6a9019a2e19573b6d977b1f30f54c7658964f3d4d0a2d0f6439fc141a276"
+    },
+    "char.goblin.sneak.run.w.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1202,
+      "y": 402,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.run.w.7@1x.png",
+      "sha256": "fafd0e06e25354f23c1692eddf17a197277f901cf335874e659c98664f64e606"
+    },
+    "char.goblin.sneak.sneak.n.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1302,
+      "y": 402,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.n.0@1x.png",
+      "sha256": "9a94eeedf87d087200601f94fba0610e3a8229e82c1a8b248f00d9e1316487bf"
+    },
+    "char.goblin.sneak.sneak.n.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1402,
+      "y": 402,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.n.1@1x.png",
+      "sha256": "e1a77ea9e8dde71155af28cf7b5888b06dd2712f8062e08977312fa305136b3d"
+    },
+    "char.goblin.sneak.sneak.n.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1502,
+      "y": 402,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.n.2@1x.png",
+      "sha256": "557ec721f2cea01fdbdfde896ac41994943c4f52af5d0658a5c6df97498526dc"
+    },
+    "char.goblin.sneak.sneak.n.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1602,
+      "y": 402,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.n.3@1x.png",
+      "sha256": "2e523a1b7d657327f989df659c794450978e6f961925a0fd9dc09251479526f9"
+    },
+    "char.goblin.sneak.sneak.n.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1702,
+      "y": 402,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.n.4@1x.png",
+      "sha256": "2dd4d92b97521654abe2565aa6e6c9bdacad3db7a0726c11733367f17fa3cee3"
+    },
+    "char.goblin.sneak.sneak.n.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1802,
+      "y": 402,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.n.5@1x.png",
+      "sha256": "defb36bef328b8d36a0f923d9c94d89729740ccbb4c2d721cc033b3882ed8a80"
+    },
+    "char.goblin.sneak.sneak.n.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1902,
+      "y": 402,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.n.6@1x.png",
+      "sha256": "e967bfd4228015f2a179e9bc2450101dc4bcd595f06e83a9a6f4cfed59e5182c"
+    },
+    "char.goblin.sneak.sneak.n.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 2,
+      "y": 502,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.n.7@1x.png",
+      "sha256": "2470f55fc6b1df5e51e1d5e07f1a030ca27a4d52683ee620067a701984e16613"
+    },
+    "char.goblin.sneak.sneak.nw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 102,
+      "y": 502,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.nw.0@1x.png",
+      "sha256": "9d8a68defdd1ee810e2896e45fa37104f396178e807b3e315086d89d9fe23665"
+    },
+    "char.goblin.sneak.sneak.nw.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 202,
+      "y": 502,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.nw.1@1x.png",
+      "sha256": "69d72d20be2ecf759845daca9cc98a5e9888a591b3a16ebc8f95726a76332386"
+    },
+    "char.goblin.sneak.sneak.nw.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 302,
+      "y": 502,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.nw.2@1x.png",
+      "sha256": "1094aa2d9fb03a3d314e8bf491451578aafc54c40271a899b1fbfeece7dbc2e3"
+    },
+    "char.goblin.sneak.sneak.nw.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 402,
+      "y": 502,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.nw.3@1x.png",
+      "sha256": "4200429aeb0f663f2edd73c9b6636607da6c4b3ffd21a1004e75a8a52611c8e5"
+    },
+    "char.goblin.sneak.sneak.nw.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 502,
+      "y": 502,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.nw.4@1x.png",
+      "sha256": "18202fc3ea1652fafe8884b6333d8df79e12208d87cd1eabade0534fa60a9f24"
+    },
+    "char.goblin.sneak.sneak.nw.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 602,
+      "y": 502,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.nw.5@1x.png",
+      "sha256": "fd2495895d868a74044c24f1875537d7fe9e0fda3171999ff4716309140107c1"
+    },
+    "char.goblin.sneak.sneak.nw.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 702,
+      "y": 502,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.nw.6@1x.png",
+      "sha256": "2e43c37fe9737a16f0ef9ed014952a308bbd999dc73c8369a0edfa0156b4ca69"
+    },
+    "char.goblin.sneak.sneak.nw.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 802,
+      "y": 502,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.nw.7@1x.png",
+      "sha256": "cede7f27174829a31dfaed041fb4bd568ac81ce9ea7c0ae4fd6aeedc8b3425e6"
+    },
+    "char.goblin.sneak.sneak.s.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 902,
+      "y": 502,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.s.0@1x.png",
+      "sha256": "a30187994a548cc747ce5be4bbf684fe2495bb99c52fc8deef6765593e85149a"
+    },
+    "char.goblin.sneak.sneak.s.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1002,
+      "y": 502,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.s.1@1x.png",
+      "sha256": "27f18e24034ea2dc3193a3bae8087266c5930120ad1723aef9bbbb4affd5e57d"
+    },
+    "char.goblin.sneak.sneak.s.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1102,
+      "y": 502,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.s.2@1x.png",
+      "sha256": "cff14c49d6c3967f825bbb69e2c4e9ee2322ad5bd66f6ef56a44086f2f45da2a"
+    },
+    "char.goblin.sneak.sneak.s.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1202,
+      "y": 502,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.s.3@1x.png",
+      "sha256": "7abd92808b0a78c6d2ab1f1cd81c02c4bccacac8f489dde7b87f6244951eb495"
+    },
+    "char.goblin.sneak.sneak.s.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1302,
+      "y": 502,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.s.4@1x.png",
+      "sha256": "4059438b17f75aba354dac659e4b08c7a5797a2c17b4b715db766381d930b3fe"
+    },
+    "char.goblin.sneak.sneak.s.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1402,
+      "y": 502,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.s.5@1x.png",
+      "sha256": "ecd2354242b4cd6659643cd22dcadc51d0d7602f1c15f1c86d0c04cb61040173"
+    },
+    "char.goblin.sneak.sneak.s.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1502,
+      "y": 502,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.s.6@1x.png",
+      "sha256": "35a910d4cf1c61d1bf485634b17952e396f23d9fbbb9b9990cb25db7943889b6"
+    },
+    "char.goblin.sneak.sneak.s.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1602,
+      "y": 502,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.s.7@1x.png",
+      "sha256": "234a187fd0bb30f662a1f7b4e6f126b161f3950e46fdd9b69370e00860355fb8"
+    },
+    "char.goblin.sneak.sneak.sw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1702,
+      "y": 502,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.sw.0@1x.png",
+      "sha256": "7f89d167f17c714675aa586963ea419058c8b4da5156ecb9ad42429c4153b761"
+    },
+    "char.goblin.sneak.sneak.sw.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1802,
+      "y": 502,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.sw.1@1x.png",
+      "sha256": "195c4d93ecf4ebfc8f9d9595cb5ec008d47f775f9aba668f92f715219124cee0"
+    },
+    "char.goblin.sneak.sneak.sw.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1902,
+      "y": 502,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.sw.2@1x.png",
+      "sha256": "48a044f52f6eeb2b3d4eeec949ca5a06f07f6953b3e1482170fd1e460dda46fa"
+    },
+    "char.goblin.sneak.sneak.sw.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 2,
+      "y": 602,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.sw.3@1x.png",
+      "sha256": "2db85ee90acaf4954ee1c49bba7d656a04267c5742ee02e24bc020bcc93aa8a1"
+    },
+    "char.goblin.sneak.sneak.sw.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 102,
+      "y": 602,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.sw.4@1x.png",
+      "sha256": "189ba58f187de4635b3ac90a1fe35dfb643a4740e3a4135a6e4cee1eeb178b56"
+    },
+    "char.goblin.sneak.sneak.sw.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 202,
+      "y": 602,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.sw.5@1x.png",
+      "sha256": "8a425578ab1d936802666bada87b02ca281b229d099929fa4020ec3a626d8aac"
+    },
+    "char.goblin.sneak.sneak.sw.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 302,
+      "y": 602,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.sw.6@1x.png",
+      "sha256": "f0b666bb3fc2bea1eb453cc58e6b2a6489030811ec6ded893459cf9db381f362"
+    },
+    "char.goblin.sneak.sneak.sw.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 402,
+      "y": 602,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.sw.7@1x.png",
+      "sha256": "1d7ea987fd922b4be3f54dbf68359f16aaa45a43a583eeeb5fc6fbfb43668879"
+    },
+    "char.goblin.sneak.sneak.w.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 502,
+      "y": 602,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.w.0@1x.png",
+      "sha256": "c2dd455a99b60156121cec58d55454d97e9c9925a2368d47a2bad1695a820441"
+    },
+    "char.goblin.sneak.sneak.w.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 602,
+      "y": 602,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.w.1@1x.png",
+      "sha256": "f77d9c10e52edbe23982743bed6bc283a2c868039ff086fddedb9c115e34c20d"
+    },
+    "char.goblin.sneak.sneak.w.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 702,
+      "y": 602,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.w.2@1x.png",
+      "sha256": "1406df5bb65d95df1e3a56d1854c22440340a1aa6b97aa426cef3bff5ba6058d"
+    },
+    "char.goblin.sneak.sneak.w.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 802,
+      "y": 602,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.w.3@1x.png",
+      "sha256": "0d7bdc6611d768e18d5ad3f7b51afe5bf77a7af2c059dd44e1f642385dcf2448"
+    },
+    "char.goblin.sneak.sneak.w.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 902,
+      "y": 602,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.w.4@1x.png",
+      "sha256": "99975100b0dae798962bebefcb9c806b0fa8d8666d1f14fc8d9b360ceb774ce2"
+    },
+    "char.goblin.sneak.sneak.w.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1002,
+      "y": 602,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.w.5@1x.png",
+      "sha256": "1024d7ddac30dd02d5ea49927383f4b93443896cd8a5453685004f6292d366de"
+    },
+    "char.goblin.sneak.sneak.w.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1102,
+      "y": 602,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.w.6@1x.png",
+      "sha256": "0c0d2ff6797cbae7ff994da3f09ca6d7a4ccbe39bdcb18a9f4629a9a14edf394"
+    },
+    "char.goblin.sneak.sneak.w.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1202,
+      "y": 602,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.sneak.w.7@1x.png",
+      "sha256": "65bf51844359472554afb395ddd38318ce1773e72faed4c1cc3ed2c846343322"
+    },
+    "char.goblin.sneak.stand.n.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1302,
+      "y": 602,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.stand.n.0@1x.png",
+      "sha256": "512b43c675618cf17c74a80080788301459dd59509f88f1fc19ebef2e04c57f7"
+    },
+    "char.goblin.sneak.stand.n.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1402,
+      "y": 602,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.stand.n.1@1x.png",
+      "sha256": "4eb7e695242f2c42712663382b7127e685fb37e83cc678fef4cfb2573da5c83e"
+    },
+    "char.goblin.sneak.stand.n.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1502,
+      "y": 602,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.stand.n.2@1x.png",
+      "sha256": "512b43c675618cf17c74a80080788301459dd59509f88f1fc19ebef2e04c57f7"
+    },
+    "char.goblin.sneak.stand.n.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1602,
+      "y": 602,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.stand.n.3@1x.png",
+      "sha256": "4db232c94eb7d677d2fd50c4a1500bf9839d529c6c52f3dcf849186a3a851b3a"
+    },
+    "char.goblin.sneak.stand.nw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1702,
+      "y": 602,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.stand.nw.0@1x.png",
+      "sha256": "af75cae83f5df3ec991d273a6dba8e1025b2a12eb1e27007a87adc3ea1a03f75"
+    },
+    "char.goblin.sneak.stand.nw.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1802,
+      "y": 602,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.stand.nw.1@1x.png",
+      "sha256": "3cd38b637e1d35090e2f32804260b818b0ca6f94e64a254478f834161388f6b1"
+    },
+    "char.goblin.sneak.stand.nw.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1902,
+      "y": 602,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.stand.nw.2@1x.png",
+      "sha256": "af75cae83f5df3ec991d273a6dba8e1025b2a12eb1e27007a87adc3ea1a03f75"
+    },
+    "char.goblin.sneak.stand.nw.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 2,
+      "y": 702,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.stand.nw.3@1x.png",
+      "sha256": "c7d0bb91172fd13af13d8a5312a59fe13b267a1ba269d7fdba5f0922e2e66431"
+    },
+    "char.goblin.sneak.stand.sw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 102,
+      "y": 702,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.stand.sw.0@1x.png",
+      "sha256": "b7fcf8c1b229796d4e01a308d853f7b8737ce976568ed93c5d46d0731e936092"
+    },
+    "char.goblin.sneak.stand.sw.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 202,
+      "y": 702,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.stand.sw.1@1x.png",
+      "sha256": "86db49d3a8dc8b9f3df89b7964e2368e15093ac758e396a02d3bb951b796cab0"
+    },
+    "char.goblin.sneak.stand.sw.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 302,
+      "y": 702,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.stand.sw.2@1x.png",
+      "sha256": "b7fcf8c1b229796d4e01a308d853f7b8737ce976568ed93c5d46d0731e936092"
+    },
+    "char.goblin.sneak.stand.sw.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 402,
+      "y": 702,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.stand.sw.3@1x.png",
+      "sha256": "df247d218ebda413ce8ebdbe269fecdaf9fd71cd82a9f1477c902b566570d7b4"
+    },
+    "char.goblin.sneak.strain.n.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 502,
+      "y": 702,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.strain.n.0@1x.png",
+      "sha256": "3e74d86995ced50add46450fa8389f937fb4d874ce9f3ac6171eb053c176c360"
+    },
+    "char.goblin.sneak.strain.n.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 602,
+      "y": 702,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.strain.n.1@1x.png",
+      "sha256": "2a2613e4f576c04e1f2233489d50e4fec2c28cbdf9d64f130c9cef2a93edd7c9"
+    },
+    "char.goblin.sneak.strain.n.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 702,
+      "y": 702,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.strain.n.2@1x.png",
+      "sha256": "3e74d86995ced50add46450fa8389f937fb4d874ce9f3ac6171eb053c176c360"
+    },
+    "char.goblin.sneak.strain.n.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 802,
+      "y": 702,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.strain.n.3@1x.png",
+      "sha256": "002d1bbe400ce23add95599d1c1e23201c58c4cb2c07c268b20ab7f76eb11f2f"
+    },
+    "char.goblin.sneak.strain.nw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 902,
+      "y": 702,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.strain.nw.0@1x.png",
+      "sha256": "56c83906bc8249d358b0df527ab010eb2524793ed258db6ac00eaa787d625df8"
+    },
+    "char.goblin.sneak.strain.nw.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1002,
+      "y": 702,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.strain.nw.1@1x.png",
+      "sha256": "bbf402459f569fe9d211b67b296c69d62ecd4fd5bc95d65b70ddb1fb51bdb93d"
+    },
+    "char.goblin.sneak.strain.nw.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1102,
+      "y": 702,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.strain.nw.2@1x.png",
+      "sha256": "56c83906bc8249d358b0df527ab010eb2524793ed258db6ac00eaa787d625df8"
+    },
+    "char.goblin.sneak.strain.nw.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1202,
+      "y": 702,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.strain.nw.3@1x.png",
+      "sha256": "d517ef682eaa162e3d449390210ce3d1d55e01cf9d792a681e1b566e495fe32b"
+    },
+    "char.goblin.sneak.strain.sw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1302,
+      "y": 702,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.strain.sw.0@1x.png",
+      "sha256": "3fe1c4b023529a8fa2f0bc85bc4500ff193d087d92a772bee3cb667b533b5060"
+    },
+    "char.goblin.sneak.strain.sw.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1402,
+      "y": 702,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.strain.sw.1@1x.png",
+      "sha256": "132ef42a1d116ede9c5b1a7870686872ad1f4ef350ca6dbae4ce0cae18245951"
+    },
+    "char.goblin.sneak.strain.sw.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1502,
+      "y": 702,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.strain.sw.2@1x.png",
+      "sha256": "3fe1c4b023529a8fa2f0bc85bc4500ff193d087d92a772bee3cb667b533b5060"
+    },
+    "char.goblin.sneak.strain.sw.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1602,
+      "y": 702,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.strain.sw.3@1x.png",
+      "sha256": "56457de396407e8e372a6882ab57a1c55e7d201f2c34ce354b77764a971009d9"
+    },
+    "char.goblin.sneak.walk.n.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1702,
+      "y": 702,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.n.0@1x.png",
+      "sha256": "13e31eaab74a4c1558b643fcea478f2d69ec02b1feb1b19cac2fcc451a2967b2"
+    },
+    "char.goblin.sneak.walk.n.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1802,
+      "y": 702,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.n.1@1x.png",
+      "sha256": "d422afbe2200b63a0ba85d993c138776920ba57d60c4c30eae6b89828bac6f9a"
+    },
+    "char.goblin.sneak.walk.n.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1902,
+      "y": 702,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.n.2@1x.png",
+      "sha256": "cf6c118246728f0186a8bae8a2bd9f0e3a7081d757a4bc3f840ab818b7021d10"
+    },
+    "char.goblin.sneak.walk.n.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 2,
+      "y": 802,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.n.3@1x.png",
+      "sha256": "06837331f3addfd780c4a2f4cc92b87c00886bcd50e466ed2faab344bbcb79f2"
+    },
+    "char.goblin.sneak.walk.n.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 102,
+      "y": 802,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.n.4@1x.png",
+      "sha256": "a445fc9c94c0cd7a9aba431e250b967aa29d44f077804b33dd0b73cc573adcd9"
+    },
+    "char.goblin.sneak.walk.n.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 202,
+      "y": 802,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.n.5@1x.png",
+      "sha256": "8561f0e9640a7f4667b38c797b84563ce09162e6bf3b54a3806c2632f2621215"
+    },
+    "char.goblin.sneak.walk.n.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 302,
+      "y": 802,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.n.6@1x.png",
+      "sha256": "64b7749e0cc8857901e952a8b60757890bb35688094c82edffd2889a57b0c9a0"
+    },
+    "char.goblin.sneak.walk.n.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 402,
+      "y": 802,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.n.7@1x.png",
+      "sha256": "30459f43b0c24c3464c2d6c242d67767326f849ab4ad2c4077eb99034ee74909"
+    },
+    "char.goblin.sneak.walk.nw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 502,
+      "y": 802,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.nw.0@1x.png",
+      "sha256": "8934c040a2c1f49e1672194ed6bb2da209d979eb9ad9e34644358e5b8c04402e"
+    },
+    "char.goblin.sneak.walk.nw.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 602,
+      "y": 802,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.nw.1@1x.png",
+      "sha256": "396db876da99f2e36914d13799c49da37935dc96c7fd07295b05512d86f9da76"
+    },
+    "char.goblin.sneak.walk.nw.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 702,
+      "y": 802,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.nw.2@1x.png",
+      "sha256": "0cf1e9f3b68ed8cb1e0f22d3c851789d9f87101517e04e5688fee62a85fd4ee1"
+    },
+    "char.goblin.sneak.walk.nw.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 802,
+      "y": 802,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.nw.3@1x.png",
+      "sha256": "f85767dd537c98de6896b5db8fe03d535ac34998c16a834741da92cdc5c23267"
+    },
+    "char.goblin.sneak.walk.nw.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 902,
+      "y": 802,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.nw.4@1x.png",
+      "sha256": "630412a383c8be0ed27873068e461d4deecf9e3fe4c9d56e1bc68adb8b7e1358"
+    },
+    "char.goblin.sneak.walk.nw.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1002,
+      "y": 802,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.nw.5@1x.png",
+      "sha256": "61ce7c1cb10d16a215b087c52217520b365dcb20a53371e27a77ef6f9db3121a"
+    },
+    "char.goblin.sneak.walk.nw.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1102,
+      "y": 802,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.nw.6@1x.png",
+      "sha256": "2729d15f993f9f5f5a923a443d78149a47fc3e748975d4cae3f08ef8def2230e"
+    },
+    "char.goblin.sneak.walk.nw.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1202,
+      "y": 802,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.nw.7@1x.png",
+      "sha256": "4f537721bbfc30116f728a182267621fe03c82b54f2880052713e6bd01989fae"
+    },
+    "char.goblin.sneak.walk.s.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1302,
+      "y": 802,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.s.0@1x.png",
+      "sha256": "b4c3493f851bc489018fc4868599207424775b3333c969bc8d9fe148a804e21f"
+    },
+    "char.goblin.sneak.walk.s.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1402,
+      "y": 802,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.s.1@1x.png",
+      "sha256": "32c0ae35ac6078c4b94ff48dd2f9ff203234c6a250cacf18f92d1f5bd64962cd"
+    },
+    "char.goblin.sneak.walk.s.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1502,
+      "y": 802,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.s.2@1x.png",
+      "sha256": "036d5ce96972b65e73405e06aeb0a40c876d60045078b66d092f92a76044ae72"
+    },
+    "char.goblin.sneak.walk.s.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1602,
+      "y": 802,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.s.3@1x.png",
+      "sha256": "002574a3d88be5f2870e6af8b8b3d983acfce7d0d9360e731adda06214dc9977"
+    },
+    "char.goblin.sneak.walk.s.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1702,
+      "y": 802,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.s.4@1x.png",
+      "sha256": "2f2c58677b82763b20996b1209cce3335c6f466f6791987f61d6e7237bba9265"
+    },
+    "char.goblin.sneak.walk.s.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1802,
+      "y": 802,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.s.5@1x.png",
+      "sha256": "2378200d8b314218ae764dc29d60fe16af087556d56ef7d7acaa197ca56a0d1a"
+    },
+    "char.goblin.sneak.walk.s.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1902,
+      "y": 802,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.s.6@1x.png",
+      "sha256": "b347e25f27d71fa5cb37ad2b521d7bccc46eb406c41782619e3e07fa1d2ad043"
+    },
+    "char.goblin.sneak.walk.s.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 2,
+      "y": 902,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.s.7@1x.png",
+      "sha256": "897776a7f5c7a62b3f43ae986e6fb3cae318069df099473561950ea7d6640693"
+    },
+    "char.goblin.sneak.walk.sw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 102,
+      "y": 902,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.sw.0@1x.png",
+      "sha256": "40ceb3dab2af4dd186f475bddf6eabb6390baee0bf6d8cd2cf2102d2df0ac5fd"
+    },
+    "char.goblin.sneak.walk.sw.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 202,
+      "y": 902,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.sw.1@1x.png",
+      "sha256": "6bd5058acb843b49a50ad2154036d7209f8193578be0a66a600aa8a14acebbcf"
+    },
+    "char.goblin.sneak.walk.sw.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 302,
+      "y": 902,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.sw.2@1x.png",
+      "sha256": "cdb7ea622ea666b81c89739a29cf4d11c603e29d2af161f05fa789d7a0e54be8"
+    },
+    "char.goblin.sneak.walk.sw.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 402,
+      "y": 902,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.sw.3@1x.png",
+      "sha256": "1f24f6f0ed78d9b2c8c1620fb25ff280c58320bf12870c90981163a531a870be"
+    },
+    "char.goblin.sneak.walk.sw.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 502,
+      "y": 902,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.sw.4@1x.png",
+      "sha256": "86517af9e8a9b836e84455552d824e3ea8e359cf2bfbfb53ce946bc6c91791a9"
+    },
+    "char.goblin.sneak.walk.sw.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 602,
+      "y": 902,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.sw.5@1x.png",
+      "sha256": "46729b029d425c31a6662e9e125af179ff07fb8b399fdc36eef56eaa79525a5c"
+    },
+    "char.goblin.sneak.walk.sw.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 702,
+      "y": 902,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.sw.6@1x.png",
+      "sha256": "3a499d18f10fafafe8d8a27cac6db69f01f65ece3cd2673a21cd21d159c0f7d4"
+    },
+    "char.goblin.sneak.walk.sw.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 802,
+      "y": 902,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.sw.7@1x.png",
+      "sha256": "0ff4a28cd2122382245a2687b6f08bf388504aedc1858b3f031158d9e5b82d5c"
+    },
+    "char.goblin.sneak.walk.w.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 902,
+      "y": 902,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.w.0@1x.png",
+      "sha256": "e78b1a6c079efe7ac8cc5121bc5e30042c845a679146cdbc58694cc252fac71c"
+    },
+    "char.goblin.sneak.walk.w.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1002,
+      "y": 902,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.w.1@1x.png",
+      "sha256": "487a3f39e6e550078663ecb40202ea4b09ee93d221de360b22027bda4a930c39"
+    },
+    "char.goblin.sneak.walk.w.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1102,
+      "y": 902,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.w.2@1x.png",
+      "sha256": "ac3b57938e739b14d07081f8e0206c9c4c97e34d5ee9eaf6c479ed0fe89118bf"
+    },
+    "char.goblin.sneak.walk.w.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1202,
+      "y": 902,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.w.3@1x.png",
+      "sha256": "7081677f6a055bac385dcbccb416de04c840012bfd3cdfb7c9cadbc5f97084bf"
+    },
+    "char.goblin.sneak.walk.w.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1302,
+      "y": 902,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.w.4@1x.png",
+      "sha256": "0d4a4c16e36aebff8d1977f4fff83619cc39bda6136e3d461fd2b8ed20ca326a"
+    },
+    "char.goblin.sneak.walk.w.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1402,
+      "y": 902,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.w.5@1x.png",
+      "sha256": "cf2ab9a2486a73f1a23a306d8c2c9c8961f38a08962be2010876d2c905be4402"
+    },
+    "char.goblin.sneak.walk.w.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1502,
+      "y": 902,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.w.6@1x.png",
+      "sha256": "759b284e111bbd662512be3920b4a83ab6a1b1a950e41838020599e5d7321b36"
+    },
+    "char.goblin.sneak.walk.w.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1602,
+      "y": 902,
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/goblin-01/char/goblin/sneak.walk.w.7@1x.png",
+      "sha256": "53fdb4de01296c7e377fea925344621580397b09ace604ae5d96e96b7624d7a7"
+    },
     "env.f1.canal.0": {
       "atlas": "assets/runtime/atlas/env_0.png",
       "x": 506,
