@@ -10,8 +10,8 @@ using LGS.ProcGen;
 namespace LGS.Game;
 
 /// <summary>
-/// Draws what the player knows of a floor. Floors and walls are painted, see <see cref="Stonework"/>. Who walks there
-/// is still a plain shape. It reads the game and never changes it.
+/// Draws what the player knows of a floor. Floors and walls are painted, see <see cref="Stonework"/>, and so is everyone
+/// but the heroes, who are still plain shapes. It reads the game and never changes it.
 /// </summary>
 public partial class FloorDrawing : Node2D
 {
@@ -23,6 +23,12 @@ public partial class FloorDrawing : Node2D
 
     /// <summary>How big what the Hobgoblin holds is drawn at most, in pixels.</summary>
     private const float HeldSize = 28;
+
+    /// <summary>How much wider the shadow of a monster is that takes up more floor than someone on two legs.</summary>
+    private const float WideShadow = 1.75f;
+
+    /// <summary>This close to its home counts as sitting there.</summary>
+    private const double AtPerchM = 0.5;
 
     /// <summary>What is on the floor fades out during its last seconds.</summary>
     private const double FadeSeconds = 3;
@@ -201,6 +207,12 @@ public partial class FloorDrawing : Node2D
         {
             var at = At(monster);
             things.Add((at.Y, () => DrawMonster(monster, at)));
+        }
+
+        foreach (var rooks in _stage.Play.Monsters.Where(monster => HasLeftPerch(monster) && _sight.CanSee(monster.Home)))
+        {
+            var at = Look.ToScreen(rooks.Home);
+            things.Add((at.Y - 1, () => DrawPerch(rooks, at)));
         }
 
         foreach (var squad in _stage.Play.Squads)
@@ -445,7 +457,7 @@ public partial class FloorDrawing : Node2D
         var strength = food.ShadowSeconds > 0 ? 0.35f : 1;
         var top = GoblinAt + (Up * (big ? 83 : 62) * (goblin.Crouched ? 0.87f : 1));
         var facesRight = WalkerOf(goblin).FacesRight;
-        if (_blows.KeyOf(_data, who, _stage.Play.Moves, _between) is { } blow)
+        if (_blows.KeyOf(_data, who, _stage.Play.Moves, WalkerOf(goblin).Heading, _between) is { } blow)
         {
             DrawShadow(blow, GoblinAt, strength);
             DrawFigure(blow, GoblinAt, facesRight, strength);
@@ -511,8 +523,9 @@ public partial class FloorDrawing : Node2D
     /// <summary>Draws someone with their painted pictures, on their shadow.</summary>
     /// <param name="who">The start of the pictures' keys, such as char.goblin.sneak.</param>
     /// <param name="strength">Below 1 for someone who is hard to see.</param>
+    /// <param name="wide">How much wider the shadow is than that of someone on two legs.</param>
     /// <returns>False when they have no pictures yet. Then nothing is drawn.</returns>
-    private bool DrawSprite(object body, string who, Gait gait, float strength = 1)
+    private bool DrawSprite(object body, string who, Gait gait, float strength = 1, float wide = 1)
     {
         var walker = WalkerOf(body);
         walker.CycleM = gait.CycleM;
@@ -522,14 +535,14 @@ public partial class FloorDrawing : Node2D
         }
 
         var at = walker.At(_between);
-        DrawShadow(key, at, strength);
+        DrawShadow(key, at, strength, wide);
         DrawFigure(key, at, walker.FacesRight, strength);
         return true;
     }
 
-    private void DrawShadow(string key, Vector2 feet, float strength)
+    private void DrawShadow(string key, Vector2 feet, float strength, float wide = 1)
     {
-        var width = _data.Picture(key).Region.Size.X;
+        var width = _data.Picture(key).Region.Size.X * wide;
         DrawEllipse(feet, width * 0.18f, width * 0.083f, new Color(Look.Ink, 0.45f * strength));
     }
 
@@ -678,7 +691,8 @@ public partial class FloorDrawing : Node2D
 
         var angry = monster.Mood == MonsterMood.ANGRY;
         float height, markGap;
-        if (DrawSprite(monster, who, Gait.Walk))
+        var gait = HasLeftPerch(monster) ? Gait.Fly : Gait.Walk;
+        if (DrawSprite(monster, who, gait, wide: IsWide(monster.Def.Id) ? WideShadow : 1))
         {
             (height, markGap) = (_data.HeightOf($"{who}.stand.sw.0"), 18);
         }
@@ -701,12 +715,34 @@ public partial class FloorDrawing : Node2D
         }
     }
 
+    private static bool IsWide(DenizenId id) =>
+        id is DenizenId.CRUCIBLE_OOZE or DenizenId.SKITTER_QUEEN_VESPERA or DenizenId.SUMP_WARDEN_MURK;
+
+    /// <summary>The Carrion Rooks sit on a fallen chandelier. They are in the air for as long as they chase someone or are elsewhere.</summary>
+    private static bool HasLeftPerch(Monster monster) =>
+        monster.Def.Id == DenizenId.CARRION_ROOKS &&
+        (monster.Mood is not (MonsterMood.CALM or MonsterMood.GUARDING) || monster.Position.DistanceTo(monster.Home) > AtPerchM);
+
+    /// <summary>The chandelier stays behind.</summary>
+    private void DrawPerch(Monster rooks, Vector2 at)
+    {
+        var key = $"{KeyOf(rooks.Def.Id)}.perch.sw.0";
+        if (_data.HasPicture(key))
+        {
+            DrawShadow(key, at, 1);
+            DrawFigure(key, at, false, 1);
+        }
+    }
+
     private void DrawMonsterDown(Monster monster, string who, Vector2 at)
     {
         var asleep = monster.Mood == MonsterMood.ASLEEP;
         var key = $"{who}.dead.sw.0";
+        var height = 22f;
         if (_data.HasPicture(key))
         {
+            height = _data.HeightOf(key) + 8;
+            DrawShadow(key, at, 1, WideShadow);
             DrawFigure(key, at, WalkerOf(monster).FacesRight, 1);
         }
         else if (asleep)
@@ -721,7 +757,7 @@ public partial class FloorDrawing : Node2D
 
         if (asleep)
         {
-            DrawWords(at + new Vector2(0, -22), $"{monster.Def.DisplayName}, asleep", Look.Bone);
+            DrawWords(at + (Up * height), $"{monster.Def.DisplayName}, asleep", Look.Bone);
         }
     }
 

@@ -1,9 +1,20 @@
+using LGS.Core.Model;
+
 namespace LGS.Art.Tests;
 
 /// <summary>Checks the art that is really in the repository.</summary>
 public sealed class RepoArtTests
 {
     private static readonly ArtProject Project = ArtProject.Open(RepoPaths.Root());
+
+    /// <summary>Everything that the game can ask for, packed once for all tests.</summary>
+    private static readonly Lazy<IReadOnlyCollection<string>> There = new(() => Project.Build().Manifest.Entries.Keys.ToHashSet());
+
+    /// <summary>The ways that someone who walks is painted from.</summary>
+    private static readonly string[] Walking = ["sw", "w", "s", "nw", "n"];
+
+    /// <summary>Someone who stands still turns a little toward the viewer.</summary>
+    private static readonly string[] Standing = ["sw", "nw", "n"];
 
     [Fact]
     public void FinishedArt_HasNoErrors() =>
@@ -36,9 +47,9 @@ public sealed class RepoArtTests
                 .. heights.SelectMany(height => Numbered($"wall.{height}.{side}", 4)).SelectMany(wall => (string[])[wall, $"{wall}-start"]),
             ]),
         ];
-        var there = Project.Build().Manifest.Entries;
+        var there = There.Value;
 
-        Assert.Empty(wanted.Where(name => !there.ContainsKey($"env.{theme}.{name}")));
+        Assert.Empty(wanted.Where(name => !there.Contains($"env.{theme}.{name}")));
     }
 
     /// <summary>The names that game/scripts/BodySprite.cs asks for.</summary>
@@ -49,16 +60,16 @@ public sealed class RepoArtTests
         string[] still = ["stand", "crouch", "strain"];
         string[] wanted =
         [
-            .. moving.SelectMany(move => new[] { "sw", "w", "s", "nw", "n" }.SelectMany(view => Numbered($"{move}.{view}", 8))),
-            .. still.SelectMany(move => new[] { "sw", "nw", "n" }.SelectMany(view => Numbered($"{move}.{view}", 4))),
+            .. moving.SelectMany(move => Walking.SelectMany(view => Numbered($"{move}.{view}", 8))),
+            .. still.SelectMany(move => Standing.SelectMany(view => Numbered($"{move}.{view}", 4))),
             "dead.sw.0",
         ];
-        var there = Project.Build().Manifest.Entries;
+        var there = There.Value;
 
-        Assert.Empty(wanted.Where(name => !there.ContainsKey($"char.goblin.sneak.{name}")));
+        Assert.Empty(wanted.Where(name => !there.Contains($"char.goblin.sneak.{name}")));
     }
 
-    /// <summary>His blows are what game/scripts/Blows.cs asks for. Nobody has painted his back yet, so he has three views.</summary>
+    /// <summary>His blows are what game/scripts/Blows.cs asks for.</summary>
     [Theory]
     [InlineData("hobgoblin")]
     [InlineData("hobgoblin-bare")]
@@ -68,22 +79,46 @@ public sealed class RepoArtTests
         string[] still = ["stand", "crouch", "strain"];
         string[] wanted =
         [
-            .. moving.SelectMany(move => new[] { "sw", "w", "s" }.SelectMany(view => Numbered($"{move}.{view}", 8))),
-            .. still.SelectMany(move => Numbered($"{move}.sw", 4)),
-            .. Numbered("sap.sw", 6), .. Numbered("parry.sw", 4), "dead.sw.0",
+            .. moving.SelectMany(move => Walking.SelectMany(view => Numbered($"{move}.{view}", 8))),
+            .. still.SelectMany(move => Standing.SelectMany(view => Numbered($"{move}.{view}", 4))),
+            .. new[] { "sw", "nw" }.SelectMany(view => Numbered($"sap.{view}", 6).Concat(Numbered($"parry.{view}", 4))),
+            "dead.sw.0",
         ];
-        var there = Project.Build().Manifest.Entries;
+        var there = There.Value;
 
-        Assert.Empty(wanted.Where(name => !there.ContainsKey($"char.goblin.{who}.{name}")));
+        Assert.Empty(wanted.Where(name => !there.Contains($"char.goblin.{who}.{name}")));
+    }
+
+    /// <summary>Barnaby never walks, and the Carrion Rooks perch the same way whoever looks at them.</summary>
+    [Fact]
+    public void EveryMonster_WalksStandsAndLiesDown()
+    {
+        var there = There.Value;
+        var missing =
+            from id in Enum.GetValues<DenizenId>()
+            where id != DenizenId.BARNABY
+            let views = id == DenizenId.CARRION_ROOKS ? ["sw"] : Standing
+            from name in (string[])
+            [
+                .. Walking.SelectMany(view => Numbered($"walk.{view}", 8)),
+                .. views.SelectMany(view => Numbered($"stand.{view}", 4)),
+                "dead.sw.0",
+                .. id == DenizenId.CARRION_ROOKS ? ["perch.sw.0"] : Array.Empty<string>(),
+            ]
+            let key = $"char.denizen.{id.ToString().ToLowerInvariant().Replace('_', '-')}.{name}"
+            where !there.Contains(key)
+            select key;
+
+        Assert.Empty(missing);
     }
 
     /// <summary>He never walks, so he only breathes.</summary>
     [Fact]
     public void Barnaby_Breathes()
     {
-        var there = Project.Build().Manifest.Entries;
+        var there = There.Value;
 
-        Assert.All(Numbered("stand.sw", 4), name => Assert.Contains($"char.denizen.barnaby.{name}", there.Keys));
+        Assert.All(Numbered("stand.sw", 4), name => Assert.Contains($"char.denizen.barnaby.{name}", there));
     }
 
     private static IEnumerable<string> Numbered(string name, int count) => Enumerable.Range(0, count).Select(i => $"{name}.{i}");

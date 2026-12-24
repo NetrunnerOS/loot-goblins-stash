@@ -1,7 +1,7 @@
 # The game
 
-A first playable version (M1.10). Items, rooms, the small goblins, panels, buttons and bars have their art.
-The Hobgoblin, heroes and monsters are still plain shapes, and there is no sound yet.
+A first playable version (M1.10). Items, rooms, goblins, monsters, panels, buttons and bars have their art.
+Heroes are still plain shapes, and there is no sound yet.
 
 ## Play it
 

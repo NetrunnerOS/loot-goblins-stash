@@ -2,7 +2,7 @@
 
 A painting is cut into parts with polygons, in the pixels of the picture that was used for tracing. Each part can turn, move or
 stretch. The moves are worked out at four times the size of the sprite and finished in the 30 colours of the palette."""
-import json, math, pathlib
+import functools, json, math, pathlib
 import cv2, numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
@@ -130,12 +130,13 @@ def bend(hip, foot, a, b, side=1):
 
 
 class Painting:
-    """scale: sprite pixels per pixel of the traced picture. pivot: the point of the picture that stands on the floor."""
+    """scale: sprite pixels per pixel of the traced picture. pivot: the point of the picture that stands on the floor.
+    height: how far down the sprite that point is, as a share."""
 
-    def __init__(self, image, scale, pivot, size, solid=None):
+    def __init__(self, image, scale, pivot, size, solid=None, height=.9):
         self.size, self.k, self.n = size, scale * SS, size * SS
         self.pivot = np.array(pivot, float)
-        self.foot = np.array([size * .5, size * .9]) * SS
+        self.foot = np.array([size * .5, size * height]) * SS
         self.rgb = self._shrink(np.asarray(image.convert('RGB'))).astype(np.float32) / 255
         self.solid = 1 if solid is None else self._shrink(solid.astype(np.float32), cv2.BORDER_CONSTANT)
         self.stuff = np.zeros((self.n, self.n), np.uint8)
@@ -153,6 +154,12 @@ class Painting:
         c = nd.gaussian_filter(self.rgb, (blur, blur, 0))
         m = ((c.max(-1) - c.min(-1)) / np.maximum(c.max(-1), .01) < below) & (c.max(-1) > light)
         return m if inside is None else m & (self.mask(*inside) > .5)
+
+    def hue(self, low, high, colourful=.2, blur=1.5):
+        """Where the painting has a hue between two angles (0 red, 60 yellow, 120 green, 240 blue)."""
+        hsv = cv2.cvtColor(nd.gaussian_filter(self.rgb, (blur, blur, 0)), cv2.COLOR_RGB2HSV)
+        h = hsv[..., 0]
+        return ((h >= low) & (h <= high) if low <= high else (h >= low) | (h <= high)) & (hsv[..., 1] > colourful)
 
     def _shrink(self, im, border=cv2.BORDER_REPLICATE):
         # In two steps, because moving and shrinking at once would skip pixels.
@@ -215,23 +222,55 @@ class Painting:
                      cv2.warpAffine(layer.stuff, W, (self.n, self.n), flags=cv2.INTER_NEAREST, borderValue=0))
 
 
+class Pull:
+    """Moves a limb that stays part of the whole, as if the painting were rubber.
+
+    along: a line down the middle of the limb. reach: how far to each side it moves fully. soft: how far the pull fades out beyond that.
+    how: the movement, in the words of Biped's body parts."""
+
+    def __init__(self, P, along, reach, soft, pin=None, **how):
+        self.pin, self.how = pin or along[0], how
+        line = P.mask(along, line=2) > .3
+        d = nd.distance_transform_edt(~line) / P.k
+        t = np.clip(1 - (d - reach) / soft, 0, 1)
+        self.weight = (t * t * (3 - 2 * t)).astype(np.float32)
+
+
+def pulled(P, layer, pulls):
+    """pulls: (Pull, Joint) pairs. The joints are in pixels of the traced picture."""
+    y, x = np.mgrid[:P.n, :P.n].astype(np.float32)
+    total = np.maximum(sum(p.weight for p, _ in pulls), 1)
+    dx, dy = np.zeros_like(x), np.zeros_like(y)
+    for p, j in pulls:
+        b = P.foot + P.k * (j.b - P.pivot + j.M @ (P.pivot - P.foot / P.k))
+        w = p.weight / total
+        dx += w * (j.M[0, 0] * x + j.M[0, 1] * y + b[0] - x).astype(np.float32)
+        dy += w * (j.M[1, 0] * x + j.M[1, 1] * y + b[1] - y).astype(np.float32)
+    # Where each pixel comes from. A few rounds, because the pull is known only at the start.
+    sx, sy = x, y
+    for _ in range(4):
+        sx, sy = x - cv2.remap(dx, sx, sy, cv2.INTER_LINEAR), y - cv2.remap(dy, sx, sy, cv2.INTER_LINEAR)
+    return Layer(cv2.remap(layer.rgba, sx, sy, cv2.INTER_LINEAR, borderValue=0),
+                 cv2.remap(layer.stuff, sx, sy, cv2.INTER_NEAREST, borderValue=0))
+
+
 def art_bible(box, times):
     """A piece of the art bible's sheet of characters, enlarged for tracing."""
     im = Image.open(REPO / 'tools/icon-maker/reference/rosetta_01_actors.jpg').convert('RGB').crop(box)
     return im.resize((im.width * times, im.height * times), Image.BICUBIC)
 
 
-def cut_out(image):
-    """Takes away the flat magenta that Gemini painted behind a character. Returns the picture and a mask of what is left."""
+def cut_out(image, violet=()):
+    """Takes away the flat magenta that Gemini painted behind a character. Returns the picture and a mask of what is left.
+    violet: boxes with something violet that has to stay."""
     rgb = np.asarray(image.convert('RGB')).astype(np.float32) / 255
     pink = np.minimum(rgb[..., 0], rgb[..., 2]) - rgb[..., 1]
     back = np.median(np.concatenate([pink[:8].ravel(), pink[-8:].ravel()]))
     share = np.clip((pink / max(back, .3) - .12) / .55, 0, 1)
-    sure = share > .9
-    lab, _ = nd.label(sure)                                 # violet things are not background: that is one big area, or a clean hole
-    sizes = np.bincount(lab.ravel())
-    sizes[0] = 0
-    sure &= sizes[lab] > 8
+    limit = np.full(pink.shape, .3)
+    for left, top, right, bottom in violet:
+        limit[top:bottom, left:right] = .55
+    sure = pink > limit
     near = nd.binary_dilation(sure, iterations=4)
     solid = np.where(near, 1 - share, 1).astype(np.float32)
     # What is left of the magenta in the rim.
@@ -242,15 +281,22 @@ def cut_out(image):
     return Image.fromarray((np.clip(clean, 0, 1) * 255).astype(np.uint8)), np.where(solid > .5, solid, 0)
 
 
-def views(path):
-    """The characters on one of Gemini's pictures, from left to right: (picture, mask, box)."""
-    im, solid = cut_out(Image.open(path))
+def view(name, number, mirrored=False, violet=()):
+    """One of the characters on a painting, counted from the left: a picture and a mask. mirrored: for a back that looks to the right."""
+    im, solid = views(HERE / 'paintings' / name, violet)[number]
+    return (im.transpose(Image.FLIP_LEFT_RIGHT), solid[:, ::-1].copy()) if mirrored else (im, solid)
+
+
+@functools.lru_cache(None)
+def views(path, violet=()):
+    """The characters on one of Gemini's pictures, from left to right."""
+    im, solid = cut_out(Image.open(path), violet)
     lab, n = nd.label(nd.binary_dilation(solid > .5, iterations=5))
     boxes = []
     for i, (ys, xs) in enumerate(nd.find_objects(lab), 1):
         if (solid[ys, xs] * (lab[ys, xs] == i)).sum() > solid.size * .01:
             boxes.append((xs.start, ys.start, xs.stop, ys.stop))
-    return [(im.crop(b), solid[b[1]:b[3], b[0]:b[2]], b) for b in sorted(boxes)]
+    return [(im.crop(b), solid[b[1]:b[3], b[0]:b[2]]) for b in sorted(boxes)]
 
 
 def calm(im, m, tone=.055):

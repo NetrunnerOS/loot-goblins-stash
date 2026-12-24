@@ -1,4 +1,5 @@
 """The Hobgoblin, from the art bible's painting."""
+import hobgoblin_back as behind
 from biped import *
 
 CLUB = [(735, 215), (840, 158), (842, 108), (885, 130), (908, 95), (915, 34), (960, 68), (1000, 42), (1045, 44), (1090, 80),
@@ -139,18 +140,21 @@ class Fighter:
 
 
 def pictures(shield):
-    who = front(shield)
-    fighter = Fighter(who, shield)
-    done = lambda layer: finish(layer, who.P.families, ban=GREENS + VIOLETS, crisp=.7, gain=1.3, tidy=1)
     made = {}
-    for move, (_, count) in MOVES.items():
-        for way in ('sw',) if move in STILL else ('sw', 'w', 's'):
-            for i in range(count):
-                made[f'{move}.{way}.{i}'] = done(who.pose(move, way, i))
-    for move, poses in dict(sap=SAP, parry=PARRY).items():
-        for i, pose in enumerate(poses):
-            made[f'{move}.sw.{i}'] = done(fighter.pose(**pose))
-    made['dead.sw.0'] = done(lying(who.P, who.pose('stand', 'sw', 0), flat=(.92, .8)))
+    for who, fighter, going, still, sap, parry in (
+            (front(shield), Fighter, ('sw', 'w', 's'), ('sw',), SAP, PARRY),
+            (behind.back(shield), behind.Fighter, ('nw', 'n'), ('nw', 'n'), behind.SAP, behind.PARRY)):
+        done = lambda layer: finish(layer, who.P.families, ban=GREENS + VIOLETS, crisp=.7, gain=1.3, tidy=1)
+        for move, (_, count) in MOVES.items():
+            for way in still if move in STILL else going:
+                for i in range(count):
+                    made[f'{move}.{way}.{i}'] = done(who.pose(move, way, i))
+        fighter = fighter(who, shield)
+        for move, poses in dict(sap=sap, parry=parry).items():
+            for i, pose in enumerate(poses):
+                made[f'{move}.{going[0]}.{i}'] = done(fighter.pose(**pose))
+        if 'sw' in going:
+            made['dead.sw.0'] = done(lying(who.P, who.pose('stand', 'sw', 0), flat=(.92, .8)))
     return made
 
 

@@ -4,7 +4,7 @@ from multiprocessing import Pool
 from kit import *
 
 # The files that each make one or more characters.
-WHO = ['barnaby', 'hobgoblin']
+WHO = ['barnaby', 'hobgoblin', 'orc', 'skeleton', 'trapsmith', 'ooze', 'weaver', 'vespera', 'custodian', 'rooks', 'murk']
 OUT = REPO / 'game/assets/runtime/monsters-01/char'
 
 

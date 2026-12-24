@@ -80,8 +80,11 @@ public sealed class Walker(WorldPoint start, double facing = 0)
     public void LookAt(WorldPoint who)
     {
         var way = Look.ToScreen(who) - Look.ToScreen(_now);
-        FacesRight = way.X > 0;
-        _heading = new Vector2(FacesRight ? 2 : -2, 1).Normalized();
+        if (way != Vector2.Zero)
+        {
+            FacesRight = way.X > 0;
+            _heading = way.Normalized();
+        }
     }
 
     /// <summary>Call this for every picture.</summary>

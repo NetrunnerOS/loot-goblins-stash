@@ -54,13 +54,15 @@ public sealed class Blows(Tuning tuning)
 
     /// <summary>Null when he does neither, or when there are no pictures of it.</summary>
     /// <param name="who">The start of his pictures' keys.</param>
+    /// <param name="heading">Where he looks, on the screen.</param>
     /// <param name="between">How far time is between the last two steps, from 0 to 1.</param>
-    public string? KeyOf(GameData data, string who, HobgoblinMoves moves, float between)
+    public string? KeyOf(GameData data, string who, HobgoblinMoves moves, Vector2 heading, float between)
     {
         var late = between * HeadlessRun.TickSeconds;
-        var name = Numbered("parry", Stopped, _sinceStopped)
-            ?? (moves.Parrying ? moves.ParrySeconds > _parryEvery - RaiseSeconds ? "parry.sw.0" : "parry.sw.1" : null)
-            ?? (moves.KnockOutSeconds > 0 ? Numbered("sap", Swing, _strikeEvery - moves.KnockOutSeconds + late) : null);
+        var view = BodySprite.FrontOrBack(heading);
+        var name = Numbered($"parry.{view}", Stopped, _sinceStopped)
+            ?? (moves.Parrying ? $"parry.{view}.{(moves.ParrySeconds > _parryEvery - RaiseSeconds ? 0 : 1)}" : null)
+            ?? (moves.KnockOutSeconds > 0 ? Numbered($"sap.{view}", Swing, _strikeEvery - moves.KnockOutSeconds + late) : null);
         return name is not null && data.HasPicture($"{who}.{name}") ? $"{who}.{name}" : null;
     }
 
@@ -70,7 +72,7 @@ public sealed class Blows(Tuning tuning)
         {
             if (since < until)
             {
-                return $"{move}.sw.{number}";
+                return $"{move}.{number}";
             }
         }
 
