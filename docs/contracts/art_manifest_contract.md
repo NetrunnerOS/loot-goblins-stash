@@ -83,5 +83,7 @@ up or down keeps the side they had before.
 
 - The design has 2 px of ink around characters. The goblin has 1 px, which the `STANDARD` profile allows, because more ink hides
   its hands and feet at this size.
+- The Hobgoblin has no back views yet, so he shows his front when he walks up the screen.
+- He shows his club whatever weapon he holds.
 - All small goblins share the Sneak's pictures until they get their own.
 - The sack on the goblin's back always looks full.

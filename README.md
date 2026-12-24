@@ -73,6 +73,8 @@ tools/atlas-pack/              Packs art and placeholders into atlases
 tools/icon-maker/              Turns painted pictures into item icons, with their prompts
 tools/ui-maker/                Draws the frames, buttons and bars
 tools/tile-maker/              Paints the floors, walls and room props
+tools/goblin-maker/            Makes the goblin's animations
+tools/monster-maker/           Makes the monsters' and the Hobgoblin's animations
 tools/gdd-import/              GDD → JSON converter and review overrides
 game/                          The game itself, in Godot. See game/README.md
 docs/design/                   Design summary, art bible and art spec
@@ -87,8 +89,9 @@ docs/adr/                      Architecture decision records
 
 The item icons are made with [tools/icon-maker](tools/icon-maker/README.md), the frames, buttons and bars with
 [tools/ui-maker](tools/ui-maker/README.md), the floors and walls with
-[tools/tile-maker](tools/tile-maker/README.md), and the goblin with
-[tools/goblin-maker](tools/goblin-maker/README.md). What the game expects from pictures is in the
+[tools/tile-maker](tools/tile-maker/README.md), the goblin with
+[tools/goblin-maker](tools/goblin-maker/README.md), and the monsters and the Hobgoblin with
+[tools/monster-maker](tools/monster-maker/README.md). What the game expects from pictures is in the
 [art contract](docs/contracts/art_manifest_contract.md).
 
 Put finished pictures in `game/assets/runtime/<batch>/`, named like
