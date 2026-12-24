@@ -14,5 +14,5 @@ It needs Python 3 and Pillow (`pip install pillow`).
 `python review_sheet.py . sheet.png 001,002` puts up to ten finished icons next to their raw pictures. It uses the Arial
 font, so it needs Windows or another system that has it.
 
-`raw/` and `prompts/` hold the 101 icons of batches 01 to 05. The pictures are screen captures of Gemini's results, not
+`raw/` and `prompts/` hold the 108 icons of batches 01 to 06. The pictures are screen captures of Gemini's results, not
 original downloads, so they do not belong in `game/assets/source/`. `DETAILS` can be ahead of them while new icons are made.
