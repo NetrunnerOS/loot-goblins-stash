@@ -19,6 +19,16 @@ public sealed class ValidatorTests
         Assert.Equal(key, TestArt.Classes.Resolve(path).Key);
 
     [Theory]
+    [InlineData("env/f1/wall.tall.left.0@1x.png", 32, 96)]
+    [InlineData("env/f4/floor.35@1x.png", 64, 32)]
+    [InlineData("env/prop/dumbwaiter@1x.png", 64, 96)]
+    public void TileCanvas_DependsOnThePieceAndNotOnTheTheme(string path, int width, int height)
+    {
+        Assert.Empty(Check(path, TestArt.Icon(width, height)));
+        AssertOnly("canvas", Check(path, TestArt.Icon(48, 48)));
+    }
+
+    [Theory]
     [InlineData("item/icon/001.png")]
     [InlineData("001__sword@1x.png")]
     [InlineData("item/icon/Sword@1x.png")]

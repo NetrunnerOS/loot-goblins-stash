@@ -1,6 +1,6 @@
 # The game
 
-A first playable version (M1.10). Items, panels, buttons and bars have their art. Characters and rooms are still plain
+A first playable version (M1.10). Items, rooms, panels, buttons and bars have their art. Characters are still plain
 shapes, and there is no sound yet.
 
 ## Play it
@@ -110,6 +110,8 @@ All rules stay in the `LGS.*` projects under `src/`. This folder only reads keys
 - `Belt` holds the keys 1 to 5. What the player puts on them is in `keys.json` next to the saves.
 - `Skin` turns the `ui.*` pictures into a Godot theme, which every button, panel and scroll bar follows. `Look` has the
   colours and ready-made controls.
+- `Stonework` lays the floors and walls from the painted tiles in [tools/tile-maker](../tools/tile-maker/README.md). Who
+  walks on them is still drawn as a plain shape, in `FloorDrawing`.
 - `FloorDrawing`, `EdgeArrows`, `Hud`, `SackPanel` and `DealPanel` show the state, and `HexPanel` asks which hex to cast. `BurrowDrawing` adds
   ropes, traps and the hoard for raids. `RunReach` and `RaidReach` list what E can do.
 - `ItemText` says what items do, with numbers from `data/`.

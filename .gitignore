@@ -29,3 +29,6 @@ coverage.json
 *.save.bak
 *.save.tmp
 !tests/LGS.Core.Tests/version-1.save
+
+# Python
+__pycache__/
