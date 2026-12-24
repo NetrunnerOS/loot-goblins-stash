@@ -101,6 +101,8 @@ Seven clockwork items can be broken down into Cogs for the burrow, see [raids](r
 
 **Sell all unpacked** on the home screen keeps what helps on the shelf (`Campaign.ShelfHelp`), and clockwork until every upgrade is built.
 
-These wait for something the game doesn't have yet: 001, 030, 040, 047, 052, 053, 054, 056, 062, 103, 107 and 108.
+Eight weapons and shields do something in the Hobgoblin's hands: 001, 002, 003, 006, 009, 011, 018 and 107, see [the Hobgoblin](hobgoblin.md#his-two-hands).
+
+These wait for something the game doesn't have yet: 030, 040, 047, 052, 053, 054, 056, 062, 103 and 108.
 
 What items change for a simple test player is in the [measurements](../balance/m1-measurements.md#what-usable-items-change).

@@ -147,6 +147,37 @@ helms, and gives Barnaby and the trapsmiths nothing.
 Each difference on its own can be chance. Together they say that treasures help a little and upset nothing. A player who plans
 around them will get more out of them.
 
+## What the Hobgoblin's moves change
+
+120 trips for each theme at the safe load, starting with an empty sack, by the same test player. Now it knocks out whoever it runs into, robs them when
+nobody else is within 6 m, and presses the key 0.1 to 0.8 s after a weapon goes up, so that a good part of its parries fail
+(`play hobgoblin <theme> x120`).
+
+| Theme | Caught before | Caught now | Home with, before | Home with, now | Sneak caught | Hoarder caught |
+|---|---|---|---|---|---|---|
+| 1 | 34% | 21% | – | 377 | 30% | 32% |
+| 2 | 52% | 27% | 837 | 820 | 38% | 38% |
+| 3 | 66% | 54% | 777 | 737 | 55% | 54% |
+| 4 | 71% | 56% | 1,119 | 1,062 | 53% | 54% |
+
+Home with is the gold of trips that went to the last floor. Before is theme 1 from 60 trips, because the test player gets stuck in one of the 120.
+The Hobgoblin used to be caught more often than anyone else. Now he does better than the others on Floors 1 to 6, and as well as they do further down.
+
+What he starts with makes a big difference. 60 trips each, as above:
+
+| In his hands | Caught, theme 1 | Caught, theme 3 | New loot brought home per trip, theme 1 | Theme 3 |
+|---|---|---|---|---|
+| Nothing | 25% | 55% | 311 | 402 |
+| Oaken Buckler | 13% | 48% | 334 | 400 |
+| Sap-Cudgel | 15% | 48% | 392 | 461 |
+| Both | 8% | 31% | 408 | 554 |
+
+- He knocks out about two heroes in a trip.
+- **Robbing hardly pays.** Without the Sap-Cudgel it brings in next to nothing, because the Vanguard fetches nearly all of the squad's loot. With it, the test
+  player gets 8 to 11 gold of loot in a trip. It doesn't wait until the Vanguard has filled their pockets, which a person can.
+
+Nothing changed for the other goblins: the golden replays take as many steps and end the same way as before.
+
 ## How long the Pry-Rat takes
 
 The Pry-Rat joins after 15 different tunnels crawled from one end to the other (M2.7). 60 trips each on Floors 1 to 3 at the

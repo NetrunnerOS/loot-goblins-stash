@@ -72,6 +72,18 @@ public sealed record HeroSnapshot(
     /// <summary>True once the goblin has picked their pocket.</summary>
     public bool Robbed { get; init; }
 
+    /// <summary>How long they are still knocked out.</summary>
+    public double KnockedOutSeconds { get; init; }
+
+    /// <summary>True once they have been knocked out on this floor.</summary>
+    public bool WasKnockedOut { get; init; }
+
+    /// <summary>How long they are still off balance after a parry.</summary>
+    public double OffBalanceSeconds { get; init; }
+
+    /// <summary>Until their blow lands, or null while their weapon is down.</summary>
+    public double? RaiseSeconds { get; init; }
+
     /// <summary>True once the hero has left the floor.</summary>
     public bool Gone { get; init; }
 

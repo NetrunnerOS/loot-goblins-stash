@@ -21,6 +21,9 @@ public partial class FloorDrawing : Node2D
     private const double GlowM = 3;
     private const double BurstMilliseconds = 700;
 
+    /// <summary>How big what the Hobgoblin holds is drawn at most, in pixels.</summary>
+    private const float HeldSize = 28;
+
     /// <summary>What is on the floor fades out during its last seconds.</summary>
     private const double FadeSeconds = 3;
 
@@ -32,7 +35,9 @@ public partial class FloorDrawing : Node2D
     private readonly GroundLayer _ground = null!;
     private readonly double _suspicious;
     private readonly float _dustM;
+    private readonly double _raiseSeconds;
     private readonly Dictionary<object, Walker> _walkers = [];
+    private readonly Blows _blows = null!;
     private readonly List<(string DefId, WorldPoint From, WorldPoint Aim, WorldPoint Lands, ulong Since)> _bursts = [];
     private RunFloor? _floor;
     private GoblinSight _sight = null!;
@@ -51,6 +56,8 @@ public partial class FloorDrawing : Node2D
         _stage = stage;
         _suspicious = data.Tuning.Value("detection.suspicionThreshold");
         _dustM = (float)data.Tuning.Value("perk.dust.radiusM");
+        _raiseSeconds = data.Tuning.Value("parry.raiseSeconds");
+        _blows = new Blows(data.Tuning);
         _stone = new Stonework(data, stage);
         AddChild(_stone);
         _ground = new GroundLayer(this);
@@ -114,7 +121,13 @@ public partial class FloorDrawing : Node2D
     /// <summary>Remembers where everyone went during a step, so that drawing can glide between steps.</summary>
     public void Moved()
     {
-        WalkerOf(_stage.Play.Goblin).Step(_stage.Play.Goblin.Position);
+        var goblin = WalkerOf(_stage.Play.Goblin);
+        goblin.Step(_stage.Play.Goblin.Position);
+        if (_blows.Step(_stage.Play) is { } struck)
+        {
+            goblin.LookAt(struck.Position);
+        }
+
         foreach (var hero in _stage.Play.Squads.SelectMany(squad => squad.Heroes))
         {
             WalkerOf(hero).Step(hero.Position, hero.FacingDegrees);
@@ -134,6 +147,8 @@ public partial class FloorDrawing : Node2D
         {
             walker.Settle(delta);
         }
+
+        _blows.Pass(delta);
 
         QueueRedraw();
     }
@@ -193,7 +208,7 @@ public partial class FloorDrawing : Node2D
             foreach (var hero in squad.Heroes.Where(hero => !hero.Gone && _sight.CanSee(hero.Position)))
             {
                 var at = At(hero);
-                things.Add((hero.Fallen ? at.Y - 8 : at.Y, () => DrawHero(squad, hero, at)));
+                things.Add((hero.Fallen || hero.KnockedOut ? at.Y - 8 : at.Y, () => DrawHero(squad, hero, at)));
             }
         }
 
@@ -207,6 +222,15 @@ public partial class FloorDrawing : Node2D
         foreach (var cloud in _stage.Play.Supplies.Hazards.Where(hazard => hazard.Kind is HazardKind.SMOKE or HazardKind.STENCH))
         {
             DrawCloud(cloud);
+        }
+
+        // In a brawl nobody may hide the blow that is coming.
+        foreach (var hero in _stage.Play.Squads.SelectMany(squad => squad.Heroes))
+        {
+            if (hero is { RaiseSeconds: { } left, Gone: false } && _sight.CanSee(hero.Position))
+            {
+                DrawBlow(hero, At(hero), left);
+            }
         }
 
         // On top of everything, because walls do not stop a smell.
@@ -419,7 +443,13 @@ public partial class FloorDrawing : Node2D
         var food = _stage.Trip.Food;
         var strength = food.ShadowSeconds > 0 ? 0.35f : 1;
         var top = GoblinAt + (Up * (big ? 83 : 62) * (goblin.Crouched ? 0.87f : 1));
-        if (!DrawSprite(goblin, who, GaitOf(goblin), strength))
+        var facesRight = WalkerOf(goblin).FacesRight;
+        if (_blows.KeyOf(_data, who, _stage.Play.Moves, _between) is { } blow)
+        {
+            DrawShadow(blow, GoblinAt, strength);
+            DrawFigure(blow, GoblinAt, facesRight, strength);
+        }
+        else if (!DrawSprite(goblin, who, GaitOf(goblin), strength))
         {
             var color = new Color(big ? Look.Hobgoblin : Look.Goblin, strength);
             var height = (big ? 40 : 28) * (goblin.Crouched ? 0.65f : 1);
@@ -431,6 +461,7 @@ public partial class FloorDrawing : Node2D
             var ear = big ? 16 : 13;
             DrawLine(top, top + new Vector2(-ear, -4), color, 4);
             DrawLine(top, top + new Vector2(ear, -4), color, 4);
+            DrawHands(GoblinAt + pose.Body - new Vector2(0, height * 0.35f), color.A);
         }
 
         if (food.HealthLeft > 0)
@@ -488,10 +519,15 @@ public partial class FloorDrawing : Node2D
         }
 
         var at = walker.At(_between);
-        var width = _data.Picture(key).Region.Size.X;
-        DrawEllipse(at, width * 0.18f, width * 0.083f, new Color(Look.Ink, 0.45f * strength));
+        DrawShadow(key, at, strength);
         DrawFigure(key, at, walker.FacesRight, strength);
         return true;
+    }
+
+    private void DrawShadow(string key, Vector2 feet, float strength)
+    {
+        var width = _data.Picture(key).Region.Size.X;
+        DrawEllipse(feet, width * 0.18f, width * 0.083f, new Color(Look.Ink, 0.45f * strength));
     }
 
     private void DrawFigure(string key, Vector2 feet, bool mirrored, float strength)
@@ -500,6 +536,43 @@ public partial class FloorDrawing : Node2D
         DrawSetTransform(feet, 0, new Vector2(mirrored ? -1 : 1, 1));
         DrawTextureRectRegion(atlas, new Rect2(-_data.PivotOf(key), region.Size), region, new Color(1, 1, 1, strength));
         DrawSetTransform(Vector2.Zero);
+    }
+
+    /// <summary>What the Hobgoblin holds, and an arc in front of him while he wards off a blow.</summary>
+    private void DrawHands(Vector2 middle, float strength)
+    {
+        foreach (var item in _stage.Trip!.Sack.Held)
+        {
+            var side = item.Area == SackArea.WEAPON_HAND ? -1 : 1;
+            DrawIcon(item.Def.Id, middle + new Vector2(side * 18, HeldSize / 2), HeldSize, new Color(1, 1, 1, strength));
+        }
+
+        if (_stage.Play.Moves.Parrying)
+        {
+            DrawArc(middle, 30, -Mathf.Pi, 0, 24, Look.Ink, 7);
+            DrawArc(middle, 30, -Mathf.Pi, 0, 24, Look.Gold, 4);
+        }
+    }
+
+    /// <summary>A blow on its way down. It is gold while the goblin could ward it off now.</summary>
+    private void DrawBlow(Hero hero, Vector2 at, double left)
+    {
+        var moves = _stage.Play.Moves;
+        var now = moves.IsInTime(hero) && moves.Check().Result == StrikeResult.PARRY;
+        var color = now ? Look.Gold : Look.Steel;
+        var up = 1 - (float)Math.Clamp(left / _raiseSeconds, 0, 1);
+        var grip = at + new Vector2(14, -34);
+        if (hero.Def.Id == HeroClassId.MAGE)
+        {
+            var bolt = grip + new Vector2(0, -14);
+            DrawCircle(bolt, 6 + (6 * up), Look.Ink);
+            DrawCircle(bolt, 4 + (6 * up), now ? Look.Gold : Look.Violet.Lightened(0.3f));
+            return;
+        }
+
+        var tip = grip + (Vector2.FromAngle(Mathf.Lerp(0, -Mathf.Pi * 0.6f, Math.Min(1, up * 3))) * 32);
+        DrawLine(grip, tip, Look.Ink, 9);
+        DrawLine(grip, tip, color, 5);
     }
 
     private void DrawHero(HeroSquad squad, Hero hero, Vector2 at)
@@ -515,6 +588,16 @@ public partial class FloorDrawing : Node2D
         {
             DrawEllipse(at, 20, 9, color.Darkened(0.4f));
             DrawWords(at + new Vector2(0, -14), $"Fallen {hero.Def.DisplayName}", Look.Bone);
+            return;
+        }
+
+        if (hero.KnockedOut)
+        {
+            DrawEllipse(at, 20, 9, color.Darkened(0.15f));
+            DrawCircle(at + new Vector2(20, -3), 8, color.Lightened(0.15f));
+            DrawMore(hero, at + new Vector2(8, 22));
+            DrawPicture("fx.actor.stunned", at + new Vector2(20, -12), 32);
+            DrawWords(at + new Vector2(0, -28), $"{hero.Def.DisplayName}, out {Math.Ceiling(hero.KnockedOutSeconds)} s", Look.Ivory);
             return;
         }
 
@@ -646,13 +729,9 @@ public partial class FloorDrawing : Node2D
 
     private void DrawLoot(LootOnFloor loot, Vector2 at)
     {
-        var def = _data.Def(loot.Item);
-        var (atlas, region) = _data.Picture($"item.icon.{def.Id}");
-        var scale = Math.Min(1, 40 / Math.Max(region.Size.X, region.Size.Y));
-        var size = region.Size * scale;
         DrawEllipse(at, 14, 6, new Color(Look.Ink, 0.5f));
         var dim = _sight.InSight.Contains(loot.Tile) ? Colors.White : new Color(1, 1, 1, 0.5f);
-        DrawTextureRectRegion(atlas, new Rect2(at - new Vector2(size.X / 2, size.Y - 4), size), region, dim);
+        var size = DrawIcon(loot.Item.DefId, at + new Vector2(0, 4), 40, dim);
         if (_data.IsCursed(loot.Item))
         {
             DrawPicture("fx.marker.cursed", at + new Vector2(14, -34), 20);
@@ -662,6 +741,16 @@ public partial class FloorDrawing : Node2D
         {
             DrawRect(new Rect2(at - new Vector2((size.X / 2) + 4, size.Y), size + new Vector2(8, 8)), Look.Amber, false, 2);
         }
+    }
+
+    /// <summary>The picture of an item that stands on a spot, no higher or wider than given.</summary>
+    /// <returns>How big it came out.</returns>
+    protected Vector2 DrawIcon(string defId, Vector2 bottom, float most, Color tint)
+    {
+        var (atlas, region) = _data.Picture($"item.icon.{defId}");
+        var size = region.Size * Math.Min(1, most / Math.Max(region.Size.X, region.Size.Y));
+        DrawTextureRectRegion(atlas, new Rect2(bottom - new Vector2(size.X / 2, size.Y), size), region, tint);
+        return size;
     }
 
     /// <summary>Little wheels, one for each Cog.</summary>

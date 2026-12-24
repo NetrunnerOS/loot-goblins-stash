@@ -9,7 +9,7 @@ all 18 **as the game works today**. Where the default and the game differ, the g
 | **D2** | The Hobgoblin's +1.5 m noise is added once, before stance | Same | Vinny, 2026-12-23 |
 | **D3** | The tear limit is its own number: 1.35, or 1.50 with perk 9 | Same | Vinny, 2026-12-23 |
 | **D4** | Knocking counts every shared cell edge, and pads silence it | **Differs:** each touching pair counts once | Vinny, 2026-12-23 |
-| **D5** | Clink adds up the sack and the combat hand. Wrapped items add 0 | Same for the sack. The combat hand comes in M2.6 | Vinny, 2026-12-23 |
+| **D5** | Clink adds up the sack and the combat hand. Wrapped items add 0 | Same. The Hobgoblin has two hands, for a weapon and a shield | Vinny, 2026-12-23 |
 | D6 | Standing still removes only the base noise. Clink still counts | **Differs:** standing still is silent | Vinny, 2026-12-23 |
 | D7 | A stack keeps its size and clink, and gains weight per extra unit | Same | Vinny, 2026-12-23 |
 | D8 | Sacks: Sneak 5x4, Alchemist and Pry-Rat 6x4, Hoarder 7x6, Hobgoblin 6x6 | Same | Vinny, 2026-12-23 |

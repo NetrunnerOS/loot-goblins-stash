@@ -76,6 +76,14 @@ public sealed class Walker(WorldPoint start, double facing = 0)
         }
     }
 
+    /// <summary>Turns toward someone without walking there.</summary>
+    public void LookAt(WorldPoint who)
+    {
+        var way = Look.ToScreen(who) - Look.ToScreen(_now);
+        FacesRight = way.X > 0;
+        _heading = new Vector2(FacesRight ? 2 : -2, 1).Normalized();
+    }
+
     /// <summary>Call this for every picture.</summary>
     public void Settle(double delta) =>
         _speed += ((_lastM / HeadlessRun.TickSeconds) - _speed) * (1 - Math.Exp(-SettleRate * delta));

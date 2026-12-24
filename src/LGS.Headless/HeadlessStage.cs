@@ -104,6 +104,7 @@ public abstract class HeadlessStage
             UseOn use => Play.Supplies.UseOn(use.Item, use.Target),
             CastHex hex => Play.Supplies.CastHex(hex.Item, hex.Kind),
             Stab => Play.Stab() is not null,
+            Strike => Play.Moves.Strike(),
             Steal => Play.Tricks.Steal(),
             SnuffLight => Play.Tricks.SnuffLight() is not null,
             PlayDead => goblin.PlayDead(),

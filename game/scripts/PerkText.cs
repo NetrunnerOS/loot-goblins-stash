@@ -35,7 +35,7 @@ public sealed class PerkText(CatalogBundle catalog, Tuning tuning)
         PerkIds.TaxDodger => $"{tuning.Value("valuation.tax.rateWithTaxDodger"):0%} tax instead of {tuning.Value("valuation.tax.baseRate"):0%}",
         PerkIds.CurseCallous => "Curses act and hurt half as much",
         PerkIds.BloodInTheWater => "When a hero falls, sprint without a sound",
-        29 => $"{Goblin(perk).SafeLoadKg:0.#} kg safe load and {Goblin(perk).HpMax} health",
+        29 => $"{Goblin(perk).HpMax} health. Space: knock out a hero, or parry",
         _ => Of(perk),
     };
 
@@ -91,7 +91,8 @@ public sealed class PerkText(CatalogBundle catalog, Tuning tuning)
         PerkIds.BloodInTheWater =>
             $"When a hero falls anywhere on the floor, you sprint without a sound and strip bodies {More(tuning.Value("perk.blood.stripSpeedMult"))} faster for " +
             $"{Of("perk.blood.seconds")} s.",
-        29 => $"Carries {Goblin(perk).SafeLoadKg:0.#} kg safely and has {Goblin(perk).HpMax} health.",
+        29 => $"Carries {Goblin(perk).SafeLoadKg:0.#} kg safely and has {Goblin(perk).HpMax} health. *Space* knocks out a hero who isn't after you, " +
+            "or parries one who is. Holds a weapon and a shield, but doesn't fit into vents.",
         _ => "Coming later.",
     };
 
