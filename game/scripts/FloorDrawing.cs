@@ -178,8 +178,7 @@ public partial class FloorDrawing : Node2D
         {
             if (_sight.Explored.Contains(barnaby.Tile))
             {
-                var at = Look.MiddleOf(barnaby.Tile);
-                things.Add((at.Y, () => DrawBody(at, Look.Gold, 34, 11, "Barnaby", Pose.Still)));
+                things.Add((At(barnaby).Y, () => DrawBarnaby(barnaby)));
             }
         }
 
@@ -225,6 +224,7 @@ public partial class FloorDrawing : Node2D
             {
                 Hero hero => new Walker(hero.Position, hero.FacingDegrees),
                 Monster monster => new Walker(monster.Position),
+                PlacedDenizen denizen => new Walker(WorldPoint.MiddleOf(denizen.Tile)),
                 _ => new Walker(_stage.Play.Goblin.Position),
             };
             _walkers[who] = walker;
@@ -575,33 +575,74 @@ public partial class FloorDrawing : Node2D
 
     private void DrawMonster(Monster monster, Vector2 at)
     {
-        if (monster.Mood == MonsterMood.BEATEN)
+        var who = KeyOf(monster.Def.Id);
+        if (monster.Mood is MonsterMood.BEATEN or MonsterMood.ASLEEP)
         {
-            DrawEllipse(at, 18, 8, Look.BurlapDark);
-            return;
-        }
-
-        if (monster.Mood == MonsterMood.ASLEEP)
-        {
-            DrawEllipse(at, 26, 11, Look.Hobgoblin.Darkened(0.25f));
-            DrawEllipse(at + new Vector2(0, -4), 20, 8, Look.Hobgoblin);
-            DrawWords(at + new Vector2(0, -22), $"{monster.Def.DisplayName}, asleep", Look.Bone);
+            DrawMonsterDown(monster, who, at);
             return;
         }
 
         var angry = monster.Mood == MonsterMood.ANGRY;
-        DrawBody(at, angry ? Look.Red : Look.Hobgoblin, 38, 15, monster.Def.DisplayName, PoseOf(monster));
+        float height, markGap;
+        if (DrawSprite(monster, who, Gait.Walk))
+        {
+            (height, markGap) = (_data.HeightOf($"{who}.stand.sw.0"), 18);
+        }
+        else
+        {
+            // The mark goes above the name.
+            (height, markGap) = (38, 40);
+            DrawBody(at, angry ? Look.Red : Look.Hobgoblin, height, 15, monster.Def.DisplayName, PoseOf(monster));
+        }
+
         if (monster.Stunned)
         {
-            DrawPicture("fx.actor.stunned", at + new Vector2(0, -38), 40);
+            DrawPicture("fx.actor.stunned", at + (Up * height), 40);
         }
 
         var mark = angry ? "fx.marker.hunting" : monster.Bribed ? "fx.marker.bribed" : null;
         if (mark is not null)
         {
-            DrawPicture(mark, at + new Vector2(0, -78), 32);
+            DrawPicture(mark, at + (Up * (height + markGap)), 32);
         }
     }
+
+    private void DrawMonsterDown(Monster monster, string who, Vector2 at)
+    {
+        var asleep = monster.Mood == MonsterMood.ASLEEP;
+        var key = $"{who}.dead.sw.0";
+        if (_data.HasPicture(key))
+        {
+            DrawFigure(key, at, WalkerOf(monster).FacesRight, 1);
+        }
+        else if (asleep)
+        {
+            DrawEllipse(at, 26, 11, Look.Hobgoblin.Darkened(0.25f));
+            DrawEllipse(at + new Vector2(0, -4), 20, 8, Look.Hobgoblin);
+        }
+        else
+        {
+            DrawEllipse(at, 18, 8, Look.BurlapDark);
+        }
+
+        if (asleep)
+        {
+            DrawWords(at + new Vector2(0, -22), $"{monster.Def.DisplayName}, asleep", Look.Bone);
+        }
+    }
+
+    /// <summary>He never moves, so he stays on the map in rooms that the goblin has left.</summary>
+    private void DrawBarnaby(PlacedDenizen barnaby)
+    {
+        var strength = _sight.InSight.Contains(barnaby.Tile) ? 1 : 0.5f;
+        if (!DrawSprite(barnaby, KeyOf(barnaby.Id), Gait.Walk, strength))
+        {
+            DrawBody(At(barnaby), Look.Gold, 34, 11, "Barnaby", Pose.Still);
+        }
+    }
+
+    /// <summary>The start of a monster's picture keys, such as char.denizen.orc-bruiser.</summary>
+    private static string KeyOf(DenizenId id) => "char.denizen." + id.ToString().ToLowerInvariant().Replace('_', '-');
 
     private void DrawLoot(LootOnFloor loot, Vector2 at)
     {

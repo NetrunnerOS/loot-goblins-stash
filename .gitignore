@@ -21,6 +21,9 @@ Thumbs.db
 # Icons made by tools/icon-maker, before they are copied into a batch
 tools/icon-maker/finished/
 
+# Overviews made by tools/monster-maker
+tools/monster-maker/out/
+
 # Coverage output
 coverage.json
 

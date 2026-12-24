@@ -11,6 +11,7 @@ public sealed class GameData
 {
     private readonly ArtRegistry _art;
     private readonly Dictionary<string, Texture2D> _atlases = [];
+    private readonly Dictionary<string, float> _heights = [];
     private readonly ValuationRules _valuation;
 
     public GameData()
@@ -78,6 +79,19 @@ public sealed class GameData
     {
         var entry = _art.Get(key);
         return new Vector2((float)entry.Pivot[0] * entry.Width, (float)entry.Pivot[1] * entry.Height);
+    }
+
+    /// <summary>How far a body reaches above the spot it stands on, in pixels.</summary>
+    public float HeightOf(string key)
+    {
+        if (!_heights.TryGetValue(key, out var height))
+        {
+            var (atlas, region) = Picture(key);
+            height = PivotOf(key).Y - atlas.GetImage().GetRegion((Rect2I)region).GetUsedRect().Position.Y;
+            _heights[key] = height;
+        }
+
+        return height;
     }
 
     /// <summary>The edges of a frame that never repeat: left, top, right and bottom. Null for other pictures.</summary>
