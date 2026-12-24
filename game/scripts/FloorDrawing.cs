@@ -427,8 +427,9 @@ public partial class FloorDrawing : Node2D
         var big = _stage.Goblin == GoblinVariantId.HOBGOBLIN;
 
         // The smaller goblins share the Sneak's pictures until they get their own.
-        var who = big ? "char.goblin.hobgoblin" : "char.goblin.sneak";
-        if (goblin.PlayingDead || _stage.Trip!.Hp == 0)
+        var shield = _stage.Trip!.Sack.Held.Any(item => item.Area == SackArea.SHIELD_HAND);
+        var who = !big ? "char.goblin.sneak" : shield ? "char.goblin.hobgoblin" : "char.goblin.hobgoblin-bare";
+        if (goblin.PlayingDead || _stage.Trip.Hp == 0)
         {
             DrawDeadGoblin(who, big);
             return;

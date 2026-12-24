@@ -1,7 +1,6 @@
 """The Hobgoblin, from the art bible's painting."""
 from biped import *
 
-KEY = 'goblin/hobgoblin'
 CLUB = [(735, 215), (840, 158), (842, 108), (885, 130), (908, 95), (915, 34), (960, 68), (1000, 42), (1045, 44), (1090, 80),
         (1097, 130), (1087, 177), (1052, 195), (1053, 254), (1012, 234), (955, 278), (930, 254), (825, 310), (770, 330)]
 HEAD = [(453, 256), (505, 287), (520, 230), (568, 192), (600, 170), (668, 156), (728, 188), (775, 250), (790, 290), (852, 241),
@@ -59,13 +58,23 @@ SAP = [dict(hand=(290, 470), club=-14, lean=4, step=-.1),
        dict(hand=(215, 745), club=-172, long=.6, lean=-13, step=.9, low=50),
        dict(hand=(225, 790), club=-180, long=.62, lean=-12, step=.9, low=55),
        dict(hand=(240, 680), club=-70, long=.6, lean=-4, step=.4, low=15)]
-PARRY = [dict(shield=(-90, -60), step=.1),
-         dict(shield=(-230, -190), lean=-3, step=.3, low=20, tilt=-6),
-         dict(shield=(-190, -170), lean=4, step=.1, low=35, tilt=-1),
-         dict(shield=(-225, -185), lean=-2, step=.3, low=20, tilt=-6)]
+# guard: where the fist goes when he has no shield.
+PARRY = [dict(shield=(-90, -60), step=.1, guard=(960, 900)),
+         dict(shield=(-230, -190), lean=-3, step=.3, low=20, tilt=-6, guard=(905, 600)),
+         dict(shield=(-190, -170), lean=4, step=.1, low=35, tilt=-1, guard=(950, 570)),
+         dict(shield=(-225, -185), lean=-2, step=.3, low=20, tilt=-6, guard=(910, 605))]
 
 
-def front():
+BARE_ELBOW, BARE_HAND = (1088, 742), (1052, 972)
+
+
+def bare_arm(p, hand=BARE_HAND, elbow=BARE_ELBOW):
+    """The forearm behind the shield is not in the painting, so it is the other one, mirrored."""
+    lower = bone(ELBOW, HAND, elbow, hand, -1)
+    return over(p.place(p.cut(FOREARM, hide=[FIST]), lower), p.place(p.cut(FIST), lower))
+
+
+def front(shield=True):
     p = Painting(art_bible((490, 80, 950, 730), 3), .0614, (700, 1558), 128)
     p.made_of(LEATHER, [TORSO, *LEGS])
     p.made_of(WOOD, [CLUB, SHIELD])
@@ -89,7 +98,7 @@ def front():
                hide=[SHIELD, TORSO])
     body = [('club', p.cut(CLUB), (480, 520), dict(rock=1.5, late=.3)),
             ('torso', p.cut(TORSO, hide=[SHIELD, PAULDRON, HEAD, ARM, CLUB]), (690, 1000), dict(rock=.8)),
-            ('shield', p.cut(SHIELD), (1080, 640), dict(rock=-2.2, push=-.4, late=.4, breath=.5)),
+            ('shield', p.cut(SHIELD) if shield else bare_arm(p), (1080, 640), dict(rock=-2.2, push=-.4, late=.4, breath=.5)),
             ('pauldron', p.cut(PAULDRON), (900, 560), dict(rock=-1., late=.5)),
             ('arm', p.cut(ARM), (480, 520), dict(rock=1.5, late=.3)),
             ('head', p.cut(HEAD), (650, 560), dict(sway=1.2, late=.15, side=.8))]
@@ -99,15 +108,15 @@ def front():
 class Fighter:
     """The Hobgoblin with a free arm."""
 
-    def __init__(self, who):
+    def __init__(self, who, shield=True):
         p = self.p = who.P
-        self.who = who
+        self.who, self.has_shield = who, shield
         self.parts = {name: layer for name, layer, _, _ in who.body}
         self.fist, self.forearm = p.cut(FIST), p.cut(FOREARM, hide=[FIST])
         self.upper, self.chest = p.cut(UPPER_ARM, hide=[HEAD]), p.cut(CHEST, hide=[SHIELD, PAULDRON, HEAD, CLUB, UPPER_ARM])
         self.club = p.cut(WHOLE_CLUB, hide=[FIST, HEAD, [(500, 372), (735, 215), (825, 310), (500, 470)]], colours=WOOD)
 
-    def pose(self, hand=HAND, club=0, long=1., lean=0, step=0, shield=None, low=0, tilt=0):
+    def pose(self, hand=HAND, club=0, long=1., lean=0, step=0, shield=None, low=0, tilt=0, guard=None):
         p, who, parts = self.p, self.who, self.parts
         waist = np.array(who.waist, float)
         body = Joint(rot(lean), waist, waist + (0, low))
@@ -116,8 +125,9 @@ class Fighter:
         legs = [who.far.draw(np.add(who.far.hip, (0, low)), who.far.ankle - ahead * step * .35, 0),
                 who.near.draw(np.add(who.near.hip, (0, low)), who.near.ankle + ahead * step * .6, 0)]
         if shield:
+            ward = put(parts['shield'], turn((1100, 900), tilt, shield)) if self.has_shield else put(bare_arm(p, guard))
             return over(*legs, put(parts['club']), put(parts['torso']), put(parts['pauldron'], turn((900, 560), 0, np.array(shield) * .12)),
-                        put(parts['arm']), put(parts['head']), put(parts['shield'], turn((1100, 900), tilt, shield)))
+                        put(parts['arm']), put(parts['head']), ward)
         a, b = math.dist(SHOULDER, ELBOW), math.dist(ELBOW, HAND)
         reach = np.subtract(hand, SHOULDER)
         hand = np.array(SHOULDER) + unit(reach) * min(np.hypot(*reach), (a + b) * .998)
@@ -128,9 +138,9 @@ class Fighter:
                     put(self.forearm, bone(ELBOW, HAND, elbow, hand)), put(self.fist, turn(HAND, club * .6, hand - np.array(HAND))))
 
 
-def pictures():
-    who = front()
-    fighter = Fighter(who)
+def pictures(shield):
+    who = front(shield)
+    fighter = Fighter(who, shield)
     done = lambda layer: finish(layer, who.P.families, ban=GREENS + VIOLETS, crisp=.7, gain=1.3, tidy=1)
     made = {}
     for move, (_, count) in MOVES.items():
@@ -142,3 +152,7 @@ def pictures():
             made[f'{move}.sw.{i}'] = done(fighter.pose(**pose))
     made['dead.sw.0'] = done(lying(who.P, who.pose('stand', 'sw', 0), flat=(.92, .8)))
     return made
+
+
+# With a shield in his hand, and without one.
+MAKES = {'goblin/hobgoblin': lambda: pictures(True), 'goblin/hobgoblin-bare': lambda: pictures(False)}

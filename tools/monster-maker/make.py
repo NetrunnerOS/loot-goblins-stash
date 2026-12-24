@@ -3,14 +3,15 @@ import importlib, sys, time
 from multiprocessing import Pool
 from kit import *
 
+# The files that each make one or more characters.
 WHO = ['barnaby', 'hobgoblin']
 OUT = REPO / 'game/assets/runtime/monsters-01/char'
 
 
-def one(name):
-    m = importlib.import_module(name)
-    done = m.pictures()
-    folder, who = m.KEY.split('/')
+def one(job):
+    name, key = job
+    done = importlib.import_module(name).MAKES[key]()
+    folder, who = key.split('/')
     d = OUT / folder
     d.mkdir(parents=True, exist_ok=True)
     for old in d.glob(f'{who}.*.png'):
@@ -20,13 +21,14 @@ def one(name):
         Image.fromarray(a).save(d / f'{who}.{key}@1x.png')
         if a[0, :, 3].any() or a[-1, :, 3].any() or a[:, 0, 3].any() or a[:, -1, 3].any():
             cut.append(key)
-    return name, done, cut
+    return who, done, cut
 
 
 if __name__ == '__main__':
     t = time.time()
+    jobs = [(name, key) for name in sys.argv[1:] or WHO for key in importlib.import_module(name).MAKES]
     with Pool(4) as pool:
-        for name, done, cut in pool.imap_unordered(one, sys.argv[1:] or WHO):
+        for name, done, cut in pool.imap_unordered(one, jobs):
             rows = {}
             for key, a in done.items():
                 rows.setdefault(key.rsplit('.', 1)[0], []).append(a)

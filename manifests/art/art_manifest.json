@@ -2,9 +2,9 @@
   "version": 1,
   "entries": {
     "char.denizen.barnaby.stand.sw.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1850,
-      "y": 926,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1718,
+      "y": 2,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -16,9 +16,9 @@
       "sha256": "30aa4a3dbb3307e4b4850ef9b45b796b66f02e80bf5d22be1d67f049bfd4ffcf"
     },
     "char.denizen.barnaby.stand.sw.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1950,
-      "y": 926,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1818,
+      "y": 2,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -30,9 +30,9 @@
       "sha256": "169e7908012869ea4b64492a1ac84069f5e8c5d452feb80041e1fd8482e378c7"
     },
     "char.denizen.barnaby.stand.sw.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 2,
-      "y": 1058,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1918,
+      "y": 2,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -44,9 +44,9 @@
       "sha256": "30aa4a3dbb3307e4b4850ef9b45b796b66f02e80bf5d22be1d67f049bfd4ffcf"
     },
     "char.denizen.barnaby.stand.sw.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 102,
-      "y": 1058,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 2,
+      "y": 134,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -57,10 +57,1676 @@
       "source": "game/assets/runtime/monsters-01/char/denizen/barnaby.stand.sw.3@1x.png",
       "sha256": "5cdb55b6a4147bca7a0c04d4b8f58d1ac135158582aa5cdbad44f167a65a005d"
     },
-    "char.goblin.hobgoblin.crouch.sw.0": {
+    "char.goblin.hobgoblin-bare.crouch.sw.0": {
       "atlas": "assets/runtime/atlas/char_0.png",
       "x": 2,
       "y": 2,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.crouch.sw.0@1x.png",
+      "sha256": "aa5ddf24890846af5343466933ceaeb1ced43ba691d3dca8435b0058b8984225"
+    },
+    "char.goblin.hobgoblin-bare.crouch.sw.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 134,
+      "y": 2,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.crouch.sw.1@1x.png",
+      "sha256": "65c7a25d00ada183bfd4ba1c39bdb56985267d6e39c14da48374931e9727e3e6"
+    },
+    "char.goblin.hobgoblin-bare.crouch.sw.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 266,
+      "y": 2,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.crouch.sw.2@1x.png",
+      "sha256": "aa5ddf24890846af5343466933ceaeb1ced43ba691d3dca8435b0058b8984225"
+    },
+    "char.goblin.hobgoblin-bare.crouch.sw.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 398,
+      "y": 2,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.crouch.sw.3@1x.png",
+      "sha256": "13a2f583ec889164b0658b627a254cb0fc26495ae777ab30df439cadceaf7208"
+    },
+    "char.goblin.hobgoblin-bare.dead.sw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 530,
+      "y": 2,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.dead.sw.0@1x.png",
+      "sha256": "adbdee3455ea1365b014367bd3cc587fef70963177fb075be7bcefe9794362b5"
+    },
+    "char.goblin.hobgoblin-bare.heavy.s.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 662,
+      "y": 2,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.heavy.s.0@1x.png",
+      "sha256": "b49d580f20f8875a6a807c761ca45ef0fc40fc627da29b4da3ad918c88d7034e"
+    },
+    "char.goblin.hobgoblin-bare.heavy.s.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 794,
+      "y": 2,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.heavy.s.1@1x.png",
+      "sha256": "1cc49c86577bbcafe6eae2408dae1f674a8042587230b8bdf69549822139e627"
+    },
+    "char.goblin.hobgoblin-bare.heavy.s.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 926,
+      "y": 2,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.heavy.s.2@1x.png",
+      "sha256": "2fdd80ea52852744180e46737f1bb5d0cc0f65cbd8f8e60a3203b6f765c19a9f"
+    },
+    "char.goblin.hobgoblin-bare.heavy.s.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1058,
+      "y": 2,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.heavy.s.3@1x.png",
+      "sha256": "056788462ce3b5394675a1582d34a0692ef025adc409b289d7d1df794d41ec2f"
+    },
+    "char.goblin.hobgoblin-bare.heavy.s.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1190,
+      "y": 2,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.heavy.s.4@1x.png",
+      "sha256": "b183fd3c23544cf62941cf0370ae2862c3fd73c8756911bdf85557281455135a"
+    },
+    "char.goblin.hobgoblin-bare.heavy.s.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1322,
+      "y": 2,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.heavy.s.5@1x.png",
+      "sha256": "faf796b268347a596312fa941a614932d9d9ef9d44fa7bd420746ab70405e866"
+    },
+    "char.goblin.hobgoblin-bare.heavy.s.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1454,
+      "y": 2,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.heavy.s.6@1x.png",
+      "sha256": "d7c83e8d6280cef684ec7ce4844d09b9a7046ea523930664e23b24240d639f89"
+    },
+    "char.goblin.hobgoblin-bare.heavy.s.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1586,
+      "y": 2,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.heavy.s.7@1x.png",
+      "sha256": "2bb5403f4e8f80a802fb58113cecf5581bbc6cc201c4b8fa817f6bc19d103eda"
+    },
+    "char.goblin.hobgoblin-bare.heavy.sw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1718,
+      "y": 2,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.heavy.sw.0@1x.png",
+      "sha256": "59cb2a1b8c258883573c80f3243332875dd78671f9cc07ce08c383ebe7fed94e"
+    },
+    "char.goblin.hobgoblin-bare.heavy.sw.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1850,
+      "y": 2,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.heavy.sw.1@1x.png",
+      "sha256": "b5025d806ed5882f9c13b77557e5ff35062e7ab5c23ef7a673606b302e79b04c"
+    },
+    "char.goblin.hobgoblin-bare.heavy.sw.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 2,
+      "y": 134,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.heavy.sw.2@1x.png",
+      "sha256": "924f0512d532cd7837ae51bc0c6c50906486a0012ee0fa782abaec9ff1d847cf"
+    },
+    "char.goblin.hobgoblin-bare.heavy.sw.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 134,
+      "y": 134,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.heavy.sw.3@1x.png",
+      "sha256": "ceb6a4c41e23639e19f6cccf7f635b5eec98be821453e042b03e5c399f711ba2"
+    },
+    "char.goblin.hobgoblin-bare.heavy.sw.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 266,
+      "y": 134,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.heavy.sw.4@1x.png",
+      "sha256": "031cf961238e668fd4a6a3d5cac26b7664ced04b1a485b70e92cbf081459ef8c"
+    },
+    "char.goblin.hobgoblin-bare.heavy.sw.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 398,
+      "y": 134,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.heavy.sw.5@1x.png",
+      "sha256": "43279e4204df9758c4ec72f88247f688f683461a64245ac18e9ca605416ea1f7"
+    },
+    "char.goblin.hobgoblin-bare.heavy.sw.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 530,
+      "y": 134,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.heavy.sw.6@1x.png",
+      "sha256": "acb851cdd91f918e6bc0b802937d93cac6451bcc14185f12d6a3f3b437ec378d"
+    },
+    "char.goblin.hobgoblin-bare.heavy.sw.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 662,
+      "y": 134,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.heavy.sw.7@1x.png",
+      "sha256": "39c671eedea29880ab7b41c29a747ba37ef6d0fcc01943c27d634b160c7693ad"
+    },
+    "char.goblin.hobgoblin-bare.heavy.w.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 794,
+      "y": 134,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.heavy.w.0@1x.png",
+      "sha256": "b9240645401dea92f7fc5f025c87737cb19045bfa80b644791eff285d06c6b3a"
+    },
+    "char.goblin.hobgoblin-bare.heavy.w.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 926,
+      "y": 134,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.heavy.w.1@1x.png",
+      "sha256": "8503ef1781f0b40d66840581d9e2a513e7f108bd991f510379c834b56755fcf6"
+    },
+    "char.goblin.hobgoblin-bare.heavy.w.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1058,
+      "y": 134,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.heavy.w.2@1x.png",
+      "sha256": "478aaf23818c773c8d9ede824164e06a8beb258b30c385000f1e85e0fe3e453a"
+    },
+    "char.goblin.hobgoblin-bare.heavy.w.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1190,
+      "y": 134,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.heavy.w.3@1x.png",
+      "sha256": "b97deddeeeab434c1627a896905b38c56c503e584af6af602c30e1a3b2b404c5"
+    },
+    "char.goblin.hobgoblin-bare.heavy.w.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1322,
+      "y": 134,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.heavy.w.4@1x.png",
+      "sha256": "f31a5e62ac36000c667e86f9c74f7d21a5a70e0d7b0a772d1d5d3b0fa20ef4f9"
+    },
+    "char.goblin.hobgoblin-bare.heavy.w.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1454,
+      "y": 134,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.heavy.w.5@1x.png",
+      "sha256": "607817a48c5fa6a1a9dcb7e85b9d2d33c70917f7246fea5851b7514ad5e90d41"
+    },
+    "char.goblin.hobgoblin-bare.heavy.w.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1586,
+      "y": 134,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.heavy.w.6@1x.png",
+      "sha256": "efd72388705d2186247a6ea7decc6df19019077a82c26b6382ea45a38d3dfe10"
+    },
+    "char.goblin.hobgoblin-bare.heavy.w.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1718,
+      "y": 134,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.heavy.w.7@1x.png",
+      "sha256": "b11926ee336aef7d80874360fcebd09e03705dedab953c13dffc1dd6f8596176"
+    },
+    "char.goblin.hobgoblin-bare.parry.sw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1850,
+      "y": 134,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.parry.sw.0@1x.png",
+      "sha256": "08d544467606efe7e4d1b9f3c0d4a7413448e8ced66589ef9d138e8478996e88"
+    },
+    "char.goblin.hobgoblin-bare.parry.sw.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 2,
+      "y": 266,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.parry.sw.1@1x.png",
+      "sha256": "5ce46d13d8e0fe6dd0988297620f98dc58ae1f689f6f5e2cc569e5cc8ef04ee7"
+    },
+    "char.goblin.hobgoblin-bare.parry.sw.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 134,
+      "y": 266,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.parry.sw.2@1x.png",
+      "sha256": "8aa5d4ca8ee09e36aff3ba7dcf930c71633365f104b226b620190f947efc99d0"
+    },
+    "char.goblin.hobgoblin-bare.parry.sw.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 266,
+      "y": 266,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.parry.sw.3@1x.png",
+      "sha256": "7e2eb0e1b47b206fa9ad81e821a56c7c93ab96249684cb6751639e0519bcb381"
+    },
+    "char.goblin.hobgoblin-bare.run.s.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 398,
+      "y": 266,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.run.s.0@1x.png",
+      "sha256": "3560310978f781e3004117f31242779d60bc39ed8888e895fc2f51cf21f31435"
+    },
+    "char.goblin.hobgoblin-bare.run.s.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 530,
+      "y": 266,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.run.s.1@1x.png",
+      "sha256": "5ea067d3453e0f51d711d4662d06e8192d48bc8c0d197f4bd414ec11b6ae389a"
+    },
+    "char.goblin.hobgoblin-bare.run.s.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 662,
+      "y": 266,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.run.s.2@1x.png",
+      "sha256": "cf670f83e8c61eeb4200d8cb3908a8e9fbb94d83f360ad75d78b24d4146ffb11"
+    },
+    "char.goblin.hobgoblin-bare.run.s.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 794,
+      "y": 266,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.run.s.3@1x.png",
+      "sha256": "aba0ad8fcd92880572459fd7bd142a4561120106e8c4644b20e0e2abd3de5432"
+    },
+    "char.goblin.hobgoblin-bare.run.s.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 926,
+      "y": 266,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.run.s.4@1x.png",
+      "sha256": "d5945d32de65803f5c60ac1e6e4275339f212b195361bb8486155e5f547db838"
+    },
+    "char.goblin.hobgoblin-bare.run.s.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1058,
+      "y": 266,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.run.s.5@1x.png",
+      "sha256": "1cf6b5638f5b8034b9f6094bdd0dbd9e5fe6354044b470956bebc1fa6972758f"
+    },
+    "char.goblin.hobgoblin-bare.run.s.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1190,
+      "y": 266,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.run.s.6@1x.png",
+      "sha256": "ccd667412b0a6ed7e5f3f8bb13e2dded06c703d098772fcdd18cd25cf71ea39d"
+    },
+    "char.goblin.hobgoblin-bare.run.s.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1322,
+      "y": 266,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.run.s.7@1x.png",
+      "sha256": "a726e3f6d612f7fdf47a7ed7b6445ab58aba84cffe28eef95e8335e132224216"
+    },
+    "char.goblin.hobgoblin-bare.run.sw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1454,
+      "y": 266,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.run.sw.0@1x.png",
+      "sha256": "b0e4f7349b69c80e8e62a61b19b365369a56c07b6514637d2cb1ab9055d2b5ae"
+    },
+    "char.goblin.hobgoblin-bare.run.sw.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1586,
+      "y": 266,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.run.sw.1@1x.png",
+      "sha256": "86cd295a7ffd3b18681babd1e6665decc4accaa474df8a45c7097855b118e420"
+    },
+    "char.goblin.hobgoblin-bare.run.sw.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1718,
+      "y": 266,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.run.sw.2@1x.png",
+      "sha256": "da19817a7ff6568ad84065370d2db288210194e493ad82b5f7da2d162d0ff006"
+    },
+    "char.goblin.hobgoblin-bare.run.sw.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1850,
+      "y": 266,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.run.sw.3@1x.png",
+      "sha256": "d44cf9b36e707de597cae955302912548ead6fdc9f2fcaaea401ef5ebe8dc20b"
+    },
+    "char.goblin.hobgoblin-bare.run.sw.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 2,
+      "y": 398,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.run.sw.4@1x.png",
+      "sha256": "81faa7192f1567a17dc9690c08dd2d891e440f6dad44f215358d54f5124c238e"
+    },
+    "char.goblin.hobgoblin-bare.run.sw.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 134,
+      "y": 398,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.run.sw.5@1x.png",
+      "sha256": "6a564df3cced1efb21518ccef0afa6cdbb59928f7e4a2eeda08e1b035a7d0ca4"
+    },
+    "char.goblin.hobgoblin-bare.run.sw.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 266,
+      "y": 398,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.run.sw.6@1x.png",
+      "sha256": "b43c81f0fd3d04cbb5000a919d1e1751a526fa2943f621ce27f4e1f93fa9e4ce"
+    },
+    "char.goblin.hobgoblin-bare.run.sw.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 398,
+      "y": 398,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.run.sw.7@1x.png",
+      "sha256": "e3bc0b9c3fb9eb9791cbea4f597ebe8475eafaba26e636d1f97bfca17044c0be"
+    },
+    "char.goblin.hobgoblin-bare.run.w.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 530,
+      "y": 398,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.run.w.0@1x.png",
+      "sha256": "e38379378342f866bfc77832593db19c2379ee91a37e8cf299cb3ac1b8428bf2"
+    },
+    "char.goblin.hobgoblin-bare.run.w.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 662,
+      "y": 398,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.run.w.1@1x.png",
+      "sha256": "a80ebaffc37e08bf2fb6ecf1f8f496f6e1837c5c02605a7a7d9b7915aa6240af"
+    },
+    "char.goblin.hobgoblin-bare.run.w.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 794,
+      "y": 398,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.run.w.2@1x.png",
+      "sha256": "07b2bd916f2d389cc9aa4fa146d7c24ce15b835a29d7724033de6001bd5cccb5"
+    },
+    "char.goblin.hobgoblin-bare.run.w.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 926,
+      "y": 398,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.run.w.3@1x.png",
+      "sha256": "8977473db4a07cea65b75c73b0609deea6d67cf4fa80f057eeef4b04c34c5971"
+    },
+    "char.goblin.hobgoblin-bare.run.w.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1058,
+      "y": 398,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.run.w.4@1x.png",
+      "sha256": "e960fbfc7053b1c9eb7772364cbabfac406362bd9a96890ed6199d2a01a44423"
+    },
+    "char.goblin.hobgoblin-bare.run.w.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1190,
+      "y": 398,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.run.w.5@1x.png",
+      "sha256": "6bf47a61d31cc745d4a9405a7a4961a95618b0a76bcbc7c160ea4bad31264d59"
+    },
+    "char.goblin.hobgoblin-bare.run.w.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1322,
+      "y": 398,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.run.w.6@1x.png",
+      "sha256": "d5f34ce97e596a8bc65b58bbe9d953ded50062a5c9bc1f64cfa96042acd762ac"
+    },
+    "char.goblin.hobgoblin-bare.run.w.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1454,
+      "y": 398,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.run.w.7@1x.png",
+      "sha256": "bc137a8f59cfff66daa21abc0a65be16fdae7ea507b420db4a777508308ed5b4"
+    },
+    "char.goblin.hobgoblin-bare.sap.sw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1586,
+      "y": 398,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sap.sw.0@1x.png",
+      "sha256": "a18ee5ad638f0f1803476c56f66afa630eaaefe7ace9ec246dd25dfc799d30d7"
+    },
+    "char.goblin.hobgoblin-bare.sap.sw.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1718,
+      "y": 398,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sap.sw.1@1x.png",
+      "sha256": "a4ab2698a4414131986d7f2ac6b10bf6d608acaa1d86ba7b193b0228b7485b9e"
+    },
+    "char.goblin.hobgoblin-bare.sap.sw.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1850,
+      "y": 398,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sap.sw.2@1x.png",
+      "sha256": "dd1433278a7d6e2a89eafed475b677eec20b1d42afa93599d3bb5609b87f6a81"
+    },
+    "char.goblin.hobgoblin-bare.sap.sw.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 2,
+      "y": 530,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sap.sw.3@1x.png",
+      "sha256": "0623937211aad5668c82819c34fd2bc91a7e472f2a8a8051b8caa1d2096d264d"
+    },
+    "char.goblin.hobgoblin-bare.sap.sw.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 134,
+      "y": 530,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sap.sw.4@1x.png",
+      "sha256": "d5542e8322f9436a8baf84ed54ee0c00b2e774dd1195f22d0b16c13327887589"
+    },
+    "char.goblin.hobgoblin-bare.sap.sw.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 266,
+      "y": 530,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sap.sw.5@1x.png",
+      "sha256": "bbeadc3333e3b8b15249a2d9ea89985174537c8c4e3a2685b8a84698e9970c6c"
+    },
+    "char.goblin.hobgoblin-bare.sneak.s.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 398,
+      "y": 530,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sneak.s.0@1x.png",
+      "sha256": "b49b212655953c1e635e4a8647d6ef359cb716bf15dfdc562081dc5db79c416b"
+    },
+    "char.goblin.hobgoblin-bare.sneak.s.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 530,
+      "y": 530,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sneak.s.1@1x.png",
+      "sha256": "42857464886819944b265f0583c85a5e50aaed0a053be707c227b613f36c27a6"
+    },
+    "char.goblin.hobgoblin-bare.sneak.s.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 662,
+      "y": 530,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sneak.s.2@1x.png",
+      "sha256": "9060b2b1da251fa70f3379fd8a83841b289ffd6d03862af8688e8bd559a75bff"
+    },
+    "char.goblin.hobgoblin-bare.sneak.s.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 794,
+      "y": 530,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sneak.s.3@1x.png",
+      "sha256": "0ff0b20ca28b8354a0e63ddbf069ddb1be61b026377180c8e090d9d9a568ac13"
+    },
+    "char.goblin.hobgoblin-bare.sneak.s.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 926,
+      "y": 530,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sneak.s.4@1x.png",
+      "sha256": "63b80de5ef817c823b6cf13d28609f658e5dce5c5fdb4861ebf0cb563581bb00"
+    },
+    "char.goblin.hobgoblin-bare.sneak.s.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1058,
+      "y": 530,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sneak.s.5@1x.png",
+      "sha256": "0ae14fe4e5a7bed5202c4c19b9e00a2e64c568e8c9e3bfc172bd7fe30c29ddcf"
+    },
+    "char.goblin.hobgoblin-bare.sneak.s.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1190,
+      "y": 530,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sneak.s.6@1x.png",
+      "sha256": "a2e4546eb27fbbea7ab3b67dc3377f5de17cae787882af3bdbef8d0f37598637"
+    },
+    "char.goblin.hobgoblin-bare.sneak.s.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1322,
+      "y": 530,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sneak.s.7@1x.png",
+      "sha256": "a1a93769e25fe6f3364f5348e58f699265187a31e58dfd95d7c1743c04d625c7"
+    },
+    "char.goblin.hobgoblin-bare.sneak.sw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1454,
+      "y": 530,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sneak.sw.0@1x.png",
+      "sha256": "1fbeed0fe01fa1b6c7f0e7315afe89e7c49e56d36745b4046389fd9ccd926ca3"
+    },
+    "char.goblin.hobgoblin-bare.sneak.sw.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1586,
+      "y": 530,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sneak.sw.1@1x.png",
+      "sha256": "7301641799dde7f4475c6f90b57d2ed76fb249f824c4d19f9361dfd7f0c5d81f"
+    },
+    "char.goblin.hobgoblin-bare.sneak.sw.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1718,
+      "y": 530,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sneak.sw.2@1x.png",
+      "sha256": "a4ec6bf91a88a9364212af29f9de3c519828c6af5aaaee1ee2db01b0ec9841eb"
+    },
+    "char.goblin.hobgoblin-bare.sneak.sw.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1850,
+      "y": 530,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sneak.sw.3@1x.png",
+      "sha256": "59c2787850480ffa78996a2195f490683083ec586c183c61e18525a3109b1616"
+    },
+    "char.goblin.hobgoblin-bare.sneak.sw.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 2,
+      "y": 662,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sneak.sw.4@1x.png",
+      "sha256": "8f4edc4b5e16e47824dc442c2a732890ae64aac02a231505de169c5d01c8d55b"
+    },
+    "char.goblin.hobgoblin-bare.sneak.sw.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 134,
+      "y": 662,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sneak.sw.5@1x.png",
+      "sha256": "a3b2855e6401e613ed307a8a0c051793dc783a74389dee11b8cff8c085d39266"
+    },
+    "char.goblin.hobgoblin-bare.sneak.sw.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 266,
+      "y": 662,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sneak.sw.6@1x.png",
+      "sha256": "0ad1d1ba70bca3acc6ced1d14ea5e56d4cab7d0b0d3467c6a5dfde1f38a4de2f"
+    },
+    "char.goblin.hobgoblin-bare.sneak.sw.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 398,
+      "y": 662,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sneak.sw.7@1x.png",
+      "sha256": "e47e624fd63d77b7a8165df6e1b252c37e1a56c405141b758a0b8321b2269b13"
+    },
+    "char.goblin.hobgoblin-bare.sneak.w.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 530,
+      "y": 662,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sneak.w.0@1x.png",
+      "sha256": "f93d21aa4b5b4432871ffb208278aec6b44f4f9b0a549ac344045874c5bc8455"
+    },
+    "char.goblin.hobgoblin-bare.sneak.w.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 662,
+      "y": 662,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sneak.w.1@1x.png",
+      "sha256": "28cb01b8cd589ef9922baef717ebbe5f18054b9c6c54ae3ebfa0bc870cc62dd7"
+    },
+    "char.goblin.hobgoblin-bare.sneak.w.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 794,
+      "y": 662,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sneak.w.2@1x.png",
+      "sha256": "d69be6d8154c0fa4de605bbdbb62cabe3e6fdcef668a4ec795b9fd0002e1aa4e"
+    },
+    "char.goblin.hobgoblin-bare.sneak.w.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 926,
+      "y": 662,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sneak.w.3@1x.png",
+      "sha256": "8a8450ccbb7e01e6a30ba538e8a6e11a96789b3958fc87bde347ba007e913b43"
+    },
+    "char.goblin.hobgoblin-bare.sneak.w.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1058,
+      "y": 662,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sneak.w.4@1x.png",
+      "sha256": "298d70a79664a3d1855b5df7017030c2f468d01c289e33f1e95cd2dd179ceebf"
+    },
+    "char.goblin.hobgoblin-bare.sneak.w.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1190,
+      "y": 662,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sneak.w.5@1x.png",
+      "sha256": "75431c046bc449497be3b527f74afac3499c849a366320114217fd4bbaa59bcb"
+    },
+    "char.goblin.hobgoblin-bare.sneak.w.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1322,
+      "y": 662,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sneak.w.6@1x.png",
+      "sha256": "b1e61d0ae9c53d222fc431cfb39d5eda51800b940b3a744bfba36942870e3647"
+    },
+    "char.goblin.hobgoblin-bare.sneak.w.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1454,
+      "y": 662,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.sneak.w.7@1x.png",
+      "sha256": "edf6a7b0abc6848a29c98c778e93d16331f171ac023d84f5454b500e3207ae10"
+    },
+    "char.goblin.hobgoblin-bare.stand.sw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1586,
+      "y": 662,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.stand.sw.0@1x.png",
+      "sha256": "464c6b62ed2e3c9c4dd351eb6e02d4d82f4a38332b919db92d479bbe527072c2"
+    },
+    "char.goblin.hobgoblin-bare.stand.sw.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1718,
+      "y": 662,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.stand.sw.1@1x.png",
+      "sha256": "e9effab96e6ba85d32b9e020908185cde98c27b71f861eacc6dd22244ba197b8"
+    },
+    "char.goblin.hobgoblin-bare.stand.sw.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1850,
+      "y": 662,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.stand.sw.2@1x.png",
+      "sha256": "464c6b62ed2e3c9c4dd351eb6e02d4d82f4a38332b919db92d479bbe527072c2"
+    },
+    "char.goblin.hobgoblin-bare.stand.sw.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 2,
+      "y": 794,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.stand.sw.3@1x.png",
+      "sha256": "a49cbdf30b6c3ee2ff4950e97546cbf267fcfdce225f0fe8a677f3d19b1f7f0e"
+    },
+    "char.goblin.hobgoblin-bare.strain.sw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 134,
+      "y": 794,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.strain.sw.0@1x.png",
+      "sha256": "e488395e31acdc08c394954906d9ecf592340ad669969576e33bb10e7e41b43c"
+    },
+    "char.goblin.hobgoblin-bare.strain.sw.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 266,
+      "y": 794,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.strain.sw.1@1x.png",
+      "sha256": "db48f9a537b227be05770044927079781130732549cc348d84718dbc6bf6f616"
+    },
+    "char.goblin.hobgoblin-bare.strain.sw.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 398,
+      "y": 794,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.strain.sw.2@1x.png",
+      "sha256": "e488395e31acdc08c394954906d9ecf592340ad669969576e33bb10e7e41b43c"
+    },
+    "char.goblin.hobgoblin-bare.strain.sw.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 530,
+      "y": 794,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.strain.sw.3@1x.png",
+      "sha256": "d4ced52d4a7b74b19a89a9f34c76039c8c8b689815e06972e685dad150301b9b"
+    },
+    "char.goblin.hobgoblin-bare.walk.s.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 662,
+      "y": 794,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.walk.s.0@1x.png",
+      "sha256": "982bef04ed22979f785426d2310713bc5980982a2f88e19199e5315fca2672c3"
+    },
+    "char.goblin.hobgoblin-bare.walk.s.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 794,
+      "y": 794,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.walk.s.1@1x.png",
+      "sha256": "cfc93cf64b0ba31e070aeedbd700c4fc90e6060859bfdba2c7dc622751e8a4aa"
+    },
+    "char.goblin.hobgoblin-bare.walk.s.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 926,
+      "y": 794,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.walk.s.2@1x.png",
+      "sha256": "81d6de46c949a08f6b33087aaeae620907d61e3cdf2e99936f990e089dc37250"
+    },
+    "char.goblin.hobgoblin-bare.walk.s.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1058,
+      "y": 794,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.walk.s.3@1x.png",
+      "sha256": "85d9f761188d6865a44b7339fd99061a9cb2989e9c88a4a4f361492e32c582cd"
+    },
+    "char.goblin.hobgoblin-bare.walk.s.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1190,
+      "y": 794,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.walk.s.4@1x.png",
+      "sha256": "3e311465dab4835e5cbaf3bacfa70dd7fc6d4bfa8061716b06a5d36655c300b0"
+    },
+    "char.goblin.hobgoblin-bare.walk.s.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1322,
+      "y": 794,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.walk.s.5@1x.png",
+      "sha256": "3ceaa30c07cf212d8a07bd2e8eb79a1a32b903bcb3196ee79c293884aacec539"
+    },
+    "char.goblin.hobgoblin-bare.walk.s.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1454,
+      "y": 794,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.walk.s.6@1x.png",
+      "sha256": "c5b6573c261a0b266e2b07889745c67ad8faa9233e5ebe6c986466e6ad816477"
+    },
+    "char.goblin.hobgoblin-bare.walk.s.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1586,
+      "y": 794,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.walk.s.7@1x.png",
+      "sha256": "d1b9c20c0185bfed75760a42621007b22b6cf5d27c6c2637fb5ec58be904bdd1"
+    },
+    "char.goblin.hobgoblin-bare.walk.sw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1718,
+      "y": 794,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.walk.sw.0@1x.png",
+      "sha256": "a053f1559c6bb99dcb9b3c3907e13cd61f436f36361e2dda31453fe5856a1ae9"
+    },
+    "char.goblin.hobgoblin-bare.walk.sw.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1850,
+      "y": 794,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.walk.sw.1@1x.png",
+      "sha256": "5ae8283373121e0a2049d70ea9e2354b60e37ad4cfe517e932262b6da9774ab7"
+    },
+    "char.goblin.hobgoblin-bare.walk.sw.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 2,
+      "y": 926,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.walk.sw.2@1x.png",
+      "sha256": "bea04ce45e244b8c6ff1cbd64062c9d1a11376fd364aed52414c975e11584399"
+    },
+    "char.goblin.hobgoblin-bare.walk.sw.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 134,
+      "y": 926,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.walk.sw.3@1x.png",
+      "sha256": "9a0148dbb4af2cddf9b17c9d686d70cde641fcba6f00da203cf60a0a5e6cc890"
+    },
+    "char.goblin.hobgoblin-bare.walk.sw.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 266,
+      "y": 926,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.walk.sw.4@1x.png",
+      "sha256": "70a10b6709b51ddef0c276c8c4a264d04bcd42432911ffb73b345b1a8601d24f"
+    },
+    "char.goblin.hobgoblin-bare.walk.sw.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 398,
+      "y": 926,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.walk.sw.5@1x.png",
+      "sha256": "900f4e53acfabe175fc84b6855b337d92a4e029f9dcf52262d65a42214e089d6"
+    },
+    "char.goblin.hobgoblin-bare.walk.sw.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 530,
+      "y": 926,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.walk.sw.6@1x.png",
+      "sha256": "13f0abeb18707f0ed1a082c043f445ed8403b605516f079788cd3568ea9085c9"
+    },
+    "char.goblin.hobgoblin-bare.walk.sw.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 662,
+      "y": 926,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.walk.sw.7@1x.png",
+      "sha256": "9714c0e858058473ebd8c51c7034fe8dde50ffbe507938d92551e53e39c9fe55"
+    },
+    "char.goblin.hobgoblin-bare.walk.w.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 794,
+      "y": 926,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.walk.w.0@1x.png",
+      "sha256": "120df53e3dcbec0fcd0b93ef776201b09b683c1ef0b8745b3f81d8b32c9fde75"
+    },
+    "char.goblin.hobgoblin-bare.walk.w.1": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 926,
+      "y": 926,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.walk.w.1@1x.png",
+      "sha256": "7b6d5b8d55ef7b81833f744b6a55874b3581bf09d15b4dcccda7a90674c078bf"
+    },
+    "char.goblin.hobgoblin-bare.walk.w.2": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1058,
+      "y": 926,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.walk.w.2@1x.png",
+      "sha256": "e81bbeb68fcb1ac1a5891589982af1b27f9d252d51020d557acb1904f4fd3149"
+    },
+    "char.goblin.hobgoblin-bare.walk.w.3": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1190,
+      "y": 926,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.walk.w.3@1x.png",
+      "sha256": "ae54e2c9254ebd4c45e092d0abd46d70a15db7911689d6422b5ec04e36c103e7"
+    },
+    "char.goblin.hobgoblin-bare.walk.w.4": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1322,
+      "y": 926,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.walk.w.4@1x.png",
+      "sha256": "56319c1c5a9c5b2af3b6f7671e9e311a9a51c8c1a0911f37d5a3b0f2dd9f6b34"
+    },
+    "char.goblin.hobgoblin-bare.walk.w.5": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1454,
+      "y": 926,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.walk.w.5@1x.png",
+      "sha256": "53334a3ac212f543a15939f9827c6eb1409438c022ca169e95041cdf8abd2455"
+    },
+    "char.goblin.hobgoblin-bare.walk.w.6": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1586,
+      "y": 926,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.walk.w.6@1x.png",
+      "sha256": "11751ec79027ea8308df5b68677e2f8c033219076134a592e2a8c4866d7c88e3"
+    },
+    "char.goblin.hobgoblin-bare.walk.w.7": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1718,
+      "y": 926,
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/monsters-01/char/goblin/hobgoblin-bare.walk.w.7@1x.png",
+      "sha256": "1cc9f467f0117e4894845f1bd6ce78e3e0355d52e3faefaedef199cefe7a9156"
+    },
+    "char.goblin.hobgoblin.crouch.sw.0": {
+      "atlas": "assets/runtime/atlas/char_0.png",
+      "x": 1850,
+      "y": 926,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -73,8 +1739,8 @@
     },
     "char.goblin.hobgoblin.crouch.sw.1": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 134,
-      "y": 2,
+      "x": 2,
+      "y": 1058,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -87,8 +1753,8 @@
     },
     "char.goblin.hobgoblin.crouch.sw.2": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 266,
-      "y": 2,
+      "x": 134,
+      "y": 1058,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -101,8 +1767,8 @@
     },
     "char.goblin.hobgoblin.crouch.sw.3": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 398,
-      "y": 2,
+      "x": 266,
+      "y": 1058,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -115,8 +1781,8 @@
     },
     "char.goblin.hobgoblin.dead.sw.0": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 530,
-      "y": 2,
+      "x": 398,
+      "y": 1058,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -129,8 +1795,8 @@
     },
     "char.goblin.hobgoblin.heavy.s.0": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 662,
-      "y": 2,
+      "x": 530,
+      "y": 1058,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -143,8 +1809,8 @@
     },
     "char.goblin.hobgoblin.heavy.s.1": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 794,
-      "y": 2,
+      "x": 662,
+      "y": 1058,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -157,8 +1823,8 @@
     },
     "char.goblin.hobgoblin.heavy.s.2": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 926,
-      "y": 2,
+      "x": 794,
+      "y": 1058,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -171,8 +1837,8 @@
     },
     "char.goblin.hobgoblin.heavy.s.3": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1058,
-      "y": 2,
+      "x": 926,
+      "y": 1058,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -185,8 +1851,8 @@
     },
     "char.goblin.hobgoblin.heavy.s.4": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1190,
-      "y": 2,
+      "x": 1058,
+      "y": 1058,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -199,8 +1865,8 @@
     },
     "char.goblin.hobgoblin.heavy.s.5": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1322,
-      "y": 2,
+      "x": 1190,
+      "y": 1058,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -213,8 +1879,8 @@
     },
     "char.goblin.hobgoblin.heavy.s.6": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1454,
-      "y": 2,
+      "x": 1322,
+      "y": 1058,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -227,8 +1893,8 @@
     },
     "char.goblin.hobgoblin.heavy.s.7": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1586,
-      "y": 2,
+      "x": 1454,
+      "y": 1058,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -241,8 +1907,8 @@
     },
     "char.goblin.hobgoblin.heavy.sw.0": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1718,
-      "y": 2,
+      "x": 1586,
+      "y": 1058,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -255,8 +1921,8 @@
     },
     "char.goblin.hobgoblin.heavy.sw.1": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1850,
-      "y": 2,
+      "x": 1718,
+      "y": 1058,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -269,8 +1935,8 @@
     },
     "char.goblin.hobgoblin.heavy.sw.2": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 2,
-      "y": 134,
+      "x": 1850,
+      "y": 1058,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -283,8 +1949,8 @@
     },
     "char.goblin.hobgoblin.heavy.sw.3": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 134,
-      "y": 134,
+      "x": 2,
+      "y": 1190,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -297,8 +1963,8 @@
     },
     "char.goblin.hobgoblin.heavy.sw.4": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 266,
-      "y": 134,
+      "x": 134,
+      "y": 1190,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -311,8 +1977,8 @@
     },
     "char.goblin.hobgoblin.heavy.sw.5": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 398,
-      "y": 134,
+      "x": 266,
+      "y": 1190,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -325,8 +1991,8 @@
     },
     "char.goblin.hobgoblin.heavy.sw.6": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 530,
-      "y": 134,
+      "x": 398,
+      "y": 1190,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -339,8 +2005,8 @@
     },
     "char.goblin.hobgoblin.heavy.sw.7": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 662,
-      "y": 134,
+      "x": 530,
+      "y": 1190,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -353,8 +2019,8 @@
     },
     "char.goblin.hobgoblin.heavy.w.0": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 794,
-      "y": 134,
+      "x": 662,
+      "y": 1190,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -367,8 +2033,8 @@
     },
     "char.goblin.hobgoblin.heavy.w.1": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 926,
-      "y": 134,
+      "x": 794,
+      "y": 1190,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -381,8 +2047,8 @@
     },
     "char.goblin.hobgoblin.heavy.w.2": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1058,
-      "y": 134,
+      "x": 926,
+      "y": 1190,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -395,8 +2061,8 @@
     },
     "char.goblin.hobgoblin.heavy.w.3": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1190,
-      "y": 134,
+      "x": 1058,
+      "y": 1190,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -409,8 +2075,8 @@
     },
     "char.goblin.hobgoblin.heavy.w.4": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1322,
-      "y": 134,
+      "x": 1190,
+      "y": 1190,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -423,8 +2089,8 @@
     },
     "char.goblin.hobgoblin.heavy.w.5": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1454,
-      "y": 134,
+      "x": 1322,
+      "y": 1190,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -437,8 +2103,8 @@
     },
     "char.goblin.hobgoblin.heavy.w.6": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1586,
-      "y": 134,
+      "x": 1454,
+      "y": 1190,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -451,8 +2117,8 @@
     },
     "char.goblin.hobgoblin.heavy.w.7": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1718,
-      "y": 134,
+      "x": 1586,
+      "y": 1190,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -465,8 +2131,8 @@
     },
     "char.goblin.hobgoblin.parry.sw.0": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1850,
-      "y": 134,
+      "x": 1718,
+      "y": 1190,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -479,8 +2145,8 @@
     },
     "char.goblin.hobgoblin.parry.sw.1": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 2,
-      "y": 266,
+      "x": 1850,
+      "y": 1190,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -493,8 +2159,8 @@
     },
     "char.goblin.hobgoblin.parry.sw.2": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 134,
-      "y": 266,
+      "x": 2,
+      "y": 1322,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -507,8 +2173,8 @@
     },
     "char.goblin.hobgoblin.parry.sw.3": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 266,
-      "y": 266,
+      "x": 134,
+      "y": 1322,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -521,8 +2187,8 @@
     },
     "char.goblin.hobgoblin.run.s.0": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 398,
-      "y": 266,
+      "x": 266,
+      "y": 1322,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -535,8 +2201,8 @@
     },
     "char.goblin.hobgoblin.run.s.1": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 530,
-      "y": 266,
+      "x": 398,
+      "y": 1322,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -549,8 +2215,8 @@
     },
     "char.goblin.hobgoblin.run.s.2": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 662,
-      "y": 266,
+      "x": 530,
+      "y": 1322,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -563,8 +2229,8 @@
     },
     "char.goblin.hobgoblin.run.s.3": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 794,
-      "y": 266,
+      "x": 662,
+      "y": 1322,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -577,8 +2243,8 @@
     },
     "char.goblin.hobgoblin.run.s.4": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 926,
-      "y": 266,
+      "x": 794,
+      "y": 1322,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -591,8 +2257,8 @@
     },
     "char.goblin.hobgoblin.run.s.5": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1058,
-      "y": 266,
+      "x": 926,
+      "y": 1322,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -605,8 +2271,8 @@
     },
     "char.goblin.hobgoblin.run.s.6": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1190,
-      "y": 266,
+      "x": 1058,
+      "y": 1322,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -619,8 +2285,8 @@
     },
     "char.goblin.hobgoblin.run.s.7": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1322,
-      "y": 266,
+      "x": 1190,
+      "y": 1322,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -633,8 +2299,8 @@
     },
     "char.goblin.hobgoblin.run.sw.0": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1454,
-      "y": 266,
+      "x": 1322,
+      "y": 1322,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -647,8 +2313,8 @@
     },
     "char.goblin.hobgoblin.run.sw.1": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1586,
-      "y": 266,
+      "x": 1454,
+      "y": 1322,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -661,8 +2327,8 @@
     },
     "char.goblin.hobgoblin.run.sw.2": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1718,
-      "y": 266,
+      "x": 1586,
+      "y": 1322,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -675,8 +2341,8 @@
     },
     "char.goblin.hobgoblin.run.sw.3": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1850,
-      "y": 266,
+      "x": 1718,
+      "y": 1322,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -689,8 +2355,8 @@
     },
     "char.goblin.hobgoblin.run.sw.4": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 2,
-      "y": 398,
+      "x": 1850,
+      "y": 1322,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -703,8 +2369,8 @@
     },
     "char.goblin.hobgoblin.run.sw.5": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 134,
-      "y": 398,
+      "x": 2,
+      "y": 1454,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -717,8 +2383,8 @@
     },
     "char.goblin.hobgoblin.run.sw.6": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 266,
-      "y": 398,
+      "x": 134,
+      "y": 1454,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -731,8 +2397,8 @@
     },
     "char.goblin.hobgoblin.run.sw.7": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 398,
-      "y": 398,
+      "x": 266,
+      "y": 1454,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -745,8 +2411,8 @@
     },
     "char.goblin.hobgoblin.run.w.0": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 530,
-      "y": 398,
+      "x": 398,
+      "y": 1454,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -759,8 +2425,8 @@
     },
     "char.goblin.hobgoblin.run.w.1": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 662,
-      "y": 398,
+      "x": 530,
+      "y": 1454,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -773,8 +2439,8 @@
     },
     "char.goblin.hobgoblin.run.w.2": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 794,
-      "y": 398,
+      "x": 662,
+      "y": 1454,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -787,8 +2453,8 @@
     },
     "char.goblin.hobgoblin.run.w.3": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 926,
-      "y": 398,
+      "x": 794,
+      "y": 1454,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -801,8 +2467,8 @@
     },
     "char.goblin.hobgoblin.run.w.4": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1058,
-      "y": 398,
+      "x": 926,
+      "y": 1454,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -815,8 +2481,8 @@
     },
     "char.goblin.hobgoblin.run.w.5": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1190,
-      "y": 398,
+      "x": 1058,
+      "y": 1454,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -829,8 +2495,8 @@
     },
     "char.goblin.hobgoblin.run.w.6": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1322,
-      "y": 398,
+      "x": 1190,
+      "y": 1454,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -843,8 +2509,8 @@
     },
     "char.goblin.hobgoblin.run.w.7": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1454,
-      "y": 398,
+      "x": 1322,
+      "y": 1454,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -857,8 +2523,8 @@
     },
     "char.goblin.hobgoblin.sap.sw.0": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1586,
-      "y": 398,
+      "x": 1454,
+      "y": 1454,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -871,8 +2537,8 @@
     },
     "char.goblin.hobgoblin.sap.sw.1": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1718,
-      "y": 398,
+      "x": 1586,
+      "y": 1454,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -885,8 +2551,8 @@
     },
     "char.goblin.hobgoblin.sap.sw.2": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1850,
-      "y": 398,
+      "x": 1718,
+      "y": 1454,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -899,8 +2565,8 @@
     },
     "char.goblin.hobgoblin.sap.sw.3": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 2,
-      "y": 530,
+      "x": 1850,
+      "y": 1454,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -913,8 +2579,8 @@
     },
     "char.goblin.hobgoblin.sap.sw.4": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 134,
-      "y": 530,
+      "x": 2,
+      "y": 1586,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -927,8 +2593,8 @@
     },
     "char.goblin.hobgoblin.sap.sw.5": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 266,
-      "y": 530,
+      "x": 134,
+      "y": 1586,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -941,8 +2607,8 @@
     },
     "char.goblin.hobgoblin.sneak.s.0": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 398,
-      "y": 530,
+      "x": 266,
+      "y": 1586,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -955,8 +2621,8 @@
     },
     "char.goblin.hobgoblin.sneak.s.1": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 530,
-      "y": 530,
+      "x": 398,
+      "y": 1586,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -969,8 +2635,8 @@
     },
     "char.goblin.hobgoblin.sneak.s.2": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 662,
-      "y": 530,
+      "x": 530,
+      "y": 1586,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -983,8 +2649,8 @@
     },
     "char.goblin.hobgoblin.sneak.s.3": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 794,
-      "y": 530,
+      "x": 662,
+      "y": 1586,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -997,8 +2663,8 @@
     },
     "char.goblin.hobgoblin.sneak.s.4": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 926,
-      "y": 530,
+      "x": 794,
+      "y": 1586,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1011,8 +2677,8 @@
     },
     "char.goblin.hobgoblin.sneak.s.5": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1058,
-      "y": 530,
+      "x": 926,
+      "y": 1586,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1025,8 +2691,8 @@
     },
     "char.goblin.hobgoblin.sneak.s.6": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1190,
-      "y": 530,
+      "x": 1058,
+      "y": 1586,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1039,8 +2705,8 @@
     },
     "char.goblin.hobgoblin.sneak.s.7": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1322,
-      "y": 530,
+      "x": 1190,
+      "y": 1586,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1053,8 +2719,8 @@
     },
     "char.goblin.hobgoblin.sneak.sw.0": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1454,
-      "y": 530,
+      "x": 1322,
+      "y": 1586,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1067,8 +2733,8 @@
     },
     "char.goblin.hobgoblin.sneak.sw.1": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1586,
-      "y": 530,
+      "x": 1454,
+      "y": 1586,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1081,8 +2747,8 @@
     },
     "char.goblin.hobgoblin.sneak.sw.2": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1718,
-      "y": 530,
+      "x": 1586,
+      "y": 1586,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1095,8 +2761,8 @@
     },
     "char.goblin.hobgoblin.sneak.sw.3": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1850,
-      "y": 530,
+      "x": 1718,
+      "y": 1586,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1109,8 +2775,8 @@
     },
     "char.goblin.hobgoblin.sneak.sw.4": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 2,
-      "y": 662,
+      "x": 1850,
+      "y": 1586,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1123,8 +2789,8 @@
     },
     "char.goblin.hobgoblin.sneak.sw.5": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 134,
-      "y": 662,
+      "x": 2,
+      "y": 1718,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1137,8 +2803,8 @@
     },
     "char.goblin.hobgoblin.sneak.sw.6": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 266,
-      "y": 662,
+      "x": 134,
+      "y": 1718,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1151,8 +2817,8 @@
     },
     "char.goblin.hobgoblin.sneak.sw.7": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 398,
-      "y": 662,
+      "x": 266,
+      "y": 1718,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1165,8 +2831,8 @@
     },
     "char.goblin.hobgoblin.sneak.w.0": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 530,
-      "y": 662,
+      "x": 398,
+      "y": 1718,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1179,8 +2845,8 @@
     },
     "char.goblin.hobgoblin.sneak.w.1": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 662,
-      "y": 662,
+      "x": 530,
+      "y": 1718,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1193,8 +2859,8 @@
     },
     "char.goblin.hobgoblin.sneak.w.2": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 794,
-      "y": 662,
+      "x": 662,
+      "y": 1718,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1207,8 +2873,8 @@
     },
     "char.goblin.hobgoblin.sneak.w.3": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 926,
-      "y": 662,
+      "x": 794,
+      "y": 1718,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1221,8 +2887,8 @@
     },
     "char.goblin.hobgoblin.sneak.w.4": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1058,
-      "y": 662,
+      "x": 926,
+      "y": 1718,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1235,8 +2901,8 @@
     },
     "char.goblin.hobgoblin.sneak.w.5": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1190,
-      "y": 662,
+      "x": 1058,
+      "y": 1718,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1249,8 +2915,8 @@
     },
     "char.goblin.hobgoblin.sneak.w.6": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1322,
-      "y": 662,
+      "x": 1190,
+      "y": 1718,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1263,8 +2929,8 @@
     },
     "char.goblin.hobgoblin.sneak.w.7": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1454,
-      "y": 662,
+      "x": 1322,
+      "y": 1718,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1277,8 +2943,8 @@
     },
     "char.goblin.hobgoblin.stand.sw.0": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1586,
-      "y": 662,
+      "x": 1454,
+      "y": 1718,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1291,8 +2957,8 @@
     },
     "char.goblin.hobgoblin.stand.sw.1": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1718,
-      "y": 662,
+      "x": 1586,
+      "y": 1718,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1305,8 +2971,8 @@
     },
     "char.goblin.hobgoblin.stand.sw.2": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1850,
-      "y": 662,
+      "x": 1718,
+      "y": 1718,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1319,8 +2985,8 @@
     },
     "char.goblin.hobgoblin.stand.sw.3": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 2,
-      "y": 794,
+      "x": 1850,
+      "y": 1718,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1333,8 +2999,8 @@
     },
     "char.goblin.hobgoblin.strain.sw.0": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 134,
-      "y": 794,
+      "x": 2,
+      "y": 1850,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1347,8 +3013,8 @@
     },
     "char.goblin.hobgoblin.strain.sw.1": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 266,
-      "y": 794,
+      "x": 134,
+      "y": 1850,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1361,8 +3027,8 @@
     },
     "char.goblin.hobgoblin.strain.sw.2": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 398,
-      "y": 794,
+      "x": 266,
+      "y": 1850,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1375,8 +3041,8 @@
     },
     "char.goblin.hobgoblin.strain.sw.3": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 530,
-      "y": 794,
+      "x": 398,
+      "y": 1850,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1389,8 +3055,8 @@
     },
     "char.goblin.hobgoblin.walk.s.0": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 662,
-      "y": 794,
+      "x": 530,
+      "y": 1850,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1403,8 +3069,8 @@
     },
     "char.goblin.hobgoblin.walk.s.1": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 794,
-      "y": 794,
+      "x": 662,
+      "y": 1850,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1417,8 +3083,8 @@
     },
     "char.goblin.hobgoblin.walk.s.2": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 926,
-      "y": 794,
+      "x": 794,
+      "y": 1850,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1431,8 +3097,8 @@
     },
     "char.goblin.hobgoblin.walk.s.3": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1058,
-      "y": 794,
+      "x": 926,
+      "y": 1850,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1445,8 +3111,8 @@
     },
     "char.goblin.hobgoblin.walk.s.4": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1190,
-      "y": 794,
+      "x": 1058,
+      "y": 1850,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1459,8 +3125,8 @@
     },
     "char.goblin.hobgoblin.walk.s.5": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1322,
-      "y": 794,
+      "x": 1190,
+      "y": 1850,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1473,8 +3139,8 @@
     },
     "char.goblin.hobgoblin.walk.s.6": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1454,
-      "y": 794,
+      "x": 1322,
+      "y": 1850,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1487,8 +3153,8 @@
     },
     "char.goblin.hobgoblin.walk.s.7": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1586,
-      "y": 794,
+      "x": 1454,
+      "y": 1850,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1501,8 +3167,8 @@
     },
     "char.goblin.hobgoblin.walk.sw.0": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1718,
-      "y": 794,
+      "x": 1586,
+      "y": 1850,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1515,8 +3181,8 @@
     },
     "char.goblin.hobgoblin.walk.sw.1": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1850,
-      "y": 794,
+      "x": 1718,
+      "y": 1850,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1529,8 +3195,8 @@
     },
     "char.goblin.hobgoblin.walk.sw.2": {
       "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 2,
-      "y": 926,
+      "x": 1850,
+      "y": 1850,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1542,9 +3208,9 @@
       "sha256": "4656fcf526359acb33fc0a09ce3eb53d1a7a9da60b97a1ef9da1fb29661035e1"
     },
     "char.goblin.hobgoblin.walk.sw.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 134,
-      "y": 926,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 2,
+      "y": 2,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1556,9 +3222,9 @@
       "sha256": "93e7fe8e8d9d4868d5f28681d2dae7390f8c88a79ed73ab9b7197fb3fe335743"
     },
     "char.goblin.hobgoblin.walk.sw.4": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 266,
-      "y": 926,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 134,
+      "y": 2,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1570,9 +3236,9 @@
       "sha256": "8b03ae2744ebb505c79ea3b96c9fc1d92c3fb0b3b36ee8fa2aaae1fd93177c8a"
     },
     "char.goblin.hobgoblin.walk.sw.5": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 398,
-      "y": 926,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 266,
+      "y": 2,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1584,9 +3250,9 @@
       "sha256": "1ebaf89bd219c7a88d43916f6f0874ce8fb491077b58949a2acfcac2df86942e"
     },
     "char.goblin.hobgoblin.walk.sw.6": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 530,
-      "y": 926,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 398,
+      "y": 2,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1598,9 +3264,9 @@
       "sha256": "bfed23bdb168a23c4b53b347b51a7157098010b53f384c2e892b0798ad1c3d74"
     },
     "char.goblin.hobgoblin.walk.sw.7": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 662,
-      "y": 926,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 530,
+      "y": 2,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1612,9 +3278,9 @@
       "sha256": "6c85fc56279cb0e4201e53cfb5eb60ed8533f1f26db5f78d8fe3d546b1f968a3"
     },
     "char.goblin.hobgoblin.walk.w.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 794,
-      "y": 926,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 662,
+      "y": 2,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1626,9 +3292,9 @@
       "sha256": "12a05fa3f2b95dde708557563eafeae776981ddbfdb66aa043e3cd058ec4b97d"
     },
     "char.goblin.hobgoblin.walk.w.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 926,
-      "y": 926,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 794,
+      "y": 2,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1640,9 +3306,9 @@
       "sha256": "fa0401cbcb10904959b833236e3d2b3815d4da8da97c94c4cedc9c0ea29c3be4"
     },
     "char.goblin.hobgoblin.walk.w.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1058,
-      "y": 926,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 926,
+      "y": 2,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1654,9 +3320,9 @@
       "sha256": "6bd71fc0f4132cd7e682fa33fec9d32a54a6ca45e806f5f8fa22e19f56547903"
     },
     "char.goblin.hobgoblin.walk.w.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1190,
-      "y": 926,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1058,
+      "y": 2,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1668,9 +3334,9 @@
       "sha256": "8026e386fb308f59582824d45775f23722e28db830e02d85544321e9116125b0"
     },
     "char.goblin.hobgoblin.walk.w.4": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1322,
-      "y": 926,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1190,
+      "y": 2,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1682,9 +3348,9 @@
       "sha256": "2bd466c303501288cb305d79b835b61c05f6dbe9cb6e39fb2a4413d424950ca8"
     },
     "char.goblin.hobgoblin.walk.w.5": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1454,
-      "y": 926,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1322,
+      "y": 2,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1696,9 +3362,9 @@
       "sha256": "3665bd5c58af31090efd7e5ac55a648b20ba95f8a29eca36e7e1d40f8fd6600e"
     },
     "char.goblin.hobgoblin.walk.w.6": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1586,
-      "y": 926,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1454,
+      "y": 2,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1710,9 +3376,9 @@
       "sha256": "e64efdcf6fab5f443018868a42f651ffd51257dd88728d6b4281f2fd16058df5"
     },
     "char.goblin.hobgoblin.walk.w.7": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1718,
-      "y": 926,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1586,
+      "y": 2,
       "width": 128,
       "height": 128,
       "pivot": [
@@ -1724,9 +3390,9 @@
       "sha256": "fcfc6c334d166c82852d847d78101d03c7a2f81f8929b1074013acef8445bbb5"
     },
     "char.goblin.sneak.crouch.n.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 202,
-      "y": 1058,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 102,
+      "y": 134,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -1738,9 +3404,9 @@
       "sha256": "bed0015147279848b40f5906c2eaf610bfec3b34ac9fa15fc53dcfdec10d9182"
     },
     "char.goblin.sneak.crouch.n.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 302,
-      "y": 1058,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 202,
+      "y": 134,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -1752,9 +3418,9 @@
       "sha256": "f2a302879e4fba752fbdcbec4c0d89d6735c2e37401d16a5299b416aca83f10e"
     },
     "char.goblin.sneak.crouch.n.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 402,
-      "y": 1058,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 302,
+      "y": 134,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -1766,9 +3432,9 @@
       "sha256": "bed0015147279848b40f5906c2eaf610bfec3b34ac9fa15fc53dcfdec10d9182"
     },
     "char.goblin.sneak.crouch.n.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 502,
-      "y": 1058,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 402,
+      "y": 134,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -1780,9 +3446,9 @@
       "sha256": "48f4401803a6ca9960bddbb55628595204bd4a835269f33c95e62699e3683ca3"
     },
     "char.goblin.sneak.crouch.nw.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 602,
-      "y": 1058,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 502,
+      "y": 134,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -1794,9 +3460,9 @@
       "sha256": "8e5941d9022c4f0e922163d7e886284dba2b0923ba4a8673b1b3399837115b62"
     },
     "char.goblin.sneak.crouch.nw.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 702,
-      "y": 1058,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 602,
+      "y": 134,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -1808,9 +3474,9 @@
       "sha256": "b496564705963efaedf38d064e679ccfc4a972a96fea5302bee81ec96066610f"
     },
     "char.goblin.sneak.crouch.nw.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 802,
-      "y": 1058,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 702,
+      "y": 134,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -1822,9 +3488,9 @@
       "sha256": "8e5941d9022c4f0e922163d7e886284dba2b0923ba4a8673b1b3399837115b62"
     },
     "char.goblin.sneak.crouch.nw.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 902,
-      "y": 1058,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 802,
+      "y": 134,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -1836,9 +3502,9 @@
       "sha256": "ea75d86864b9095cc38dac25a7ceedfb8acbd952ecfefc7ebd37151b295ccba3"
     },
     "char.goblin.sneak.crouch.sw.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1002,
-      "y": 1058,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 902,
+      "y": 134,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -1850,9 +3516,9 @@
       "sha256": "c9f593d74596d249fa5d199a9ef404b9a8002cec29d6cb027a84a1375fea54c9"
     },
     "char.goblin.sneak.crouch.sw.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1102,
-      "y": 1058,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1002,
+      "y": 134,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -1864,9 +3530,9 @@
       "sha256": "9b55852388668aa8929919e8fb124e4198e1fdb55f6d59e1fac1f3624b83ed91"
     },
     "char.goblin.sneak.crouch.sw.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1202,
-      "y": 1058,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1102,
+      "y": 134,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -1878,9 +3544,9 @@
       "sha256": "c9f593d74596d249fa5d199a9ef404b9a8002cec29d6cb027a84a1375fea54c9"
     },
     "char.goblin.sneak.crouch.sw.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1302,
-      "y": 1058,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1202,
+      "y": 134,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -1892,9 +3558,9 @@
       "sha256": "fa08ec905d4786e5786b2113742948149a0e2de92423ec408d70319551cb1864"
     },
     "char.goblin.sneak.dead.sw.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1402,
-      "y": 1058,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1302,
+      "y": 134,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -1906,9 +3572,9 @@
       "sha256": "79d4a1b2d72f305649dc43ca6eba4632968384c33b3bfadc04904acbf56cf5ff"
     },
     "char.goblin.sneak.heavy.n.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1502,
-      "y": 1058,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1402,
+      "y": 134,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -1920,9 +3586,9 @@
       "sha256": "ee306dcc07d29076f8eb9d9edd3d329956b5a8eb2d324aabd2020a223d096ac6"
     },
     "char.goblin.sneak.heavy.n.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1602,
-      "y": 1058,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1502,
+      "y": 134,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -1934,9 +3600,9 @@
       "sha256": "a9be758ab6e7ef788537bac7464759ba1344f4f0f2c0d24c4819ce216c4b24bb"
     },
     "char.goblin.sneak.heavy.n.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1702,
-      "y": 1058,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1602,
+      "y": 134,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -1948,9 +3614,9 @@
       "sha256": "b4603f8070749d275175f6b7488ad2fcb91b31843dc2aaabc1608e9594af06bb"
     },
     "char.goblin.sneak.heavy.n.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1802,
-      "y": 1058,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1702,
+      "y": 134,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -1962,9 +3628,9 @@
       "sha256": "bf4e5fbfbaedf3b9e8a9580143cff304dae582bb60dbc6f35f1e8009091414a2"
     },
     "char.goblin.sneak.heavy.n.4": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1902,
-      "y": 1058,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1802,
+      "y": 134,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -1976,9 +3642,9 @@
       "sha256": "d95a5f97b4a4acf1f3718e19a50c0cd524d2df980e14f071edf691c4824d2646"
     },
     "char.goblin.sneak.heavy.n.5": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 2,
-      "y": 1158,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1902,
+      "y": 134,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -1990,9 +3656,9 @@
       "sha256": "42b011b1d2e7d333eb338cf34d36ca950ca2f23d8e5c3daf65a0bfa4a7204967"
     },
     "char.goblin.sneak.heavy.n.6": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 102,
-      "y": 1158,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 2,
+      "y": 234,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2004,9 +3670,9 @@
       "sha256": "f4c8259cda4f14733e28b6bec637870e68e40ca1662fa52d91eb6349735a78d2"
     },
     "char.goblin.sneak.heavy.n.7": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 202,
-      "y": 1158,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 102,
+      "y": 234,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2018,9 +3684,9 @@
       "sha256": "039a76c4d9da9bbe6a7bf492b1dc8e4a618ca202c29b928bfe3989fe6aa32421"
     },
     "char.goblin.sneak.heavy.nw.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 302,
-      "y": 1158,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 202,
+      "y": 234,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2032,9 +3698,9 @@
       "sha256": "20713f90587deb5a442ffe1e1e656f1872e80cb8a7b83d6a990c4787316f37d2"
     },
     "char.goblin.sneak.heavy.nw.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 402,
-      "y": 1158,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 302,
+      "y": 234,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2046,9 +3712,9 @@
       "sha256": "0836d424bf61e85414b4b7fa55869a66218176749c14b524091654357aa7c0c5"
     },
     "char.goblin.sneak.heavy.nw.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 502,
-      "y": 1158,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 402,
+      "y": 234,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2060,9 +3726,9 @@
       "sha256": "a6cced7334ac8da3b2de7447d01db9106d6301c2d299328ac4cd6792efa361d1"
     },
     "char.goblin.sneak.heavy.nw.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 602,
-      "y": 1158,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 502,
+      "y": 234,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2074,9 +3740,9 @@
       "sha256": "116e236e2eea09a0c5e316a58824e6b33550d7c7b5b4306e77ae7c38790fb1c8"
     },
     "char.goblin.sneak.heavy.nw.4": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 702,
-      "y": 1158,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 602,
+      "y": 234,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2088,9 +3754,9 @@
       "sha256": "463aaac3323b960913514ec9cfb04d46b6ba18d9bd15fb9814c06466136506c8"
     },
     "char.goblin.sneak.heavy.nw.5": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 802,
-      "y": 1158,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 702,
+      "y": 234,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2102,9 +3768,9 @@
       "sha256": "ff6eeb75745b6f3faa3878c8ad3c7f7ebc608bd664f5406aa9947e3ab521a07a"
     },
     "char.goblin.sneak.heavy.nw.6": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 902,
-      "y": 1158,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 802,
+      "y": 234,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2116,9 +3782,9 @@
       "sha256": "b37e802dc0869d93dd90b0aaed5974cb08331f4e892d87ca17f521aaf1586405"
     },
     "char.goblin.sneak.heavy.nw.7": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1002,
-      "y": 1158,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 902,
+      "y": 234,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2130,9 +3796,9 @@
       "sha256": "9b7d1bbe7147192ade6f6997c05567c4aca3647eeccf3f0985a1f051c80000ce"
     },
     "char.goblin.sneak.heavy.s.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1102,
-      "y": 1158,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1002,
+      "y": 234,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2144,9 +3810,9 @@
       "sha256": "bec42594c7fdc0e776692ed469d03e546bf126825fd248eaa7577bc94c898946"
     },
     "char.goblin.sneak.heavy.s.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1202,
-      "y": 1158,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1102,
+      "y": 234,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2158,9 +3824,9 @@
       "sha256": "e45a26c95f782ea8f2b07e86797f318f8312fd1af11ab68e4014d553b81b3220"
     },
     "char.goblin.sneak.heavy.s.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1302,
-      "y": 1158,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1202,
+      "y": 234,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2172,9 +3838,9 @@
       "sha256": "653521bb5591ddf2e98af8458dfa202a1534f38e67f3183ca9acbe1dde400ade"
     },
     "char.goblin.sneak.heavy.s.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1402,
-      "y": 1158,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1302,
+      "y": 234,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2186,9 +3852,9 @@
       "sha256": "72aa9c4f447e114409a4defb69d93b01975568a9d37a1bf17e06c0f65c6822a8"
     },
     "char.goblin.sneak.heavy.s.4": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1502,
-      "y": 1158,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1402,
+      "y": 234,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2200,9 +3866,9 @@
       "sha256": "9a655b2223194b1f2c70b57628b15c995f5415868bff3beec2779cb8709a9bf4"
     },
     "char.goblin.sneak.heavy.s.5": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1602,
-      "y": 1158,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1502,
+      "y": 234,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2214,9 +3880,9 @@
       "sha256": "4eececd54172186ec440357828003afa66e9734694921f1b0c2fd331b25b07bf"
     },
     "char.goblin.sneak.heavy.s.6": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1702,
-      "y": 1158,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1602,
+      "y": 234,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2228,9 +3894,9 @@
       "sha256": "c7b54086e8bf801b2557ef42283a18fb42ee11c0dc2c9f2955832a754479de34"
     },
     "char.goblin.sneak.heavy.s.7": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1802,
-      "y": 1158,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1702,
+      "y": 234,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2242,9 +3908,9 @@
       "sha256": "78fef1bac8a7e825f3c640b04850b5214d0104e9c2c8deb1ea71307e4f3fc551"
     },
     "char.goblin.sneak.heavy.sw.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1902,
-      "y": 1158,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1802,
+      "y": 234,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2256,9 +3922,9 @@
       "sha256": "247bdf999689fda1b7b2b18180a4ec3374102df93b81310aaf5f64409d41a3d0"
     },
     "char.goblin.sneak.heavy.sw.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 2,
-      "y": 1258,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1902,
+      "y": 234,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2270,9 +3936,9 @@
       "sha256": "a3b2e88325dc4eb712631aa3931cafe54ceae072c60845cb1d4ccb8c13d3c8dd"
     },
     "char.goblin.sneak.heavy.sw.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 102,
-      "y": 1258,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 2,
+      "y": 334,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2284,9 +3950,9 @@
       "sha256": "961a1e9e8a22b5db7641a24e13104f530f0bea58554bcdfb185288bf080ba133"
     },
     "char.goblin.sneak.heavy.sw.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 202,
-      "y": 1258,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 102,
+      "y": 334,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2298,9 +3964,9 @@
       "sha256": "18d381aed10381ab663e327b2efb920b7b48002691bb971934e1ebeb592622ec"
     },
     "char.goblin.sneak.heavy.sw.4": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 302,
-      "y": 1258,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 202,
+      "y": 334,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2312,9 +3978,9 @@
       "sha256": "8f588ad8a6d5a3f1533bb7aa8702c69fff8cf27b6091bfbe3bee67fed9bdab3d"
     },
     "char.goblin.sneak.heavy.sw.5": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 402,
-      "y": 1258,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 302,
+      "y": 334,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2326,9 +3992,9 @@
       "sha256": "80d7f1cc72c20a1b50b0fcbbb96dd7cd67abc60a3446e221757e70ca2029888f"
     },
     "char.goblin.sneak.heavy.sw.6": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 502,
-      "y": 1258,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 402,
+      "y": 334,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2340,9 +4006,9 @@
       "sha256": "16b27b9c019f1a9530ef4ed684c417c351190896d1ef22c952ef965b0f558d5e"
     },
     "char.goblin.sneak.heavy.sw.7": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 602,
-      "y": 1258,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 502,
+      "y": 334,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2354,9 +4020,9 @@
       "sha256": "e64cfd64ea296a4914349104b2934045854b7cc2d6df4e033ac3739f5e593ecc"
     },
     "char.goblin.sneak.heavy.w.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 702,
-      "y": 1258,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 602,
+      "y": 334,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2368,9 +4034,9 @@
       "sha256": "5d8fd0a0d2170a47811f7b0bedad1a409e3f77fb3f27d9e6020af35369a14198"
     },
     "char.goblin.sneak.heavy.w.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 802,
-      "y": 1258,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 702,
+      "y": 334,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2382,9 +4048,9 @@
       "sha256": "5993011a78f29fb4f4cc10ffc414305c6311fd7b319305364b8a9b424ab99410"
     },
     "char.goblin.sneak.heavy.w.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 902,
-      "y": 1258,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 802,
+      "y": 334,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2396,9 +4062,9 @@
       "sha256": "6e87737fee54fcac5adf01bf48a1152725e05966c5e6fd5fc7540506cbcca514"
     },
     "char.goblin.sneak.heavy.w.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1002,
-      "y": 1258,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 902,
+      "y": 334,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2410,9 +4076,9 @@
       "sha256": "a33736301b8ae7f26b912ce0b35160812cbbbf268a11c16ee23bcb8828050ea6"
     },
     "char.goblin.sneak.heavy.w.4": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1102,
-      "y": 1258,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1002,
+      "y": 334,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2424,9 +4090,9 @@
       "sha256": "222c223d47a66dddd5f976e755c462251611f1215f2d80b6cc42172bc6c74e4a"
     },
     "char.goblin.sneak.heavy.w.5": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1202,
-      "y": 1258,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1102,
+      "y": 334,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2438,9 +4104,9 @@
       "sha256": "6ca8d895e081f717f6f135ddfe65f4b14b290b89d74f1d375f9b1bdc4c1be8f2"
     },
     "char.goblin.sneak.heavy.w.6": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1302,
-      "y": 1258,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1202,
+      "y": 334,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2452,9 +4118,9 @@
       "sha256": "34cadab0352cd51f065fbeff8678ae0fa9c3b20043c8618c65ecd55089813f5b"
     },
     "char.goblin.sneak.heavy.w.7": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1402,
-      "y": 1258,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1302,
+      "y": 334,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2466,9 +4132,9 @@
       "sha256": "70e22947401514a464d9eceb0b9e0e987a7cebea99cad675d420cce7328c383d"
     },
     "char.goblin.sneak.run.n.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1502,
-      "y": 1258,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1402,
+      "y": 334,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2480,9 +4146,9 @@
       "sha256": "a09ebb9bdc07fe848bf9e0f3aa39c0371140a6690fcc2dfb2e4a416669926195"
     },
     "char.goblin.sneak.run.n.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1602,
-      "y": 1258,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1502,
+      "y": 334,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2494,9 +4160,9 @@
       "sha256": "a019c8052c738e7f382dec057586095f908b2ae14e92bef610b875288421ba08"
     },
     "char.goblin.sneak.run.n.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1702,
-      "y": 1258,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1602,
+      "y": 334,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2508,9 +4174,9 @@
       "sha256": "ee5d8d12df94e5f73074c307041acec59da50b7e7018831843d74ce0d8f14296"
     },
     "char.goblin.sneak.run.n.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1802,
-      "y": 1258,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1702,
+      "y": 334,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2522,9 +4188,9 @@
       "sha256": "b6fed0c4df2768540cf6f0f19eccd63cdc78ee2183bee3eccff7de6dcf7b59d3"
     },
     "char.goblin.sneak.run.n.4": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1902,
-      "y": 1258,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1802,
+      "y": 334,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2536,9 +4202,9 @@
       "sha256": "497440f99a65a1edf379a06d274e3fe05a51d6fcf782a3572da1b9e3e0991c1f"
     },
     "char.goblin.sneak.run.n.5": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 2,
-      "y": 1358,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1902,
+      "y": 334,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2550,9 +4216,9 @@
       "sha256": "ff1f9922940d1d9ea7ef34d399dba0d07e62dde27f109df86a1a3fcd11f0fb27"
     },
     "char.goblin.sneak.run.n.6": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 102,
-      "y": 1358,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 2,
+      "y": 434,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2564,9 +4230,9 @@
       "sha256": "103735eb36e3a1194834fe3af480c474823f2002c79e22ef96fc54c8b1dc41b0"
     },
     "char.goblin.sneak.run.n.7": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 202,
-      "y": 1358,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 102,
+      "y": 434,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2578,9 +4244,9 @@
       "sha256": "d0c825b530cbcb97c9e121e4f5b96eddb181e8be72f654927fa6b53ac57d8355"
     },
     "char.goblin.sneak.run.nw.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 302,
-      "y": 1358,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 202,
+      "y": 434,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2592,9 +4258,9 @@
       "sha256": "14732431c6103c55abe3d45c1046eaa068174251a6c2d635f5df66c7cbe1cd4e"
     },
     "char.goblin.sneak.run.nw.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 402,
-      "y": 1358,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 302,
+      "y": 434,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2606,9 +4272,9 @@
       "sha256": "14d090f7b9f5ac458dcd1e58772a96ab56946f527a9f86b2120ad92a183dc96d"
     },
     "char.goblin.sneak.run.nw.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 502,
-      "y": 1358,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 402,
+      "y": 434,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2620,9 +4286,9 @@
       "sha256": "40fb2a690dc8d5079c09436c3b3dd7e8f456423fa32c66f064c81fa491978d9b"
     },
     "char.goblin.sneak.run.nw.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 602,
-      "y": 1358,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 502,
+      "y": 434,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2634,9 +4300,9 @@
       "sha256": "5d99b280124c305b7448e8a00a2366ba410ed1b44a86d0f809c1d136582c4e0b"
     },
     "char.goblin.sneak.run.nw.4": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 702,
-      "y": 1358,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 602,
+      "y": 434,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2648,9 +4314,9 @@
       "sha256": "0cf08f532cfa0d5dea0074fd9dcadab82ad4148fca019eeb9fb4bfb42d42c225"
     },
     "char.goblin.sneak.run.nw.5": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 802,
-      "y": 1358,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 702,
+      "y": 434,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2662,9 +4328,9 @@
       "sha256": "6ef0f0ba39d9a51f60f70879bc2ebf12e143293b587a7b63efe671d38f419dd8"
     },
     "char.goblin.sneak.run.nw.6": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 902,
-      "y": 1358,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 802,
+      "y": 434,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2676,9 +4342,9 @@
       "sha256": "c53cf95e9bfaaa81c25bcdd879cabaa600882ac6d504b5d848f437946493bb52"
     },
     "char.goblin.sneak.run.nw.7": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1002,
-      "y": 1358,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 902,
+      "y": 434,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2690,9 +4356,9 @@
       "sha256": "c9a9ee4d1d19da545a0cc3a48d47ad29732384294f24f289a797989a15fa9e33"
     },
     "char.goblin.sneak.run.s.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1102,
-      "y": 1358,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1002,
+      "y": 434,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2704,9 +4370,9 @@
       "sha256": "b239aaf202a8e3171397b94a7f6273fa2ce91ed7cbad2578a3e30c0e72c07d9a"
     },
     "char.goblin.sneak.run.s.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1202,
-      "y": 1358,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1102,
+      "y": 434,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2718,9 +4384,9 @@
       "sha256": "c457ce39f995cfc1073a4fa20fdd5a362fac1776af6a9f187d5b0c8f6f737bdd"
     },
     "char.goblin.sneak.run.s.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1302,
-      "y": 1358,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1202,
+      "y": 434,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2732,9 +4398,9 @@
       "sha256": "50244e1f4492634f92c92e9ab569203743c776e1cd1100d998d245c940ad1c77"
     },
     "char.goblin.sneak.run.s.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1402,
-      "y": 1358,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1302,
+      "y": 434,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2746,9 +4412,9 @@
       "sha256": "71acaf352dc556447a57b48a5bd17f94904a6f1c7d7f056f5c3d1e0a449a172c"
     },
     "char.goblin.sneak.run.s.4": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1502,
-      "y": 1358,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1402,
+      "y": 434,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2760,9 +4426,9 @@
       "sha256": "e0d6df81ba6417a5e66d3b0bd679c7056b75c6ea3823869354376c2ef3f0d3fb"
     },
     "char.goblin.sneak.run.s.5": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1602,
-      "y": 1358,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1502,
+      "y": 434,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2774,9 +4440,9 @@
       "sha256": "97ef21f7831429a797f22a7653c9bee37e9c4592e356562b1f9bdd93b2f8ddf8"
     },
     "char.goblin.sneak.run.s.6": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1702,
-      "y": 1358,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1602,
+      "y": 434,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2788,9 +4454,9 @@
       "sha256": "70f899abd3bff187cbea2c42e6925d623e779fb256af5391a941b0ab132af8f5"
     },
     "char.goblin.sneak.run.s.7": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1802,
-      "y": 1358,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1702,
+      "y": 434,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2802,9 +4468,9 @@
       "sha256": "76ec190712bf6c430c45e1b195347f54de8e31ee3e5b4d8e567b2ed75854c875"
     },
     "char.goblin.sneak.run.sw.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1902,
-      "y": 1358,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1802,
+      "y": 434,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2816,9 +4482,9 @@
       "sha256": "cf4d97e1ff1fdd0f0533ee84dcb1ceee6c1c0a48fd500c7b97d1c0a14cad468c"
     },
     "char.goblin.sneak.run.sw.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 2,
-      "y": 1458,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1902,
+      "y": 434,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2830,9 +4496,9 @@
       "sha256": "b310128041cb7272b02b7ab0e69f64f2b99fe1a9b2733f8f3237dffe6751e30f"
     },
     "char.goblin.sneak.run.sw.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 102,
-      "y": 1458,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 2,
+      "y": 534,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2844,9 +4510,9 @@
       "sha256": "0009f89d4dcd2b2d2211a0ba832f44dd263e2d4084a1d7b5f22f61f1c17922a8"
     },
     "char.goblin.sneak.run.sw.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 202,
-      "y": 1458,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 102,
+      "y": 534,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2858,9 +4524,9 @@
       "sha256": "531750fe8ac8708d808a3cc06cf9f7672fc2594e2fd136a719d9ebbb82d627d4"
     },
     "char.goblin.sneak.run.sw.4": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 302,
-      "y": 1458,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 202,
+      "y": 534,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2872,9 +4538,9 @@
       "sha256": "7e4c58264742ce163dc35da8de63207b11bc3691bbc9f3b64f463b2897046211"
     },
     "char.goblin.sneak.run.sw.5": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 402,
-      "y": 1458,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 302,
+      "y": 534,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2886,9 +4552,9 @@
       "sha256": "f38e90d23638bb06e4cf18bf68cd02526c2946a857dcb7408faae7a136876269"
     },
     "char.goblin.sneak.run.sw.6": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 502,
-      "y": 1458,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 402,
+      "y": 534,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2900,9 +4566,9 @@
       "sha256": "71d39745b04d2d039d9f009d4589cf5543423d7552633b5415ad92d4d458cfb4"
     },
     "char.goblin.sneak.run.sw.7": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 602,
-      "y": 1458,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 502,
+      "y": 534,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2914,9 +4580,9 @@
       "sha256": "4efebef0c8271f1dc3e197e4d034fd7fafd34fa37c3c7d6a03777927dbed5337"
     },
     "char.goblin.sneak.run.w.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 702,
-      "y": 1458,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 602,
+      "y": 534,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2928,9 +4594,9 @@
       "sha256": "8129f9760640ccc0d3f913f78e8ae4698f87ffef58a824d0fe886b8e5fe8049d"
     },
     "char.goblin.sneak.run.w.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 802,
-      "y": 1458,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 702,
+      "y": 534,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2942,9 +4608,9 @@
       "sha256": "e8873f319a3722e8557a3ba9009220a3b10490dc482ff0f267f79918ad0546ac"
     },
     "char.goblin.sneak.run.w.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 902,
-      "y": 1458,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 802,
+      "y": 534,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2956,9 +4622,9 @@
       "sha256": "25ebced8fb9421480eacfb708562c66ff34d90d2de1346f33c5246165a31430d"
     },
     "char.goblin.sneak.run.w.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1002,
-      "y": 1458,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 902,
+      "y": 534,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2970,9 +4636,9 @@
       "sha256": "5dcb979047ad2641fcff420244e0bc822c13496d3220214e5516bdfc50a2347a"
     },
     "char.goblin.sneak.run.w.4": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1102,
-      "y": 1458,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1002,
+      "y": 534,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2984,9 +4650,9 @@
       "sha256": "de88ca8c856ab35c416911f5d646065254108179815dd33dacc55beb5d8e03dc"
     },
     "char.goblin.sneak.run.w.5": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1202,
-      "y": 1458,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1102,
+      "y": 534,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -2998,9 +4664,9 @@
       "sha256": "6c46514861380e2ac68291ded558c9add108507db440ddc1fd1902b15eb4c758"
     },
     "char.goblin.sneak.run.w.6": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1302,
-      "y": 1458,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1202,
+      "y": 534,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3012,9 +4678,9 @@
       "sha256": "c01e6a9019a2e19573b6d977b1f30f54c7658964f3d4d0a2d0f6439fc141a276"
     },
     "char.goblin.sneak.run.w.7": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1402,
-      "y": 1458,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1302,
+      "y": 534,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3026,9 +4692,9 @@
       "sha256": "fafd0e06e25354f23c1692eddf17a197277f901cf335874e659c98664f64e606"
     },
     "char.goblin.sneak.sneak.n.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1502,
-      "y": 1458,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1402,
+      "y": 534,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3040,9 +4706,9 @@
       "sha256": "9a94eeedf87d087200601f94fba0610e3a8229e82c1a8b248f00d9e1316487bf"
     },
     "char.goblin.sneak.sneak.n.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1602,
-      "y": 1458,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1502,
+      "y": 534,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3054,9 +4720,9 @@
       "sha256": "e1a77ea9e8dde71155af28cf7b5888b06dd2712f8062e08977312fa305136b3d"
     },
     "char.goblin.sneak.sneak.n.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1702,
-      "y": 1458,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1602,
+      "y": 534,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3068,9 +4734,9 @@
       "sha256": "557ec721f2cea01fdbdfde896ac41994943c4f52af5d0658a5c6df97498526dc"
     },
     "char.goblin.sneak.sneak.n.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1802,
-      "y": 1458,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1702,
+      "y": 534,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3082,9 +4748,9 @@
       "sha256": "2e523a1b7d657327f989df659c794450978e6f961925a0fd9dc09251479526f9"
     },
     "char.goblin.sneak.sneak.n.4": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1902,
-      "y": 1458,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1802,
+      "y": 534,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3096,9 +4762,9 @@
       "sha256": "2dd4d92b97521654abe2565aa6e6c9bdacad3db7a0726c11733367f17fa3cee3"
     },
     "char.goblin.sneak.sneak.n.5": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 2,
-      "y": 1558,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1902,
+      "y": 534,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3110,9 +4776,9 @@
       "sha256": "defb36bef328b8d36a0f923d9c94d89729740ccbb4c2d721cc033b3882ed8a80"
     },
     "char.goblin.sneak.sneak.n.6": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 102,
-      "y": 1558,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 2,
+      "y": 634,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3124,9 +4790,9 @@
       "sha256": "e967bfd4228015f2a179e9bc2450101dc4bcd595f06e83a9a6f4cfed59e5182c"
     },
     "char.goblin.sneak.sneak.n.7": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 202,
-      "y": 1558,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 102,
+      "y": 634,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3138,9 +4804,9 @@
       "sha256": "2470f55fc6b1df5e51e1d5e07f1a030ca27a4d52683ee620067a701984e16613"
     },
     "char.goblin.sneak.sneak.nw.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 302,
-      "y": 1558,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 202,
+      "y": 634,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3152,9 +4818,9 @@
       "sha256": "9d8a68defdd1ee810e2896e45fa37104f396178e807b3e315086d89d9fe23665"
     },
     "char.goblin.sneak.sneak.nw.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 402,
-      "y": 1558,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 302,
+      "y": 634,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3166,9 +4832,9 @@
       "sha256": "69d72d20be2ecf759845daca9cc98a5e9888a591b3a16ebc8f95726a76332386"
     },
     "char.goblin.sneak.sneak.nw.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 502,
-      "y": 1558,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 402,
+      "y": 634,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3180,9 +4846,9 @@
       "sha256": "1094aa2d9fb03a3d314e8bf491451578aafc54c40271a899b1fbfeece7dbc2e3"
     },
     "char.goblin.sneak.sneak.nw.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 602,
-      "y": 1558,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 502,
+      "y": 634,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3194,9 +4860,9 @@
       "sha256": "4200429aeb0f663f2edd73c9b6636607da6c4b3ffd21a1004e75a8a52611c8e5"
     },
     "char.goblin.sneak.sneak.nw.4": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 702,
-      "y": 1558,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 602,
+      "y": 634,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3208,9 +4874,9 @@
       "sha256": "18202fc3ea1652fafe8884b6333d8df79e12208d87cd1eabade0534fa60a9f24"
     },
     "char.goblin.sneak.sneak.nw.5": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 802,
-      "y": 1558,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 702,
+      "y": 634,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3222,9 +4888,9 @@
       "sha256": "fd2495895d868a74044c24f1875537d7fe9e0fda3171999ff4716309140107c1"
     },
     "char.goblin.sneak.sneak.nw.6": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 902,
-      "y": 1558,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 802,
+      "y": 634,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3236,9 +4902,9 @@
       "sha256": "2e43c37fe9737a16f0ef9ed014952a308bbd999dc73c8369a0edfa0156b4ca69"
     },
     "char.goblin.sneak.sneak.nw.7": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1002,
-      "y": 1558,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 902,
+      "y": 634,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3250,9 +4916,9 @@
       "sha256": "cede7f27174829a31dfaed041fb4bd568ac81ce9ea7c0ae4fd6aeedc8b3425e6"
     },
     "char.goblin.sneak.sneak.s.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1102,
-      "y": 1558,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1002,
+      "y": 634,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3264,9 +4930,9 @@
       "sha256": "a30187994a548cc747ce5be4bbf684fe2495bb99c52fc8deef6765593e85149a"
     },
     "char.goblin.sneak.sneak.s.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1202,
-      "y": 1558,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1102,
+      "y": 634,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3278,9 +4944,9 @@
       "sha256": "27f18e24034ea2dc3193a3bae8087266c5930120ad1723aef9bbbb4affd5e57d"
     },
     "char.goblin.sneak.sneak.s.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1302,
-      "y": 1558,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1202,
+      "y": 634,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3292,9 +4958,9 @@
       "sha256": "cff14c49d6c3967f825bbb69e2c4e9ee2322ad5bd66f6ef56a44086f2f45da2a"
     },
     "char.goblin.sneak.sneak.s.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1402,
-      "y": 1558,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1302,
+      "y": 634,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3306,9 +4972,9 @@
       "sha256": "7abd92808b0a78c6d2ab1f1cd81c02c4bccacac8f489dde7b87f6244951eb495"
     },
     "char.goblin.sneak.sneak.s.4": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1502,
-      "y": 1558,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1402,
+      "y": 634,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3320,9 +4986,9 @@
       "sha256": "4059438b17f75aba354dac659e4b08c7a5797a2c17b4b715db766381d930b3fe"
     },
     "char.goblin.sneak.sneak.s.5": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1602,
-      "y": 1558,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1502,
+      "y": 634,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3334,9 +5000,9 @@
       "sha256": "ecd2354242b4cd6659643cd22dcadc51d0d7602f1c15f1c86d0c04cb61040173"
     },
     "char.goblin.sneak.sneak.s.6": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1702,
-      "y": 1558,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1602,
+      "y": 634,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3348,9 +5014,9 @@
       "sha256": "35a910d4cf1c61d1bf485634b17952e396f23d9fbbb9b9990cb25db7943889b6"
     },
     "char.goblin.sneak.sneak.s.7": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1802,
-      "y": 1558,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1702,
+      "y": 634,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3362,9 +5028,9 @@
       "sha256": "234a187fd0bb30f662a1f7b4e6f126b161f3950e46fdd9b69370e00860355fb8"
     },
     "char.goblin.sneak.sneak.sw.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1902,
-      "y": 1558,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1802,
+      "y": 634,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3376,9 +5042,9 @@
       "sha256": "7f89d167f17c714675aa586963ea419058c8b4da5156ecb9ad42429c4153b761"
     },
     "char.goblin.sneak.sneak.sw.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 2,
-      "y": 1658,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1902,
+      "y": 634,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3390,9 +5056,9 @@
       "sha256": "195c4d93ecf4ebfc8f9d9595cb5ec008d47f775f9aba668f92f715219124cee0"
     },
     "char.goblin.sneak.sneak.sw.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 102,
-      "y": 1658,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 2,
+      "y": 734,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3404,9 +5070,9 @@
       "sha256": "48a044f52f6eeb2b3d4eeec949ca5a06f07f6953b3e1482170fd1e460dda46fa"
     },
     "char.goblin.sneak.sneak.sw.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 202,
-      "y": 1658,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 102,
+      "y": 734,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3418,9 +5084,9 @@
       "sha256": "2db85ee90acaf4954ee1c49bba7d656a04267c5742ee02e24bc020bcc93aa8a1"
     },
     "char.goblin.sneak.sneak.sw.4": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 302,
-      "y": 1658,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 202,
+      "y": 734,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3432,9 +5098,9 @@
       "sha256": "189ba58f187de4635b3ac90a1fe35dfb643a4740e3a4135a6e4cee1eeb178b56"
     },
     "char.goblin.sneak.sneak.sw.5": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 402,
-      "y": 1658,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 302,
+      "y": 734,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3446,9 +5112,9 @@
       "sha256": "8a425578ab1d936802666bada87b02ca281b229d099929fa4020ec3a626d8aac"
     },
     "char.goblin.sneak.sneak.sw.6": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 502,
-      "y": 1658,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 402,
+      "y": 734,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3460,9 +5126,9 @@
       "sha256": "f0b666bb3fc2bea1eb453cc58e6b2a6489030811ec6ded893459cf9db381f362"
     },
     "char.goblin.sneak.sneak.sw.7": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 602,
-      "y": 1658,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 502,
+      "y": 734,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3474,9 +5140,9 @@
       "sha256": "1d7ea987fd922b4be3f54dbf68359f16aaa45a43a583eeeb5fc6fbfb43668879"
     },
     "char.goblin.sneak.sneak.w.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 702,
-      "y": 1658,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 602,
+      "y": 734,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3488,9 +5154,9 @@
       "sha256": "c2dd455a99b60156121cec58d55454d97e9c9925a2368d47a2bad1695a820441"
     },
     "char.goblin.sneak.sneak.w.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 802,
-      "y": 1658,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 702,
+      "y": 734,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3502,9 +5168,9 @@
       "sha256": "f77d9c10e52edbe23982743bed6bc283a2c868039ff086fddedb9c115e34c20d"
     },
     "char.goblin.sneak.sneak.w.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 902,
-      "y": 1658,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 802,
+      "y": 734,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3516,9 +5182,9 @@
       "sha256": "1406df5bb65d95df1e3a56d1854c22440340a1aa6b97aa426cef3bff5ba6058d"
     },
     "char.goblin.sneak.sneak.w.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1002,
-      "y": 1658,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 902,
+      "y": 734,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3530,9 +5196,9 @@
       "sha256": "0d7bdc6611d768e18d5ad3f7b51afe5bf77a7af2c059dd44e1f642385dcf2448"
     },
     "char.goblin.sneak.sneak.w.4": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1102,
-      "y": 1658,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1002,
+      "y": 734,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3544,9 +5210,9 @@
       "sha256": "99975100b0dae798962bebefcb9c806b0fa8d8666d1f14fc8d9b360ceb774ce2"
     },
     "char.goblin.sneak.sneak.w.5": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1202,
-      "y": 1658,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1102,
+      "y": 734,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3558,9 +5224,9 @@
       "sha256": "1024d7ddac30dd02d5ea49927383f4b93443896cd8a5453685004f6292d366de"
     },
     "char.goblin.sneak.sneak.w.6": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1302,
-      "y": 1658,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1202,
+      "y": 734,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3572,9 +5238,9 @@
       "sha256": "0c0d2ff6797cbae7ff994da3f09ca6d7a4ccbe39bdcb18a9f4629a9a14edf394"
     },
     "char.goblin.sneak.sneak.w.7": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1402,
-      "y": 1658,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1302,
+      "y": 734,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3586,9 +5252,9 @@
       "sha256": "65bf51844359472554afb395ddd38318ce1773e72faed4c1cc3ed2c846343322"
     },
     "char.goblin.sneak.stand.n.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1502,
-      "y": 1658,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1402,
+      "y": 734,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3600,9 +5266,9 @@
       "sha256": "512b43c675618cf17c74a80080788301459dd59509f88f1fc19ebef2e04c57f7"
     },
     "char.goblin.sneak.stand.n.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1602,
-      "y": 1658,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1502,
+      "y": 734,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3614,9 +5280,9 @@
       "sha256": "4eb7e695242f2c42712663382b7127e685fb37e83cc678fef4cfb2573da5c83e"
     },
     "char.goblin.sneak.stand.n.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1702,
-      "y": 1658,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1602,
+      "y": 734,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3628,9 +5294,9 @@
       "sha256": "512b43c675618cf17c74a80080788301459dd59509f88f1fc19ebef2e04c57f7"
     },
     "char.goblin.sneak.stand.n.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1802,
-      "y": 1658,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1702,
+      "y": 734,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3642,9 +5308,9 @@
       "sha256": "4db232c94eb7d677d2fd50c4a1500bf9839d529c6c52f3dcf849186a3a851b3a"
     },
     "char.goblin.sneak.stand.nw.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1902,
-      "y": 1658,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1802,
+      "y": 734,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3656,9 +5322,9 @@
       "sha256": "af75cae83f5df3ec991d273a6dba8e1025b2a12eb1e27007a87adc3ea1a03f75"
     },
     "char.goblin.sneak.stand.nw.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 2,
-      "y": 1758,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1902,
+      "y": 734,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3670,9 +5336,9 @@
       "sha256": "3cd38b637e1d35090e2f32804260b818b0ca6f94e64a254478f834161388f6b1"
     },
     "char.goblin.sneak.stand.nw.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 102,
-      "y": 1758,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 2,
+      "y": 834,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3684,9 +5350,9 @@
       "sha256": "af75cae83f5df3ec991d273a6dba8e1025b2a12eb1e27007a87adc3ea1a03f75"
     },
     "char.goblin.sneak.stand.nw.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 202,
-      "y": 1758,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 102,
+      "y": 834,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3698,9 +5364,9 @@
       "sha256": "c7d0bb91172fd13af13d8a5312a59fe13b267a1ba269d7fdba5f0922e2e66431"
     },
     "char.goblin.sneak.stand.sw.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 302,
-      "y": 1758,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 202,
+      "y": 834,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3712,9 +5378,9 @@
       "sha256": "b7fcf8c1b229796d4e01a308d853f7b8737ce976568ed93c5d46d0731e936092"
     },
     "char.goblin.sneak.stand.sw.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 402,
-      "y": 1758,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 302,
+      "y": 834,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3726,9 +5392,9 @@
       "sha256": "86db49d3a8dc8b9f3df89b7964e2368e15093ac758e396a02d3bb951b796cab0"
     },
     "char.goblin.sneak.stand.sw.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 502,
-      "y": 1758,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 402,
+      "y": 834,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3740,9 +5406,9 @@
       "sha256": "b7fcf8c1b229796d4e01a308d853f7b8737ce976568ed93c5d46d0731e936092"
     },
     "char.goblin.sneak.stand.sw.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 602,
-      "y": 1758,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 502,
+      "y": 834,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3754,9 +5420,9 @@
       "sha256": "df247d218ebda413ce8ebdbe269fecdaf9fd71cd82a9f1477c902b566570d7b4"
     },
     "char.goblin.sneak.strain.n.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 702,
-      "y": 1758,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 602,
+      "y": 834,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3768,9 +5434,9 @@
       "sha256": "3e74d86995ced50add46450fa8389f937fb4d874ce9f3ac6171eb053c176c360"
     },
     "char.goblin.sneak.strain.n.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 802,
-      "y": 1758,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 702,
+      "y": 834,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3782,9 +5448,9 @@
       "sha256": "2a2613e4f576c04e1f2233489d50e4fec2c28cbdf9d64f130c9cef2a93edd7c9"
     },
     "char.goblin.sneak.strain.n.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 902,
-      "y": 1758,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 802,
+      "y": 834,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3796,9 +5462,9 @@
       "sha256": "3e74d86995ced50add46450fa8389f937fb4d874ce9f3ac6171eb053c176c360"
     },
     "char.goblin.sneak.strain.n.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1002,
-      "y": 1758,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 902,
+      "y": 834,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3810,9 +5476,9 @@
       "sha256": "002d1bbe400ce23add95599d1c1e23201c58c4cb2c07c268b20ab7f76eb11f2f"
     },
     "char.goblin.sneak.strain.nw.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1102,
-      "y": 1758,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1002,
+      "y": 834,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3824,9 +5490,9 @@
       "sha256": "56c83906bc8249d358b0df527ab010eb2524793ed258db6ac00eaa787d625df8"
     },
     "char.goblin.sneak.strain.nw.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1202,
-      "y": 1758,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1102,
+      "y": 834,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3838,9 +5504,9 @@
       "sha256": "bbf402459f569fe9d211b67b296c69d62ecd4fd5bc95d65b70ddb1fb51bdb93d"
     },
     "char.goblin.sneak.strain.nw.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1302,
-      "y": 1758,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1202,
+      "y": 834,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3852,9 +5518,9 @@
       "sha256": "56c83906bc8249d358b0df527ab010eb2524793ed258db6ac00eaa787d625df8"
     },
     "char.goblin.sneak.strain.nw.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1402,
-      "y": 1758,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1302,
+      "y": 834,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3866,9 +5532,9 @@
       "sha256": "d517ef682eaa162e3d449390210ce3d1d55e01cf9d792a681e1b566e495fe32b"
     },
     "char.goblin.sneak.strain.sw.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1502,
-      "y": 1758,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1402,
+      "y": 834,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3880,9 +5546,9 @@
       "sha256": "3fe1c4b023529a8fa2f0bc85bc4500ff193d087d92a772bee3cb667b533b5060"
     },
     "char.goblin.sneak.strain.sw.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1602,
-      "y": 1758,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1502,
+      "y": 834,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3894,9 +5560,9 @@
       "sha256": "132ef42a1d116ede9c5b1a7870686872ad1f4ef350ca6dbae4ce0cae18245951"
     },
     "char.goblin.sneak.strain.sw.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1702,
-      "y": 1758,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1602,
+      "y": 834,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3908,9 +5574,9 @@
       "sha256": "3fe1c4b023529a8fa2f0bc85bc4500ff193d087d92a772bee3cb667b533b5060"
     },
     "char.goblin.sneak.strain.sw.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1802,
-      "y": 1758,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1702,
+      "y": 834,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3922,9 +5588,9 @@
       "sha256": "56457de396407e8e372a6882ab57a1c55e7d201f2c34ce354b77764a971009d9"
     },
     "char.goblin.sneak.walk.n.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1902,
-      "y": 1758,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1802,
+      "y": 834,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3936,9 +5602,9 @@
       "sha256": "13e31eaab74a4c1558b643fcea478f2d69ec02b1feb1b19cac2fcc451a2967b2"
     },
     "char.goblin.sneak.walk.n.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 2,
-      "y": 1858,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1902,
+      "y": 834,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3950,9 +5616,9 @@
       "sha256": "d422afbe2200b63a0ba85d993c138776920ba57d60c4c30eae6b89828bac6f9a"
     },
     "char.goblin.sneak.walk.n.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 102,
-      "y": 1858,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 2,
+      "y": 934,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3964,9 +5630,9 @@
       "sha256": "cf6c118246728f0186a8bae8a2bd9f0e3a7081d757a4bc3f840ab818b7021d10"
     },
     "char.goblin.sneak.walk.n.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 202,
-      "y": 1858,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 102,
+      "y": 934,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3978,9 +5644,9 @@
       "sha256": "06837331f3addfd780c4a2f4cc92b87c00886bcd50e466ed2faab344bbcb79f2"
     },
     "char.goblin.sneak.walk.n.4": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 302,
-      "y": 1858,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 202,
+      "y": 934,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -3992,9 +5658,9 @@
       "sha256": "a445fc9c94c0cd7a9aba431e250b967aa29d44f077804b33dd0b73cc573adcd9"
     },
     "char.goblin.sneak.walk.n.5": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 402,
-      "y": 1858,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 302,
+      "y": 934,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4006,9 +5672,9 @@
       "sha256": "8561f0e9640a7f4667b38c797b84563ce09162e6bf3b54a3806c2632f2621215"
     },
     "char.goblin.sneak.walk.n.6": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 502,
-      "y": 1858,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 402,
+      "y": 934,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4020,9 +5686,9 @@
       "sha256": "64b7749e0cc8857901e952a8b60757890bb35688094c82edffd2889a57b0c9a0"
     },
     "char.goblin.sneak.walk.n.7": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 602,
-      "y": 1858,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 502,
+      "y": 934,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4034,9 +5700,9 @@
       "sha256": "30459f43b0c24c3464c2d6c242d67767326f849ab4ad2c4077eb99034ee74909"
     },
     "char.goblin.sneak.walk.nw.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 702,
-      "y": 1858,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 602,
+      "y": 934,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4048,9 +5714,9 @@
       "sha256": "8934c040a2c1f49e1672194ed6bb2da209d979eb9ad9e34644358e5b8c04402e"
     },
     "char.goblin.sneak.walk.nw.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 802,
-      "y": 1858,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 702,
+      "y": 934,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4062,9 +5728,9 @@
       "sha256": "396db876da99f2e36914d13799c49da37935dc96c7fd07295b05512d86f9da76"
     },
     "char.goblin.sneak.walk.nw.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 902,
-      "y": 1858,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 802,
+      "y": 934,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4076,9 +5742,9 @@
       "sha256": "0cf1e9f3b68ed8cb1e0f22d3c851789d9f87101517e04e5688fee62a85fd4ee1"
     },
     "char.goblin.sneak.walk.nw.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1002,
-      "y": 1858,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 902,
+      "y": 934,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4090,9 +5756,9 @@
       "sha256": "f85767dd537c98de6896b5db8fe03d535ac34998c16a834741da92cdc5c23267"
     },
     "char.goblin.sneak.walk.nw.4": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1102,
-      "y": 1858,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1002,
+      "y": 934,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4104,9 +5770,9 @@
       "sha256": "630412a383c8be0ed27873068e461d4deecf9e3fe4c9d56e1bc68adb8b7e1358"
     },
     "char.goblin.sneak.walk.nw.5": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1202,
-      "y": 1858,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1102,
+      "y": 934,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4118,9 +5784,9 @@
       "sha256": "61ce7c1cb10d16a215b087c52217520b365dcb20a53371e27a77ef6f9db3121a"
     },
     "char.goblin.sneak.walk.nw.6": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1302,
-      "y": 1858,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1202,
+      "y": 934,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4132,9 +5798,9 @@
       "sha256": "2729d15f993f9f5f5a923a443d78149a47fc3e748975d4cae3f08ef8def2230e"
     },
     "char.goblin.sneak.walk.nw.7": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1402,
-      "y": 1858,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1302,
+      "y": 934,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4146,9 +5812,9 @@
       "sha256": "4f537721bbfc30116f728a182267621fe03c82b54f2880052713e6bd01989fae"
     },
     "char.goblin.sneak.walk.s.0": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1502,
-      "y": 1858,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1402,
+      "y": 934,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4160,9 +5826,9 @@
       "sha256": "b4c3493f851bc489018fc4868599207424775b3333c969bc8d9fe148a804e21f"
     },
     "char.goblin.sneak.walk.s.1": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1602,
-      "y": 1858,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1502,
+      "y": 934,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4174,9 +5840,9 @@
       "sha256": "32c0ae35ac6078c4b94ff48dd2f9ff203234c6a250cacf18f92d1f5bd64962cd"
     },
     "char.goblin.sneak.walk.s.2": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1702,
-      "y": 1858,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1602,
+      "y": 934,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4188,9 +5854,9 @@
       "sha256": "036d5ce96972b65e73405e06aeb0a40c876d60045078b66d092f92a76044ae72"
     },
     "char.goblin.sneak.walk.s.3": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1802,
-      "y": 1858,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1702,
+      "y": 934,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4202,9 +5868,9 @@
       "sha256": "002574a3d88be5f2870e6af8b8b3d983acfce7d0d9360e731adda06214dc9977"
     },
     "char.goblin.sneak.walk.s.4": {
-      "atlas": "assets/runtime/atlas/char_0.png",
-      "x": 1902,
-      "y": 1858,
+      "atlas": "assets/runtime/atlas/char_1.png",
+      "x": 1802,
+      "y": 934,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4217,8 +5883,8 @@
     },
     "char.goblin.sneak.walk.s.5": {
       "atlas": "assets/runtime/atlas/char_1.png",
-      "x": 2,
-      "y": 2,
+      "x": 1902,
+      "y": 934,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4231,8 +5897,8 @@
     },
     "char.goblin.sneak.walk.s.6": {
       "atlas": "assets/runtime/atlas/char_1.png",
-      "x": 102,
-      "y": 2,
+      "x": 2,
+      "y": 1034,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4245,8 +5911,8 @@
     },
     "char.goblin.sneak.walk.s.7": {
       "atlas": "assets/runtime/atlas/char_1.png",
-      "x": 202,
-      "y": 2,
+      "x": 102,
+      "y": 1034,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4259,8 +5925,8 @@
     },
     "char.goblin.sneak.walk.sw.0": {
       "atlas": "assets/runtime/atlas/char_1.png",
-      "x": 302,
-      "y": 2,
+      "x": 202,
+      "y": 1034,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4273,8 +5939,8 @@
     },
     "char.goblin.sneak.walk.sw.1": {
       "atlas": "assets/runtime/atlas/char_1.png",
-      "x": 402,
-      "y": 2,
+      "x": 302,
+      "y": 1034,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4287,8 +5953,8 @@
     },
     "char.goblin.sneak.walk.sw.2": {
       "atlas": "assets/runtime/atlas/char_1.png",
-      "x": 2,
-      "y": 102,
+      "x": 402,
+      "y": 1034,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4301,8 +5967,8 @@
     },
     "char.goblin.sneak.walk.sw.3": {
       "atlas": "assets/runtime/atlas/char_1.png",
-      "x": 102,
-      "y": 102,
+      "x": 502,
+      "y": 1034,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4315,8 +5981,8 @@
     },
     "char.goblin.sneak.walk.sw.4": {
       "atlas": "assets/runtime/atlas/char_1.png",
-      "x": 202,
-      "y": 102,
+      "x": 602,
+      "y": 1034,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4329,8 +5995,8 @@
     },
     "char.goblin.sneak.walk.sw.5": {
       "atlas": "assets/runtime/atlas/char_1.png",
-      "x": 302,
-      "y": 102,
+      "x": 702,
+      "y": 1034,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4343,8 +6009,8 @@
     },
     "char.goblin.sneak.walk.sw.6": {
       "atlas": "assets/runtime/atlas/char_1.png",
-      "x": 402,
-      "y": 102,
+      "x": 802,
+      "y": 1034,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4357,8 +6023,8 @@
     },
     "char.goblin.sneak.walk.sw.7": {
       "atlas": "assets/runtime/atlas/char_1.png",
-      "x": 2,
-      "y": 202,
+      "x": 902,
+      "y": 1034,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4371,8 +6037,8 @@
     },
     "char.goblin.sneak.walk.w.0": {
       "atlas": "assets/runtime/atlas/char_1.png",
-      "x": 102,
-      "y": 202,
+      "x": 1002,
+      "y": 1034,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4385,8 +6051,8 @@
     },
     "char.goblin.sneak.walk.w.1": {
       "atlas": "assets/runtime/atlas/char_1.png",
-      "x": 202,
-      "y": 202,
+      "x": 1102,
+      "y": 1034,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4399,8 +6065,8 @@
     },
     "char.goblin.sneak.walk.w.2": {
       "atlas": "assets/runtime/atlas/char_1.png",
-      "x": 302,
-      "y": 202,
+      "x": 1202,
+      "y": 1034,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4413,8 +6079,8 @@
     },
     "char.goblin.sneak.walk.w.3": {
       "atlas": "assets/runtime/atlas/char_1.png",
-      "x": 402,
-      "y": 202,
+      "x": 1302,
+      "y": 1034,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4427,8 +6093,8 @@
     },
     "char.goblin.sneak.walk.w.4": {
       "atlas": "assets/runtime/atlas/char_1.png",
-      "x": 2,
-      "y": 302,
+      "x": 1402,
+      "y": 1034,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4441,8 +6107,8 @@
     },
     "char.goblin.sneak.walk.w.5": {
       "atlas": "assets/runtime/atlas/char_1.png",
-      "x": 102,
-      "y": 302,
+      "x": 1502,
+      "y": 1034,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4455,8 +6121,8 @@
     },
     "char.goblin.sneak.walk.w.6": {
       "atlas": "assets/runtime/atlas/char_1.png",
-      "x": 202,
-      "y": 302,
+      "x": 1602,
+      "y": 1034,
       "width": 96,
       "height": 96,
       "pivot": [
@@ -4469,8 +6135,8 @@
     },
     "char.goblin.sneak.walk.w.7": {
       "atlas": "assets/runtime/atlas/char_1.png",
-      "x": 302,
-      "y": 302,
+      "x": 1702,
+      "y": 1034,
       "width": 96,
       "height": 96,
       "pivot": [

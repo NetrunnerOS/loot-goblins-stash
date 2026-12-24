@@ -17,6 +17,7 @@
     { "prefix": "ui.rule.", "profile": "STRICT", "pivot": [0.0, 0.0], "sizedBy": "MULTIPLE_OF_FOUR", "slice": [0, 0, 0, 0] },
     { "prefix": "char.goblin.", "profile": "STANDARD", "pivot": [0.5, 0.9], "sizes": ["96x96"], "outlined": true },
     { "prefix": "char.goblin.hobgoblin.", "profile": "STANDARD", "pivot": [0.5, 0.9], "sizes": ["128x128"], "outlined": true },
+    { "prefix": "char.goblin.hobgoblin-bare.", "profile": "STANDARD", "pivot": [0.5, 0.9], "sizes": ["128x128"], "outlined": true },
     { "prefix": "char.denizen.", "profile": "STANDARD", "pivot": [0.5, 0.9], "sizes": ["96x96", "128x128"], "outlined": true },
     { "prefix": "fx.item.", "profile": "STRICT", "pivot": [0.5, 0.5], "sizedBy": "VARIANT", "keyIncludesVariant": true },
     { "prefix": "fx.item.wrap-wax.", "profile": "STRICT", "pivot": [0.5, 0.5], "sizes": ["192x192"], "keyIncludesVariant": true, "translucent": true },

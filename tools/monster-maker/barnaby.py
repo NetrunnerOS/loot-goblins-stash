@@ -1,7 +1,6 @@
 """Barnaby the Mimic, from the art bible's painting. He never leaves his place, so he only breathes."""
 from kit import *
 
-KEY = 'denizen/barnaby'
 LID = [(250, 262), (285, 255), (325, 180), (400, 95), (470, 65), (570, 50), (620, 70), (745, 96), (820, 128), (1075, 185), (1140, 212),
        (1285, 238), (1370, 290), (1425, 370), (1450, 460), (1445, 620), (1432, 692), (1395, 682), (1290, 645), (1270, 672), (1220, 672),
        (1160, 662), (1090, 652), (1060, 585), (1035, 590), (972, 678), (958, 560), (925, 560), (905, 575), (880, 540), (850, 540),
@@ -53,3 +52,6 @@ def pictures():
                  p.place(lid, turn((1430, 680), 1.1 * breath, (0, -13 * breath))))
         done[f'stand.sw.{i}'] = finish(o, p.families, ban=GREENS, crisp=.6, gain=1.22, tidy=1)
     return done
+
+
+MAKES = {'denizen/barnaby': pictures}
