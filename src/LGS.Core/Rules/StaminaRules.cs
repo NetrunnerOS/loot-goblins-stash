@@ -8,7 +8,7 @@ namespace LGS.Core.Rules;
 public sealed record Stamina(double Value, double RestedSeconds, bool WornOut);
 
 /// <summary>
-/// PROPOSED stamina. Only sprinting uses it, faster under a heavier load. It comes back after a
+/// PROPOSED stamina. Sprinting uses it, faster under a heavier load, and so does a parry. It comes back after a
 /// short pause, and slower while walking. A goblin that runs out must recover a little first.
 /// </summary>
 public sealed class StaminaRules
@@ -57,6 +57,14 @@ public sealed class StaminaRules
         var rate = (stance == Stance.WALK ? _walk : _rest) * regenMult;
         var value = Math.Min(_max, stamina.Value + (rate * recovering));
         return new Stamina(value, rested, stamina.WornOut && value < _recovered - Tolerance);
+    }
+
+    /// <summary>Takes stamina for a single effort. It keeps coming back in the meantime.</summary>
+    /// <returns>Null when there is not enough left.</returns>
+    public static Stamina? Spend(Stamina stamina, double amount)
+    {
+        var left = stamina.Value - amount;
+        return left < -Tolerance ? null : left <= Tolerance ? new Stamina(0, 0, true) : stamina with { Value = left };
     }
 
     /// <summary>Gives some stamina back, whatever the goblin is doing.</summary>

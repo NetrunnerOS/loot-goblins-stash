@@ -8,6 +8,9 @@ public sealed record CarriedItem(ItemInstance Item, bool InPocket)
 {
     /// <summary>True in one of the Alchemist's potion slots.</summary>
     public bool InPotionSlot { get; init; }
+
+    /// <summary>True in the hand that the item is made for.</summary>
+    public bool InHand { get; init; }
 }
 
 /// <summary>The perks a goblin takes on its trips, without its starting perk.</summary>

@@ -164,6 +164,9 @@ public sealed class GoblinOnFloor
     /// <summary>True for a spot from which smoke hides the goblin.</summary>
     internal Predicate<WorldPoint> IsHiddenFrom { get; set; } = _ => false;
 
+    /// <summary>Set for a goblin that can ward off blows. See <see cref="GoblinPresence.Parries"/>.</summary>
+    internal Func<Hero, bool>? Parries { get; set; }
+
     /// <summary>Until it can run a hero over again.</summary>
     public double ChargeSeconds { get; private set; }
 
@@ -214,8 +217,7 @@ public sealed class GoblinOnFloor
     {
         get
         {
-            var sack = _contacts.Resolve(
-                [.. _run.Sack.ItemsIn(SackArea.MAIN).Select(item => PackedItem.From(item.Def, item.Instance))]);
+            var sack = _contacts.Resolve(_run.Sack);
             var moving = Stance == Stance.SPRINT && FrenzySeconds > 0 ? 0 : _noise.RadiusM(Load, sack, _goblin, Stance);
             if (Stance == Stance.SPRINT)
             {
@@ -238,6 +240,7 @@ public sealed class GoblinOnFloor
                     : _crouched && Stance == Stance.STILL ? _run.Perks.ShadowSightMult : 1,
                 Glow = Glows ? _tuning.Value("carry.lantern.glow") : 0,
                 IsHiddenFrom = IsHiddenFrom,
+                Parries = Parries,
             };
         }
     }
@@ -546,6 +549,20 @@ public sealed class GoblinOnFloor
         return true;
     }
 
+    /// <summary>Spends stamina on a single effort. Drops any task.</summary>
+    /// <returns>False when there is not enough left. Then nothing changes.</returns>
+    internal bool Exert(double stamina)
+    {
+        if (StaminaRules.Spend(Stamina, stamina) is not { } left)
+        {
+            return false;
+        }
+
+        Interrupt();
+        Stamina = left;
+        return true;
+    }
+
     internal void RanOver() => ChargeSeconds = _tuning.Value("perk.charge.cooldownSeconds");
 
     /// <summary>A hero has fallen somewhere on the floor.</summary>
@@ -590,7 +607,8 @@ public sealed class GoblinOnFloor
         ? _campaign!.Leave(exit, tax, _loadWhenCalled)
         : throw new InvalidOperationException("The goblin cannot leave that way from here.");
 
-    private void Interrupt()
+    /// <summary>Drops any task and gets up.</summary>
+    internal void Interrupt()
     {
         _work = null;
         PlayingDead = false;

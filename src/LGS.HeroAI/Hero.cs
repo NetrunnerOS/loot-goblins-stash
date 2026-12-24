@@ -60,6 +60,25 @@ public sealed class Hero
     /// <summary>Still on the floor and on their feet.</summary>
     internal bool Active => !Fallen && !Gone;
 
+    internal bool Awake => Active && !KnockedOut;
+
+    /// <summary>The Hobgoblin has knocked them out. They notice nothing until they come to.</summary>
+    public bool KnockedOut => KnockedOutSeconds > 0;
+
+    /// <summary>Until they come to.</summary>
+    public double KnockedOutSeconds { get; internal set; }
+
+    /// <summary>They have been knocked out on this floor, which works once.</summary>
+    public bool WasKnockedOut { get; internal set; }
+
+    /// <summary>The Hobgoblin has warded off their blow. Until they have recovered he can knock them out, even in a hunt.</summary>
+    public bool OffBalance => OffBalanceSeconds > 0;
+
+    internal double OffBalanceSeconds { get; set; }
+
+    /// <summary>Until their blow lands on a goblin that can parry it, or null while their weapon is down.</summary>
+    public double? RaiseSeconds { get; internal set; }
+
     /// <summary>Struck off balance: they cannot move or hit until it passes.</summary>
     public bool Staggered => StaggeredSeconds > 0;
 
@@ -123,6 +142,10 @@ public sealed class Hero
         BaitedSeconds = BaitedSeconds,
         RageSeconds = RageSeconds,
         Robbed = Robbed,
+        KnockedOutSeconds = KnockedOutSeconds,
+        WasKnockedOut = WasKnockedOut,
+        OffBalanceSeconds = OffBalanceSeconds,
+        RaiseSeconds = RaiseSeconds,
         Gone = Gone,
         Carried = [.. Loot],
     };
@@ -148,6 +171,10 @@ public sealed class Hero
         BaitedSeconds = saved.BaitedSeconds;
         RageSeconds = saved.RageSeconds;
         Robbed = saved.Robbed;
+        KnockedOutSeconds = saved.KnockedOutSeconds;
+        WasKnockedOut = saved.WasKnockedOut;
+        OffBalanceSeconds = saved.OffBalanceSeconds;
+        RaiseSeconds = saved.RaiseSeconds;
         Gone = saved.Gone;
         Loot.AddRange(saved.Carried);
     }

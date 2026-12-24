@@ -80,3 +80,14 @@ public sealed record FoodEffects
     /// <summary>How long heroes still cannot see it outside bright light.</summary>
     public double ShadowSeconds { get; init; }
 }
+
+/// <summary>More weapons and shields that do something in the Hobgoblin's hands. See <see cref="Rules.HandRules"/>.</summary>
+public static class GearIds
+{
+    public const string Shortsword = "001";
+    public const string RogueDagger = "002";
+    public const string OakBuckler = "003";
+    public const string SunMace = "006";
+    public const string MithrilBuckler = "018";
+    public const string SapCudgel = "107";
+}

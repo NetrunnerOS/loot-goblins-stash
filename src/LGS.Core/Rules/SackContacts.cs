@@ -93,6 +93,18 @@ public sealed class SackContactResolver
         bool IsLoud(int index) => items[index].Clink >= _hardClinkMin && !padded[index];
     }
 
+    /// <summary>
+    /// The main sack and what is held. A held item touches nothing, so it only adds its own clink. What is in the pocket
+    /// or a potion slot makes no sound.
+    /// </summary>
+    public SackContactReport Resolve(Sack sack)
+    {
+        var report = Resolve([.. sack.ItemsIn(SackArea.MAIN).Select(Packed)]);
+        return report with { TotalClink = report.TotalClink + sack.Held.Sum(item => Packed(item).Clink) };
+
+        static PackedItem Packed(SackItem item) => PackedItem.From(item.Def, item.Instance);
+    }
+
     private static bool Touches(PackedItem a, PackedItem b)
     {
         var overlapX = Overlap(a.Origin.X, a.Footprint.Width, b.Origin.X, b.Footprint.Width);

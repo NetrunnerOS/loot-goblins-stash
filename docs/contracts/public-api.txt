@@ -107,6 +107,7 @@ CampaignState.Unlocked get set IReadOnlyList<GoblinVariantId>
 CampaignState.Xp get set Int32
 CarriedItem new(ItemInstance Item, Boolean InPocket)
 CarriedItem type
+CarriedItem.InHand get set Boolean
 CarriedItem.InPocket get set Boolean
 CarriedItem.InPotionSlot get set Boolean
 CarriedItem.Item get set ItemInstance
@@ -317,6 +318,13 @@ FoodRules.After(String defId, FoodEffects now) FoodEffects
 FoodRules.HealthFrom(String defId) Int32
 FoodRules.IsFood(String defId) Boolean
 FoodRules.Step(FoodEffects now, Double seconds) ValueTuple<FoodEffects, Int32, Double>
+GearIds type
+GearIds.MithrilBuckler field String
+GearIds.OakBuckler field String
+GearIds.RogueDagger field String
+GearIds.SapCudgel field String
+GearIds.Shortsword field String
+GearIds.SunMace field String
 GoblinPerks new(GoblinVariantDef goblin, IEnumerable<Int32> equipped, IReadOnlyDictionary<Int32, PerkDef> perks, Tuning tuning)
 GoblinPerks type
 GoblinPerks.BellM get Double
@@ -382,6 +390,17 @@ GridPoint new(Int32 X, Int32 Y)
 GridPoint type
 GridPoint.X get set Int32
 GridPoint.Y get set Int32
+HandGear new(Double KnockOutSeconds, Boolean FellsVanguard, Double ParryWindowSeconds, Int32 CutDamage, Boolean StopsBolts, Int32 BoltDamage)
+HandGear type
+HandGear.BoltDamage get set Int32
+HandGear.CutDamage get set Int32
+HandGear.FellsVanguard get set Boolean
+HandGear.KnockOutSeconds get set Double
+HandGear.ParryWindowSeconds get set Double
+HandGear.StopsBolts get set Boolean
+HandRules new(Tuning tuning)
+HandRules type
+HandRules.Gear(Sack sack) HandGear
 HardContact new(String FirstId, String SecondId)
 HardContact type
 HardContact.FirstId get set String
@@ -427,13 +446,16 @@ HeroSnapshot.Class get set HeroClassId
 HeroSnapshot.FacingDegrees get set Double
 HeroSnapshot.Gone get set Boolean
 HeroSnapshot.Health get set Int32
+HeroSnapshot.KnockedOutSeconds get set Double
 HeroSnapshot.LastKnown get set Nullable<WorldPoint>
 HeroSnapshot.LightOutSeconds get set Double
 HeroSnapshot.Meter get set Double
 HeroSnapshot.NextHitSeconds get set Double
+HeroSnapshot.OffBalanceSeconds get set Double
 HeroSnapshot.OnRoute get set Nullable<Double>
 HeroSnapshot.Position get set WorldPoint
 HeroSnapshot.RageSeconds get set Double
+HeroSnapshot.RaiseSeconds get set Nullable<Double>
 HeroSnapshot.RejoinAt get set Double
 HeroSnapshot.Robbed get set Boolean
 HeroSnapshot.SearchedSeconds get set Double
@@ -441,6 +463,7 @@ HeroSnapshot.SlowSeconds get set Double
 HeroSnapshot.StaggeredSeconds get set Double
 HeroSnapshot.SteadySeconds get set Double
 HeroSnapshot.StuckSeconds get set Double
+HeroSnapshot.WasKnockedOut get set Boolean
 HeroState enum DELVE=0, COMBAT_ENGAGED=1, LOOT=2, CAMP_RECOVERY=3, INVESTIGATE=4, GOBLIN_HUNT=5, PANIC=6, EXTRACT=7, BREAK_IN=8
 HexKind enum CORPSE_TWITCH=0, LEAD_MARROW=1, RED_MIST=2
 HpDrainCurseEffect new(Int32 Damage, Double EverySeconds)
@@ -832,6 +855,7 @@ RunState.UnseenFloors get set Int32
 Sack new(GoblinVariantDef goblin, IReadOnlyDictionary<String, ItemDef> catalog, GoblinPerks perks?)
 Sack new(GridFootprint mainGrid, GridFootprint pocketGrid, IReadOnlyDictionary<String, ItemDef> catalog)
 Sack type
+Sack.CanHoldGear get Boolean
 Sack.CanSpill get IEnumerable<SackItem>
 Sack.CarriedKg get Double
 Sack.CheckMove(String instanceId, SackArea area, GridPoint origin, Int32 rotation) SackResult
@@ -839,6 +863,7 @@ Sack.Cleanse(String instanceId) Boolean
 Sack.FindPlace(ItemInstance item) PackedPlace
 Sack.FindStack(ItemInstance loose) SackItem
 Sack.GridOf(SackArea area) GridFootprint
+Sack.Held get IEnumerable<SackItem>
 Sack.Items get IReadOnlyList<SackItem>
 Sack.ItemsIn(SackArea area) IEnumerable<SackItem>
 Sack.MainGrid get GridFootprint
@@ -852,7 +877,7 @@ Sack.RemoveOne(String instanceId, ItemInstance& removed) SackResult
 Sack.SharpPenalty get Double
 Sack.TopUp(ItemInstance loose, String intoId, ItemInstance& leftover) SackResult
 Sack.TouchesCloth(SackItem item) Boolean
-SackArea enum MAIN=0, SECRET_POCKET=1, POTION_SLOTS=2
+SackArea enum MAIN=0, SECRET_POCKET=1, POTION_SLOTS=2, WEAPON_HAND=3, SHIELD_HAND=4
 SackContactReport new(Int32 TotalClink, IReadOnlyList<HardContact> UnpaddedContacts)
 SackContactReport type
 SackContactReport.TotalClink get set Int32
@@ -860,13 +885,14 @@ SackContactReport.UnpaddedContacts get set IReadOnlyList<HardContact>
 SackContactResolver new(Tuning tuning)
 SackContactResolver type
 SackContactResolver.Resolve(IReadOnlyList<PackedItem> items) SackContactReport
+SackContactResolver.Resolve(Sack sack) SackContactReport
 SackItem new(ItemDef Def, ItemInstance Instance, SackArea Area)
 SackItem type
 SackItem.Area get set SackArea
 SackItem.Def get set ItemDef
 SackItem.Instance get set ItemInstance
 SackItem.Placement get Placement
-SackResult enum OK=0, OUT_OF_BOUNDS=1, OVERLAP=2, CANNOT_TURN=3, NOT_FOR_POCKET=4, LOCKED=5, CANNOT_STACK=6, STACK_FULL=7, NOT_FOR_POTION_SLOTS=8
+SackResult enum OK=0, OUT_OF_BOUNDS=1, OVERLAP=2, CANNOT_TURN=3, NOT_FOR_POCKET=4, LOCKED=5, CANNOT_STACK=6, STACK_FULL=7, NOT_FOR_POTION_SLOTS=8, NOT_FOR_HAND=9
 SeamTear new(SeamTearOutcome Outcome, IReadOnlyList<ItemInstance> Spilled)
 SeamTear type
 SeamTear.Outcome get set SeamTearOutcome
@@ -943,6 +969,7 @@ StaminaRules type
 StaminaRules.CanSprint(Stamina stamina, LoadProfile load) Boolean
 StaminaRules.Full get Stamina
 StaminaRules.Restore(Stamina stamina, Double amount) Stamina
+StaminaRules.Spend(Stamina stamina, Double amount) Stamina
 StaminaRules.Step(Stamina stamina, Double seconds, Stance stance, LoadProfile load, Double regenMult) Stamina
 Stance enum STILL=0, CROUCH=1, WALK=2, SPRINT=3
 StripTimeMultiplierEffect new(Double Value)

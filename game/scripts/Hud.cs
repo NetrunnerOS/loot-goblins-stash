@@ -3,6 +3,7 @@ using LGS.Core.Model;
 using LGS.Core.Rules;
 using LGS.Goblins;
 using LGS.Headless;
+using LGS.HeroAI;
 
 namespace LGS.Game;
 
@@ -36,11 +37,13 @@ public partial class Hud : Control
         ("Q", "next thing in reach"),
         ("1 to 5", "use an item"),
         ("Tab", "sack"),
-        ("Space", "stab"),
         ("B", "bribe or trade"),
         ("M", "mend the sack"),
         ("R", "turn an item, flip the hourglass"),
     ];
+
+    private static readonly (string Key, string Does) Shiv = ("Space", "stab");
+    private static readonly (string Key, string Does) Brawl = ("Space", "knock out, or parry");
 
     /// <summary>Only listed for a goblin that has the perk.</summary>
     private static readonly (int Perk, string Key, string Does)[] PerkKeys =
@@ -126,6 +129,7 @@ public partial class Hud : Control
         keys.AddThemeConstantOverride("h_separation", 24);
         var perks = _stage.Trip!.Perks;
         foreach (var (key, does) in Keys.Where(key => key.Key != "B" || Dungeon is not null)
+            .Append(_stage.Goblin == GoblinVariantId.HOBGOBLIN ? Brawl : Shiv)
             .Concat(PerkKeys.Where(perk => perks.Has(perk.Perk)).Select(perk => (perk.Key, perk.Does)))
             .Concat(LastKeys))
         {
@@ -209,7 +213,8 @@ public partial class Hud : Control
             _stage.Play.Monsters.Count(monster => monster.Mood == MonsterMood.ASLEEP),
             _stage.Campaign.Cogs,
             _stage.Campaign.TunnelsCrawled,
-            [.. _stage.Campaign.Unlocked]);
+            [.. _stage.Campaign.Unlocked],
+            _stage.Play.Moves.JustParried);
     }
 
     public void After(Snapshot before)
@@ -260,6 +265,7 @@ public partial class Hud : Control
         Tell(!before.Called && after.Called, "The dumbwaiter is coming.");
         Tell(!before.Here && after.Here, "The dumbwaiter is here.");
         Tell(after.Charge > before.Charge, "You run a hero over!");
+        Tell(after.Parried is not null && after.Parried != before.Parried, "Parried!");
         Tell(after.Frenzy > before.Frenzy, "A hero falls! You smell blood.");
         Tell(after.Dust > before.Dust, "Dust!");
         if (after.Stolen is { } stolen && stolen != before.Stolen)
@@ -318,6 +324,11 @@ public partial class Hud : Control
         else if (option is not null)
         {
             lines.Add($"E: {option.Text}" + (options > 1 ? $"     Q: next of {options}" : ""));
+        }
+
+        if (_stage.Play.Moves.Check() is { Result: StrikeResult.KNOCK_OUT, Hero: { } easy })
+        {
+            lines.Add($"Space: knock out the {easy.Def.DisplayName}");
         }
 
         if (goblin.DartSeconds == 0 && _stage.Play.Tricks.LightTarget is { } lit)
@@ -497,5 +508,6 @@ public partial class Hud : Control
         int Asleep,
         int Cogs,
         int Tunnels,
-        IReadOnlyList<GoblinVariantId> Unlocked);
+        IReadOnlyList<GoblinVariantId> Unlocked,
+        Hero? Parried);
 }
