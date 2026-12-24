@@ -31,7 +31,7 @@ public sealed record Moment(HeadlessStage Stage, GoblinSight Sight, bool SackOpe
 
     /// <summary>Heroes on their feet that the player can see.</summary>
     public IEnumerable<Hero> Heroes => Stage.Play.Squads.SelectMany(squad => squad.Heroes)
-        .Where(hero => !hero.Gone && !hero.Fallen && Sight.CanSee(hero.Position));
+        .Where(hero => !hero.Gone && !hero.Fallen && !hero.KnockedOut && Sight.CanSee(hero.Position));
 
     public bool Near(WorldPoint spot, double metres) => Goblin.Position.DistanceTo(spot) <= metres && Sight.CanSee(spot);
 }
@@ -48,6 +48,7 @@ public sealed class TipBook
     private readonly (Tip Tip, Func<Moment, bool> When)[] _atOnce;
     private readonly (Tip Tip, Func<Moment, bool> When)[] _whenCalm;
     private readonly (Tip Tip, Func<Moment, bool> When)[] _inRaid;
+    private readonly Tip _parry;
 
     public TipBook(GameData data)
     {
@@ -55,6 +56,7 @@ public sealed class TipBook
         _perks = new PerkText(data.Catalog, data.Tuning);
         var tears = new SeamTearRules(data.Tuning);
         var talkM = N("monsters.talkM");
+        _parry = new("parry", "Parry!", "Press *Space* when a raised weapon turns gold. The blow does nothing, and most heroes stumble. *Space* again knocks them out.\nEach try costs stamina.");
         _atHome =
         [
             (new("home", "Your stash", "Pick a goblin and a place, then start the run.\nLoot you bring home lands here. Sell it, or pack it for the next run."),
@@ -76,6 +78,9 @@ public sealed class TipBook
                 now => now.SackOpen),
             (new("potion-slots", "Potion slots", "Potions and flasks make no noise in here."),
                 now => now.SackOpen && now.Sack.GridOf(SackArea.POTION_SLOTS).Cells > 0),
+            (new("hands", "Two hands", "A weapon and a shield go here. They take no room in the sack, but they still weigh and clink."),
+                now => now.SackOpen && now.Sack.CanHoldGear),
+            (_parry, IsParryTime),
             (new("poison", "Poisoned", "It hurts every second until it wears off. Antivenom Moss cures it.", "item.icon.091"),
                 now => now.Trip.PoisonSeconds > 0),
             (new("overtime", "Overtime", "A second, stronger squad is searching every room. When this clock runs out too, every hero knows where you are."),
@@ -103,6 +108,8 @@ public sealed class TipBook
                 now => now.Run.Floor.Population.WayDown is { } stairs && now.Near(WorldPoint.MiddleOf(stairs.Tile), CloseM)),
             (new("shiv", "Your shiv", "*Space* stabs. It hurts most when they don't suspect you, but then they hunt you."),
                 now => now.Trip.Goblin != GoblinVariantId.HOBGOBLIN && now.Heroes.Any(hero => now.Near(hero.Position, N("shiv.reachM")))),
+            (new("knock-out", "Knock them out", "*Space* knocks out a hero who isn't after you, for a while. *E* takes what they carry. It works once on each hero."),
+                CanKnockOut),
             (new("bodies", "Loot on a body", "Armour takes longer to pull off. Stand still until it is done."),
                 now => now.Goblin.LootInReach.Any(loot => now.Goblin.SecondsToTake(loot) > N("loot.pickUpSeconds"))),
             (new("keys", "Keys 1 to 5", "Point at anything you can use in the sack and press a number to put it on that key."),
@@ -126,6 +133,9 @@ public sealed class TipBook
                 now => now.Raid.Play.Raiders.Activity == HeroState.BREAK_IN),
             (new("raid-bags", "Stop the thieves", "Whoever carries a bag out has robbed you. They drop it when they fall or panic."),
                 now => now.Raid.Play.Raiders.DoorBroken && now.Raid.Play.Raiders.Activity == HeroState.EXTRACT),
+            (_parry, IsParryTime),
+            (new("raid-knock-out", "Knock them out", "*Space* knocks out a raider who isn't after you, which scares the others. *E* takes back the bag."),
+                CanKnockOut),
         ];
     }
 
@@ -184,10 +194,21 @@ public sealed class TipBook
             {
                 return new Tip(id, def.Name, $"{use.Details ?? $"{use.Does}."}{HowTo(def.Id, now.KeyOf(def.Id))}", $"item.icon.{def.Id}");
             }
+
+            if (now.Sack.CanHoldGear && _data.Tips.IsNew($"hand-{def.Id}") && _data.Items.InHand(def.Id) is { } held)
+            {
+                return new Tip($"hand-{def.Id}", def.Name, held.Details, $"item.icon.{def.Id}");
+            }
         }
 
         return null;
     }
+
+    private static bool CanKnockOut(Moment now) => now.Stage.Play.Moves.Check().Result == StrikeResult.KNOCK_OUT;
+
+    /// <summary>A weapon is up, and he could still ward it off.</summary>
+    private static bool IsParryTime(Moment now) =>
+        now.Stage.Play.Moves.Check() is { Result: StrikeResult.PARRY, Hero.RaiseSeconds: not null };
 
     private static string HowTo(string id, int? key)
     {

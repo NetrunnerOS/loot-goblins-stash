@@ -289,7 +289,7 @@ public abstract partial class StageScreen : Node
                 _sack.Turn();
                 break;
             case Key.Space:
-                Stab();
+                Fight();
                 break;
             case Key.F:
                 SnuffLight();
@@ -471,15 +471,35 @@ public abstract partial class StageScreen : Node
         return new WorldPoint(Math.Round(spot.X, 2), Math.Round(spot.Y, 2));
     }
 
-    private void Stab()
+    /// <summary>The Hobgoblin knocks out or parries. The others have a shiv.</summary>
+    private void Fight()
     {
-        if (_stage.Goblin == GoblinVariantId.HOBGOBLIN)
+        if (_stage.Goblin != GoblinVariantId.HOBGOBLIN)
         {
-            _hud.Say("The Hobgoblin has no shiv.");
+            if (Do(new Stab()))
+            {
+                _hud.Say("You stab a hero.");
+            }
+
+            return;
         }
-        else if (Do(new Stab()))
+
+        var (result, hero) = _stage.Play.Moves.Check();
+        Do(new Strike());
+        var name = hero?.Def.DisplayName;
+        var words = result switch
         {
-            _hud.Say("You stab a hero.");
+            StrikeResult.KNOCK_OUT => $"The {name} is out cold.",
+            StrikeResult.TOO_SOON => "Not yet.",
+            StrikeResult.TOO_TIRED => "Out of breath.",
+            StrikeResult.NEEDS_SHIELD => "Only a shield stops bolts.",
+            StrikeResult.NEEDS_CUDGEL => $"Only the Sap-Cudgel fells a {name}.",
+            StrikeResult.ONLY_ONCE => $"The {name} won't fall for that twice.",
+            _ => null,
+        };
+        if (words is not null)
+        {
+            _hud.Say(words);
         }
     }
 

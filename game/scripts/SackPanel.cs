@@ -6,7 +6,7 @@ using LGS.Headless;
 
 namespace LGS.Game;
 
-/// <summary>The sack, the secret pocket and the Alchemist's potion slots. Items are dragged with the mouse, dropped when dragged out, eaten or drunk with a right-click, and wrapped by dragging a wrap onto them.</summary>
+/// <summary>The sack, the secret pocket, the Alchemist's potion slots and the Hobgoblin's hands. Items are dragged with the mouse, dropped when dragged out, eaten or drunk with a right-click, and wrapped by dragging a wrap onto them.</summary>
 public partial class SackPanel : Control
 {
     /// <summary>One square, as big as the item pictures are drawn.</summary>
@@ -14,6 +14,9 @@ public partial class SackPanel : Control
 
     private const float Pad = 30;
     private const float TitleHeight = 36;
+
+    /// <summary>Between two areas beside each other.</summary>
+    private const float Gap = 24;
 
     /// <summary>The label with what the mouse points at, beside the sack.</summary>
     private const float WidestLabel = 250;
@@ -45,7 +48,7 @@ public partial class SackPanel : Control
         SetAnchorsPreset(LayoutPreset.CenterRight);
         var size = new Vector2(
             Whole(Math.Max(Sack.MainGrid.Width * Cell, 300) + (Pad * 2)),
-            Whole(Areas.Sum(area => TitleHeight + (Sack.GridOf(area.Area).Height * Cell)) + (Pad * 2)));
+            Whole(Rows.Sum(HeightOf) + (Pad * 2)));
         OffsetLeft = -size.X - 20;
         OffsetRight = -20;
         OffsetTop = -size.Y / 2;
@@ -55,13 +58,15 @@ public partial class SackPanel : Control
 
     private Sack Sack => _stage.Trip!.Sack;
 
-    /// <summary>What this goblin has, from top to bottom.</summary>
-    private IEnumerable<(SackArea Area, string Name)> Areas => new[]
+    /// <summary>What this goblin has, from top to bottom and from left to right.</summary>
+    private IEnumerable<(SackArea Area, string Name)[]> Rows => new (SackArea Area, string Name)[][]
     {
-        (Area: SackArea.MAIN, Name: "Sack"),
-        (Area: SackArea.SECRET_POCKET, Name: "Secret pocket"),
-        (Area: SackArea.POTION_SLOTS, Name: "Potion slots"),
-    }.Where(area => Sack.GridOf(area.Area).Cells > 0);
+        [(SackArea.MAIN, "Sack")],
+        [(SackArea.SECRET_POCKET, "Secret pocket"), (SackArea.WEAPON_HAND, "Weapon"), (SackArea.SHIELD_HAND, "Shield")],
+        [(SackArea.POTION_SLOTS, "Potion slots")],
+    }.Select(row => row.Where(area => Sack.GridOf(area.Area).Cells > 0).ToArray()).Where(row => row.Length > 0);
+
+    private IEnumerable<(SackArea Area, string Name)> Areas => Rows.SelectMany(row => row);
 
     /// <summary>Why an item could not go where the player wanted.</summary>
     public static string Why(SackResult result) => result switch
@@ -70,6 +75,7 @@ public partial class SackPanel : Control
         SackResult.CANNOT_TURN => "Can't be turned.",
         SackResult.NOT_FOR_POCKET => "Not in the secret pocket.",
         SackResult.NOT_FOR_POTION_SLOTS => "Only potions and flasks.",
+        SackResult.NOT_FOR_HAND => "Not for that hand.",
         SackResult.LOCKED => "The curse holds it in place.",
         SackResult.STACK_FULL => "Stack full.",
         _ => "They don't stack.",
@@ -238,10 +244,17 @@ public partial class SackPanel : Control
     private Rect2 Bounds(SackArea area)
     {
         var grid = Sack.GridOf(area);
-        var above = Areas.TakeWhile(other => other.Area != area).Sum(other => TitleHeight + (Sack.GridOf(other.Area).Height * Cell));
+        var above = Rows.TakeWhile(row => row.All(other => other.Area != area)).Sum(HeightOf);
+        var before = Rows.First(row => row.Any(other => other.Area == area))
+            .TakeWhile(other => other.Area != area).Sum(other => (Sack.GridOf(other.Area).Width * Cell) + Gap);
         var left = Mathf.Round((Size.X - (Sack.MainGrid.Width * Cell)) / 2);
-        return new Rect2(left, Pad + above + TitleHeight - 6, grid.Width * Cell, grid.Height * Cell);
+        return new Rect2(left + before, Pad + above + TitleHeight - 6, grid.Width * Cell, grid.Height * Cell);
     }
+
+    private float HeightOf((SackArea Area, string Name)[] row) =>
+        TitleHeight + (row.Max(area => Sack.GridOf(area.Area).Height) * Cell);
+
+    private static bool IsHand(SackArea area) => area is SackArea.WEAPON_HAND or SackArea.SHIELD_HAND;
 
     private Rect2 Place(SackItem item)
     {
@@ -258,8 +271,8 @@ public partial class SackPanel : Control
         Under(GetLocalMousePosition()) is { } target &&
         _stage.Play.Supplies.CanUseOn(dragged.Instance.InstanceId, target.Instance.InstanceId) ? target : null;
 
-    /// <summary>The area and square an item held here would go to, or null when it is not over a grid.</summary>
-    private (SackArea Area, GridPoint Origin)? Target(Vector2 topLeft)
+    /// <summary>Where an item held here would go, or null when it is not over a grid. In a hand there is only one way to hold it.</summary>
+    private PackedPlace? Target(Vector2 topLeft)
     {
         // The square under the item's first square counts, so a small slip is forgiven.
         var middle = topLeft + new Vector2(Cell / 2, Cell / 2);
@@ -269,7 +282,9 @@ public partial class SackPanel : Control
             if (bounds.HasPoint(middle))
             {
                 var square = ((middle - bounds.Position) / Cell).Floor();
-                return (area, new GridPoint((int)square.X, (int)square.Y));
+                return IsHand(area)
+                    ? new PackedPlace(area, default, 0)
+                    : new PackedPlace(area, new GridPoint((int)square.X, (int)square.Y), _rotation);
             }
         }
 
@@ -306,7 +321,7 @@ public partial class SackPanel : Control
 
         if (Target(mouse - (_grab * Cell)) is { } spot)
         {
-            TryPut(item, spot.Area, spot.Origin, _rotation);
+            TryPut(item, spot.Area, spot.Origin, spot.Rotation);
         }
     }
 
@@ -319,7 +334,7 @@ public partial class SackPanel : Control
         }
         else
         {
-            _say(Why(reason));
+            _say(reason == SackResult.OVERLAP && IsHand(area) ? "That hand is full." : Why(reason));
         }
     }
 
@@ -341,7 +356,7 @@ public partial class SackPanel : Control
     /// <summary>Left of the sack, next to the item, and as big as its words.</summary>
     private void DrawLabel(SackItem item)
     {
-        var words = _data.Items.Label(item.Instance, _stage.Trip!.Perks);
+        var words = _data.Items.Label(item.Instance, _stage.Trip!.Perks, Sack.CanHoldGear);
         var width = Math.Min(WidestLabel, Mathf.Ceil(ThemeDB.FallbackFont.GetMultilineStringSize(words, fontSize: LabelFont).X) + 1);
         var height = Mathf.Ceil(ThemeDB.FallbackFont.GetMultilineStringSize(words, width: width, fontSize: LabelFont).Y);
         var size = new Vector2(width, height) + new Vector2(LabelPad * 2, LabelPad * 2);
@@ -371,8 +386,8 @@ public partial class SackPanel : Control
             return;
         }
 
-        var size = _rotation % 180 == 0 ? item.Def.Footprint : new GridFootprint(item.Def.Footprint.Height, item.Def.Footprint.Width);
-        var fits = Sack.CheckMove(item.Instance.InstanceId, target.Area, target.Origin, _rotation) == SackResult.OK;
+        var size = target.Rotation % 180 == 0 ? item.Def.Footprint : new GridFootprint(item.Def.Footprint.Height, item.Def.Footprint.Width);
+        var fits = Sack.CheckMove(item.Instance.InstanceId, target.Area, target.Origin, target.Rotation) == SackResult.OK;
         DrawRect(
             new Rect2(
                 Bounds(target.Area).Position + (new Vector2(target.Origin.X, target.Origin.Y) * Cell),

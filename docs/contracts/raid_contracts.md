@@ -13,7 +13,7 @@ What stash raids promise to the rest of the game. Built in M2.4 and M2.5 from ru
    `Campaign.StartRaid(RaidSetup, seed)` takes the goblin, its sack, traps, bait and the lockbox. A setup that is not possible throws,
    and changes nothing. Use a fresh seed for every raid.
 3. Make one `RaidPlay` from the campaign and call `Step` with small, equal steps, such as 1/30 s. `PullRope`, `SetTrap` and `Stab` go
-   through it. Everything else goes through its `Goblin`, `Tricks` and `Supplies`, as on any floor.
+   through it. Everything else goes through its `Goblin`, `Tricks`, `Moves` and `Supplies`, as on any floor.
 4. Stop when `Result` is set. The stash, the purse, Heat and the raiders' level are then already changed and saved.
 
 `HeadlessRaid` does steps 3 and 4 with recorded actions, like `HeadlessRun` does for trips. The game and replays use it.
@@ -54,9 +54,10 @@ A squad has 100. It counts for everyone together.
 |---|---|
 | A trap | As in the table below. Half as much again within 5 s of the last trap that caught someone |
 | Something the goblin throws, lays or slams blinds, trips or holds a raider | 4 for each |
+| The Hobgoblin knocks a raider out, see [his moves](hobgoblin.md#in-a-raid) | 4 |
 | A raider falls | 25 |
 
-A raider who holds bait or a bag loses half as much to traps and bombs. Each level above 1 makes the squad 10% harder to scare. A trap that
+A raider who holds bait or a bag loses half as much to traps, bombs and knock-outs. Each level above 1 makes the squad 10% harder to scare. A trap that
 catches nobody is wasted, and does not start a chain. Gold teeth and hexes stop, slow or hurt raiders as anywhere else, but don't scare them.
 
 ## Traps

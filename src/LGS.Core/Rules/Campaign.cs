@@ -677,7 +677,8 @@ public sealed partial class Campaign
             new[]
             {
                 hero.OnRoute ?? 0, hero.RejoinAt, hero.SearchedSeconds, hero.NextHitSeconds, hero.StaggeredSeconds, hero.SteadySeconds,
-                hero.BlindSeconds, hero.StuckSeconds, hero.BaitedSeconds, hero.RageSeconds,
+                hero.BlindSeconds, hero.StuckSeconds, hero.BaitedSeconds, hero.RageSeconds, hero.KnockedOutSeconds,
+                hero.OffBalanceSeconds, hero.RaiseSeconds ?? 0,
             }.All(IsTime);
 
         static bool IsMonster(MonsterSnapshot? monster) =>
@@ -700,7 +701,10 @@ public sealed partial class Campaign
         foreach (var carried in state.Carried)
         {
             var item = carried.Item;
-            var area = carried.InPocket ? SackArea.SECRET_POCKET : carried.InPotionSlot ? SackArea.POTION_SLOTS : SackArea.MAIN;
+            var area = carried.InPocket ? SackArea.SECRET_POCKET
+                : carried.InPotionSlot ? SackArea.POTION_SLOTS
+                : carried.InHand ? Sack.HandFor(_catalog.Items[item.DefId]) ?? SackArea.WEAPON_HAND
+                : SackArea.MAIN;
             if (item.Placement is not { HasValidRotation: true } placement ||
                 sack.Place(item, area, placement.Origin, placement.Rotation) != SackResult.OK)
             {

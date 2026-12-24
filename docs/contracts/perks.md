@@ -22,8 +22,8 @@ A tier 1 perk costs 400 XP, tier 2 costs 1,000 and tier 3 costs 2,500. It is bou
 those of its own tree, or any goblin. A goblin wears up to five, besides its starting perk. Swapping is free at home and
 impossible during a trip (`Campaign.BuyPerk`, `Campaign.Equip`). Nothing but the price stands in the way of a perk.
 
-`PerkIds.IsForSale` leaves out ten perks. Four belong to the Hobgoblin and come with raids (Milestone 2). The others act on
-things the game does not have yet:
+`PerkIds.IsForSale` leaves out ten perks. Four belong to [the Hobgoblin](hobgoblin.md), 30 to 33, and wait until Vinny has
+played with him. The others act on things the game does not have yet:
 
 | Perk | Waits for |
 |---|---|
@@ -43,7 +43,7 @@ To add one of these later, build it, take its number out of `PerkIds.Later`, and
 | Perk | Rule |
 |---|---|
 | 1 Sneak's starting perk | Crouches 20% faster. Pulls things off bodies in 25% less time |
-| 2 Velvet Fingers | Steals the most valuable thing a hero carries, in 1 s within reach. The hero must be resting or fighting monsters, with suspicion below 50. Once per hero per floor. Without room in the sack, the loot lands at the goblin's feet |
+| 2 Velvet Fingers | Steals the most valuable thing a hero carries, in 1 s within reach. The hero must be resting or fighting monsters, with suspicion below 50. Once per hero per floor. Without room in the sack, the loot lands at the goblin's feet. Robbing someone the Hobgoblin has knocked out takes no perk |
 | 3 Gutter Silhouette | Noticed 65% slower while crouched and still outside bright light |
 | 5 Snuff-Dart | Puts out the Mage's light from up to 7 m, for 8 s, every 12 s. Silent |
 | 8 Pack-Rat Geometry | Weapons, armour and treasure that clink weigh 10% less next to cloth, once |

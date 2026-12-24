@@ -22,10 +22,10 @@ You need Godot 4.8 or later, .NET edition, and the .NET 10 SDK.
 | Tab | The sack: drag items to move them, R turns them, drag them out to drop them, right-click to eat or drink. Drag wax, silk or Holy Water onto an item to use it there. |
 | 1 to 5 | Use the item on that key: eat it, drink it, lay it, throw it at the mouse, or slam with it. In the sack, point at an item and press a number to put it on that key. |
 | R | Flip a cursed hourglass, also with the sack closed |
-| Space | Stab |
+| Space | Stab. The Hobgoblin knocks out a hero who isn't after him, or parries a blow. |
 | M | Mend the sack with a Sinew-and-Needle Kit |
 | B | Bribe a monster, sell it something, or trade with Barnaby |
-| E | With Velvet Fingers: steal from a hero who is resting or fighting |
+| E | Take what a knocked-out hero carries. With Velvet Fingers: steal from a hero who is resting or fighting |
 | F | With Snuff-Dart: put out the Mage's light |
 | X | With Play Possum: play dead, for as long as you lie still |
 | C | With Volatile Recycling: crush something shattered into dust. It takes what the mouse points at in the sack, or else the least valuable thing. |
@@ -47,6 +47,13 @@ of the screen point to the dumbwaiter, if you carry the compass, and to your new
 Trips earn XP, which all goblins share. At home, **Perks** shows what the chosen goblin can buy and wear, and what each
 perk does. A goblin takes up to five along, besides the one it starts with. The rules are in
 [perks.md](../docs/contracts/perks.md).
+
+## The Hobgoblin
+
+He fights with **Space**. A hero who isn't after him goes down for a while, and **E** takes what they carry. A hunter raises
+their weapon before they hit him: press **Space** once it is gold, and the blow does nothing. Most heroes then stumble, and
+**Space** knocks them out. He holds a weapon and a shield, shown below the sack, which make both moves better. The rules are
+in [hobgoblin.md](../docs/contracts/hobgoblin.md).
 
 ## Raids
 

@@ -9,13 +9,19 @@ public enum SackArea
 
     /// <summary>The Alchemist's row of single squares for potions, powders and herbs. Nothing in it clinks.</summary>
     POTION_SLOTS,
+
+    /// <summary>What the Hobgoblin fights with. See <see cref="HandRules"/>.</summary>
+    WEAPON_HAND,
+
+    /// <summary>What the Hobgoblin wards off blows with.</summary>
+    SHIELD_HAND,
 }
 
 /// <summary>Why a player's action worked or was refused. A refusal changes nothing.</summary>
 public enum SackResult
 {
     OK, OUT_OF_BOUNDS, OVERLAP, CANNOT_TURN, NOT_FOR_POCKET, LOCKED, CANNOT_STACK, STACK_FULL,
-    NOT_FOR_POTION_SLOTS,
+    NOT_FOR_POTION_SLOTS, NOT_FOR_HAND,
 }
 
 public sealed record SackItem(ItemDef Def, ItemInstance Instance, SackArea Area)
@@ -26,12 +32,17 @@ public sealed record SackItem(ItemDef Def, ItemInstance Instance, SackArea Area)
 public sealed record PackedPlace(SackArea Area, GridPoint Origin, int Rotation);
 
 /// <summary>
-/// What one goblin carries: the main sack, the secret pocket and for some also potion slots, each its own grid with
-/// (0, 0) at the top left. The pocket takes only SECRET_POCKET_OK items. An item with an
-/// active GRID_LOCK curse can be put in, but not moved or taken out until it is cleansed.
+/// What one goblin carries: the main sack, the secret pocket and for some also potion slots or two hands, each its own
+/// grid with (0, 0) at the top left. The pocket takes only SECRET_POCKET_OK items, and a hand takes one item with the
+/// HOBGOBLIN_COMBAT tag. An item with an active GRID_LOCK curse can be put in, but not moved or taken out until it is
+/// cleansed.
 /// </summary>
 public sealed class Sack
 {
+    // The longest weapon and the largest shield that he can hold.
+    private static readonly GridFootprint WeaponHand = new(1, 3);
+    private static readonly GridFootprint ShieldHand = new(2, 2);
+
     private readonly IReadOnlyDictionary<string, ItemDef> _catalog;
     private readonly List<SackItem> _items = [];
 
@@ -43,6 +54,7 @@ public sealed class Sack
     {
         _perks = perks;
         PotionGrid = goblin.ReagentSlots > 0 ? new GridFootprint(goblin.ReagentSlots, 1) : default;
+        CanHoldGear = goblin.Id == GoblinVariantId.HOBGOBLIN;
     }
 
     public Sack(GridFootprint mainGrid, GridFootprint pocketGrid, IReadOnlyDictionary<string, ItemDef> catalog)
@@ -63,6 +75,12 @@ public sealed class Sack
 
     /// <summary>0 by 0 for goblins without potion slots.</summary>
     public GridFootprint PotionGrid { get; }
+
+    /// <summary>True for the Hobgoblin, who can hold a weapon and a shield.</summary>
+    public bool CanHoldGear { get; }
+
+    /// <summary>What he holds, one or two items.</summary>
+    public IEnumerable<SackItem> Held => _items.Where(item => item.Area is SackArea.WEAPON_HAND or SackArea.SHIELD_HAND);
 
     public IReadOnlyList<SackItem> Items => _items.AsReadOnly();
 
@@ -100,12 +118,15 @@ public sealed class Sack
         return result;
     }
 
-    /// <summary>The first free place for an item, in the secret pocket if it may go there. Changes nothing.</summary>
+    /// <summary>The first free place for an item, in a hand or the secret pocket if it may go there. Changes nothing.</summary>
     public PackedPlace? FindPlace(ItemInstance item)
     {
         var def = RequireValid(item);
         return (
-            from area in new[] { SackArea.SECRET_POCKET, SackArea.POTION_SLOTS, SackArea.MAIN }
+            from area in new[]
+            {
+                SackArea.WEAPON_HAND, SackArea.SHIELD_HAND, SackArea.SECRET_POCKET, SackArea.POTION_SLOTS, SackArea.MAIN,
+            }
             let grid = GridOf(area)
             from rotation in new[] { 0, 90 }
             from y in Enumerable.Range(0, grid.Height)
@@ -147,6 +168,8 @@ public sealed class Sack
         SackArea.MAIN => MainGrid,
         SackArea.SECRET_POCKET => PocketGrid,
         SackArea.POTION_SLOTS => PotionGrid,
+        SackArea.WEAPON_HAND => CanHoldGear ? WeaponHand : default,
+        SackArea.SHIELD_HAND => CanHoldGear ? ShieldHand : default,
         _ => throw new ArgumentOutOfRangeException(nameof(area), area, null),
     };
 
@@ -321,6 +344,12 @@ public sealed class Sack
             return SackResult.NOT_FOR_POTION_SLOTS;
         }
 
+        var inHand = item.Area is SackArea.WEAPON_HAND or SackArea.SHIELD_HAND;
+        if (inHand && HandFor(item.Def) != item.Area)
+        {
+            return SackResult.NOT_FOR_HAND;
+        }
+
         var (origin, size) = Cells(item);
         var grid = GridOf(item.Area);
         if (origin.X < 0 || origin.Y < 0 || origin.X > grid.Width - size.Width || origin.Y > grid.Height - size.Height)
@@ -328,7 +357,7 @@ public sealed class Sack
             return SackResult.OUT_OF_BOUNDS;
         }
 
-        return ItemsIn(item.Area).Any(other => other.Instance.InstanceId != item.Instance.InstanceId && Overlaps(other))
+        return ItemsIn(item.Area).Any(other => other.Instance.InstanceId != item.Instance.InstanceId && (inHand || Overlaps(other)))
             ? SackResult.OVERLAP
             : SackResult.OK;
 
@@ -339,6 +368,10 @@ public sealed class Sack
                    origin.Y < otherOrigin.Y + otherSize.Height && otherOrigin.Y < origin.Y + size.Height;
         }
     }
+
+    /// <summary>The hand that an item is made for, or null.</summary>
+    internal static SackArea? HandFor(ItemDef def) => !def.Tags.Contains(ItemTag.HOBGOBLIN_COMBAT) ? null
+        : def.Tags.Contains(ItemTag.SHIELD) ? SackArea.SHIELD_HAND : SackArea.WEAPON_HAND;
 
     /// <summary>True for items that share a side. Corners do not count.</summary>
     private static bool Touch(SackItem item, SackItem other)

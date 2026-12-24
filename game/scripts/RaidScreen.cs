@@ -25,7 +25,7 @@ public partial class RaidScreen : StageScreen
     private readonly double _heatBefore;
     private readonly RaidPanel _panel = null!;
     private RaidResultPanel? _end;
-    private (HeroState Activity, bool DoorBroken, bool GoblinOut, int Sprung) _before;
+    private (HeroState Activity, bool DoorBroken, bool GoblinOut, int Sprung, IReadOnlyList<HeroClassId> Bags) _before;
 
     public RaidScreen()
     {
@@ -59,8 +59,8 @@ public partial class RaidScreen : StageScreen
     /// <summary>Whoever joins during practice does not join the real game.</summary>
     protected override IEnumerable<GoblinVariantId> Joined => _practice ? [] : base.Joined;
 
-    private (HeroState, bool, bool, int) Now =>
-        (_raid.Play.Raiders.Activity, _raid.Play.Raiders.DoorBroken, _raid.Play.GoblinIsOut, _raid.Play.Sprung.Count);
+    private (HeroState, bool, bool, int, IReadOnlyList<HeroClassId>) Now =>
+        (_raid.Play.Raiders.Activity, _raid.Play.Raiders.DoorBroken, _raid.Play.GoblinIsOut, _raid.Play.Sprung.Count, _raid.Play.Fight.Loaded);
 
     protected override FloorDrawing NewDrawing() => new BurrowDrawing(Data, _raid);
 
@@ -94,6 +94,13 @@ public partial class RaidScreen : StageScreen
         if (play.Raiders.Activity != _before.Activity)
         {
             Tell(play.Raiders.Activity);
+        }
+
+        // Raiders who fall or panic drop theirs, which the messages about that tell.
+        if (play.Raiders.Activity != HeroState.PANIC &&
+            play.Raiders.Heroes.Any(hero => hero.KnockedOut && _before.Bags.Contains(hero.Def.Id) && !play.Fight.Loaded.Contains(hero.Def.Id)))
+        {
+            Hud.Say("You take the bag back.");
         }
 
         if (play.Raiders.DoorBroken && !_before.DoorBroken)
