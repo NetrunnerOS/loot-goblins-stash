@@ -86,8 +86,10 @@ docs/adr/                      Architecture decision records
 ## Adding art
 
 The item icons are made with [tools/icon-maker](tools/icon-maker/README.md), the frames, buttons and bars with
-[tools/ui-maker](tools/ui-maker/README.md), and the floors and walls with
-[tools/tile-maker](tools/tile-maker/README.md).
+[tools/ui-maker](tools/ui-maker/README.md), the floors and walls with
+[tools/tile-maker](tools/tile-maker/README.md), and the goblin with
+[tools/goblin-maker](tools/goblin-maker/README.md). What the game expects from pictures is in the
+[art contract](docs/contracts/art_manifest_contract.md).
 
 Put finished pictures in `game/assets/runtime/<batch>/`, named like
 `item/icon/001__rusted-squires-shortsword@1x.png`, then run:

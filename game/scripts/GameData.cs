@@ -71,6 +71,15 @@ public sealed class GameData
         return (atlas, new Rect2(entry.X, entry.Y, entry.Width, entry.Height));
     }
 
+    public bool HasPicture(string key) => _art.Contains(key);
+
+    /// <summary>The spot of a picture that stands on the floor, in pixels from its top left corner.</summary>
+    public Vector2 PivotOf(string key)
+    {
+        var entry = _art.Get(key);
+        return new Vector2((float)entry.Pivot[0] * entry.Width, (float)entry.Pivot[1] * entry.Height);
+    }
+
     /// <summary>The edges of a frame that never repeat: left, top, right and bottom. Null for other pictures.</summary>
     public IReadOnlyList<int>? SliceOf(string key) => _art.Get(key).Slice;
 
