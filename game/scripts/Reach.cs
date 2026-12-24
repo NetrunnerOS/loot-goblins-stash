@@ -32,7 +32,7 @@ public abstract class Reach(GameData data, HeadlessStage stage)
             : null;
     }
 
-    /// <summary>Pockets to pick, and then loot, the nearest first.</summary>
+    /// <summary>Heroes to rob, and then loot, the nearest first.</summary>
     protected List<Option> Taking()
     {
         var goblin = stage.Play.Goblin;
@@ -44,7 +44,7 @@ public abstract class Reach(GameData data, HeadlessStage stage)
         // First, because the moment passes and the loot on the floor stays.
         if (stage.Play.Tricks.StealTarget is { } hero)
         {
-            options.Insert(0, new Option("steal", $"steal from the {hero.Def.DisplayName}", null, new Steal()));
+            options.Insert(0, new Option("steal", $"{(hero.KnockedOut ? "rob" : "steal from")} the {hero.Def.DisplayName}", null, new Steal()));
         }
 
         return options;

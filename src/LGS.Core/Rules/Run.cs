@@ -598,6 +598,7 @@ public sealed class Run
             .. Sack.Items.Select(item => new CarriedItem(item.Instance, item.Area == SackArea.SECRET_POCKET)
             {
                 InPotionSlot = item.Area == SackArea.POTION_SLOTS,
+                InHand = item.Area is SackArea.WEAPON_HAND or SackArea.SHIELD_HAND,
             }),
         ],
         [.. _packed.Order(StringComparer.Ordinal)],

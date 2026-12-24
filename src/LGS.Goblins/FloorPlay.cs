@@ -55,6 +55,7 @@ public sealed class FloorPlay : IGoblinPlay
         }
 
         Tricks = new PerkTricks(_run, floor, Goblin, _squads, catalog, tuning, Keep);
+        Moves = new HobgoblinMoves(_run, Goblin, _squads, tuning, _ => Keep());
         Supplies = new Supplies(_run, floor, Goblin, _squads, _monsters, tuning, Hear, Keep);
     }
 
@@ -62,6 +63,9 @@ public sealed class FloorPlay : IGoblinPlay
 
     /// <summary>What the goblin's perks let it do to heroes.</summary>
     public PerkTricks Tricks { get; }
+
+    /// <summary>How the Hobgoblin fights.</summary>
+    public HobgoblinMoves Moves { get; }
 
     /// <summary>What the goblin throws, lays and wraps.</summary>
     public Supplies Supplies { get; }
@@ -130,6 +134,7 @@ public sealed class FloorPlay : IGoblinPlay
             Spotted();
         }
 
+        Moves.Step(seconds);
         Supplies.Step(seconds);
         Curses = _run.StepCurses(seconds);
         foreach (var noise in Curses.Where(curse => curse.What == CurseHappening.NOISE))

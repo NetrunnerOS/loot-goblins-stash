@@ -12,6 +12,9 @@ public interface IGoblinPlay
     /// <summary>What the goblin's perks let it do to heroes.</summary>
     PerkTricks Tricks { get; }
 
+    /// <summary>How the Hobgoblin fights.</summary>
+    HobgoblinMoves Moves { get; }
+
     /// <summary>What the goblin throws, lays and wraps.</summary>
     Supplies Supplies { get; }
 
@@ -33,7 +36,7 @@ public interface IGoblinPlay
     /// <summary>Turns an item upside down where it lies.</summary>
     SackResult Flip(string instanceId);
 
-    /// <summary>Stabs the nearest hero in reach.</summary>
+    /// <summary>Stabs the nearest hero in reach. The Hobgoblin uses <see cref="Moves"/> instead.</summary>
     /// <returns>The hero it struck, or null.</returns>
     Hero? Stab();
 }

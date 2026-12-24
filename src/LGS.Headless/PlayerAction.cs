@@ -20,6 +20,7 @@ namespace LGS.Headless;
 [JsonDerivedType(typeof(Use), "use")]
 [JsonDerivedType(typeof(UseOn), "useOn")]
 [JsonDerivedType(typeof(Stab), "stab")]
+[JsonDerivedType(typeof(Strike), "strike")]
 [JsonDerivedType(typeof(Steal), "steal")]
 [JsonDerivedType(typeof(SnuffLight), "snuff")]
 [JsonDerivedType(typeof(PlayDead), "playDead")]
@@ -77,7 +78,10 @@ public sealed record CastHex(string Item, HexKind Kind) : PlayerAction;
 
 public sealed record Stab : PlayerAction;
 
-/// <summary>Picks the pocket of the nearest busy hero.</summary>
+/// <summary>The Hobgoblin knocks someone out or parries, whatever <see cref="HobgoblinMoves.Check"/> says.</summary>
+public sealed record Strike : PlayerAction;
+
+/// <summary>Picks the pocket of the nearest busy hero, or robs one who is knocked out.</summary>
 public sealed record Steal : PlayerAction;
 
 /// <summary>Puts out the nearest hero's light with a pebble.</summary>

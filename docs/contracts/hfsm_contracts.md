@@ -35,7 +35,7 @@ A squad shares one `Activity`. A hero's own suspicion overrides it. `HeroSquad.S
 | Hits | Only a hunter who notices the goblin and has it in reach, once every 2 s |
 | Cut-off | From Floor 7, a hunting Rogue who is not the closest avoids the chaser's last corridor, if the other way is at most 110 m |
 | Caught | At 0 health, whatever the cause. Being seen, chased or hit is not being caught |
-| Shiv | Small goblins only. 8 damage, or 16 to a hero with no suspicion. Counts as being spotted |
+| Shiv | Not the Hobgoblin. 8 damage, or 16 to a hero with no suspicion. Counts as being spotted |
 | Fallen heroes | Stay where they fell, with their loot beside them |
 | Clock | Starts anew on each floor. At 5 minutes a second squad, one level higher, comes in and searches every main and side room. It never leaves by itself. From 8 minutes every hero knows where the goblin is |
 | Saving | Squads, their loot, monsters, traps and the clock are saved on every event, and otherwise every 5 s. A hunted goblin comes back where it was. Any other goblin comes back at the entrance |
@@ -49,6 +49,9 @@ What the goblin throws can blind a hero (`Blind`), trip them (`Trip`), hold them
 squad look at a body (`Lure`), slow it, or make its heroes hit each other (`Enrage`). None of it tells them where the goblin is.
 `GoblinPresence.IsHiddenFrom` says from where smoke hides the goblin, which stops sight but not hearing. While `CampStinks` is set, a resting
 squad waits in the corridor outside its camp, with everyone looking around, and rests on afterwards. The items are in [items.md](items.md).
+
+The Hobgoblin can knock a hero out (`KnockOut`) and parry their hits (`GoblinPresence.Parries`). Against him, heroes raise their weapon before
+they hit. See [the Hobgoblin](hobgoblin.md).
 
 ## Where the design differs
 

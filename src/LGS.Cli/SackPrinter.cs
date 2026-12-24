@@ -16,6 +16,11 @@ public static class SackPrinter
 
         PrintGrid($"{owner} sack", sack.MainGrid, SackArea.MAIN);
         PrintGrid("Secret pocket", sack.PocketGrid, SackArea.SECRET_POCKET);
+        if (sack.CanHoldGear)
+        {
+            PrintGrid("Weapon hand", sack.GridOf(SackArea.WEAPON_HAND), SackArea.WEAPON_HAND);
+            PrintGrid("Shield hand", sack.GridOf(SackArea.SHIELD_HAND), SackArea.SHIELD_HAND);
+        }
 
         if (sack.Items.Count > 0)
         {

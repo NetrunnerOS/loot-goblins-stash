@@ -64,7 +64,7 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | M2.3c | Sneak animation set. Then write and freeze the art contract, `docs/contracts/art_manifest_contract.md` | ☐ |
 | M2.4 | Stash Raid simulation: 3 zones, traps, morale/greed. Then write and freeze the raid contract, `docs/contracts/raid_contracts.md` | ✅ |
 | M2.5 | Raid debug play + four upgrade tiers ([rules](../contracts/raid_contracts.md)) | ✅ |
-| M2.6 | Hobgoblin rules: vents, stance, bribe, combat hand, parry/sap | ☐ |
+| M2.6 | Hobgoblin rules: vents, stance, bribe, combat hand, parry/sap ([rules](../contracts/hobgoblin.md)). His four perks wait until Vinny has played with him | ✅ |
 | M2.7 | Unlock persistence + save migration ([rules](../contracts/unlocks.md)) | ✅ |
 | M2.8 | Art batch 3: denizens, F3/F4, Hobgoblin animations | ☐ |
 | M2.9 | End-to-end acceptance + performance capture | ☐ |
@@ -109,12 +109,14 @@ After Vinny's first playtest on 2026-12-23 everyone moves 33% faster (`movement.
 30 steps a second instead of 10, goblins keep their speed along walls and slip into openings beside them, and `Walker`
 draws bodies that step and lean.
 M1.11 makes curses, perks and [items](../contracts/items.md) work. Of the treasures and gifts, 20 do something, and 12 wait for
-later turns.
+later turns. Two of those now work in the Hobgoblin's hands.
 M2.4 adds `LGS.StashRaid`: `RaidPlay` runs a raid on the goblin's burrow, with traps, morale and three endings. `Campaign` starts and
 ends it, and `RaidDefender` in `LGS.Headless` is a test player for it.
 M2.7 makes players [earn the Pry-Rat and the Hobgoblin](../contracts/unlocks.md), converts older saves, and adds a way to start over.
 M2.5 puts raids on the screen: `RaidSetupScreen` to prepare, `RaidScreen` to defend, and practice raids that change nothing. Cogs build
 four upgrades of the burrow. Trips wait while a raid is due.
+M2.6 gives the Hobgoblin [two moves and two hands](../contracts/hobgoblin.md), for trips and raids: `HobgoblinMoves` for the knock-out and the parry, and
+places for a weapon and a shield in `Sack`. His perks 30 to 33 wait until Vinny has played with him.
 Milestone 0 is closed.
 Its follow-ups are below.
 

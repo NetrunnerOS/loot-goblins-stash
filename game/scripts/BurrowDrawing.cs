@@ -132,9 +132,7 @@ public partial class BurrowDrawing : FloorDrawing
 
     private void DrawItem(ItemInstance item, Vector2 at)
     {
-        var (atlas, region) = Data.Picture($"item.icon.{item.DefId}");
-        var size = region.Size * Math.Min(1, 36 / Math.Max(region.Size.X, region.Size.Y));
         DrawEllipse(at, 13, 5, new Color(Look.Ink, 0.5f));
-        DrawTextureRectRegion(atlas, new Rect2(at - new Vector2(size.X / 2, size.Y - 4), size), region);
+        DrawIcon(item.DefId, at + new Vector2(0, 4), 36, Colors.White);
     }
 }

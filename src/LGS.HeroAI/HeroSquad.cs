@@ -27,6 +27,12 @@ public sealed record GoblinPresence(
 
     /// <summary>True for a spot from which smoke hides the goblin. Whoever stands there can still hear it.</summary>
     public Predicate<WorldPoint> IsHiddenFrom { get; init; } = _ => false;
+
+    /// <summary>
+    /// Asked when a hero's blow is about to land, and true when the goblin wards it off. Heroes raise their weapon
+    /// before they hit a goblin that can do that. Null for one that cannot, which they hit at once.
+    /// </summary>
+    public Func<Hero, bool>? Parries { get; init; }
 }
 
 /// <summary>A hero struck the goblin.</summary>
@@ -38,7 +44,7 @@ public sealed record HeroHit(HeroClassId By, int Damage);
 /// A suspicious hero walks over to check the last place they noticed the goblin while the others carry on. A
 /// hunting hero chases it, hits it when it is in reach, and shouts once so that squadmates nearby come and look.
 /// </summary>
-public class HeroSquad
+public partial class HeroSquad
 {
     private protected const double SlackM = 1e-6;
 
@@ -186,7 +192,7 @@ public class HeroSquad
 
         for (var i = 0; i < noticed.Length; i++)
         {
-            if (Heroes[i].Active)
+            if (Heroes[i].Awake)
             {
                 UpdateAlert(Heroes[i], noticed[i], SlotM(i));
             }
@@ -204,8 +210,17 @@ public class HeroSquad
             hero.BlindSeconds = Math.Max(0, hero.BlindSeconds - seconds);
             hero.StuckSeconds = Math.Max(0, hero.StuckSeconds - seconds);
             hero.BaitedSeconds = Math.Max(0, hero.BaitedSeconds - seconds);
+            hero.OffBalanceSeconds = Math.Max(0, hero.OffBalanceSeconds - seconds);
+            var raised = hero.RaiseSeconds;
+            hero.RaiseSeconds = null;
             if (!hero.Active)
             {
+                continue;
+            }
+
+            if (hero.KnockedOut)
+            {
+                LieStill(hero, seconds);
                 continue;
             }
 
@@ -243,7 +258,14 @@ public class HeroSquad
             }
 
             GoToGoblin(hero, noticed[i], seconds);
-            if (noticed[i] && hero.Alert == HeroState.GOBLIN_HUNT && hero.NextHitSeconds <= SlackM &&
+            if (goblin?.Parries is not null)
+            {
+                if (Swing(hero, goblin, noticed[i], raised, seconds))
+                {
+                    hits.Add(new HeroHit(hero.Def.Id, _rules.HitDamage(hero.Def, Level)));
+                }
+            }
+            else if (noticed[i] && hero.Alert == HeroState.GOBLIN_HUNT && hero.NextHitSeconds <= SlackM &&
                 IsInReach(hero, goblin!.Position, hero.Def.HitReachM))
             {
                 hero.NextHitSeconds = _tuning.Value("hero.hit.seconds");
@@ -329,7 +351,7 @@ public class HeroSquad
     public void Blind(Hero hero, double seconds) => hero.BlindSeconds = Math.Max(hero.BlindSeconds, seconds);
 
     /// <summary>True for a hero who chases the goblin, or runs from the floor.</summary>
-    public bool IsRunning(Hero hero) => hero.Active && (hero.Alert == HeroState.GOBLIN_HUNT || Activity == HeroState.PANIC);
+    public bool IsRunning(Hero hero) => hero.Awake && (hero.Alert == HeroState.GOBLIN_HUNT || Activity == HeroState.PANIC);
 
     /// <summary>True for a hero who fights monsters or rests, and does not feel a hand in their bag.</summary>
     public bool IsBusy(Hero hero) => hero.Active && hero.Alert != HeroState.GOBLIN_HUNT &&
@@ -408,7 +430,7 @@ public class HeroSquad
         }
 
         foreach (var hero in Heroes.Where(hero =>
-            hero.Active && !hero.Raging && hero.Alert != HeroState.GOBLIN_HUNT && notices(hero)))
+            hero.Awake && !hero.Raging && hero.Alert != HeroState.GOBLIN_HUNT && notices(hero)))
         {
             hero.Meter = _detection.AfterHearing(hero.Meter);
             hero.LastKnown = spot;
@@ -416,11 +438,11 @@ public class HeroSquad
         }
     }
 
-    /// <summary>Only a standing hero who carries a burning light and is not blinded lights the floor.</summary>
+    /// <summary>Only a hero on their feet who carries a burning light and is not blinded lights the floor.</summary>
     public TileLight LightAt(WorldPoint point)
     {
         var nearest = Heroes
-            .Where(hero => hero.Def.CarriesLight && hero.Active && !hero.Blinded && !hero.LightOut && _map.CanSee(hero.Position, point))
+            .Where(hero => hero.Def.CarriesLight && hero.Awake && !hero.Blinded && !hero.LightOut && _map.CanSee(hero.Position, point))
             .Select(hero => hero.Position.DistanceTo(point))
             .DefaultIfEmpty(double.PositiveInfinity)
             .Min();
@@ -454,7 +476,7 @@ public class HeroSquad
     /// <returns>True when the hero noticed the goblin during this step.</returns>
     private bool Notice(Hero hero, GoblinPresence? goblin, TileLight light, double seconds)
     {
-        if (goblin is null || Activity == HeroState.PANIC || hero.Raging)
+        if (goblin is null || Activity == HeroState.PANIC || hero.Raging || hero.KnockedOut)
         {
             hero.Meter = _detection.Step(hero.Meter, 0, seconds);
             return false;
@@ -495,7 +517,7 @@ public class HeroSquad
         for (var i = 0; i < noticed.Length; i++)
         {
             var hero = Heroes[i];
-            if (!hero.Active)
+            if (!hero.Awake)
             {
                 continue;
             }
@@ -594,7 +616,7 @@ public class HeroSquad
     private void Shout(Hero shouter)
     {
         foreach (var hero in Heroes.Where(
-            hero => hero.Active && hero.Alert != HeroState.GOBLIN_HUNT && hero != shouter))
+            hero => hero.Awake && hero.Alert != HeroState.GOBLIN_HUNT && hero != shouter))
         {
             var wall = _map.CanSee(shouter.Position, hero.Position) ? _openAir : _wall;
             if (shouter.Position.DistanceTo(hero.Position) * wall <= _shoutM)
@@ -832,7 +854,7 @@ public class HeroSquad
     private void Fall(Hero fallen)
     {
         DropLoot(fallen);
-        (fallen.BaitedSeconds, fallen.RageSeconds) = (0, 0);
+        (fallen.BaitedSeconds, fallen.RageSeconds, fallen.KnockedOutSeconds, fallen.OffBalanceSeconds) = (0, 0, 0, 0);
         if (Activity == HeroState.PANIC || Heroes.Count(hero => hero.Fallen) < _tuning.Value("hero.panicFallen"))
         {
             return;

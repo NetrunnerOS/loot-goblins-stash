@@ -59,7 +59,12 @@ public sealed class RaidPlay : IGoblinPlay
         var floor = Burrow.FloorFor(_raid.Seed);
         HeroSquad[] squads = [Raiders];
         Goblin = new GoblinOnFloor(defender, floor, catalog, tuning);
-        Tricks = new PerkTricks(defender, floor, Goblin, squads, catalog, tuning, Keep);
+        Tricks = new PerkTricks(defender, floor, Goblin, squads, catalog, tuning, Keep)
+        {
+            HasBag = hero => Fight.Loaded.Contains(hero.Def.Id),
+            TakeBag = hero => Fight = Fight with { Loaded = [.. Fight.Loaded.Where(id => id != hero.Def.Id)] },
+        };
+        Moves = new HobgoblinMoves(defender, Goblin, squads, tuning, AfterKnockOut);
         Supplies = new Supplies(
             defender, floor, Goblin, squads, new MonstersOnFloor(campaign, defender, floor, catalog, tuning), tuning, Hear, AfterSupply);
         _fallen = Fallen;
@@ -71,6 +76,9 @@ public sealed class RaidPlay : IGoblinPlay
 
     /// <summary>What the goblin's perks let it do to heroes.</summary>
     public PerkTricks Tricks { get; }
+
+    /// <summary>How the Hobgoblin fights.</summary>
+    public HobgoblinMoves Moves { get; }
 
     /// <summary>What the goblin throws, lays and wraps.</summary>
     public Supplies Supplies { get; }
@@ -123,6 +131,8 @@ public sealed class RaidPlay : IGoblinPlay
 
             Tricks.Step(seconds);
         }
+
+        Moves.Step(seconds);
 
         Supplies.Step(seconds);
         ScareBombed();
@@ -287,7 +297,7 @@ public sealed class RaidPlay : IGoblinPlay
             Fight = Fight with
             {
                 Loaded = [.. Raiders.Heroes
-                    .Where(hero => IsUp(hero) && Burrow.IsIn(RaiderSquad.TrueHoard, hero.Position)).Select(hero => hero.Def.Id)],
+                    .Where(hero => IsUp(hero) && !hero.KnockedOut && Burrow.IsIn(RaiderSquad.TrueHoard, hero.Position)).Select(hero => hero.Def.Id)],
             };
         }
     }
@@ -344,6 +354,14 @@ public sealed class RaidPlay : IGoblinPlay
     private void AfterSupply()
     {
         ScareBombed();
+        Settle();
+        Keep();
+    }
+
+    /// <summary>It scares them as much as a bomb that catches one of them.</summary>
+    private void AfterKnockOut(Hero hero)
+    {
+        Scare(HoldsLoot(hero) ? _rules.BombMorale(_raid.Level, 0, 1) : _rules.BombMorale(_raid.Level, 1, 0));
         Settle();
         Keep();
     }

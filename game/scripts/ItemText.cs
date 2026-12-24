@@ -54,6 +54,20 @@ public sealed class ItemText(GameData data)
         _ => null,
     };
 
+    /// <summary>What an item does in the Hobgoblin's hand: a few words, and the details. Null when he can't fight with it.</summary>
+    public (string Does, string Details)? InHand(string id) => id switch
+    {
+        GearIds.RogueDagger => Cuts("gear.rogueDagger.cutDamage"),
+        GearIds.Shortsword => Cuts("gear.shortsword.cutDamage"),
+        TreasureIds.PairedStilettos => Cuts("gear.stilettos.cutDamage"),
+        TreasureIds.SilveredRapier => Cuts("gear.rapier.cutDamage"),
+        GearIds.SunMace => ("In hand: longer knock-outs", $"In your hand, it knocks heroes out for {N("gear.sunMace.knockOutSeconds")} s instead of {N("knockOut.seconds")}."),
+        GearIds.SapCudgel => ("In hand: fells a Vanguard", $"In your hand, it knocks out even the Vanguard, and anyone for {N("gear.sapCudgel.knockOutSeconds")} s instead of {N("knockOut.seconds")}."),
+        GearIds.OakBuckler => ("In hand: easier parries, stops bolts", $"In your hand, you can parry earlier: up to {N("gear.oakBuckler.parrySeconds")} s before the blow. It stops the Mage's bolts too."),
+        GearIds.MithrilBuckler => ("In hand: easy parries, returns bolts", $"In your hand, you can parry much earlier: up to {N("gear.mithrilBuckler.parrySeconds")} s before the blow. The Mage's bolts fly back and do {N("gear.mithrilBuckler.boltDamage")} damage."),
+        _ => null,
+    };
+
     /// <summary>One or two words for a supply on a number key.</summary>
     public static string ShortName(string id) => id switch
     {
@@ -85,13 +99,19 @@ public sealed class ItemText(GameData data)
 
     /// <summary>What the player may know about an item, on a few short lines.</summary>
     /// <param name="perks">Of the goblin who carries it.</param>
-    public string Label(ItemInstance item, GoblinPerks perks)
+    /// <param name="hasHands">That goblin fights with weapons and shields.</param>
+    public string Label(ItemInstance item, GoblinPerks perks, bool hasHands)
     {
         var def = data.Def(item);
         var lines = new List<string> { data.Name(item), $"{data.Worth(item)} gold, {CurseRules.WeightKg(def, item):0.##} kg" };
         if (Use(item.DefId) is { } use)
         {
             lines.Add(use.Does);
+        }
+
+        if (hasHands && InHand(item.DefId) is { } held)
+        {
+            lines.Add(held.Does);
         }
 
         if (item.DefId == SupplyIds.PryBar)
@@ -127,6 +147,9 @@ public sealed class ItemText(GameData data)
     }
 
     public static bool HidesBonus(ItemInstance item) => item is { AffixTier: not null, Identified: false };
+
+    private (string, string) Cuts(string key) =>
+        ($"In hand: parries cut for {N(key)}", $"In your hand, every parry also cuts the hero for {N(key)} damage.");
 
     private string N(string key) => $"{data.Tuning.Value(key):0.#}";
 

@@ -12,7 +12,7 @@ public sealed record BodyScent(GridPoint Tile, ItemTier? Best);
 
 /// <summary>
 /// PROPOSED: what a goblin's perks let it do to heroes, and the dust it leaves on the floor. Without the perk for
-/// it, a trick is refused. Each floor has its own.
+/// it, a trick is refused. Only robbing someone who is knocked out takes no perk. Each floor has its own.
 /// </summary>
 public sealed class PerkTricks
 {
@@ -51,13 +51,18 @@ public sealed class PerkTricks
     /// <summary>Dust that slows heroes.</summary>
     public IReadOnlyList<DustPatch> Dust => _dust.AsReadOnly();
 
-    /// <summary>The nearest hero whose pocket the goblin could pick right now, or null.</summary>
+    /// <summary>Raiders fill bags with loot that is not in <see cref="Hero.Carried"/>.</summary>
+    internal Predicate<Hero> HasBag { get; init; } = _ => false;
+
+    internal Action<Hero> TakeBag { get; init; } = _ => { };
+
+    /// <summary>The nearest hero the goblin could steal from right now, or null.</summary>
     public Hero? StealTarget => Nearest(CanStealFrom);
 
-    /// <summary>What the goblin last stole on this floor.</summary>
+    /// <summary>What the goblin last stole on this floor. Null after a raider's bag, which goes straight back to the hoard.</summary>
     public ItemInstance? Stolen { get; private set; }
 
-    /// <summary>Starts to take the most valuable thing a hero carries. Stand still until it is done.</summary>
+    /// <summary>Starts to take a raider's bag or the most valuable thing a hero carries. Stand still until it is done.</summary>
     /// <returns>False when there is nobody to steal from.</returns>
     public bool Steal()
     {
@@ -66,16 +71,27 @@ public sealed class PerkTricks
             return false;
         }
 
-        _goblin.Start(GoblinTask.STEAL, _tuning.Value("perk.velvet.seconds"), () =>
+        _goblin.Start(GoblinTask.STEAL, _tuning.Value(hero.KnockedOut ? "knockOut.robSeconds" : "perk.velvet.seconds"), () =>
         {
-            // They may have noticed something, or lost it, since.
-            if (CanStealFrom(hero))
+            // They may have noticed something, come to, or lost it, since.
+            if (!CanStealFrom(hero))
+            {
+                return;
+            }
+
+            if (hero.KnockedOut && HasBag(hero))
+            {
+                Stolen = null;
+                TakeBag(hero);
+            }
+            else
             {
                 Stolen = BestOf(hero);
                 SquadOf(hero).Rob(hero, Stolen!);
                 _run.TakeFromHero(Stolen!, _goblin.Position.Tile);
-                _changed();
             }
+
+            _changed();
         });
         return true;
     }
@@ -171,9 +187,10 @@ public sealed class PerkTricks
 
     private IEnumerable<Hero> Heroes => _squads.SelectMany(squad => squad.Heroes);
 
-    private bool CanStealFrom(Hero hero) => _run.Perks.Has(PerkIds.VelvetFingers) &&
-        SquadOf(hero).IsBusy(hero) && hero.Meter < _tuning.Value("perk.velvet.maxMeter") &&
-        !hero.Robbed && hero.Carried.Count > 0 && _goblin.InReach(hero.Position.Tile);
+    private bool CanStealFrom(Hero hero) => IsUp(hero) && _goblin.InReach(hero.Position.Tile) && (hero.KnockedOut
+        ? hero.Carried.Count > 0 || HasBag(hero)
+        : _run.Perks.Has(PerkIds.VelvetFingers) && SquadOf(hero).IsBusy(hero) &&
+            hero.Meter < _tuning.Value("perk.velvet.maxMeter") && !hero.Robbed && hero.Carried.Count > 0);
 
     private Hero? Nearest(Func<Hero, bool> suits) => Heroes
         .Where(hero => IsUp(hero) && suits(hero))
