@@ -9439,7 +9439,7 @@
     },
     "item.icon.001": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 302,
+      "x": 402,
       "y": 446,
       "width": 48,
       "height": 96,
@@ -9453,8 +9453,8 @@
     },
     "item.icon.002": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 802,
-      "y": 546,
+      "x": 102,
+      "y": 646,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -9481,7 +9481,7 @@
     },
     "item.icon.004": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 354,
+      "x": 454,
       "y": 446,
       "width": 48,
       "height": 96,
@@ -9579,8 +9579,8 @@
     },
     "item.icon.011": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 854,
-      "y": 546,
+      "x": 154,
+      "y": 646,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -9649,7 +9649,7 @@
     },
     "item.icon.016": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 406,
+      "x": 506,
       "y": 446,
       "width": 48,
       "height": 96,
@@ -9761,7 +9761,7 @@
     },
     "item.icon.024": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 458,
+      "x": 558,
       "y": 446,
       "width": 48,
       "height": 96,
@@ -9775,8 +9775,8 @@
     },
     "item.icon.025": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 874,
-      "y": 446,
+      "x": 158,
+      "y": 546,
       "width": 96,
       "height": 48,
       "pivot": [
@@ -9803,7 +9803,7 @@
     },
     "item.icon.027": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 2,
+      "x": 258,
       "y": 546,
       "width": 96,
       "height": 48,
@@ -9845,8 +9845,8 @@
     },
     "item.icon.030": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 906,
-      "y": 546,
+      "x": 206,
+      "y": 646,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -9859,7 +9859,7 @@
     },
     "item.icon.031": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 102,
+      "x": 358,
       "y": 546,
       "width": 96,
       "height": 48,
@@ -9915,8 +9915,8 @@
     },
     "item.icon.035": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 958,
-      "y": 546,
+      "x": 258,
+      "y": 646,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -9943,8 +9943,8 @@
     },
     "item.icon.037": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 2,
-      "y": 598,
+      "x": 310,
+      "y": 646,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -9985,7 +9985,7 @@
     },
     "item.icon.040": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 202,
+      "x": 458,
       "y": 546,
       "width": 96,
       "height": 48,
@@ -9999,8 +9999,8 @@
     },
     "item.icon.041": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 54,
-      "y": 598,
+      "x": 362,
+      "y": 646,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10013,8 +10013,8 @@
     },
     "item.icon.042": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 106,
-      "y": 598,
+      "x": 414,
+      "y": 646,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10027,8 +10027,8 @@
     },
     "item.icon.043": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 158,
-      "y": 598,
+      "x": 466,
+      "y": 646,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10041,8 +10041,8 @@
     },
     "item.icon.044": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 210,
-      "y": 598,
+      "x": 518,
+      "y": 646,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10055,8 +10055,8 @@
     },
     "item.icon.045": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 262,
-      "y": 598,
+      "x": 570,
+      "y": 646,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10069,8 +10069,8 @@
     },
     "item.icon.046": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 314,
-      "y": 598,
+      "x": 622,
+      "y": 646,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10083,8 +10083,8 @@
     },
     "item.icon.047": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 366,
-      "y": 598,
+      "x": 674,
+      "y": 646,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10097,7 +10097,7 @@
     },
     "item.icon.048": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 510,
+      "x": 610,
       "y": 446,
       "width": 48,
       "height": 96,
@@ -10111,7 +10111,7 @@
     },
     "item.icon.049": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 562,
+      "x": 662,
       "y": 446,
       "width": 48,
       "height": 96,
@@ -10139,8 +10139,8 @@
     },
     "item.icon.051": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 418,
-      "y": 598,
+      "x": 726,
+      "y": 646,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10181,8 +10181,8 @@
     },
     "item.icon.054": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 470,
-      "y": 598,
+      "x": 778,
+      "y": 646,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10195,8 +10195,8 @@
     },
     "item.icon.055": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 522,
-      "y": 598,
+      "x": 830,
+      "y": 646,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10223,7 +10223,7 @@
     },
     "item.icon.057": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 614,
+      "x": 714,
       "y": 446,
       "width": 48,
       "height": 96,
@@ -10237,7 +10237,7 @@
     },
     "item.icon.058": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 666,
+      "x": 766,
       "y": 446,
       "width": 48,
       "height": 96,
@@ -10251,8 +10251,8 @@
     },
     "item.icon.059": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 574,
-      "y": 598,
+      "x": 882,
+      "y": 646,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10265,7 +10265,7 @@
     },
     "item.icon.060": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 302,
+      "x": 558,
       "y": 546,
       "width": 96,
       "height": 48,
@@ -10293,8 +10293,8 @@
     },
     "item.icon.062": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 626,
-      "y": 598,
+      "x": 934,
+      "y": 646,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10307,7 +10307,7 @@
     },
     "item.icon.063": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 718,
+      "x": 818,
       "y": 446,
       "width": 48,
       "height": 96,
@@ -10321,8 +10321,8 @@
     },
     "item.icon.064": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 678,
-      "y": 598,
+      "x": 2,
+      "y": 698,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10335,7 +10335,7 @@
     },
     "item.icon.065": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 770,
+      "x": 870,
       "y": 446,
       "width": 48,
       "height": 96,
@@ -10349,8 +10349,8 @@
     },
     "item.icon.066": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 730,
-      "y": 598,
+      "x": 54,
+      "y": 698,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10363,8 +10363,8 @@
     },
     "item.icon.067": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 782,
-      "y": 598,
+      "x": 106,
+      "y": 698,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10377,7 +10377,7 @@
     },
     "item.icon.068": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 822,
+      "x": 922,
       "y": 446,
       "width": 48,
       "height": 96,
@@ -10391,8 +10391,8 @@
     },
     "item.icon.069": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 834,
-      "y": 598,
+      "x": 158,
+      "y": 698,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10404,20 +10404,22 @@
       "sha256": "59ca265d04fe9fcf75b03f6abb819755d4d29aecddd9daf43fc0951a41473a8e"
     },
     "item.icon.070": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 154,
-      "y": 2,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 974,
+      "y": 446,
       "width": 48,
       "height": 96,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-05/item/icon/070__gluttons-gold-goblet@1x.png",
+      "sha256": "574b1235fe3fe4555719b758f22593c7494cfc1ddefe4f46cd3b136e7aef63ea"
     },
     "item.icon.071": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 402,
+      "x": 658,
       "y": 546,
       "width": 96,
       "height": 48,
@@ -10445,7 +10447,7 @@
     },
     "item.icon.073": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 502,
+      "x": 758,
       "y": 546,
       "width": 96,
       "height": 48,
@@ -10487,7 +10489,7 @@
     },
     "item.icon.076": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 602,
+      "x": 858,
       "y": 546,
       "width": 96,
       "height": 48,
@@ -10501,8 +10503,8 @@
     },
     "item.icon.077": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 886,
-      "y": 598,
+      "x": 210,
+      "y": 698,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10515,8 +10517,8 @@
     },
     "item.icon.078": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 938,
-      "y": 598,
+      "x": 262,
+      "y": 698,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10529,8 +10531,8 @@
     },
     "item.icon.079": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 2,
-      "y": 650,
+      "x": 314,
+      "y": 698,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10543,8 +10545,8 @@
     },
     "item.icon.080": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 54,
-      "y": 650,
+      "x": 366,
+      "y": 698,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10557,8 +10559,8 @@
     },
     "item.icon.081": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 106,
-      "y": 650,
+      "x": 418,
+      "y": 698,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10571,8 +10573,8 @@
     },
     "item.icon.082": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 158,
-      "y": 650,
+      "x": 470,
+      "y": 698,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10585,8 +10587,8 @@
     },
     "item.icon.083": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 210,
-      "y": 650,
+      "x": 522,
+      "y": 698,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10599,8 +10601,8 @@
     },
     "item.icon.084": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 262,
-      "y": 650,
+      "x": 574,
+      "y": 698,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10613,8 +10615,8 @@
     },
     "item.icon.085": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 314,
-      "y": 650,
+      "x": 626,
+      "y": 698,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10626,21 +10628,23 @@
       "sha256": "3b843427b27c420aa45c692d25d6e168c3f86d2c1272d7b01e4f75280e2a6501"
     },
     "item.icon.086": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 206,
-      "y": 2,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 2,
+      "y": 546,
       "width": 48,
       "height": 96,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-05/item/icon/086__sticky-tar-pitch-bladder@1x.png",
+      "sha256": "393195814eac703aee1e64e109dbb5686fcec599c5e1a51091c35cebe8125c85"
     },
     "item.icon.087": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 366,
-      "y": 650,
+      "x": 678,
+      "y": 698,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10653,8 +10657,8 @@
     },
     "item.icon.088": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 418,
-      "y": 650,
+      "x": 730,
+      "y": 698,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10667,8 +10671,8 @@
     },
     "item.icon.089": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 470,
-      "y": 650,
+      "x": 782,
+      "y": 698,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10680,45 +10684,51 @@
       "sha256": "aa9ccae4c41b10c7ed32fb49f7b13941a123aee680154177d2d00e0be39fb9b1"
     },
     "item.icon.090": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 362,
-      "y": 2,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 834,
+      "y": 698,
       "width": 48,
       "height": 48,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-05/item/icon/090__muffle-wax-tube@1x.png",
+      "sha256": "b0b630e0a36b2c130709a3d697f6f8c1c722edd49a87e243df3e34be1b7d5e1a"
     },
     "item.icon.091": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 414,
-      "y": 2,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 886,
+      "y": 698,
       "width": 48,
       "height": 48,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-05/item/icon/091__antivenom-moss-chew@1x.png",
+      "sha256": "9c64466ec4ee572f2dc27808dac0c396f913f0ab1c44e683ea8f32c9d1bf2e2a"
     },
     "item.icon.092": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 2,
-      "y": 150,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 938,
+      "y": 698,
       "width": 48,
       "height": 48,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-05/item/icon/092__sovereign-elixir-of-haste@1x.png",
+      "sha256": "013a9e321e268fc5bb6000f3a01d31b590f56ffbb605c0d57c88943cd59d6eac"
     },
     "item.icon.093": {
       "atlas": "assets/runtime/atlas/item_0.png",
-      "x": 702,
-      "y": 546,
+      "x": 2,
+      "y": 646,
       "width": 96,
       "height": 48,
       "pivot": [
@@ -10744,52 +10754,60 @@
       "sha256": "79f2621d7a5006f28d9b7645fb48f23a904abe2eea61a19ae0ecf2da27de4fd6"
     },
     "item.icon.095": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 54,
-      "y": 150,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 2,
+      "y": 750,
       "width": 48,
       "height": 48,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-05/item/icon/095__bone-tally-token@1x.png",
+      "sha256": "54123ea748801b8fde5516197dba36b762fdf67752be47c62a3852165861c179"
     },
     "item.icon.096": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 106,
-      "y": 150,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 54,
+      "y": 750,
       "width": 48,
       "height": 48,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-05/item/icon/096__jar-of-marrow-polish@1x.png",
+      "sha256": "473a973ecc1e38210dacf40676dd563105daf99efdade69931db4a8a74a9f200"
     },
     "item.icon.097": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 158,
-      "y": 150,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 106,
+      "y": 750,
       "width": 48,
       "height": 48,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-05/item/icon/097__pouch-of-brass-sprockets@1x.png",
+      "sha256": "743e9fff29f96f400c3e3ce41ac3689b8ba8d66b93f7ecc8e21f904a670fdd86"
     },
     "item.icon.098": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 210,
-      "y": 150,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 158,
+      "y": 750,
       "width": 48,
       "height": 48,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-05/item/icon/098__coiled-piano-wire-spool@1x.png",
+      "sha256": "127a7125fcc845f142e562c3a96f673d7edd38f0cf2beb2afc44d98ab16dbd06"
     },
     "item.icon.099": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
@@ -10805,8 +10823,8 @@
     },
     "item.icon.100": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 262,
-      "y": 150,
+      "x": 54,
+      "y": 2,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10817,8 +10835,8 @@
     },
     "item.icon.101": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 314,
-      "y": 150,
+      "x": 106,
+      "y": 2,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10829,8 +10847,8 @@
     },
     "item.icon.102": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 366,
-      "y": 150,
+      "x": 158,
+      "y": 2,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10840,20 +10858,22 @@
       "placeholder": true
     },
     "item.icon.103": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 54,
-      "y": 2,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 302,
+      "y": 446,
       "width": 96,
       "height": 96,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-05/item/icon/103__asbestos-sack-liner@1x.png",
+      "sha256": "f6ff8074073ea0aa38a8d27f186f75f24d4d256ebbcd1f222888c30321598839"
     },
     "item.icon.104": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 418,
+      "x": 2,
       "y": 150,
       "width": 48,
       "height": 48,
@@ -10865,8 +10885,8 @@
     },
     "item.icon.105": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 2,
-      "y": 202,
+      "x": 54,
+      "y": 150,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10877,8 +10897,8 @@
     },
     "item.icon.106": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 54,
-      "y": 202,
+      "x": 106,
+      "y": 150,
       "width": 48,
       "height": 48,
       "pivot": [
@@ -10888,33 +10908,37 @@
       "placeholder": true
     },
     "item.icon.107": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 258,
-      "y": 2,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 54,
+      "y": 546,
       "width": 48,
       "height": 96,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-05/item/icon/107__lead-core-hobgoblin-sap-cudgel@1x.png",
+      "sha256": "48bda4d6278d8cc561a34fb9af844bf07cfd08f7b0e2334e3a24023b77d073c7"
     },
     "item.icon.108": {
-      "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 310,
-      "y": 2,
+      "atlas": "assets/runtime/atlas/item_0.png",
+      "x": 106,
+      "y": 546,
       "width": 48,
       "height": 96,
       "pivot": [
         0.5,
         0.5
       ],
-      "placeholder": true
+      "placeholder": false,
+      "source": "game/assets/runtime/batch-05/item/icon/108__sealed-alkahest-ooze-jar@1x.png",
+      "sha256": "f0264cc028374683b2bffa11ef7b25d464abccd93419bede15038f3386062b6f"
     },
     "missing": {
       "atlas": "assets/runtime/atlas/placeholder_0.png",
-      "x": 106,
-      "y": 202,
+      "x": 158,
+      "y": 150,
       "width": 48,
       "height": 48,
       "pivot": [
