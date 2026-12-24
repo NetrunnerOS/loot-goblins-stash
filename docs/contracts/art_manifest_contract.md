@@ -44,7 +44,8 @@ moves a body 22.6 px to the side, 11.3 px up or down, or 16 and 8 px along the e
 | Who | Canvas | Pivot |
 |---|---|---|
 | `char.goblin.sneak` | 96 x 96 | 0.5, 0.9, between the feet |
-| `char.goblin.hobgoblin` | 128 x 128 | the same |
+| `char.goblin.hobgoblin`, with a shield in his hand | 128 x 128 | the same |
+| `char.goblin.hobgoblin-bare`, without one | 128 x 128 | the same |
 | `char.denizen.<name>` | 96 x 96 or 128 x 128 | the same |
 
 **Views.** Pictures show a body that walks to the left of the screen, and the game mirrors them for the right. Someone who walks straight
@@ -69,7 +70,9 @@ up or down keeps the side they had before.
 | `stand` | 4 | `sw`, `nw`, `n` | | One breath, 2 seconds |
 | `crouch` | 4 | `sw`, `nw`, `n` | | Crouched and still |
 | `strain` | 4 | `sw`, `nw`, `n` | | Too heavy and still |
-| `dead` | 1 | `sw` | | Playing dead, or out of health |
+| `dead` | 1 | `sw` | | Playing dead, out of health, or a monster that is beaten or asleep |
+| `sap` | 6 | `sw` | | The Hobgoblin swings his club. 0 and 1 are the wind-up, which the game skips because the hit counts at once |
+| `parry` | 4 | `sw` | | The Hobgoblin wards off a blow. 0 raises the shield or arm, 1 holds it there, 2 and 3 take the blow |
 
 - Every body with pictures needs `walk` and `stand`, at least in `sw`. The game shows those when another move is missing, and `sw` when
   another view is missing. A body without any pictures is drawn as a plain shape, so art can come in one body at a time.
@@ -80,5 +83,7 @@ up or down keeps the side they had before.
 
 - The design has 2 px of ink around characters. The goblin has 1 px, which the `STANDARD` profile allows, because more ink hides
   its hands and feet at this size.
+- The Hobgoblin has no back views yet, so he shows his front when he walks up the screen.
+- He shows his club whatever weapon he holds.
 - All small goblins share the Sneak's pictures until they get their own.
 - The sack on the goblin's back always looks full.

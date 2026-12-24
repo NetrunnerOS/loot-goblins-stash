@@ -58,5 +58,33 @@ public sealed class RepoArtTests
         Assert.Empty(wanted.Where(name => !there.ContainsKey($"char.goblin.sneak.{name}")));
     }
 
+    /// <summary>His blows are what game/scripts/Blows.cs asks for. Nobody has painted his back yet, so he has three views.</summary>
+    [Theory]
+    [InlineData("hobgoblin")]
+    [InlineData("hobgoblin-bare")]
+    public void Hobgoblin_HasAllMoves_WithAndWithoutAShield(string who)
+    {
+        string[] moving = ["walk", "run", "sneak", "heavy"];
+        string[] still = ["stand", "crouch", "strain"];
+        string[] wanted =
+        [
+            .. moving.SelectMany(move => new[] { "sw", "w", "s" }.SelectMany(view => Numbered($"{move}.{view}", 8))),
+            .. still.SelectMany(move => Numbered($"{move}.sw", 4)),
+            .. Numbered("sap.sw", 6), .. Numbered("parry.sw", 4), "dead.sw.0",
+        ];
+        var there = Project.Build().Manifest.Entries;
+
+        Assert.Empty(wanted.Where(name => !there.ContainsKey($"char.goblin.{who}.{name}")));
+    }
+
+    /// <summary>He never walks, so he only breathes.</summary>
+    [Fact]
+    public void Barnaby_Breathes()
+    {
+        var there = Project.Build().Manifest.Entries;
+
+        Assert.All(Numbered("stand.sw", 4), name => Assert.Contains($"char.denizen.barnaby.{name}", there.Keys));
+    }
+
     private static IEnumerable<string> Numbered(string name, int count) => Enumerable.Range(0, count).Select(i => $"{name}.{i}");
 }

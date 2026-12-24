@@ -37,6 +37,7 @@ public partial class FloorDrawing : Node2D
     private readonly float _dustM;
     private readonly double _raiseSeconds;
     private readonly Dictionary<object, Walker> _walkers = [];
+    private readonly Blows _blows = null!;
     private readonly List<(string DefId, WorldPoint From, WorldPoint Aim, WorldPoint Lands, ulong Since)> _bursts = [];
     private RunFloor? _floor;
     private GoblinSight _sight = null!;
@@ -56,6 +57,7 @@ public partial class FloorDrawing : Node2D
         _suspicious = data.Tuning.Value("detection.suspicionThreshold");
         _dustM = (float)data.Tuning.Value("perk.dust.radiusM");
         _raiseSeconds = data.Tuning.Value("parry.raiseSeconds");
+        _blows = new Blows(data.Tuning);
         _stone = new Stonework(data, stage);
         AddChild(_stone);
         _ground = new GroundLayer(this);
@@ -119,7 +121,13 @@ public partial class FloorDrawing : Node2D
     /// <summary>Remembers where everyone went during a step, so that drawing can glide between steps.</summary>
     public void Moved()
     {
-        WalkerOf(_stage.Play.Goblin).Step(_stage.Play.Goblin.Position);
+        var goblin = WalkerOf(_stage.Play.Goblin);
+        goblin.Step(_stage.Play.Goblin.Position);
+        if (_blows.Step(_stage.Play) is { } struck)
+        {
+            goblin.LookAt(struck.Position);
+        }
+
         foreach (var hero in _stage.Play.Squads.SelectMany(squad => squad.Heroes))
         {
             WalkerOf(hero).Step(hero.Position, hero.FacingDegrees);
@@ -139,6 +147,8 @@ public partial class FloorDrawing : Node2D
         {
             walker.Settle(delta);
         }
+
+        _blows.Pass(delta);
 
         QueueRedraw();
     }
@@ -183,8 +193,7 @@ public partial class FloorDrawing : Node2D
         {
             if (_sight.Explored.Contains(barnaby.Tile))
             {
-                var at = Look.MiddleOf(barnaby.Tile);
-                things.Add((at.Y, () => DrawBody(at, Look.Gold, 34, 11, "Barnaby", Pose.Still)));
+                things.Add((At(barnaby).Y, () => DrawBarnaby(barnaby)));
             }
         }
 
@@ -239,6 +248,7 @@ public partial class FloorDrawing : Node2D
             {
                 Hero hero => new Walker(hero.Position, hero.FacingDegrees),
                 Monster monster => new Walker(monster.Position),
+                PlacedDenizen denizen => new Walker(WorldPoint.MiddleOf(denizen.Tile)),
                 _ => new Walker(_stage.Play.Goblin.Position),
             };
             _walkers[who] = walker;
@@ -417,8 +427,9 @@ public partial class FloorDrawing : Node2D
         var big = _stage.Goblin == GoblinVariantId.HOBGOBLIN;
 
         // The smaller goblins share the Sneak's pictures until they get their own.
-        var who = big ? "char.goblin.hobgoblin" : "char.goblin.sneak";
-        if (goblin.PlayingDead || _stage.Trip!.Hp == 0)
+        var shield = _stage.Trip!.Sack.Held.Any(item => item.Area == SackArea.SHIELD_HAND);
+        var who = !big ? "char.goblin.sneak" : shield ? "char.goblin.hobgoblin" : "char.goblin.hobgoblin-bare";
+        if (goblin.PlayingDead || _stage.Trip.Hp == 0)
         {
             DrawDeadGoblin(who, big);
             return;
@@ -433,7 +444,13 @@ public partial class FloorDrawing : Node2D
         var food = _stage.Trip.Food;
         var strength = food.ShadowSeconds > 0 ? 0.35f : 1;
         var top = GoblinAt + (Up * (big ? 83 : 62) * (goblin.Crouched ? 0.87f : 1));
-        if (!DrawSprite(goblin, who, GaitOf(goblin), strength))
+        var facesRight = WalkerOf(goblin).FacesRight;
+        if (_blows.KeyOf(_data, who, _stage.Play.Moves, _between) is { } blow)
+        {
+            DrawShadow(blow, GoblinAt, strength);
+            DrawFigure(blow, GoblinAt, facesRight, strength);
+        }
+        else if (!DrawSprite(goblin, who, GaitOf(goblin), strength))
         {
             var color = new Color(big ? Look.Hobgoblin : Look.Goblin, strength);
             var height = (big ? 40 : 28) * (goblin.Crouched ? 0.65f : 1);
@@ -447,6 +464,8 @@ public partial class FloorDrawing : Node2D
             DrawLine(top, top + new Vector2(ear, -4), color, 4);
             DrawHands(GoblinAt + pose.Body - new Vector2(0, height * 0.35f), color.A);
         }
+
+        DrawGuard(GoblinAt + (Up * 40), facesRight);
 
         if (food.HealthLeft > 0)
         {
@@ -503,10 +522,15 @@ public partial class FloorDrawing : Node2D
         }
 
         var at = walker.At(_between);
-        var width = _data.Picture(key).Region.Size.X;
-        DrawEllipse(at, width * 0.18f, width * 0.083f, new Color(Look.Ink, 0.45f * strength));
+        DrawShadow(key, at, strength);
         DrawFigure(key, at, walker.FacesRight, strength);
         return true;
+    }
+
+    private void DrawShadow(string key, Vector2 feet, float strength)
+    {
+        var width = _data.Picture(key).Region.Size.X;
+        DrawEllipse(feet, width * 0.18f, width * 0.083f, new Color(Look.Ink, 0.45f * strength));
     }
 
     private void DrawFigure(string key, Vector2 feet, bool mirrored, float strength)
@@ -517,7 +541,7 @@ public partial class FloorDrawing : Node2D
         DrawSetTransform(Vector2.Zero);
     }
 
-    /// <summary>What the Hobgoblin holds, and an arc in front of him while he wards off a blow.</summary>
+    /// <summary>What the Hobgoblin holds, for as long as he is a plain shape.</summary>
     private void DrawHands(Vector2 middle, float strength)
     {
         foreach (var item in _stage.Trip!.Sack.Held)
@@ -525,12 +549,20 @@ public partial class FloorDrawing : Node2D
             var side = item.Area == SackArea.WEAPON_HAND ? -1 : 1;
             DrawIcon(item.Def.Id, middle + new Vector2(side * 18, HeldSize / 2), HeldSize, new Color(1, 1, 1, strength));
         }
+    }
 
-        if (_stage.Play.Moves.Parrying)
+    /// <summary>A gold arc beside the Hobgoblin's shield arm while he can ward off a blow.</summary>
+    private void DrawGuard(Vector2 middle, bool facesRight)
+    {
+        if (!_stage.Play.Moves.Parrying)
         {
-            DrawArc(middle, 30, -Mathf.Pi, 0, 24, Look.Ink, 7);
-            DrawArc(middle, 30, -Mathf.Pi, 0, 24, Look.Gold, 4);
+            return;
         }
+
+        // The pictures show that arm on the right when he faces left.
+        var arm = facesRight ? Mathf.Pi : 0;
+        DrawArc(middle, 36, arm - 0.8f, arm + 0.8f, 16, Look.Ink, 5);
+        DrawArc(middle, 36, arm - 0.75f, arm + 0.75f, 16, Look.Gold, 3);
     }
 
     /// <summary>A blow on its way down. It is gold while the goblin could ward it off now.</summary>
@@ -637,33 +669,74 @@ public partial class FloorDrawing : Node2D
 
     private void DrawMonster(Monster monster, Vector2 at)
     {
-        if (monster.Mood == MonsterMood.BEATEN)
+        var who = KeyOf(monster.Def.Id);
+        if (monster.Mood is MonsterMood.BEATEN or MonsterMood.ASLEEP)
         {
-            DrawEllipse(at, 18, 8, Look.BurlapDark);
-            return;
-        }
-
-        if (monster.Mood == MonsterMood.ASLEEP)
-        {
-            DrawEllipse(at, 26, 11, Look.Hobgoblin.Darkened(0.25f));
-            DrawEllipse(at + new Vector2(0, -4), 20, 8, Look.Hobgoblin);
-            DrawWords(at + new Vector2(0, -22), $"{monster.Def.DisplayName}, asleep", Look.Bone);
+            DrawMonsterDown(monster, who, at);
             return;
         }
 
         var angry = monster.Mood == MonsterMood.ANGRY;
-        DrawBody(at, angry ? Look.Red : Look.Hobgoblin, 38, 15, monster.Def.DisplayName, PoseOf(monster));
+        float height, markGap;
+        if (DrawSprite(monster, who, Gait.Walk))
+        {
+            (height, markGap) = (_data.HeightOf($"{who}.stand.sw.0"), 18);
+        }
+        else
+        {
+            // The mark goes above the name.
+            (height, markGap) = (38, 40);
+            DrawBody(at, angry ? Look.Red : Look.Hobgoblin, height, 15, monster.Def.DisplayName, PoseOf(monster));
+        }
+
         if (monster.Stunned)
         {
-            DrawPicture("fx.actor.stunned", at + new Vector2(0, -38), 40);
+            DrawPicture("fx.actor.stunned", at + (Up * height), 40);
         }
 
         var mark = angry ? "fx.marker.hunting" : monster.Bribed ? "fx.marker.bribed" : null;
         if (mark is not null)
         {
-            DrawPicture(mark, at + new Vector2(0, -78), 32);
+            DrawPicture(mark, at + (Up * (height + markGap)), 32);
         }
     }
+
+    private void DrawMonsterDown(Monster monster, string who, Vector2 at)
+    {
+        var asleep = monster.Mood == MonsterMood.ASLEEP;
+        var key = $"{who}.dead.sw.0";
+        if (_data.HasPicture(key))
+        {
+            DrawFigure(key, at, WalkerOf(monster).FacesRight, 1);
+        }
+        else if (asleep)
+        {
+            DrawEllipse(at, 26, 11, Look.Hobgoblin.Darkened(0.25f));
+            DrawEllipse(at + new Vector2(0, -4), 20, 8, Look.Hobgoblin);
+        }
+        else
+        {
+            DrawEllipse(at, 18, 8, Look.BurlapDark);
+        }
+
+        if (asleep)
+        {
+            DrawWords(at + new Vector2(0, -22), $"{monster.Def.DisplayName}, asleep", Look.Bone);
+        }
+    }
+
+    /// <summary>He never moves, so he stays on the map in rooms that the goblin has left.</summary>
+    private void DrawBarnaby(PlacedDenizen barnaby)
+    {
+        var strength = _sight.InSight.Contains(barnaby.Tile) ? 1 : 0.5f;
+        if (!DrawSprite(barnaby, KeyOf(barnaby.Id), Gait.Walk, strength))
+        {
+            DrawBody(At(barnaby), Look.Gold, 34, 11, "Barnaby", Pose.Still);
+        }
+    }
+
+    /// <summary>The start of a monster's picture keys, such as char.denizen.orc-bruiser.</summary>
+    private static string KeyOf(DenizenId id) => "char.denizen." + id.ToString().ToLowerInvariant().Replace('_', '-');
 
     private void DrawLoot(LootOnFloor loot, Vector2 at)
     {
