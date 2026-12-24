@@ -66,7 +66,7 @@ package: one module plus its tests, targeting a small diff (hand-authored code
 | M2.5 | Raid debug play + four upgrade tiers ([rules](../contracts/raid_contracts.md)) | ✅ |
 | M2.6 | Hobgoblin rules: vents, stance, bribe, combat hand, parry/sap ([rules](../contracts/hobgoblin.md)). His four perks wait until Vinny has played with him | ✅ |
 | M2.7 | Unlock persistence + save migration ([rules](../contracts/unlocks.md)) | ✅ |
-| M2.8 | Art batch 3: denizens, F3/F4, Hobgoblin animations. The tiles for Floors 7–12, Barnaby and the Hobgoblin ([how they are made](../../tools/monster-maker/README.md)) are finished. The Hobgoblin's back and the other nine denizens come next | ☐ |
+| M2.8 | Art batch 3: denizens, F3/F4, Hobgoblin animations ([how they are made](../../tools/monster-maker/README.md)) | ✅ |
 | M2.9 | End-to-end acceptance + performance capture | ☐ |
 
 ## Current position

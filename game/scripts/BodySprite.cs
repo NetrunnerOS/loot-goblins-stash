@@ -14,6 +14,12 @@ public readonly record struct Gait(string Moving, string Still, double CycleM)
 
     /// <summary>Carrying more than is safe.</summary>
     public static readonly Gait Heavy = new("heavy", "strain", 1.2);
+
+    /// <summary>In the air, also over one spot.</summary>
+    public static readonly Gait Fly = new("walk", "walk", 1.8) { BeatSeconds = 0.6 };
+
+    /// <summary>For wings: how long one round of the pictures lasts, whatever the distance. 0 for legs.</summary>
+    public double BeatSeconds { get; init; }
 }
 
 /// <summary>
@@ -25,6 +31,7 @@ public static class BodySprite
     private const int WalkPictures = 8;
     private const int StillPictures = 4;
     private const string FrontView = "sw";
+    private const string BackView = "nw";
 
     /// <summary>One breath takes four of these.</summary>
     private const ulong StillMilliseconds = 500;
@@ -37,9 +44,10 @@ public static class BodySprite
     public static string? KeyOf(GameData data, string who, Gait gait, Walker walker, float between)
     {
         var view = ViewOf(walker.Heading);
-        if (walker.Moving)
+        if (walker.Moving || gait.BeatSeconds > 0)
         {
-            var number = (int)(walker.CyclesAt(between) * WalkPictures) % WalkPictures;
+            var rounds = gait.BeatSeconds > 0 ? Time.GetTicksMsec() / 1000.0 / gait.BeatSeconds : walker.CyclesAt(between);
+            var number = (int)(rounds * WalkPictures) % WalkPictures;
             return Find(data, who, gait.Moving, Gait.Walk.Moving, view, number);
         }
 
@@ -48,6 +56,9 @@ public static class BodySprite
         var breath = (int)(Time.GetTicksMsec() / StillMilliseconds % StillPictures);
         return Find(data, who, gait.Still, Gait.Walk.Still, still, breath);
     }
+
+    /// <summary>For moves that are painted from one front and one back only.</summary>
+    public static string FrontOrBack(Vector2 heading) => ViewOf(heading).StartsWith('n') ? BackView : FrontView;
 
     /// <summary>The picture itself, or the plain walk, or the front view when nobody has painted the back yet.</summary>
     private static string? Find(GameData data, string who, string move, string plainMove, string view, int number)

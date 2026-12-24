@@ -18,10 +18,10 @@ METRE = dict(sw=(-16, 8), w=(-22.63, 0), s=(0, 11.31), nw=(-16, -8), n=(0, -11.3
 
 class Leg:
     """hip, knee, ankle: in the painting. under: where the hip is while walking. mid: where the ankle is when that leg carries the weight.
-    side: which way the knee bends, seen on the picture."""
+    side: which way the knee bends, seen on the picture. twist: turns a foot that is not painted flat on the floor."""
 
-    def __init__(self, P, thigh, shin, foot, hip, knee, ankle, under=None, mid=None, side=1, hide=(), shade=1., longer=1.08):
-        self.P, self.hip, self.knee, self.ankle, self.side = P, hip, knee, ankle, side
+    def __init__(self, P, thigh, shin, foot, hip, knee, ankle, under=None, mid=None, side=1, hide=(), shade=1., longer=1.08, twist=0):
+        self.P, self.hip, self.knee, self.ankle, self.side, self.twist = P, hip, knee, ankle, side, twist
         self.under, self.mid = under or hip, mid or ankle
         self.thigh, self.shin, self.foot = [P.cut(p, hide=hide).tint(shade) if p else None for p in (thigh, shin, foot)]
         self.a, self.b = math.dist(hip, knee) * longer, math.dist(knee, ankle) * longer
@@ -31,8 +31,9 @@ class Leg:
         k = bend(hip, ankle, self.a, self.b, self.side)
         o = [P.place(self.shin, bone(self.knee, self.ankle, k, ankle, 1.04))]
         if self.foot is not None:
-            o.append(P.place(self.foot, turn(self.ankle, tip, np.array(ankle) - np.array(self.ankle))))
-        o.append(P.place(self.thigh, bone(self.hip, self.knee, hip, k, 1.04)))
+            o.append(P.place(self.foot, turn(self.ankle, tip + self.twist, np.array(ankle) - np.array(self.ankle))))
+        if self.thigh is not None:
+            o.append(P.place(self.thigh, bone(self.hip, self.knee, hip, k, 1.04)))
         return over(*o)
 
 
@@ -49,7 +50,8 @@ def step(p, g):
 
 
 class Biped:
-    """far, near: the two legs. body: (layer, pin, how) in the order they are drawn, how = dict(rock, late, push, lean, own).
+    """far, near: the two legs. body: (name, layer, pin, how) in the order they are drawn. how: rock and sway in degrees, push and lift
+    in sprite pixels, late from 0 to 1, breath in degrees while standing, and pulls for limbs that are not cut loose.
     waist: the point the body bends at. small: how much smaller the steps are, for someone with short legs."""
 
     def __init__(self, P, far, near, body, waist, behind=(), size=1., back=False):
@@ -83,15 +85,22 @@ class Biped:
         lean = g.lean * (-1 if not self.back else 1) * (0 if way in ('s', 'n') else 1)
         bendover = Joint(rot(lean), self.waist, np.array(self.waist, float) + (0, 0))
         parts = []
-        for name, layer, pin, how in self.body:
+
+        def joint(pin, how):
             q = g.swing
             deg = how.get('rock', 0) * c * q + how.get('sway', 0) * s * q
-            shift = np.array([sway * how.get('side', 1) + how.get('push', 0) * k * c * q, bob + (late - bob) * how.get('late', 0) + how.get('lift', 0) * k * c * q])
+            shift = np.array([how.get('push', 0) * k * c * q, (late - bob) * how.get('late', 0) + how.get('lift', 0) * k * c * q])
             if not go:
                 deg += how.get('breath', 0) * math.sin(2 * math.pi * ph)
-            j = turn(pin, deg, shift)
+            return deg, shift
+
+        for name, layer, pin, how in self.body:
+            deg, shift = joint(pin, how)
+            j = turn(pin, deg, shift + (sway * how.get('side', 1), bob))
             if tweak and name in tweak:
                 j = tweak[name](j)
+            if 'pulls' in how:
+                layer = pulled(P, layer, [(p, turn(p.pin, *joint(p.pin, p.how))) for p in how['pulls']])
             parts.append((name, P.place(layer, bendover @ j)))
         first = [l for n_, l in parts if n_ in self.behind]
         rest = [l for n_, l in parts if n_ not in self.behind]
@@ -110,3 +119,14 @@ def lying(P, layer, deg=78, low=7, flat=(.96, .82)):
     q = (all_ - P.pivot) @ M.T
     middle = np.array([(q[:, 0].min() + q[:, 0].max()) / 2, q[:, 1].max()])
     return P.place(layer, Joint(M, P.pivot, P.pivot - middle + (0, low * SS / P.k)))
+
+
+def pictures(front, back, **finishing):
+    """All pictures of a monster: it walks and stands in every view, and lies down in one."""
+    made = {}
+    for who, going, still in ((front, ('sw', 'w', 's'), ('sw',)), (back, ('nw', 'n'), ('nw', 'n'))):
+        done = lambda layer: finish(layer, who.P.families, **finishing)
+        made |= {f'walk.{way}.{i}': done(who.pose('walk', way, i)) for way in going for i in range(8)}
+        made |= {f'stand.{way}.{i}': done(who.pose('stand', way, i)) for way in still for i in range(4)}
+    made['dead.sw.0'] = finish(lying(front.P, front.pose('stand', 'sw', 0), flat=(.92, .8)), front.P.families, **finishing)
+    return made
