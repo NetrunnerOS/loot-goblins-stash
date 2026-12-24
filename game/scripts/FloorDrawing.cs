@@ -465,6 +465,8 @@ public partial class FloorDrawing : Node2D
             DrawHands(GoblinAt + pose.Body - new Vector2(0, height * 0.35f), color.A);
         }
 
+        DrawGuard(GoblinAt + (Up * 40), facesRight);
+
         if (food.HealthLeft > 0)
         {
             DrawPicture("fx.actor.healing", (GoblinAt + top) / 2, 44);
@@ -539,7 +541,7 @@ public partial class FloorDrawing : Node2D
         DrawSetTransform(Vector2.Zero);
     }
 
-    /// <summary>What the Hobgoblin holds, and an arc in front of him while he wards off a blow.</summary>
+    /// <summary>What the Hobgoblin holds, for as long as he is a plain shape.</summary>
     private void DrawHands(Vector2 middle, float strength)
     {
         foreach (var item in _stage.Trip!.Sack.Held)
@@ -547,12 +549,20 @@ public partial class FloorDrawing : Node2D
             var side = item.Area == SackArea.WEAPON_HAND ? -1 : 1;
             DrawIcon(item.Def.Id, middle + new Vector2(side * 18, HeldSize / 2), HeldSize, new Color(1, 1, 1, strength));
         }
+    }
 
-        if (_stage.Play.Moves.Parrying)
+    /// <summary>A gold arc beside the Hobgoblin's shield arm while he can ward off a blow.</summary>
+    private void DrawGuard(Vector2 middle, bool facesRight)
+    {
+        if (!_stage.Play.Moves.Parrying)
         {
-            DrawArc(middle, 30, -Mathf.Pi, 0, 24, Look.Ink, 7);
-            DrawArc(middle, 30, -Mathf.Pi, 0, 24, Look.Gold, 4);
+            return;
         }
+
+        // The pictures show that arm on the right when he faces left.
+        var arm = facesRight ? Mathf.Pi : 0;
+        DrawArc(middle, 36, arm - 0.8f, arm + 0.8f, 16, Look.Ink, 5);
+        DrawArc(middle, 36, arm - 0.75f, arm + 0.75f, 16, Look.Gold, 3);
     }
 
     /// <summary>A blow on its way down. It is gold while the goblin could ward it off now.</summary>
