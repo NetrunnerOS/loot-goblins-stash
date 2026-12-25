@@ -38,6 +38,8 @@ namespace LGS.Headless;
 [JsonDerivedType(typeof(PickTrick), "pickTrick")]
 [JsonDerivedType(typeof(TakeWay), "takeWay")]
 [JsonDerivedType(typeof(ThrowJunk), "throwJunk")]
+[JsonDerivedType(typeof(ThrowVoice), "throwVoice")]
+[JsonDerivedType(typeof(SendBasket), "sendBasket")]
 [JsonDerivedType(typeof(PullRope), "pull")]
 [JsonDerivedType(typeof(SetTrap), "setTrap")]
 public abstract record PlayerAction;
@@ -98,7 +100,7 @@ public sealed record Crush(string Item) : PlayerAction;
 public sealed record CallDumbwaiter : PlayerAction;
 
 /// <param name="Monster">Its place in <see cref="FloorPlay.Monsters"/>.</param>
-/// <param name="Item">What it is paid with, or null for gold, health or the Rib-Wand.</param>
+/// <param name="Item">What it is paid with, or null when that is no item.</param>
 /// <param name="ForItems">What the deal is for, or null when it needs no items.</param>
 public sealed record Bribe(
     int Monster, MonsterDeal Deal, BribeKind Pay, string? Item = null, IReadOnlyList<string>? ForItems = null) : PlayerAction;
@@ -128,6 +130,12 @@ public sealed record TakeWay(SquadId Squad, MoodId Mood) : PlayerAction;
 
 /// <summary>Throws anything from the sack at a spot, with the trick for it.</summary>
 public sealed record ThrowJunk(string Item, double X, double Y) : PlayerAction;
+
+/// <summary>Makes the goblin's voice come from a spot, with the trick for it.</summary>
+public sealed record ThrowVoice(double X, double Y) : PlayerAction;
+
+/// <summary>Sends loot home by the dumbwaiter without the goblin, with the trick for it.</summary>
+public sealed record SendBasket(IReadOnlyList<string> Items) : PlayerAction;
 
 /// <summary>Sets off the trap whose rope is in reach. Only in a raid.</summary>
 public sealed record PullRope : PlayerAction;

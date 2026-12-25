@@ -26,7 +26,7 @@ floor or reloads, and can get it caught. Chewing Antivenom Moss takes 1 s standi
 | Hex-Weaver | An unwrapped holy item within 6 m | A cursed item, dog-tags | One curse lifted |
 | Tax-Custodian | A royal item within 6 m, or noise over 9 m that reaches it | Sprockets, heart-spring | It fights the heroes for 30 s and is then gone |
 
-Any deal except the Rooks' can be paid in gold instead: 40 per theme number, and 35% less for the Hobgoblin. A deal is struck within 8 m, in
+With the Old Friends [trick](tricks.md), every deal is free. Without it, any deal except the Rooks' can be paid in gold instead: 40 per theme number, and 35% less for the Hobgoblin. A deal is struck within 8 m, in
 sight, once per group and floor. It also ends that group's anger for the floor.
 
 The Rib-Wand works once per floor and is not used up. Whoever carries it is left alone by skeletons, and the Silvered Rapier does the

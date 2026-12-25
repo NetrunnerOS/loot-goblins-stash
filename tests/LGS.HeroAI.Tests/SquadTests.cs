@@ -90,9 +90,9 @@ public sealed class SquadTests
 
         // Just out of earshot for others.
         var noise = Ahead(usual.Heroes[0], 10.5);
-        usual.Hear(noise, 10);
+        Assert.Equal(0, usual.Hear(noise, 10));
         Assert.DoesNotContain(usual.Heroes, hero => hero.Alert is not null);
-        knives.Hear(Ahead(knives.Heroes[0], 19), 10);
+        Assert.Equal(1, knives.Hear(Ahead(knives.Heroes[0], 19), 10));
         Assert.Equal(HeroState.INVESTIGATE, knives.Heroes[0].Alert);
 
         static HeroSquad InTheSecondRoom(SquadId id) =>

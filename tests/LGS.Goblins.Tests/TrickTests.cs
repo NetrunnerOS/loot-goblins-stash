@@ -277,6 +277,194 @@ public sealed class TrickTests
         Assert.Equal(2, play.Monsters.Count(monster => monster.Mood == MonsterMood.ATTACKING));
     }
 
+    [Fact]
+    public void ALivingShadow_IsNotSeenInTheDark_WhileItStandsStill()
+    {
+        // They look along the corridor at the goblin, the Cleric from 4 m away. The Mage's light is dim there.
+        var at = new WorldPoint(54, 10);
+        var looking = Stage.Line() with
+        {
+            Heroes = [.. Stage.Line().Heroes.Select(hero => hero with
+            {
+                FacingDegrees = 180, Position = hero.Class == HeroClassId.CLERIC ? new WorldPoint(58, 10) : hero.Position,
+            })],
+        };
+        Assert.True(Noticed(Samples.Floor(), looking));
+        Assert.False(Noticed(Samples.Floor(), looking, TrickId.LIVING_SHADOW));
+
+        // In bright light, or once they hunt it, the trick does nothing.
+        var lit = Samples.Floor();
+        lit = lit with
+        {
+            Dungeon = lit.Dungeon with
+            {
+                Mood = MoodId.BRIGHT_LIGHTS,
+                Rooms = [.. lit.Dungeon.Rooms.Select(room => room with { Floor = room.Floor.Append(at.Tile).ToHashSet() })],
+            },
+        };
+        Assert.True(Noticed(lit, looking, TrickId.LIVING_SHADOW));
+        var hunting = looking with
+        {
+            Heroes = [.. looking.Heroes.Select(hero => hero with { Alert = HeroState.GOBLIN_HUNT, Meter = 90, LastKnown = at })],
+        };
+        var play = Load(Samples.Floor(), State(hunting, at), [TrickId.LIVING_SHADOW]).Play;
+        play.Squads[0].Step(Samples.Tick, play.Goblin.Presence);
+        Assert.Contains(play.Squads[0].Heroes, hero => hero.Meter > 90);
+
+        play.Step(Samples.Tick, new GoblinInput(-1, 0, Stance.CROUCH));
+        Assert.False(play.Goblin.Presence.OneWithTheShadows);
+
+        bool Noticed(RunFloor floor, SquadSnapshot squad, params TrickId[] tricks)
+        {
+            var play = Load(floor, State(squad, at), tricks).Play;
+            play.Squads[0].Step(Samples.Tick, play.Goblin.Presence);
+            return play.Squads[0].Heroes.Any(hero => hero.Meter > 0);
+        }
+    }
+
+    [Fact]
+    public void ALoudMouth_SendsHeroesToLookSomewhereElse_EveryTwentySeconds()
+    {
+        var floor = Samples.Floor(loot: Gem);
+        var (campaign, play) = Load(floor, State(Stage.Line(), Stage.Corridor), [TrickId.LOUD_MOUTH]);
+        Assert.False(Load(floor, State(Stage.Line(), Stage.Corridor)).Play.ThrowVoice(new WorldPoint(60, 10)));
+
+        // It comes from 15 m away at most, which is 9 m from the last in line and 15 m from the first.
+        Assert.Equal(new WorldPoint(55, 10), play.Goblin.VoiceSpot(new WorldPoint(75, 10)));
+        Assert.True(play.ThrowVoice(new WorldPoint(75, 10)));
+        var squad = play.Squads[0];
+        Assert.Equal(HeroState.INVESTIGATE, squad.StateOf(squad.Heroes[3]));
+        Assert.NotEqual(HeroState.INVESTIGATE, squad.StateOf(squad.Heroes[0]));
+        Assert.Equal(new WorldPoint(55, 10), squad.Heroes[3].LastKnown);
+        Assert.False(campaign.Run!.SpottedHere);
+
+        Assert.False(play.ThrowVoice(new WorldPoint(30, 10)));
+        Stage.Flee(play, 5);
+        Assert.InRange(play.Goblin.VoiceSeconds, 14.9, 15.1);
+        play.Goblin.Run(15);
+        Assert.True(play.Goblin.CanThrowVoice);
+        Assert.Throws<ArgumentOutOfRangeException>(() => play.ThrowVoice(new WorldPoint(double.NaN, 1)));
+
+        // A wall stops it.
+        Assert.True(play.Goblin.VoiceSpot(new WorldPoint(play.Goblin.Position.X, 500)).Y < 20);
+        Assert.Equal(0, campaign.FeatOf(TrickId.LOUD_MOUTH).Done);
+    }
+
+    [Fact]
+    public void TheSecondBasket_GoesHomeWithoutTheGoblin_AndRingsTheBell()
+    {
+        var floor = Samples.Floor();
+        var (campaign, play) = Load(floor, [TrickId.SECOND_BASKET], Dagger, Hammer, Breastplate);
+        Assert.False(play.Goblin.CanSendBasket);
+        Assert.False(play.SendBasket(["c0"])); // too far from it
+        Stage.Go(play, 5, 9);
+        Assert.True(play.Goblin.CanSendBasket);
+        Assert.False(play.SendBasket(["c0", "c1"])); // five squares
+
+        Assert.True(play.SendBasket(["c1"]));
+        Assert.Equal("c1", Assert.Single(campaign.Run!.SentHome).InstanceId);
+        Assert.False(play.Goblin.CanSendBasket);
+        Assert.False(play.SendBasket(["c0"]));
+        Assert.False(play.Goblin.DumbwaiterCalled);
+        Assert.True(play.CallDumbwaiter()); // for the goblin itself
+
+        // Nothing goes where the dumbwaiter is broken.
+        var broken = floor with { Dungeon = floor.Dungeon with { Mood = MoodId.NO_WAY_HOME } };
+        (_, play) = Load(broken, [TrickId.SECOND_BASKET], Dagger);
+        Stage.Go(play, 5, 9);
+        Assert.False(play.SendBasket(["c0"]));
+    }
+
+    [Fact]
+    public void TheBasketsBell_CallsHeroes()
+    {
+        var near = Stage.Line() with
+        {
+            Heroes = [.. Stage.Line().Heroes.Select((hero, i) => hero with { Position = new WorldPoint(17, 5 + (2 * i)), OnRoute = 0 })], ProgressM = 0,
+        };
+        var (_, play) = Load(Samples.Floor(loot: Gem), State(near, new WorldPoint(5, 9)), [TrickId.SECOND_BASKET], Dagger);
+        Assert.True(play.SendBasket(["c0"]));
+        Assert.All(play.Squads[0].Heroes, hero => Assert.Equal(HeroState.INVESTIGATE, play.Squads[0].StateOf(hero)));
+    }
+
+    [Fact]
+    public void ACurseLover_RunsOnCurses_AndIsNotBitten()
+    {
+        var bites = Samples.Catalog.Items.Values
+            .First(item => item.Curse?.Effects.OfType<HpOnGridMoveCurseEffect>().Any() == true && item.Footprint.Cells <= 4).Id;
+        var (hurt, plain) = Load(Samples.Floor(), [], bites);
+        var (campaign, play) = Load(Samples.Floor(), [TrickId.CURSE_LOVER], bites);
+        Assert.Equal(1.06, Metres(play) / Metres(plain), 6);
+
+        var hp = campaign.Run!.Hp;
+        Assert.Equal(SackResult.OK, Move(plain));
+        Assert.Equal(SackResult.OK, Move(play));
+        Assert.NotEmpty(plain.Curses);
+        Assert.Empty(play.Curses);
+        Assert.True(hurt.Run!.Hp < hp);
+        Assert.Equal(hp, campaign.Run.Hp);
+
+        static double Metres(FloorPlay play)
+        {
+            var before = play.Goblin.Position;
+            play.Goblin.Run(0.5, new GoblinInput(1, 0, Stance.WALK));
+            return play.Goblin.Position.DistanceTo(before);
+        }
+
+        static SackResult Move(FloorPlay play) => play.Rearrange("c0", SackArea.MAIN, new GridPoint(1, 1), 0);
+    }
+
+    [Fact]
+    public void OldFriends_DoTheirDealForNothing()
+    {
+        var floor = Stage.Floor(DenizenId.ORC_BRUISER);
+        var (_, plain) = Load(floor);
+        var (campaign, play) = Load(floor, TrickId.OLD_FRIENDS);
+        foreach (var scene in new[] { plain, play })
+        {
+            Stage.Go(scene, 14, 16);
+        }
+
+        Assert.Equal(BribeResult.CANNOT_AFFORD, plain.Bribe(plain.Monsters[0], MonsterDeal.GUARD, BribePayment.Free));
+
+        // Orcs take no gold for this one, but they do it for a friend.
+        Assert.False(FloorPlay.TakesGold(play.Monsters[0], MonsterDeal.ATTACK_HEROES));
+        Assert.Equal(BribeResult.OK, play.Bribe(play.Monsters[0], MonsterDeal.ATTACK_HEROES, BribePayment.Free));
+        Assert.Equal(MonsterMood.ATTACKING, play.Monsters[0].Mood);
+        Assert.Equal(BribeResult.NO_DEAL, play.Bribe(play.Monsters[0], MonsterDeal.GUARD, BribePayment.Free));
+        Assert.Equal((0, 1), (campaign.GoldGP, campaign.FeatOf(TrickId.OLD_FRIENDS).Done));
+    }
+
+    [Fact]
+    public void FooledHeroes_CountForTheLoudMouth()
+    {
+        var floor = Samples.Floor(loot: Gem);
+        var (campaign, play) = Load(floor, State(Stage.Line(), new WorldPoint(56, 10)), [], SupplyIds.DecoyCracker, TreasureIds.GoldTeeth);
+        Assert.True(play.Supplies.Use("c0", new WorldPoint(60, 10)));
+        var lured = play.Squads[0].Heroes.Count(hero => play.Squads[0].StateOf(hero) == HeroState.INVESTIGATE);
+        Assert.True(lured > 0);
+        Assert.Equal(lured, campaign.FeatOf(TrickId.LOUD_MOUTH).Done);
+
+        play.Goblin.Run(5);
+        Assert.True(play.Supplies.Use("c1", new WorldPoint(64, 10)));
+        var baited = play.Squads[0].Heroes.Count(hero => hero.Baited);
+        Assert.True(baited > 0);
+        Assert.Equal(lured + baited, campaign.FeatOf(TrickId.LOUD_MOUTH).Done);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void LeavingWhileHunted_CountsForOverdrive(bool hunted)
+    {
+        var squad = hunted ? Stage.Hunters(0) : Stage.Line();
+        var (campaign, play) = Load(Samples.Floor(loot: Gem), State(squad, new WorldPoint(5, 9)), [TrickId.DUMBWAITER_OVERDRIVE]);
+        Assert.True(play.CallDumbwaiter());
+        play.Goblin.Run(3);
+        Assert.Equal(RunEnd.WENT_HOME, play.Goblin.Leave(FloorExit.HOME, new TaxStatus())!.End);
+        Assert.Equal(hunted ? 1 : 0, campaign.FeatOf(TrickId.DUMBWAITER_OVERDRIVE).Done);
+    }
+
     private static FloorState State(SquadSnapshot squad, WorldPoint goblin) =>
         new([squad], new HuntedGoblin(goblin, new Stamina(100, 5, false)));
 

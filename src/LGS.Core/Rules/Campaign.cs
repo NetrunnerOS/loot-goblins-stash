@@ -76,7 +76,7 @@ public sealed partial class Campaign
         var errors = Validate(state, tuning.Value("heat.max"));
         if (errors.Count == 0 && state.Run is not null)
         {
-            Run = Restore(state.Run, "run", errors);
+            Run = Restore(state.Run, "run", errors, Achieve);
         }
 
         if (errors.Count == 0 && state.Raid is not null)
@@ -112,6 +112,11 @@ public sealed partial class Campaign
         KeptTrick = state.KeptTrick;
         Trips = state.Trips ?? GuessTrips(state);
         LastSquad = state.LastSquad;
+        foreach (var feat in state.Feats)
+        {
+            _feats[feat.Trick] = feat;
+        }
+
         foreach (var (goblin, perks) in state.Equipped)
         {
             _equipped[goblin] = [.. perks];
@@ -275,7 +280,8 @@ public sealed partial class Campaign
             def,
             sack,
             perks,
-            OnChanged);
+            OnChanged,
+            Achieve);
         Trips++;
         EnterWithoutChoice(Run);
         OnChanged();
@@ -287,8 +293,9 @@ public sealed partial class Campaign
     /// The <see cref="LoadProfile.Ratio"/> when the goblin called the dumbwaiter. XP for coming home overloaded needs
     /// it, because otherwise anyone could fill the sack on the doorstep.
     /// </param>
+    /// <param name="hunted">True when a hero is after the goblin right now.</param>
     /// <returns>What came home, or null when the run goes on.</returns>
-    public RunResult? Leave(FloorExit exit, TaxStatus tax, double loadWhenCalled = 0)
+    public RunResult? Leave(FloorExit exit, TaxStatus tax, double loadWhenCalled = 0, bool hunted = false)
     {
         var run = RequireRun();
         if (exit == FloorExit.DOWN && run.OnLastFloor)
@@ -297,6 +304,12 @@ public sealed partial class Campaign
         }
 
         PayCogs(run);
+        CountFloor(run);
+        if (hunted && exit == FloorExit.HOME)
+        {
+            Achieve(TrickId.DUMBWAITER_OVERDRIVE, 1);
+        }
+
         switch (exit)
         {
             case FloorExit.HOME when run.OnLastFloor:
@@ -380,6 +393,7 @@ public sealed partial class Campaign
             KeptTrick = KeptTrick,
             Trips = Trips,
             LastSquad = LastSquad,
+            Feats = [.. _feats.Values],
         };
 
     /// <summary>Pays from the purse, which the goblin can use during a run too.</summary>
@@ -461,6 +475,7 @@ public sealed partial class Campaign
                 run.FloorOfTrip,
                 Won(paid, PrizeId.FAME));
         Xp = checked(Xp + xp.Total);
+        CountLoot(newLoot, net);
 
         var kept = loot.Where(item => !IsCoins(item)).Select(item => item.Instance with
         {
@@ -592,6 +607,10 @@ public sealed partial class Campaign
         }
 
         Require(state.Trips is null or >= 0, "trips cannot be negative.");
+        Require(
+            state.Feats is not null && state.Feats.All(feat => feat is { Done: >= 0 } && Enum.IsDefined(feat.Trick)) &&
+            state.Feats.DistinctBy(feat => feat.Trick).Count() == state.Feats.Count,
+            "feats is invalid.");
         Require(state.LastSquad is not { } squad || Enum.IsDefined(squad), "lastSquad is invalid.");
         Require(state.RaidLevel >= 1 && state.RaidLevel <= _raids.MaxLevel, "raidLevel is out of range.");
         Require(state.RaidsSurvived >= 0 && state.TaxFreeTrips >= 0, "raidsSurvived or taxFreeTrips cannot be negative.");
@@ -754,7 +773,7 @@ public sealed partial class Campaign
         static bool IsSpot(WorldPoint point) => double.IsFinite(point.X) && double.IsFinite(point.Y);
     }
 
-    private Run Restore(RunState state, string path, List<string> errors)
+    private Run Restore(RunState state, string path, List<string> errors, Action<TrickId, int>? achieve = null)
     {
         var goblin = _catalog.GoblinVariants[state.Goblin];
         var perks = PerksOf(state.Goblin, state.Perks, state.Tricks);
@@ -773,6 +792,6 @@ public sealed partial class Campaign
             }
         }
 
-        return new Run(state, goblin, sack, perks, OnChanged);
+        return new Run(state, goblin, sack, perks, OnChanged, achieve);
     }
 }

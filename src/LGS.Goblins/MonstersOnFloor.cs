@@ -321,6 +321,7 @@ internal sealed class MonstersOnFloor
         }
 
         monster.Bribed = true;
+        _run.Achieve(TrickId.OLD_FRIENDS, 1);
         Turn(monster, deal switch
         {
             MonsterDeal.GUARD => MonsterMood.GUARDING,
@@ -545,6 +546,8 @@ internal sealed class MonstersOnFloor
 
                 WandUsed = true;
                 return BribeResult.OK;
+            case BribeKind.FREE:
+                return _run.Perks.Has(TrickId.OLD_FRIENDS) ? BribeResult.OK : BribeResult.CANNOT_AFFORD;
             default:
                 if (!TakesGold(monster, deal))
                 {

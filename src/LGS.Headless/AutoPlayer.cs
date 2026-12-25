@@ -13,7 +13,8 @@ namespace LGS.Headless;
 /// for the time it costs, swaps poor things for better ones once the sack is full, keeps away from heroes, hides in a
 /// tunnel when hunted, and leaves before overtime. From a Hound on its trail it
 /// only walks away, because he is slower. It eats what heals it, and throws one thing at a time at heroes who
-/// hunt it. As the Hobgoblin it knocks out whoever it runs into, robs them, and parries with an ordinary person's reactions.
+/// hunt it. It uses the tricks it has where that is simple: its voice, a free deal in passing, a basket for the best
+/// of its loot once the sack is full, and shadows to wait in. As the Hobgoblin it knocks out whoever it runs into, robs them, and parries with an ordinary person's reactions.
 /// </summary>
 /// <param name="maxLoad">How full it packs the sack, as a share of the safe load. Above 1.35 the sack can tear.</param>
 /// <param name="staySeconds">With nothing left to take, it hides on each floor until then, or until it is time to go.</param>
@@ -159,6 +160,11 @@ public sealed class AutoPlayer(
             return;
         }
 
+        if (run.Play.Tricks.LightTarget is not null)
+        {
+            run.Do(new SnuffLight());
+        }
+
         if (Hunted)
         {
             if (Goblin.CanLeave(exit))
@@ -185,6 +191,8 @@ public sealed class AutoPlayer(
             return;
         }
 
+        MakeFriends();
+        ThrowVoice();
         if (TimeToGo)
         {
             GoOut(routes, exit, HoundIsClose ? Stance.SPRINT : Stance.WALK);
@@ -193,6 +201,10 @@ public sealed class AutoPlayer(
         {
             WorldPoint[] far = [.. _graph.Spots.Where(spot => heroes.All(hero => hero.Item1.DistanceTo(spot) > OutOfHisWayM))];
             MoveTo(routes, routes.Cheapest(far)?.Spot ?? Goblin.Position, Stance.SPRINT);
+        }
+        else if (InTheShadows && !Chased)
+        {
+            Wait();
         }
         else if (!Chased && Trip.Sack.Items.FirstOrDefault(IsWorthEating) is { } cure)
         {
@@ -213,6 +225,76 @@ public sealed class AutoPlayer(
         {
             Scavenge(routes, exit);
         }
+    }
+
+    /// <summary>With the trick for it, someone is close enough to see it move, and nobody sees it while it waits.</summary>
+    private bool InTheShadows => Trip.Perks.Has(TrickId.LIVING_SHADOW) &&
+        Heroes.Any(hero => hero.Position.DistanceTo(Goblin.Position) < KeepAwayM && Goblin.Map.CanSee(Goblin.Position, hero.Position)) &&
+        run.Play.Squads.All(squad => squad.LightAt(Goblin.Position) != TileLight.TORCHLIT);
+
+    /// <summary>Sends whoever comes near back the way they came.</summary>
+    private void ThrowVoice()
+    {
+        if (Goblin.CanThrowVoice && Heroes.MinBy(hero => hero.Position.DistanceTo(Goblin.Position)) is { } near &&
+            near.Position.DistanceTo(Goblin.Position) < KeepAwayM)
+        {
+            run.Do(new ThrowVoice(
+                (2 * near.Position.X) - Goblin.Position.X, (2 * near.Position.Y) - Goblin.Position.Y));
+        }
+    }
+
+    /// <summary>Asks monsters it passes for what costs it nothing.</summary>
+    private void MakeFriends()
+    {
+        if (!Trip.Perks.Has(TrickId.OLD_FRIENDS))
+        {
+            return;
+        }
+
+        foreach (var (index, monster) in run.Play.Monsters.Index())
+        {
+            MonsterDeal[] useful = [.. FloorPlay.DealsWith(monster).Where(deal => deal is MonsterDeal.ATTACK_HEROES or MonsterDeal.GEM)];
+            if (useful.Length > 0 && monster.Position.DistanceTo(Goblin.Position) <= tuning.Value("monsters.talkM"))
+            {
+                run.Do(new Bribe(index, useful[0], BribeKind.FREE));
+            }
+        }
+    }
+
+    /// <summary>Takes the best small things to the dumbwaiter, which makes room for more.</summary>
+    /// <returns>False without the trick, or once the basket is gone.</returns>
+    private bool SendBasket(Routes routes)
+    {
+        if (Trip.Perks.BasketCells == 0 || Trip.BasketSent || !run.Floor.HasWayHome ||
+            routes.Cheapest(_graph.SpotsNear(run.Floor.Population.WayHome.Tile)) is not { } way || way.Cost >= DangerSeconds)
+        {
+            return false;
+        }
+
+        var left = Trip.Perks.BasketCells;
+        var basket = new List<string>();
+        foreach (var item in Trip.Sack.Items
+            .Where(item => !item.Placement.Locked && item.Def.Category is not (ItemCategory.E or ItemCategory.F))
+            .OrderByDescending(item => _valuation.GrossGP(new LootItem(item.Def, item.Instance)) / item.Def.Footprint.Cells))
+        {
+            if (item.Def.Footprint.Cells <= left)
+            {
+                left -= item.Def.Footprint.Cells;
+                basket.Add(item.Instance.InstanceId);
+            }
+        }
+
+        if (basket.Count == 0)
+        {
+            return false;
+        }
+
+        if (!run.Do(new SendBasket(basket)))
+        {
+            MoveTo(routes, way.Spot, Stance.WALK);
+        }
+
+        return true;
     }
 
     /// <summary>Nothing that heals is wasted, and what only helps for a while is left alone.</summary>
@@ -378,7 +460,7 @@ public sealed class AutoPlayer(
             {
                 Wait();
             }
-            else if (!TimeToGo && SwapSomething(routes))
+            else if (!TimeToGo && (SendBasket(routes) || SwapSomething(routes)))
             {
                 return;
             }

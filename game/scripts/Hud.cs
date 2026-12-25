@@ -54,7 +54,11 @@ public partial class Hud : Control
         (PerkIds.VolatileRecycling, "C", "crush something shattered"),
     ];
 
-    private static readonly (string Key, string Does) Junk = ("T", "throw loot at a hero");
+    private static readonly (TrickId Trick, string Key, string Does)[] TrickKeys =
+    [
+        (TrickId.JUNK_THROWER, "T", "throw loot at a hero"),
+        (TrickId.LOUD_MOUTH, "V", "throw your voice"),
+    ];
 
     private static readonly (string Key, string Does)[] LastKeys =
     [
@@ -160,7 +164,7 @@ public partial class Hud : Control
         foreach (var (key, does) in Keys.Where(key => key.Key != "B" || Dungeon is not null)
             .Append(_stage.Goblin == GoblinVariantId.HOBGOBLIN ? Brawl : Shiv)
             .Concat(PerkKeys.Where(perk => perks.Has(perk.Perk)).Select(perk => (perk.Key, perk.Does)))
-            .Concat(perks.Has(TrickId.JUNK_THROWER) ? [Junk] : [])
+            .Concat(TrickKeys.Where(trick => perks.Has(trick.Trick)).Select(trick => (trick.Key, trick.Does)))
             .Concat(LastKeys))
         {
             _keys.AddChild(Look.Text(key, 14, Look.Amber));
@@ -272,7 +276,8 @@ public partial class Hud : Control
             run.Slipped,
             run.FloorNow?.Forgotten == true,
             _stage.Play.Monsters.Count(monster => monster.Mood == MonsterMood.ATTACKING),
-            Dungeon?.OnTrail == true);
+            Dungeon?.OnTrail == true,
+            [.. _stage.Campaign.Earned]);
     }
 
     /// <summary>The goblin is on another floor now.</summary>
@@ -292,6 +297,11 @@ public partial class Hud : Control
         {
             // It is still at the top of the stairs.
             return;
+        }
+
+        foreach (var trick in after.Earned.Except(before.Earned))
+        {
+            Say(_trickText.Earned(trick));
         }
 
         Tell(after.Cogs > before.Cogs, $"+{after.Cogs - before.Cogs} Cogs");
@@ -488,6 +498,11 @@ public partial class Hud : Control
 
         var goblin = _stage.Play.Goblin;
         var perks = _stage.Trip!.Perks;
+        if (perks.Has(TrickId.LOUD_MOUTH))
+        {
+            yield return $"V  Throw your voice: {(goblin.CanThrowVoice ? "ready" : $"{Math.Ceiling(goblin.VoiceSeconds)} s")}";
+        }
+
         if (goblin.FrenzySeconds > 0)
         {
             yield return $"Smelling blood {Math.Ceiling(goblin.FrenzySeconds)} s";
@@ -591,5 +606,6 @@ public partial class Hud : Control
         bool Slipped,
         bool Forgotten,
         int Attacking,
-        bool OnTrail);
+        bool OnTrail,
+        IReadOnlyList<TrickId> Earned);
 }

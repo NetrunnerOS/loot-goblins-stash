@@ -160,6 +160,7 @@ public abstract partial class StageScreen : Node
         }
 
         _floor.Aim = !Waits && (_belt.CanThrow || _stage.Play.Supplies.Junk is not null) && !_sack.CoversMouse ? Aim() : null;
+        _floor.VoiceAim = !Waits && _stage.Play.Goblin.CanThrowVoice && !_sack.CoversMouse ? Aim() : null;
         _floor.Show((float)(_waiting / HeadlessStage.TickSeconds), delta);
         _camera.Position = _camera.Position.Lerp(Watched, 1 - (float)Math.Exp(-CameraPull * delta));
     }
@@ -315,6 +316,9 @@ public abstract partial class StageScreen : Node
                 break;
             case Key.T:
                 ThrowJunk();
+                break;
+            case Key.V:
+                ThrowVoice();
                 break;
             case Key.M:
                 if (!Do(new MendSack()))
@@ -485,6 +489,33 @@ public abstract partial class StageScreen : Node
                 _hud.Say(hit is null ? $"There goes the {junk.Def.Name}."
                     : hit.Def.CanBeKnockedOver ? $"The {hit.Def.DisplayName} goes down!"
                     : $"The {hit.Def.DisplayName} doesn't even blink.");
+            }
+        }
+    }
+
+    private void ThrowVoice()
+    {
+        var goblin = _stage.Play.Goblin;
+        if (!_stage.Trip!.Perks.Has(TrickId.LOUD_MOUTH))
+        {
+            _hud.Say("This goblin can't throw its voice.");
+        }
+        else if (_sack.CoversMouse)
+        {
+            _hud.Say("Point at the floor.");
+        }
+        else if (!goblin.CanThrowVoice)
+        {
+            _hud.Say($"Not yet. {Math.Ceiling(goblin.VoiceSeconds)} s.");
+        }
+        else
+        {
+            var (from, aim) = (goblin.Position, Aim());
+            var voice = goblin.VoiceSpot(aim);
+            if (Do(new ThrowVoice(aim.X, aim.Y)))
+            {
+                _floor.Burst(FloorDrawing.Voice, from, aim, voice);
+                _hud.Say("\"Over here, tin heads!\"");
             }
         }
     }
@@ -734,7 +765,13 @@ public abstract partial class StageScreen : Node
     protected void Finish(string? news)
     {
         Stop();
-        string[] told = [.. Joined.Select(_data.Joins), .. news is null ? Array.Empty<string>() : [news]];
+        TrickId[] earned = [.. _stage.Campaign.Earned.Except(_stage.Start.Feats.Where(feat => feat.Earned).Select(feat => feat.Trick))];
+        string[] told =
+        [
+            .. Joined.Select(_data.Joins),
+            .. earned.Length > 0 ? [new TrickText(_data.Catalog, _data.Tuning).Earned(earned)] : Array.Empty<string>(),
+            .. news is null ? Array.Empty<string>() : [news],
+        ];
         Left?.Invoke(told.Length > 0 ? string.Join('\n', told) : null);
     }
 

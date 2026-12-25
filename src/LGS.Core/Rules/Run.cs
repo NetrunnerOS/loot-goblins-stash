@@ -12,6 +12,7 @@ public sealed class Run
 {
     private readonly GoblinVariantDef _goblin;
     private readonly Action _changed;
+    private readonly Action<TrickId, int>? _achieve;
     private readonly HashSet<string> _packed;
     private readonly HashSet<string> _taken;
     private readonly List<DroppedItem> _dropped;
@@ -23,11 +24,14 @@ public sealed class Run
     private int _tearChecks;
     private bool _ended;
 
-    internal Run(RunState state, GoblinVariantDef goblin, Sack sack, GoblinPerks perks, Action changed)
+    /// <param name="achieve">Counts something toward earning a trick. Null in raids, where nothing counts.</param>
+    internal Run(
+        RunState state, GoblinVariantDef goblin, Sack sack, GoblinPerks perks, Action changed, Action<TrickId, int>? achieve = null)
     {
         _goblin = goblin;
         Perks = perks;
         _changed = changed;
+        _achieve = achieve;
         _packed = [.. state.Packed];
         _taken = [.. state.Taken];
         _dropped = [.. state.Dropped];
@@ -53,6 +57,7 @@ public sealed class Run
         PicksLeft = state.PicksLeft;
         Picked = state.Picked;
         Slipped = state.Slipped;
+        BasketSent = state.BasketSent;
         _ways = [.. state.Ways ?? Enumerable.Repeat(Way.Usual, FloorOfTrip)];
     }
 
@@ -71,6 +76,9 @@ public sealed class Run
 
     /// <summary>True once <see cref="TrickId.SLIPPERY"/> has saved the goblin on this trip.</summary>
     public bool Slipped { get; private set; }
+
+    /// <summary>True once the dumbwaiter has taken loot home from this floor without the goblin.</summary>
+    public bool BasketSent { get; private set; }
 
     /// <summary>The ways into the floors of this trip so far, the current one last.</summary>
     public IReadOnlyList<Way> Ways => _ways.AsReadOnly();
@@ -209,9 +217,9 @@ public sealed class Run
         CurseRules.Wake(Sack, seconds);
         return
         [
-            .. CurseRules.Step(Sack, seconds * Perks.CursePace).Select(curse => curse.What == CurseHappening.DAMAGE
-                ? curse with { Amount = Perks.CurseDamage(curse.Amount) }
-                : curse),
+            .. CurseRules.Step(Sack, seconds * Perks.CursePace)
+                .Select(curse => curse.What == CurseHappening.DAMAGE ? curse with { Amount = Perks.CurseDamage(curse.Amount) } : curse)
+                .Where(curse => curse.What != CurseHappening.DAMAGE || curse.Amount > 0),
         ];
     }
 
@@ -240,6 +248,11 @@ public sealed class Run
             var fragile = Sack.Items.First(item => item.Instance.InstanceId == id).Def.Tags.Contains(ItemTag.FRAGILE);
             Sack.Remove(id, out var item);
             var fallen = fragile ? item! with { Condition = ConditionTier.SHATTERED } : item!;
+            if (fallen.Condition != item!.Condition)
+            {
+                Achieve(TrickId.VOLATILE_RECYCLING, 1);
+            }
+
             spilled.Add(fallen);
             _dropped.Add(new DroppedItem(fallen, tile));
         }
@@ -499,6 +512,33 @@ public sealed class Run
         _changed();
     }
 
+    /// <summary>True for loot that the dumbwaiter could take home without the goblin now.</summary>
+    /// <param name="instanceIds">No more squares together than <see cref="GoblinPerks.BasketCells"/>.</param>
+    public bool CanSendBasket(IReadOnlyCollection<string> instanceIds)
+    {
+        var items = instanceIds.Distinct().Select(Find).ToArray();
+        return !BasketSent && items.Length > 0 && items.All(item => item is { Placement.Locked: false }) &&
+            items.Sum(item => item!.Def.Footprint.Cells) <= Perks.BasketCells;
+    }
+
+    /// <summary>Sends loot home by the dumbwaiter, once per floor. Getting caught no longer loses it.</summary>
+    /// <returns>False when it cannot go.</returns>
+    public bool SendBasket(IReadOnlyCollection<string> instanceIds)
+    {
+        RequireActive();
+        if (!CanSendBasket(instanceIds))
+        {
+            return false;
+        }
+
+        BasketSent = true;
+        SendHome(instanceIds.Distinct());
+        return true;
+    }
+
+    /// <summary>Counts something the goblin did toward earning a trick. The next change saves it.</summary>
+    public void Achieve(TrickId trick, int times) => _achieve?.Invoke(trick, times);
+
     internal IReadOnlySet<int> Sold => _sold;
 
     /// <summary>How often Barnaby has put out new things for sale.</summary>
@@ -549,6 +589,7 @@ public sealed class Run
             return false;
         }
 
+        Achieve(TrickId.VOLATILE_RECYCLING, 1);
         if (HasCondition(item.Def) && item.Instance.Condition != ConditionTier.SHATTERED)
         {
             _dropped.Add(new DroppedItem(thrown! with { Condition = ConditionTier.SHATTERED }, tile));
@@ -649,6 +690,7 @@ public sealed class Run
         _taken.Clear();
         _dropped.Clear();
         PassageOpen = false;
+        BasketSent = false;
         _crawled.Clear();
         FloorNow = null;
         PicksLeft = SparePick is null ? 1 : 2;
@@ -706,6 +748,7 @@ public sealed class Run
         PicksLeft = PicksLeft,
         Picked = Picked,
         Slipped = Slipped,
+        BasketSent = BasketSent,
         Ways = [.. _ways],
     };
 

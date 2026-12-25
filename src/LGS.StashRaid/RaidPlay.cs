@@ -449,5 +449,5 @@ public sealed class RaidPlay : IGoblinPlay
         });
     }
 
-    private void Hear(FloorNoise noise) => Raiders.Hear(noise.At, noise.RadiusM);
+    private int Hear(FloorNoise noise) => Raiders.Hear(noise.At, noise.RadiusM);
 }

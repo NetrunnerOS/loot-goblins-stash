@@ -28,6 +28,9 @@ public sealed record GoblinPresence(
     /// <summary>True for a spot from which smoke hides the goblin. Whoever stands there can still hear it.</summary>
     public Predicate<WorldPoint> IsHiddenFrom { get; init; } = _ => false;
 
+    /// <summary>True for a goblin that nobody sees outside bright light until they hunt it.</summary>
+    public bool OneWithTheShadows { get; init; }
+
     /// <summary>Heroes this close who could see the goblin always notice it, however dark or quiet it is. 0 for most goblins.</summary>
     public double SmelledWithinM { get; init; }
 
@@ -484,29 +487,29 @@ public partial class HeroSquad
     /// A single sound that is not the goblin itself, such as the dumbwaiter's bell. Heroes who hear
     /// it go and look, unless they are already hunting.
     /// </summary>
-    public void Hear(WorldPoint source, double radiusM)
+    /// <returns>How many go.</returns>
+    public int Hear(WorldPoint source, double radiusM)
     {
-        SendToLook(source, hero => _detection.Hears(
+        return SendToLook(source, hero => _detection.Hears(
             Level, radiusM * _hearing, hero.Position.DistanceTo(source), blocked: !_map.CanSee(hero.Position, source)));
     }
 
     /// <summary>Something strange makes all of them go and look, unless they are already hunting.</summary>
-    public void Lure(WorldPoint spot) => SendToLook(spot, _ => true);
+    /// <returns>How many go.</returns>
+    public int Lure(WorldPoint spot) => SendToLook(spot, _ => true);
 
-    private void SendToLook(WorldPoint spot, Predicate<Hero> notices)
+    private int SendToLook(WorldPoint spot, Predicate<Hero> notices)
     {
-        if (Activity == HeroState.PANIC)
-        {
-            return;
-        }
-
-        foreach (var hero in Heroes.Where(hero =>
-            hero.Awake && !hero.Raging && hero.Alert != HeroState.GOBLIN_HUNT && notices(hero)))
+        var sent = Activity == HeroState.PANIC ? [] : Heroes.Where(hero =>
+            hero.Awake && !hero.Raging && hero.Alert != HeroState.GOBLIN_HUNT && notices(hero)).ToArray();
+        foreach (var hero in sent)
         {
             hero.Meter = _detection.AfterHearing(hero.Meter);
             hero.LastKnown = spot;
             StartSearch(hero);
         }
+
+        return sent.Length;
     }
 
     /// <summary>
@@ -568,7 +571,9 @@ public partial class HeroSquad
         var hidden = goblin.IsHiddenFrom(hero.Position);
         var fooled = goblin.PlayingDead && hero.Alert != HeroState.GOBLIN_HUNT &&
             !(hero.Def.SeesThroughPlayingDead && distance <= _tuning.Value("perk.possum.rogueM"));
-        var visibility = goblin.Visibility * (light == TileLight.TORCHLIT ? 1 : goblin.ShadowSightMult);
+        var visibility = goblin.Visibility * (light == TileLight.TORCHLIT ? 1
+            : goblin.OneWithTheShadows && hero.Alert != HeroState.GOBLIN_HUNT ? 0
+            : goblin.ShadowSightMult);
         var sight = clear && !hidden && !fooled && !hero.Blinded
             ? Attention(hero) * hero.Def.SightMult * _detection.SightPerSecond(
                 Level, _detection.Zone(DegreesOffFacing(hero, goblin.Position)), light, visibility, distance, goblin.Glow)

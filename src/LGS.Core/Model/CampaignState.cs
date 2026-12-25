@@ -85,6 +85,9 @@ public sealed record RunState(
     /// <summary>True once <see cref="TrickId.SLIPPERY"/> has saved the goblin, which it does once per trip.</summary>
     public bool Slipped { get; init; }
 
+    /// <summary>True once the dumbwaiter has taken loot home from this floor without the goblin.</summary>
+    public bool BasketSent { get; init; }
+
     /// <summary>
     /// The way into each floor of the trip so far. One short while the player still has to choose the next. Null in older
     /// saves, whose floors were all <see cref="Way.Usual"/>.
@@ -163,4 +166,7 @@ public sealed record CampaignState(
 
     /// <summary>The squad on the last floor the goblin was on, or null when there was none yet.</summary>
     public SquadId? LastSquad { get; init; }
+
+    /// <summary>What has been done so far to earn tricks. Those with nothing done can be left out.</summary>
+    public IReadOnlyList<TrickFeat> Feats { get; init; } = [];
 }

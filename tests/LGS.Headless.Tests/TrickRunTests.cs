@@ -1,5 +1,6 @@
 using LGS.Core.Model;
 using LGS.Core.Rules;
+using LGS.Goblins;
 
 namespace LGS.Headless.Tests;
 
@@ -51,21 +52,33 @@ public sealed class TrickRunTests
         Assert.All(asked, offer => Assert.Equal(TrickRules.Offered, offer.Distinct().Count()));
     }
 
-    [Fact]
-    public void ThrowingJunk_HappensInRuns_AndReplaysExactly()
+    [Theory]
+    [InlineData(TrickId.JUNK_THROWER)]
+    [InlineData(TrickId.SNUFF_DART)]
+    [InlineData(TrickId.LOUD_MOUTH)]
+    [InlineData(TrickId.SECOND_BASKET)]
+    [InlineData(TrickId.OLD_FRIENDS)]
+    public void TricksWithAnActionOfTheirOwn_AreUsedInRuns_AndReplayExactly(TrickId trick)
     {
         for (var seed = 1; ; seed++)
         {
             Assert.True(seed < 30);
             var home = new Campaign(
-                new CampaignState(0, 0, 0, 1, [], null) { Streak = [TrickId.JUNK_THROWER], KeptTrick = TrickId.JUNK_THROWER },
+                new CampaignState(0, 0, 0, 1, [], null) { Streak = [trick], KeptTrick = trick },
                 Samples.Catalog,
                 Samples.Balance);
             home.StartRun(GoblinVariantId.SNEAK, 1, seed);
             var run = new HeadlessRun(Samples.Catalog, Samples.Balance, home);
             new AutoPlayer(run, Samples.Catalog, Samples.Balance).PlayToEnd();
             var replay = Replay.FromJson(run.ToReplay().ToJson());
-            if (replay.Actions.OfType<ThrowJunk>().Any())
+            if (replay.Actions.Any(action => trick switch
+            {
+                TrickId.JUNK_THROWER => action is ThrowJunk,
+                TrickId.SNUFF_DART => action is SnuffLight,
+                TrickId.LOUD_MOUTH => action is ThrowVoice,
+                TrickId.SECOND_BASKET => action is SendBasket,
+                _ => action is Bribe { Pay: BribeKind.FREE },
+            }))
             {
                 Assert.True(replay.Check(Samples.Catalog, Samples.Balance).Matches);
                 return;

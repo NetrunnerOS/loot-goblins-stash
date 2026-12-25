@@ -109,6 +109,10 @@ public sealed class TipBook
                 now => now.Run.Play.Monsters.Any(monster => FloorPlay.DealsWith(monster).Count > 0 && now.Near(monster.Position, talkM))),
             (new("junk", "Throw your junk", "*T* throws the least valuable thing in your sack at the mouse. Point at something in the open sack and press *T* to throw that first.", "ui.trick.junk-thrower"),
                 now => now.Run.Play.Supplies.Junk is not null && now.Heroes.Any()),
+            (new("voice", "Loud Mouth", "Press *V*, and your voice comes from where the mouse points. Heroes who hear it go to look.", "ui.trick.loud-mouth"),
+                now => now.Goblin.CanThrowVoice && now.Heroes.Any()),
+            (new("basket", "Second Basket", "Next to the dumbwaiter, press *Q* until it offers to send loot home without you. That loot is safe, but the bell rings.", "ui.trick.second-basket"),
+                now => now.Goblin.CanSendBasket && now.Sack.Items.Any(item => !item.Placement.Locked)),
             (new("passage", "A hidden passage", "Heroes never go in here. You can smash a cracked wall, but it is loud. A bolted door takes a Pry-Bar or acid."),
                 now => now.Goblin.PassageSpotted),
             (new("dumbwaiter", "The dumbwaiter", "It takes you and your loot home. Call it, and it comes after a few seconds. Heroes hear its bell."),
@@ -157,6 +161,10 @@ public sealed class TipBook
     /// <summary>The tip for the perk screen, or null once it is read.</summary>
     public Tip? AtPerks() => New(new Tip(
         "perks", "Perks", $"All your goblins share the XP, and a perk is yours for good. Each goblin wears up to {PerkLoadoutValidator.MaxEquippedSlots}.\nPoint at a perk for the details."));
+
+    /// <summary>The tip for the Trick Book, or null once it is read.</summary>
+    public Tip? AtBook() => New(new Tip(
+        "trick-book", "Trick Book", "These tricks can turn up at the stairs. You have to earn the grey ones first. Any goblin counts, and getting caught doesn't undo it.\nPoint at one for the details."));
 
     /// <summary>The tip for picking tricks, or null once it is read.</summary>
     public Tip? AtStairs() => New(new Tip(

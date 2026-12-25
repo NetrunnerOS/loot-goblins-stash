@@ -104,10 +104,15 @@ public sealed class HeadlessRun : HeadlessStage
                     BribeKind.ITEM => BribePayment.With(bribe.Item!),
                     BribeKind.HEALTH => BribePayment.Health,
                     BribeKind.WAND => BribePayment.Wand,
+                    BribeKind.FREE => BribePayment.Free,
                     _ => BribePayment.Gold,
                 };
                 return Play.Bribe(
                     Play.Monsters[bribe.Monster], bribe.Deal, payment, [.. bribe.ForItems ?? []]) == BribeResult.OK;
+            case SendBasket basket:
+                return Play.SendBasket(basket.Items);
+            case ThrowVoice voice:
+                return Play.ThrowVoice(new WorldPoint(voice.X, voice.Y));
             case SellTo sell:
                 return Play.SellTo(Play.Monsters[sell.Monster], sell.Item);
             case SellCursed sell:

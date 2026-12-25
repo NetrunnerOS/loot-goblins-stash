@@ -149,6 +149,9 @@ public sealed class GoblinOnFloor
     /// <summary>Until it can throw, lay or wrap something again.</summary>
     public double UseSeconds { get; private set; }
 
+    /// <summary>Until it can throw its voice again.</summary>
+    public double VoiceSeconds { get; private set; }
+
     /// <summary>Until it can slam its Runehammer again.</summary>
     public double SlamSeconds { get; private set; }
 
@@ -163,6 +166,9 @@ public sealed class GoblinOnFloor
 
     /// <summary>True for a spot from which smoke hides the goblin.</summary>
     internal Predicate<WorldPoint> IsHiddenFrom { get; set; } = _ => false;
+
+    /// <summary>True while a hero is after it.</summary>
+    internal Func<bool> IsHunted { get; set; } = () => false;
 
     /// <summary>Set for a goblin that can ward off blows. See <see cref="GoblinPresence.Parries"/>.</summary>
     internal Func<Hero, bool>? Parries { get; set; }
@@ -249,6 +255,7 @@ public sealed class GoblinOnFloor
                 Glow = Glows ? _tuning.Value("carry.lantern.glow") : 0,
                 IsHiddenFrom = IsHiddenFrom,
                 Parries = Parries,
+                OneWithTheShadows = Stance == Stance.STILL && _run.Perks.Has(TrickId.LIVING_SHADOW),
                 SmelledWithinM = _run.Perks.Has(TrickId.SWAMP_STINK) ? _tuning.Value("trick.stink.noticeM") : 0,
             };
         }
@@ -293,7 +300,7 @@ public sealed class GoblinOnFloor
         {
             _work = null;
             var haste = _run.Food.HasteSeconds > 0 ? _tuning.Value("use.haste.speedMult") : 1;
-            var metres = seconds * _run.Perks.SpeedMult * GreedSpeedMult() * haste * ground switch
+            var metres = seconds * _run.Perks.SpeedMult * GreedSpeedMult() * CursedSpeedMult * haste * ground switch
             {
                 Ground.CANAL => _tuning.Value("movement.canalPct") / 100,
                 Ground.FLOODED => _tuning.Value("mood.flooded.speedMult"),
@@ -328,6 +335,7 @@ public sealed class GoblinOnFloor
         PossumSeconds = Math.Max(0, PossumSeconds - seconds);
         DartSeconds = Math.Max(0, DartSeconds - seconds);
         UseSeconds = Math.Max(0, UseSeconds - seconds);
+        VoiceSeconds = Math.Max(0, VoiceSeconds - seconds);
         SlamSeconds = Math.Max(0, SlamSeconds - seconds);
         ChargeSeconds = Math.Max(0, ChargeSeconds - seconds);
         FrenzySeconds = Math.Max(0, FrenzySeconds - seconds);
@@ -539,6 +547,31 @@ public sealed class GoblinOnFloor
         return true;
     }
 
+    /// <summary>True when it could throw its voice right now.</summary>
+    public bool CanThrowVoice => _run.Perks.Has(TrickId.LOUD_MOUTH) && VoiceSeconds <= Tolerance;
+
+    /// <summary>Where a voice thrown at a spot comes from: not too far away, and in front of any wall.</summary>
+    public WorldPoint VoiceSpot(WorldPoint aim) =>
+        _map.LastOpenSpot(Position, Position.Toward(aim, _tuning.Value("trick.loudMouth.rangeM")));
+
+    /// <summary>Makes its voice come from somewhere else. It can go on with what it does, even with playing dead.</summary>
+    /// <returns>The voice, or null when it cannot do that now.</returns>
+    internal FloorNoise? ThrowVoice(WorldPoint aim)
+    {
+        if (!double.IsFinite(aim.X) || !double.IsFinite(aim.Y))
+        {
+            throw new ArgumentOutOfRangeException(nameof(aim), aim, "Must be finite.");
+        }
+
+        if (!CanThrowVoice)
+        {
+            return null;
+        }
+
+        VoiceSeconds = _tuning.Value("trick.loudMouth.everySeconds");
+        return new FloorNoise(VoiceSpot(aim), _tuning.Value("trick.loudMouth.noiseM") * EchoMult);
+    }
+
     /// <returns>False when it is too soon to throw, lay or wrap something again.</returns>
     internal bool StartUse()
     {
@@ -609,7 +642,26 @@ public sealed class GoblinOnFloor
         PlayingDead = false;
         _sinceCall = 0;
         _loadWhenCalled = LoadRatio;
-        return new FloorNoise(WorldPoint.MiddleOf(tile), _run.Perks.BellM * EchoMult);
+        return Bell;
+    }
+
+    private FloorNoise Bell => new(WorldPoint.MiddleOf(_floor.Population.WayHome.Tile), _run.Perks.BellM * EchoMult);
+
+    /// <summary>True next to a dumbwaiter that could take loot home without the goblin now.</summary>
+    public bool CanSendBasket => _campaign is not null && _run.Perks.BasketCells > 0 && !_run.BasketSent && _floor.HasWayHome &&
+        InReach(_floor.Population.WayHome.Tile);
+
+    /// <summary>Sends loot home by the dumbwaiter. The goblin can still call it for itself, before or after.</summary>
+    /// <returns>The bell, or null when that cannot go now. See <see cref="Run.CanSendBasket"/>.</returns>
+    internal FloorNoise? SendBasket(IReadOnlyCollection<string> instanceIds)
+    {
+        if (!CanSendBasket || !_run.SendBasket(instanceIds))
+        {
+            return null;
+        }
+
+        Interrupt();
+        return Bell;
     }
 
     public bool CanLeave(FloorExit exit) => _campaign is not null && (exit == FloorExit.HOME
@@ -619,7 +671,7 @@ public sealed class GoblinOnFloor
     /// <summary>Leaves the floor for good. Check <see cref="CanLeave"/> first.</summary>
     /// <returns>What came home, or null when the run goes on.</returns>
     public RunResult? Leave(FloorExit exit, TaxStatus tax) => CanLeave(exit)
-        ? _campaign!.Leave(exit, tax, _loadWhenCalled)
+        ? _campaign!.Leave(exit, tax, _loadWhenCalled, IsHunted())
         : throw new InvalidOperationException("The goblin cannot leave that way from here.");
 
     /// <summary>Drops any task and gets up.</summary>
@@ -639,6 +691,10 @@ public sealed class GoblinOnFloor
         ? _run.Perks.GreedSpeedMult(_valuation.Extract(
             _run.Sack.Items.Select(item => new LootItem(item.Def, item.Instance)),
             new TaxStatus(_run.Perks.Has(PerkIds.TaxDodger), _campaign?.LedgerCounts == true)).NetGP)
+        : 1;
+
+    private double CursedSpeedMult => _run.Perks.Has(TrickId.CURSE_LOVER)
+        ? _run.Perks.CursedSpeedMult(_run.Sack.Items.Count(item => CurseRules.IsCursed(item.Def, item.Instance)))
         : 1;
 
     // Only distance covered while overloaded counts toward the next check.

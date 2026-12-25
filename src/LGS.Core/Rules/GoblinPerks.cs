@@ -108,10 +108,18 @@ public sealed class GoblinPerks
     /// <summary>How fast time runs for the curses the goblin carries.</summary>
     public double CursePace => Has(PerkIds.CurseCallous) ? _tuning.Value("perk.callous.pace") : 1;
 
-    /// <summary>Health a curse really takes. Never less than 1.</summary>
-    public double CurseDamage(double damage) => Has(PerkIds.CurseCallous)
-        ? Math.Max(1, Math.Floor(damage * _tuning.Value("perk.callous.damageMult")))
+    /// <summary>Health a curse really takes: at least 1, or nothing with <see cref="TrickId.CURSE_LOVER"/>.</summary>
+    public double CurseDamage(double damage) => Has(TrickId.CURSE_LOVER) ? 0
+        : Has(PerkIds.CurseCallous) ? Math.Max(1, Math.Floor(damage * _tuning.Value("perk.callous.damageMult")))
         : damage;
+
+    /// <summary>How much faster the goblin is for the cursed things it carries.</summary>
+    public double CursedSpeedMult(int cursedThings) => Has(TrickId.CURSE_LOVER)
+        ? 1 + Math.Min(_tuning.Value("trick.curseLover.speedMax"), cursedThings * _tuning.Value("trick.curseLover.speedEach"))
+        : 1;
+
+    /// <summary>How many sack squares of loot the dumbwaiter takes home without the goblin, once per floor. Usually 0.</summary>
+    public int BasketCells => Has(TrickId.SECOND_BASKET) ? (int)_tuning.Value("trick.basket.cells") : 0;
 
     /// <summary>True for a perk in a slot, and for one that a trick lends the goblin.</summary>
     public bool Has(int perkId) => _active.Contains(perkId);

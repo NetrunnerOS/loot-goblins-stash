@@ -62,7 +62,7 @@ public partial class RunScreen : StageScreen
     {
         if (option.Action is null)
         {
-            _deals.Visible = true;
+            _deals.Open(option.Key == RunReach.Basket);
         }
         else if (option.Action is Leave leave && _confirming != leave.Exit)
         {
@@ -117,7 +117,7 @@ public partial class RunScreen : StageScreen
         }
         else if (_deals.HasSomeone)
         {
-            _deals.Visible = true;
+            _deals.Open();
         }
         else
         {

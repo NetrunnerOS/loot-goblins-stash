@@ -56,6 +56,7 @@ public sealed class FloorPlay : IGoblinPlay
             _squads = [NewSquad(_run.Way.Squad, startRoom: 1)];
         }
 
+        Goblin.IsHunted = () => IsSeen || (IsHunted && _run.SpottedHere);
         Tricks = new PerkTricks(_run, floor, Goblin, _squads, catalog, tuning, Keep);
         _squads.ForEach(Tricks.Watch);
         Moves = new HobgoblinMoves(_run, Goblin, _squads, tuning, _ => Keep());
@@ -266,6 +267,34 @@ public sealed class FloorPlay : IGoblinPlay
         return bell is not null;
     }
 
+    /// <summary>Sends loot home by the dumbwaiter without the goblin, once per floor. The bell rings.</summary>
+    /// <returns>False when that is not possible here and now. See <see cref="Run.CanSendBasket"/>.</returns>
+    public bool SendBasket(IReadOnlyCollection<string> instanceIds)
+    {
+        var bell = Goblin.SendBasket(instanceIds);
+        if (bell is not null)
+        {
+            Hear(bell);
+            Keep();
+        }
+
+        return bell is not null;
+    }
+
+    /// <summary>Makes the goblin's voice come from somewhere else, so that heroes go to look there.</summary>
+    /// <returns>False without the trick for it, or too soon after the last time.</returns>
+    public bool ThrowVoice(WorldPoint aim)
+    {
+        var voice = Goblin.ThrowVoice(aim);
+        if (voice is not null)
+        {
+            Hear(voice);
+            Keep();
+        }
+
+        return voice is not null;
+    }
+
     private SackResult MoveInSack(string instanceId, Func<SackResult> move)
     {
         if (Caught is not null)
@@ -279,8 +308,9 @@ public sealed class FloorPlay : IGoblinPlay
         var moved = result == SackResult.OK &&
             _run.Sack.Items.First(other => other.Instance.InstanceId == instanceId) is var now &&
             (now.Area, now.Placement) != (item.Area, item.Placement);
-        Curses = moved && CurseRules.Effect<HpOnGridMoveCurseEffect>(item.Def, item.Instance) is { } bite
-            ? [new CurseEvent(item.Instance, CurseHappening.DAMAGE, _run.Perks.CurseDamage(bite.Damage))]
+        Curses = moved && CurseRules.Effect<HpOnGridMoveCurseEffect>(item.Def, item.Instance) is { } bite &&
+            _run.Perks.CurseDamage(bite.Damage) is > 0 and var damage
+            ? [new CurseEvent(item.Instance, CurseHappening.DAMAGE, damage)]
             : [];
         if (Curses.Count > 0)
         {
@@ -409,11 +439,6 @@ public sealed class FloorPlay : IGoblinPlay
         });
     }
 
-    private void Hear(FloorNoise noise)
-    {
-        foreach (var squad in _squads)
-        {
-            squad.Hear(noise.At, noise.RadiusM);
-        }
-    }
+    /// <returns>How many heroes go to look.</returns>
+    private int Hear(FloorNoise noise) => _squads.Sum(squad => squad.Hear(noise.At, noise.RadiusM));
 }

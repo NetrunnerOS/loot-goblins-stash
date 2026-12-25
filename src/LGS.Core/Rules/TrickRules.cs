@@ -18,18 +18,32 @@ public static class TrickRules
         new(TrickId.PAPER_SKIN, TrickFamily.SHADOW),
         new(TrickId.STOLEN_MAP, TrickFamily.SHADOW),
         new(TrickId.PLAY_POSSUM, TrickFamily.SHADOW) { PerkId = PerkIds.PlayPossum },
+        new(TrickId.LIVING_SHADOW, TrickFamily.SHADOW) { FeatKey = "feat.livingShadow.floors" },
+        new(TrickId.SNUFF_DART, TrickFamily.SHADOW) { PerkId = PerkIds.SnuffDart, FeatKey = "feat.snuffDart.floors" },
         new(TrickId.NOBODY_HOME, TrickFamily.SHADOW) { IsMaster = true },
         new(TrickId.QUICK_FEET, TrickFamily.RACKET),
         new(TrickId.JUNK_THROWER, TrickFamily.RACKET),
         new(TrickId.SHOULDER_CHARGE, TrickFamily.RACKET) { PerkId = PerkIds.ShoulderCharge },
+        new(TrickId.LOUD_MOUTH, TrickFamily.RACKET) { FeatKey = "feat.loudMouth.heroes" },
+        new(TrickId.VOLATILE_RECYCLING, TrickFamily.RACKET)
+        {
+            PerkId = PerkIds.VolatileRecycling, FeatKey = "feat.recycling.things",
+        },
         new(TrickId.ONE_GOBLIN_RIOT, TrickFamily.RACKET) { IsMaster = true },
         new(TrickId.STRONG_BACK, TrickFamily.GREED),
         new(TrickId.GOLD_NOSE, TrickFamily.GREED),
         new(TrickId.GREED_MOMENTUM, TrickFamily.GREED) { PerkId = PerkIds.GreedMomentum },
+        new(TrickId.SECOND_BASKET, TrickFamily.GREED) { FeatKey = "feat.basket.goldInOneTrip" },
+        new(TrickId.DUMBWAITER_OVERDRIVE, TrickFamily.GREED)
+        {
+            PerkId = PerkIds.DumbwaiterOverdrive, FeatKey = "feat.overdrive.escapes",
+        },
         new(TrickId.BOTTOMLESS, TrickFamily.GREED) { IsMaster = true },
         new(TrickId.SWAMP_STINK, TrickFamily.FILTH),
         new(TrickId.SLIPPERY, TrickFamily.FILTH),
         new(TrickId.VENT_GREMLIN, TrickFamily.FILTH) { PerkId = PerkIds.VentGremlin },
+        new(TrickId.CURSE_LOVER, TrickFamily.FILTH) { FeatKey = "feat.curseLover.things" },
+        new(TrickId.OLD_FRIENDS, TrickFamily.FILTH) { FeatKey = "feat.oldFriends.deals" },
         new(TrickId.KING_OF_THE_DUMP, TrickFamily.FILTH) { IsMaster = true },
     ];
 

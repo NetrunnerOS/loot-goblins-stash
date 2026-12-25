@@ -73,8 +73,8 @@ public sealed class HexTests
         Assert.Contains(squad.Heroes, hero => hero.Health < hero.MaxHealth);
 
         // Shouts and noises don't get through to them either.
-        squad.Hear(squad.Heroes[0].Position, 20);
-        squad.Lure(squad.Heroes[0].Position);
+        Assert.Equal(0, squad.Hear(squad.Heroes[0].Position, 20));
+        Assert.Equal(0, squad.Lure(squad.Heroes[0].Position));
         Assert.All(squad.Heroes, hero => Assert.Null(hero.Alert));
 
         squad.Run(60);
@@ -110,7 +110,7 @@ public sealed class HexTests
         hunter.Alert = HeroState.GOBLIN_HUNT;
         hunter.LastKnown = hunter.Position;
         var spot = new WorldPoint(50, 6);
-        squad.Lure(spot);
+        Assert.Equal(3, squad.Lure(spot));
 
         Assert.All(squad.Heroes.Take(3), hero => Assert.Equal((HeroState.INVESTIGATE, spot), (hero.Alert, hero.LastKnown)));
         Assert.Equal((HeroState.GOBLIN_HUNT, hunter.Position), (hunter.Alert, hunter.LastKnown));

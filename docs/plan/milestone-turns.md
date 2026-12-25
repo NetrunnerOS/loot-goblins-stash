@@ -119,7 +119,8 @@ M2.6 gives the Hobgoblin [two moves and two hands](../contracts/hobgoblin.md), f
 places for a weapon and a shield in `Sack`. His perks 30 to 33 wait until Vinny has played with him.
 The roguelite rules, which Vinny approved on 2026-12-24, come in four turns. The first adds [tricks](../contracts/tricks.md) to pick at every
 staircase, a hot streak, XP for depth and vault gold on top of the floor's. The second and third add [two ways down](../contracts/ways.md):
-eight hero squads, ten moods of a floor, and six prizes for the dangerous way.
+eight hero squads, ten moods of a floor, and six prizes for the dangerous way. The fourth adds eight tricks that the player has to
+[earn](../contracts/tricks.md#earning-a-trick), and the Trick Book at home.
 Milestone 0 is closed.
 Its follow-ups are below.
 

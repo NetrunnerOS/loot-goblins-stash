@@ -6,7 +6,7 @@ using LGS.Headless;
 
 namespace LGS.Game;
 
-/// <summary>Bribes for the nearest monster in talking distance, or Barnaby's shop.</summary>
+/// <summary>Bribes for the nearest monster in talking distance, Barnaby's shop, or the basket for the dumbwaiter.</summary>
 public partial class DealPanel : PanelContainer
 {
     private const float MostHeight = 420;
@@ -18,6 +18,7 @@ public partial class DealPanel : PanelContainer
     private readonly VBoxContainer _list = new() { CustomMinimumSize = new Vector2(380, 0) };
     private readonly HashSet<string> _chosen = [];
     private readonly int _ferryCells;
+    private bool _basket;
     private readonly int _healthPrice;
     private readonly double _talkM;
     private string _shown = "";
@@ -69,6 +70,15 @@ public partial class DealPanel : PanelContainer
 
     private Run Run => _run.Campaign.Run!;
 
+    /// <param name="basket">True to pack a basket for the dumbwaiter instead of talking to anyone.</param>
+    public void Open(bool basket = false)
+    {
+        _basket = basket;
+        _shown = "";
+        Visible = true;
+        Refresh();
+    }
+
     /// <summary>Call this after every step. Buttons are only made anew when an offer changed, or clicks would get lost.</summary>
     public void Refresh()
     {
@@ -77,9 +87,9 @@ public partial class DealPanel : PanelContainer
             return;
         }
 
-        var shop = _run.Play.Shop;
-        var dealer = NearestDealer();
-        if (shop is null && dealer is null)
+        var shop = _basket ? null : _run.Play.Shop;
+        var dealer = _basket ? null : NearestDealer();
+        if (_basket ? !_run.Play.Goblin.CanSendBasket : shop is null && dealer is null)
         {
             Visible = false;
             return;
@@ -96,7 +106,11 @@ public partial class DealPanel : PanelContainer
 
         _shown = state;
         Look.Clear(_list);
-        if (shop is not null)
+        if (_basket)
+        {
+            ShowBasket();
+        }
+        else if (shop is not null)
         {
             ShowShop(shop);
         }
@@ -170,10 +184,20 @@ public partial class DealPanel : PanelContainer
             }
 
             var ready = !needsItems || _chosen.Count > 0;
+            var free = Run.Perks.Has(TrickId.OLD_FRIENDS);
+            if (free)
+            {
+                Pay("Free, for an old friend", BribeKind.FREE, null);
+            }
+
             var wants = FloorPlay.Accepts(monster, deal);
             foreach (var item in Run.Sack.Items.Where(item => wants.Contains(item.Def.Id) && !item.Placement.Locked && !_chosen.Contains(item.Instance.InstanceId)))
             {
-                Pay($"Give {item.Def.Name}", BribeKind.ITEM, item.Instance.InstanceId);
+                if (!free)
+                {
+                    Pay($"Give {item.Def.Name}", BribeKind.ITEM, item.Instance.InstanceId);
+                }
+
                 if (deal == MonsterDeal.GUARD && item.Def.Id == SupplyIds.BoarRibs && Run.Perks.Has(PerkIds.BribeStew) &&
                     Run.Sack.Items.FirstOrDefault(other => other.Def.Id == SupplyIds.CaveShroom && !other.Placement.Locked) is { } shroom)
                 {
@@ -181,6 +205,11 @@ public partial class DealPanel : PanelContainer
                         $"Give {item.Def.Name} and {shroom.Def.Name}, for {monster.Def.Bribe.GuardSecondsBoosted:0} s",
                         () => Strike(index, deal, BribeKind.ITEM, item.Instance.InstanceId, [shroom.Instance.InstanceId])));
                 }
+            }
+
+            if (free)
+            {
+                continue;
             }
 
             if (deal == MonsterDeal.ATTACK_HEROES && monster.Def.Id == DenizenId.SKELETON_CREW && _run.Play.WandReady)
@@ -205,7 +234,24 @@ public partial class DealPanel : PanelContainer
         }
     }
 
-    private void ShowChoices(MonsterDeal deal)
+    /// <summary>What goes home by the dumbwaiter while the goblin stays.</summary>
+    private void ShowBasket()
+    {
+        Title("Send loot home");
+        Line("It stays yours, even if you are caught. Heroes hear the bell.");
+        ShowChoices(null);
+        _list.AddChild(new HSeparator());
+        _list.AddChild(Look.Button("Send it up", () =>
+        {
+            if (_do(new SendBasket([.. _chosen])))
+            {
+                _say("Up it goes. The bell rings!");
+            }
+        }, _chosen.Count > 0));
+    }
+
+    /// <param name="deal">Null for the basket.</param>
+    private void ShowChoices(MonsterDeal? deal)
     {
         var useful = Run.Sack.Items.Where(item => deal switch
         {
@@ -218,9 +264,9 @@ public partial class DealPanel : PanelContainer
             Line("You have nothing for this.", 13, Look.Bone);
         }
 
-        if (deal == MonsterDeal.FERRY)
+        if (CellsFor(deal) is { } cells)
         {
-            Line($"{ChosenCells()} of {_ferryCells} squares", 13, Look.Bone);
+            Line($"{ChosenCells()} of {cells} squares", 13, Look.Bone);
         }
 
         foreach (var item in useful)
@@ -233,18 +279,26 @@ public partial class DealPanel : PanelContainer
     private int ChosenCells() => Run.Sack.Items
         .Where(item => _chosen.Contains(item.Instance.InstanceId)).Sum(item => item.Def.Footprint.Cells);
 
-    private void Choose(MonsterDeal deal, SackItem item)
+    /// <summary>How many squares of loot can go home, or null for a deal about one item.</summary>
+    private int? CellsFor(MonsterDeal? deal) => deal switch
+    {
+        null => Run.Perks.BasketCells,
+        MonsterDeal.FERRY => _ferryCells,
+        _ => null,
+    };
+
+    private void Choose(MonsterDeal? deal, SackItem item)
     {
         var id = item.Instance.InstanceId;
         if (!_chosen.Remove(id))
         {
-            if (deal != MonsterDeal.FERRY)
+            if (CellsFor(deal) is not { } cells)
             {
                 _chosen.Clear();
             }
-            else if (ChosenCells() + item.Def.Footprint.Cells > _ferryCells)
+            else if (ChosenCells() + item.Def.Footprint.Cells > cells)
             {
-                _say("Too much for Murk.");
+                _say(deal is null ? "Too much for the basket." : "Too much for Murk.");
                 return;
             }
 

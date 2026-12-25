@@ -23,13 +23,13 @@ public sealed class Supplies
     private readonly MonstersOnFloor _monsters;
     private readonly Tuning _tuning;
     private readonly ValuationRules _valuation;
-    private readonly Action<FloorNoise> _hear;
+    private readonly Func<FloorNoise, int> _hear;
     private readonly Action _changed;
     private readonly List<FloorHazard> _hazards;
     private readonly List<WorldPoint> _marks;
 
     /// <param name="squads">The floor's own list, so that a squad that comes later counts too.</param>
-    /// <param name="hear">Passes a noise on to the heroes.</param>
+    /// <param name="hear">Passes a noise on to the heroes, and says how many go to look.</param>
     /// <param name="changed">Saves the floor.</param>
     internal Supplies(
         Run run,
@@ -38,7 +38,7 @@ public sealed class Supplies
         IReadOnlyList<HeroSquad> squads,
         MonstersOnFloor monsters,
         Tuning tuning,
-        Action<FloorNoise> hear,
+        Func<FloorNoise, int> hear,
         Action changed)
     {
         _run = run;
@@ -151,7 +151,7 @@ public sealed class Supplies
                 Flash(_goblin.Position.DirectionTo(aim));
                 break;
             case SupplyIds.DecoyCracker:
-                _hear(new FloorNoise(spot, _tuning.Value("use.decoy.noiseM")));
+                Fooled(_hear(new FloorNoise(spot, _tuning.Value("use.decoy.noiseM"))));
                 break;
             case SupplyIds.HolyWater:
                 Splash(spot);
@@ -219,7 +219,7 @@ public sealed class Supplies
         switch (kind)
         {
             case HexKind.CORPSE_TWITCH:
-                squad.Lure(body!.Value);
+                Fooled(squad.Lure(body!.Value));
                 break;
             case HexKind.LEAD_MARROW:
                 foreach (var hero in squad.Heroes)
@@ -348,15 +348,20 @@ public sealed class Supplies
     /// <summary>The nearest heroes stop to pick up the teeth, even those who chase the goblin.</summary>
     private void Scatter(WorldPoint spot)
     {
-        foreach (var (squad, hero, _) in HeroesUp
+        var nearest = HeroesUp
             .Where(entry => entry.Hero.Position.DistanceTo(spot) <= _tuning.Value("use.teeth.radiusM") &&
                 _goblin.Map.CanSee(spot, entry.Hero.Position))
             .OrderBy(entry => entry.Hero.Position.DistanceTo(spot))
-            .Take((int)_tuning.Value("use.teeth.heroes")))
+            .Take((int)_tuning.Value("use.teeth.heroes")).ToArray();
+        foreach (var (squad, hero, _) in nearest)
         {
             squad.Bait(hero, _tuning.Value("use.teeth.seconds"));
         }
+
+        Fooled(nearest.Length);
     }
+
+    private void Fooled(int heroes) => _run.Achieve(TrickId.LOUD_MOUTH, heroes);
 
     private void Mark()
     {

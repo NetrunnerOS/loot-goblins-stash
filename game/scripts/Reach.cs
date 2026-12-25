@@ -9,7 +9,7 @@ namespace LGS.Game;
 /// <summary>One thing the E key can do from where the goblin stands.</summary>
 /// <param name="Key">Tells options apart while the list is made anew every step.</param>
 /// <param name="Loot">The item it picks up, or null.</param>
-/// <param name="Action">Null for Barnaby, whose shop is a panel.</param>
+/// <param name="Action">Null for what has a panel: Barnaby's shop, and the basket for the dumbwaiter.</param>
 public sealed record Option(string Key, string Text, ItemInstance? Loot, PlayerAction? Action);
 
 /// <summary>Works out what the goblin can do from where it stands.</summary>
@@ -62,6 +62,9 @@ public abstract class Reach(GameData data, HeadlessStage stage)
 /// <summary>Loot, passages, Barnaby and the ways out of a floor.</summary>
 public sealed class RunReach(GameData data, HeadlessRun run) : Reach(data, run)
 {
+    /// <summary>The option that sends loot home without the goblin.</summary>
+    public const string Basket = "basket";
+
     public override IReadOnlyList<Option> Options()
     {
         var goblin = run.Play.Goblin;
@@ -91,6 +94,11 @@ public sealed class RunReach(GameData data, HeadlessRun run) : Reach(data, run)
         else if (run.Floor.HasWayHome && !goblin.DumbwaiterCalled && goblin.InReach(run.Floor.Population.WayHome.Tile))
         {
             options.Add(new Option("call", "call the dumbwaiter", null, new CallDumbwaiter()));
+        }
+
+        if (goblin.CanSendBasket)
+        {
+            options.Add(new Option(Basket, "send loot home without you", null, null));
         }
 
         return options;

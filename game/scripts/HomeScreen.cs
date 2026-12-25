@@ -22,6 +22,7 @@ public partial class HomeScreen : MarginContainer
     private string? _message;
     private bool _showsPerks;
     private bool _showsBurrow;
+    private bool _showsBook;
     private bool _asksToStartOver;
 
     public HomeScreen()
@@ -81,6 +82,17 @@ public partial class HomeScreen : MarginContainer
             return;
         }
 
+        if (_showsBook)
+        {
+            AddChild(new TrickBook(_data, _campaign, () =>
+            {
+                _showsBook = false;
+                Rebuild();
+            }));
+            ShowTip();
+            return;
+        }
+
         var page = new VBoxContainer();
         page.AddThemeConstantOverride("separation", 8);
         AddChild(page);
@@ -133,7 +145,7 @@ public partial class HomeScreen : MarginContainer
     /// <summary>The next thing to explain here, if any.</summary>
     private void ShowTip()
     {
-        if ((_showsPerks ? _book.AtPerks() : _book.AtHome(_campaign)) is { } tip)
+        if ((_showsPerks ? _book.AtPerks() : _showsBook ? _book.AtBook() : _book.AtHome(_campaign)) is { } tip)
         {
             AddChild(new TipWindow(_data, tip, low: false, ShowTip));
         }
@@ -190,6 +202,12 @@ public partial class HomeScreen : MarginContainer
         {
             _message = null;
             _showsBurrow = true;
+            Rebuild();
+        }));
+        more.AddChild(Look.Button($"Trick Book: {TrickRules.All.Count(trick => _campaign.IsOpen(trick.Id))} / {TrickRules.All.Count}", () =>
+        {
+            _message = null;
+            _showsBook = true;
             Rebuild();
         }));
         if (_campaign.RaidIsDue)

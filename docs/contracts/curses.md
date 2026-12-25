@@ -4,7 +4,7 @@ Built in M1.11a. The numbers are in `data/items/items.json`, the code is `CurseR
 
 A curse works while its item is in the sack or the secret pocket. It stops when the item is dropped, sold to
 Barnaby, or when the Hex-Weaver lifts the curse. Its clock then stands still and is saved with the item.
-Damage from a curse can get the goblin caught. Wrapping an item does not silence its curse.
+Damage from a curse can get the goblin caught, but not with the Curse Lover [trick](tricks.md). Wrapping an item does not silence its curse.
 
 | Item | Curse |
 |---|---|

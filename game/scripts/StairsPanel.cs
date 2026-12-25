@@ -27,6 +27,7 @@ public partial class StairsPanel : CenterContainer
     private readonly WayText _ways = null!;
     private readonly TipBook _book = null!;
     private readonly List<PlayerAction> _choices = [];
+    private HashSet<TrickId> _known = [];
     private TipWindow? _tip;
 
     public StairsPanel()
@@ -42,6 +43,7 @@ public partial class StairsPanel : CenterContainer
         _tricks = new TrickText(data.Catalog, data.Tuning);
         _ways = new WayText(data.Tuning);
         _book = new TipBook(data);
+        _known = [.. run.Campaign.Earned];
     }
 
     public override void _Ready()
@@ -59,6 +61,7 @@ public partial class StairsPanel : CenterContainer
         Visible = _run.Choosing;
         if (!Visible)
         {
+            _known = [.. _run.Campaign.Earned];
             return;
         }
 
@@ -69,7 +72,12 @@ public partial class StairsPanel : CenterContainer
         page.AddChild(Middle(Look.Text($"Floor {trip.Floor}", 34, Look.Amber)));
         if (trip.FloorOfTrip > 1 && _ways.Paid(trip.Ways[trip.FloorOfTrip - 2]) is { Length: > 0 } paid)
         {
-            page.AddChild(Paid(trip.Ways[trip.FloorOfTrip - 2].Prize!.Value, paid));
+            page.AddChild(News(WayText.PictureOf(trip.Ways[trip.FloorOfTrip - 2].Prize!.Value), paid));
+        }
+
+        foreach (var trick in _run.Campaign.Earned.Where(trick => !_known.Contains(trick)))
+        {
+            page.AddChild(News(TrickText.PictureOf(trick), _tricks.Earned(trick)));
         }
 
         var tricks = _run.Campaign.TrickOffer;
@@ -199,12 +207,12 @@ public partial class StairsPanel : CenterContainer
         return (card, list);
     }
 
-    /// <summary>What the floor above has paid.</summary>
-    private HBoxContainer Paid(PrizeId prize, string words)
+    /// <summary>What the floor above has paid, or a trick it has earned.</summary>
+    private HBoxContainer News(string picture, string words)
     {
         var row = Middle(new HBoxContainer());
         row.AddThemeConstantOverride("separation", 10);
-        row.AddChild(Look.Picture(_data, WayText.PictureOf(prize), 40));
+        row.AddChild(Look.Picture(_data, picture, 40));
         var text = Look.Text(words, 17, Look.Gold);
         text.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         row.AddChild(text);

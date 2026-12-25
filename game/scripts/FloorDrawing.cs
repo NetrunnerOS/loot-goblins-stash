@@ -82,6 +82,12 @@ public partial class FloorDrawing : Node2D
     /// <summary>Where the player aims, or null when there is nothing to throw.</summary>
     public WorldPoint? Aim { get; set; }
 
+    /// <summary>Stands for the goblin's own voice where <see cref="Burst"/> takes an item.</summary>
+    public const string Voice = "voice";
+
+    /// <summary>Where the mouse points while the goblin could throw its voice, or null.</summary>
+    public WorldPoint? VoiceAim { get; set; }
+
     protected GameData Data => _data;
 
     protected HeadlessStage Stage => _stage;
@@ -312,6 +318,14 @@ public partial class FloorDrawing : Node2D
 
     private void DrawAim()
     {
+        if (VoiceAim is { } voice)
+        {
+            // Wider than the other mark, so that both can be seen at once.
+            var from = Look.ToScreen(_stage.Play.Goblin.VoiceSpot(voice));
+            DrawPolyline(Circle(from, 0.8f), new Color(Look.Steel, 0.9f), 2);
+            DrawPolyline(Circle(from, 0.55f), new Color(Look.Steel, 0.5f), 1);
+        }
+
         if (Aim is not { } aim)
         {
             return;
@@ -343,6 +357,10 @@ public partial class FloorDrawing : Node2D
                     DrawCircle(Look.ToScreen(lands), 9 * left, Look.Gold);
                     DrawPolyline(
                         Circle(Look.ToScreen(lands), (float)_data.Tuning.Value("use.decoy.noiseM") * (1 - left)), new Color(Look.Amber, left), 3);
+                    break;
+                case Voice:
+                    DrawPolyline(
+                        Circle(Look.ToScreen(lands), (float)_data.Tuning.Value("trick.loudMouth.noiseM") * (1 - left)), new Color(Look.Steel, left), 3);
                     break;
                 case SupplyIds.HolyWater:
                     DrawColoredPolygon(Shape(lands, _data.Tuning.Value("use.holy.radiusM")), new Color(Look.Steel, 0.7f * left));
