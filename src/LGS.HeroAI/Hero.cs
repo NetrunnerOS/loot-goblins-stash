@@ -105,6 +105,11 @@ public sealed class Hero
 
     internal double RageSeconds { get; set; }
 
+    /// <summary>They have just forgotten the goblin, and notice nothing until they have looked around.</summary>
+    public bool Dazed => DazedSeconds > 0;
+
+    internal double DazedSeconds { get; set; }
+
     /// <summary>The goblin has picked their pocket, which works once.</summary>
     public bool Robbed { get; internal set; }
 
@@ -141,6 +146,7 @@ public sealed class Hero
         StuckSeconds = StuckSeconds,
         BaitedSeconds = BaitedSeconds,
         RageSeconds = RageSeconds,
+        DazedSeconds = DazedSeconds,
         Robbed = Robbed,
         KnockedOutSeconds = KnockedOutSeconds,
         WasKnockedOut = WasKnockedOut,
@@ -170,6 +176,7 @@ public sealed class Hero
         StuckSeconds = saved.StuckSeconds;
         BaitedSeconds = saved.BaitedSeconds;
         RageSeconds = saved.RageSeconds;
+        DazedSeconds = saved.DazedSeconds;
         Robbed = saved.Robbed;
         KnockedOutSeconds = saved.KnockedOutSeconds;
         WasKnockedOut = saved.WasKnockedOut;

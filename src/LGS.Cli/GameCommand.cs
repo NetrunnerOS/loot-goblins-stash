@@ -13,7 +13,7 @@ public static class GameCommand
     private const string Usage = """
         Usage: game <save file> [step ...]
           start:<goblin>:<theme 1-4>[:<stash id>@<column>,<row> ...]
-          take:<item>   down   home   caught   spotted   hurt:<hp>   sell
+          take:<item>   trick:<name>   down   home   caught   spotted   hurt:<hp>   sell
           A taken item is written as for the sack: [pocket:]<id>[x<units>]@<column>,<row>[r<turn>]
         Example: game my.save start:SNEAK:1 take:046@0,0 down take:041x100@1,0 home sell
         """;
@@ -74,6 +74,13 @@ public static class GameCommand
                 }
 
                 break;
+            case ("trick", _):
+                if (!campaign.PickTrick(Enum.Parse<TrickId>(rest, ignoreCase: true)))
+                {
+                    throw new InvalidOperationException($"Not on offer. Pick from: {string.Join(", ", campaign.TrickOffer)}");
+                }
+
+                break;
             case ("down", ""):
                 Report(campaign.Leave(FloorExit.DOWN, tax));
                 break;
@@ -121,6 +128,11 @@ public static class GameCommand
         output.WriteLine(campaign.Run is { } run
             ? Text($"{run.Goblin} on Floor {run.Floor}, {run.Hp} HP, {run.Sack.Items.Count} items in the sack, seed {run.Seed}")
             : "The goblin is at home.");
+        if (campaign.TrickOffer is { Count: > 0 } offer)
+        {
+            output.WriteLine($"Tricks to pick from: {string.Join(", ", offer)}");
+        }
+
         foreach (var item in campaign.Stash)
         {
             output.WriteLine($"  {item.InstanceId}  #{item.DefId}");

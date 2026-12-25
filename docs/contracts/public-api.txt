@@ -35,6 +35,7 @@ Campaign.BurrowLevel get Int32
 Campaign.BuyPerk(Int32 perkId) PerkPurchase
 Campaign.BuyUpgrade() UpgradePurchase
 Campaign.CanArmTrap(TrapOrder order) TrapResult
+Campaign.CanUse(GoblinVariantId goblin, TrickId trick) Boolean
 Campaign.Cogs get Int32
 Campaign.CogsIn(ItemInstance item) Int32
 Campaign.CrawlTunnel(Int32 tunnel) Void
@@ -53,6 +54,8 @@ Campaign.GoldGP get Int32
 Campaign.Heat get Double
 Campaign.Hurt(Int32 damage, TaxStatus tax) RunResult
 Campaign.IsUnlocked(GoblinVariantId goblin) Boolean
+Campaign.KeepTrick(TrickId trick) Void
+Campaign.KeptTrick get Nullable<TrickId>
 Campaign.Leave(FloorExit exit, TaxStatus tax, Double loadWhenCalled?) RunResult
 Campaign.LedgerCounts get Boolean
 Campaign.LedgerSold get Boolean
@@ -60,6 +63,7 @@ Campaign.NextUpgrade get Nullable<BurrowUpgrade>
 Campaign.Pay(Int32 gold) Boolean
 Campaign.Perks get IReadOnlyList<Int32>
 Campaign.PerksOf(GoblinVariantId goblin) GoblinPerks
+Campaign.PickTrick(TrickId trick) Boolean
 Campaign.PriceOf(BurrowUpgrade upgrade) Int32
 Campaign.PriceOf(PerkDef perk) Int32
 Campaign.Raid get Raid
@@ -73,10 +77,12 @@ Campaign.ShelfHelp(IReadOnlySet<String> leaving) IReadOnlyDictionary<String, Dou
 Campaign.StartRaid(RaidSetup setup, Int64 seed) Raid
 Campaign.StartRun(GoblinVariantId goblin, Int32 theme, Int64 seed, IReadOnlyList<PackedLoot> pack?) Run
 Campaign.Stash get IReadOnlyList<ItemInstance>
+Campaign.Streak get IReadOnlyList<TrickId>
 Campaign.TaxFree get Boolean
 Campaign.TaxFreeTrips get Int32
 Campaign.ToState() CampaignState
 Campaign.TrapGold get Int32
+Campaign.TrickOffer get IReadOnlyList<TrickId>
 Campaign.TunnelsCrawled get Int32
 Campaign.TunnelsToUnlock get Int32
 Campaign.Unlocked get IReadOnlySet<GoblinVariantId>
@@ -91,6 +97,7 @@ CampaignState.Equipped get set IReadOnlyList<EquippedPerks>
 CampaignState.FinishedThemes get set Int32
 CampaignState.GoldGP get set Int32
 CampaignState.Heat get set Double
+CampaignState.KeptTrick get set Nullable<TrickId>
 CampaignState.LedgerCounts get set Boolean
 CampaignState.LedgerSold get set Boolean
 CampaignState.NextItemNumber get set Int32
@@ -100,6 +107,7 @@ CampaignState.RaidLevel get set Int32
 CampaignState.RaidsSurvived get set Int32
 CampaignState.Run get set RunState
 CampaignState.Stash get set IReadOnlyList<ItemInstance>
+CampaignState.Streak get set IReadOnlyList<TrickId>
 CampaignState.TaxFree get set Boolean
 CampaignState.TaxFreeTrips get set Int32
 CampaignState.TunnelsCrawled get set Int32
@@ -246,6 +254,7 @@ DustPatch.At get set WorldPoint
 DustPatch.SecondsLeft get set Double
 EarnedXp new(Int32 Loot, Int32 Overload, Int32 Unseen)
 EarnedXp type
+EarnedXp.Depth get set Int32
 EarnedXp.DogTags get set Int32
 EarnedXp.Loot get set Int32
 EarnedXp.Overload get set Int32
@@ -297,6 +306,7 @@ FloorId enum F1_SUNKEN_CISTERN=0, F2_CLOCKWORK_RELIQUARY=1, F3_ASHFALL_OSSUARY=2
 FloorState new(IReadOnlyList<SquadSnapshot> Squads, HuntedGoblin Hunted)
 FloorState type
 FloorState.Dust get set IReadOnlyList<DustPatch>
+FloorState.Forgotten get set Boolean
 FloorState.Hazards get set IReadOnlyList<FloorHazard>
 FloorState.Hunted get set HuntedGoblin
 FloorState.Marks get set IReadOnlyList<WorldPoint>
@@ -325,10 +335,11 @@ GearIds.RogueDagger field String
 GearIds.SapCudgel field String
 GearIds.Shortsword field String
 GearIds.SunMace field String
-GoblinPerks new(GoblinVariantDef goblin, IEnumerable<Int32> equipped, IReadOnlyDictionary<Int32, PerkDef> perks, Tuning tuning)
+GoblinPerks new(GoblinVariantDef goblin, IEnumerable<Int32> equipped, IReadOnlyDictionary<Int32, PerkDef> perks, Tuning tuning, IEnumerable<TrickId> tricks?)
 GoblinPerks type
 GoblinPerks.BellM get Double
 GoblinPerks.CallSeconds get Double
+GoblinPerks.CarriesAnything get Boolean
 GoblinPerks.CrouchSpeedMult get Double
 GoblinPerks.CurseDamage(Double damage) Double
 GoblinPerks.CursePace get Double
@@ -336,13 +347,22 @@ GoblinPerks.CursedCreditMult get Double
 GoblinPerks.Equipped get IReadOnlyList<Int32>
 GoblinPerks.GreedSpeedMult(Int32 netGP) Double
 GoblinPerks.Has(Int32 perkId) Boolean
+GoblinPerks.Has(TrickId trick) Boolean
+GoblinPerks.HpMax get Int32
+GoblinPerks.LootWorthMult get Double
 GoblinPerks.NewSack get Double
+GoblinPerks.NoiseMult get Double
 GoblinPerks.PaddedMetalMult get Double
+GoblinPerks.SafeLoadKg get Double
 GoblinPerks.SecretPocket get GridFootprint
 GoblinPerks.ShadowSightMult get Double
 GoblinPerks.ShopStock get Int32
+GoblinPerks.SlipperyHealth get Int32
+GoblinPerks.SpeedMult get Double
+GoblinPerks.SprintDrainMult get Double
 GoblinPerks.StripTimeMult get Double
 GoblinPerks.TearThresholdL get Nullable<Double>
+GoblinPerks.Tricks get IReadOnlyList<TrickId>
 GoblinPerks.VentSpeedMult get Double
 GoblinStanceProfile new(Double CrouchNoiseMult, Double VisibilityCrouch, Double VisibilityStand, Double VisibilityLimp)
 GoblinStanceProfile type
@@ -443,6 +463,7 @@ HeroSnapshot.BaitedSeconds get set Double
 HeroSnapshot.BlindSeconds get set Double
 HeroSnapshot.Carried get set IReadOnlyList<ItemInstance>
 HeroSnapshot.Class get set HeroClassId
+HeroSnapshot.DazedSeconds get set Double
 HeroSnapshot.FacingDegrees get set Double
 HeroSnapshot.Gone get set Boolean
 HeroSnapshot.Health get set Int32
@@ -776,9 +797,11 @@ Run.Dropped get IReadOnlyList<DroppedItem>
 Run.Flip(String instanceId) SackResult
 Run.Floor get Int32
 Run.FloorNow get FloorState
+Run.FloorOfTrip get Int32
 Run.Food get FoodEffects
 Run.Give(String instanceId) Boolean
 Run.Goblin get GoblinVariantId
+Run.HasCondition(ItemDef item) Boolean
 Run.Heal(Int32 hp) Void
 Run.HeroDrops(ItemInstance item, GridPoint tile) Void
 Run.HeroTakes(ItemInstance loot) ItemInstance
@@ -794,6 +817,7 @@ Run.OpenPassage(String toolId?, Int32 uses?) Void
 Run.Packed get IReadOnlySet<String>
 Run.PassageOpen get Boolean
 Run.Perks get GoblinPerks
+Run.PicksLeft get Int32
 Run.Poison(Double seconds) Void
 Run.PoisonSeconds get Double
 Run.Rearrange(String instanceId, SackArea area, GridPoint origin, Int32 rotation) SackResult
@@ -803,6 +827,8 @@ Run.SackDurability get Double
 Run.Seed get Int64
 Run.SendHome(IEnumerable<String> instanceIds) Void
 Run.SentHome get IReadOnlyList<ItemInstance>
+Run.Slipped get Boolean
+Run.Smash(String instanceId, GridPoint tile) Boolean
 Run.Spotted get Boolean
 Run.SpottedHere get Boolean
 Run.StartHeat get Double
@@ -819,6 +845,7 @@ Run.Wrap(String wrapId, String instanceId) Boolean
 RunEnd enum WENT_HOME=0, FINISHED=1, CAUGHT=2
 RunResult new(RunEnd End, Int32 CoinsGP, Int32 NetGP, Double HeatGained, IReadOnlyList<ItemInstance> Kept, IReadOnlyList<ItemInstance> Lost, EarnedXp Xp)
 RunResult type
+RunResult.BonusGP get set Int32
 RunResult.CoinsGP get set Int32
 RunResult.End get set RunEnd
 RunResult.HeatGained get set Double
@@ -840,17 +867,21 @@ RunState.Hp get set Int32
 RunState.Packed get set IReadOnlyList<String>
 RunState.PassageOpen get set Boolean
 RunState.Perks get set IReadOnlyList<Int32>
+RunState.Picked get set Int32
+RunState.PicksLeft get set Int32
 RunState.PoisonSeconds get set Double
 RunState.Restocks get set Int32
 RunState.SackDurability get set Double
 RunState.Seed get set Int64
 RunState.SentHome get set IReadOnlyList<ItemInstance>
+RunState.Slipped get set Boolean
 RunState.Sold get set IReadOnlyList<Int32>
 RunState.Spotted get set Boolean
 RunState.SpottedHere get set Boolean
 RunState.StartHeat get set Double
 RunState.Taken get set IReadOnlyList<String>
 RunState.TearChecks get set Int32
+RunState.Tricks get set IReadOnlyList<TrickId>
 RunState.UnseenFloors get set Int32
 Sack new(GoblinVariantDef goblin, IReadOnlyDictionary<String, ItemDef> catalog, GoblinPerks perks?)
 Sack new(GridFootprint mainGrid, GridFootprint pocketGrid, IReadOnlyDictionary<String, ItemDef> catalog)
@@ -1037,6 +1068,20 @@ TreasureIds.SilveredRapier field String
 TreasureIds.SnappedCrossbow field String
 TreasureIds.StarCompass field String
 TreasureIds.WispLantern field String
+TrickDef new(TrickId Id, TrickFamily Family)
+TrickDef type
+TrickDef.Family get set TrickFamily
+TrickDef.Id get set TrickId
+TrickDef.IsMaster get set Boolean
+TrickDef.PerkId get set Nullable<Int32>
+TrickFamily enum SHADOW=0, RACKET=1, GREED=2, FILTH=3
+TrickId enum PAPER_SKIN=0, STOLEN_MAP=1, PLAY_POSSUM=2, NOBODY_HOME=3, QUICK_FEET=4, JUNK_THROWER=5, SHOULDER_CHARGE=6, ONE_GOBLIN_RIOT=7, STRONG_BACK=8, GOLD_NOSE=9, GREED_MOMENTUM=10, BOTTOMLESS=11, SWAMP_STINK=12, SLIPPERY=13, VENT_GREMLIN=14, KING_OF_THE_DUMP=15
+TrickRules type
+TrickRules.All get IReadOnlyList<TrickDef>
+TrickRules.ForMaster field Int32
+TrickRules.Of(TrickId trick) TrickDef
+TrickRules.Offer(RandomStream random, IReadOnlyList<TrickId> held, IReadOnlySet<TrickId> usable, Int32 count?) IReadOnlyList<TrickId>
+TrickRules.Offered field Int32
 Tuning type
 Tuning.Count get Int32
 Tuning.Item get TuningConstant
@@ -1085,5 +1130,5 @@ WorldPoint.X get set Double
 WorldPoint.Y get set Double
 XpRules new(Tuning tuning)
 XpRules type
-XpRules.Earn(Int32 netGP, Double loadRatio, Int32 unseenFloors, Int32 dogTags?) EarnedXp
+XpRules.Earn(Int32 netGP, Double loadRatio, Int32 unseenFloors, Int32 dogTags?, Int32 floors?) EarnedXp
 XpRules.Price(PerkTier tier) Int32

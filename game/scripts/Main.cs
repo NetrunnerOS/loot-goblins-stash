@@ -1,6 +1,7 @@
 using Godot;
 using LGS.Core.Model;
 using LGS.Core.Rules;
+using LGS.Headless;
 using LGS.Save;
 
 namespace LGS.Game;
@@ -52,13 +53,28 @@ public partial class Main : Node
                 return;
             }
 
-            var run = new RunScreen(_data, _campaign);
-            run.Left += GoHome;
-            Show(run);
+            var run = new HeadlessRun(_data.Catalog, _data.Tuning, _campaign);
+            if (!run.Choosing)
+            {
+                Play(run);
+                return;
+            }
+
+            var stairs = new StairsScreen(_data, run);
+            stairs.Chosen += () => Play(run);
+            stairs.Left += () => GoHome(null);
+            Show(stairs);
         };
         home.StartedOver += StartOver;
         home.Preparing += PrepareRaid;
         Show(home);
+    }
+
+    private void Play(HeadlessRun run)
+    {
+        var screen = new RunScreen(_data, run);
+        screen.Left += GoHome;
+        Show(screen);
     }
 
     /// <param name="practice">Null for a real raid.</param>

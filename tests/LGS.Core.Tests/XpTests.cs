@@ -37,16 +37,30 @@ public sealed class XpTests
     }
 
     [Theory]
-    [InlineData(-1, 0, 0)]
-    [InlineData(0, -1, 0)]
-    [InlineData(0, 0, -1)]
-    public void Xp_RefusesNumbersThatCannotBe(int netGP, double load, int unseen) =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => Rules.Earn(netGP, load, unseen));
+    [InlineData(1, 0)]
+    [InlineData(2, 250)]
+    [InlineData(3, 501)]
+    public void GoingHomeFromDeeperFloors_PaysMoreXp(int floors, int depth)
+    {
+        Assert.Equal(new EarnedXp(501, 0, 0) { Depth = depth }, Rules.Earn(501, 1, 0, floors: floors));
+        Assert.Equal(501 + depth, Rules.Earn(501, 1, 0, floors: floors).Total);
+
+        // Dog-tags count for all of it.
+        Assert.Equal((501 + depth) / 10, Rules.Earn(501, 1, 0, dogTags: 99, floors).DogTags);
+    }
+
+    [Theory]
+    [InlineData(-1, 0, 0, 1)]
+    [InlineData(0, -1, 0, 1)]
+    [InlineData(0, 0, -1, 1)]
+    [InlineData(0, 0, 0, 0)]
+    public void Xp_RefusesNumbersThatCannotBe(int netGP, double load, int unseen, int floors) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => Rules.Earn(netGP, load, unseen, 0, floors));
 
     [Fact]
     public void Prices_FollowTheTier()
     {
-        Assert.Equal([400, 1000, 2500], new[] { PerkTier.T1, PerkTier.T2, PerkTier.T3 }.Select(Rules.Price));
+        Assert.Equal([600, 2500, 7000], new[] { PerkTier.T1, PerkTier.T2, PerkTier.T3 }.Select(Rules.Price));
         Assert.Throws<ArgumentOutOfRangeException>(() => Rules.Price(PerkTier.CORE));
     }
 
@@ -91,7 +105,7 @@ public sealed class XpTests
         Assert.False(campaign.Run.SpottedHere);
 
         // 260 GP less 15% is 221. Two of the three floors went unseen.
-        Assert.Equal(new EarnedXp(221, 0, 44), campaign.Leave(FloorExit.HOME, Tax)!.Xp);
+        Assert.Equal(new EarnedXp(221, 0, 44) { Depth = 221 }, campaign.Leave(FloorExit.HOME, Tax)!.Xp);
     }
 
     [Fact]
@@ -119,14 +133,14 @@ public sealed class XpTests
     [Fact]
     public void BuyingAPerk_TakesThePriceOnce()
     {
-        var campaign = Game(xp: 1500);
+        var campaign = Game(xp: 3200);
         var changes = 0;
         campaign.Changed += () => changes++;
 
         Assert.Equal(PerkPurchase.OK, campaign.BuyPerk(TaxDodger));
         Assert.Equal(PerkPurchase.OWNED, campaign.BuyPerk(TaxDodger));
         Assert.Equal(PerkPurchase.NOT_ENOUGH_XP, campaign.BuyPerk(PerkIds.CurseCallous));
-        Assert.Equal((500, 1), (campaign.Xp, changes));
+        Assert.Equal((700, 1), (campaign.Xp, changes));
         Assert.Equal([TaxDodger], campaign.Perks);
 
         Assert.Equal(PerkPurchase.OK, campaign.BuyPerk(PerkIds.VulturesNose));

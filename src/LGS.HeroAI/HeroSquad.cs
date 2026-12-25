@@ -28,6 +28,9 @@ public sealed record GoblinPresence(
     /// <summary>True for a spot from which smoke hides the goblin. Whoever stands there can still hear it.</summary>
     public Predicate<WorldPoint> IsHiddenFrom { get; init; } = _ => false;
 
+    /// <summary>Heroes this close who could see the goblin always notice it, however dark or quiet it is. 0 for most goblins.</summary>
+    public double SmelledWithinM { get; init; }
+
     /// <summary>
     /// Asked when a hero's blow is about to land, and true when the goblin wards it off. Heroes raise their weapon
     /// before they hit a goblin that can do that. Null for one that cannot, which they hit at once.
@@ -145,6 +148,9 @@ public partial class HeroSquad
     public int Level { get; }
 
     public bool Searching { get; }
+
+    /// <summary>Called when a hero is knocked down, knocked out or beaten.</summary>
+    public Action<Hero>? Fell { get; set; }
 
     /// <summary>In walking order.</summary>
     public IReadOnlyList<Hero> Heroes { get; }
@@ -316,20 +322,48 @@ public partial class HeroSquad
     /// <param name="loses">Something they carry, or null.</param>
     public void KnockOver(Hero hero, WorldPoint from, double seconds, ItemInstance? loses)
     {
-        if (loses is not null && hero.Loot.Remove(loses))
-        {
-            _world!.Drop(loses, hero.Position.Tile);
-        }
-
-        Trip(hero, seconds);
+        Trip(hero, seconds, loses);
         Provoke(hero, from);
     }
 
     /// <summary>A hero falls and has to get up again. They don't know why.</summary>
-    public void Trip(Hero hero, double seconds)
+    /// <param name="loses">Something they carry that falls out of their hands, or null.</param>
+    public void Trip(Hero hero, double seconds, ItemInstance? loses = null)
     {
+        if (loses is not null)
+        {
+            LetFall(hero, loses);
+        }
+
         hero.StaggeredSeconds = Math.Max(hero.StaggeredSeconds, seconds);
         hero.SteadySeconds = _tuning.Value("shiv.staggerEverySeconds");
+        Fell?.Invoke(hero);
+    }
+
+    /// <summary>A hero drops something they carry where they stand.</summary>
+    public void LetFall(Hero hero, ItemInstance item)
+    {
+        if (hero.Loot.Remove(item))
+        {
+            _world!.Drop(item, hero.Position.Tile);
+        }
+    }
+
+    /// <summary>Everyone loses all trace of the goblin, notices nothing for a while, and goes back to the line.</summary>
+    public void Forget(double seconds)
+    {
+        for (var i = 0; i < Heroes.Count; i++)
+        {
+            var hero = Heroes[i];
+            hero.DazedSeconds = Math.Max(hero.DazedSeconds, seconds);
+            hero.Meter = 0;
+            if (hero.Awake && hero.Alert is not null)
+            {
+                hero.Alert = null;
+                hero.CuttingOff = false;
+                StartReturn(hero, SlotM(i));
+            }
+        }
     }
 
     /// <summary>Holds a hero where they are. They can still turn and hit.</summary>
@@ -476,7 +510,8 @@ public partial class HeroSquad
     /// <returns>True when the hero noticed the goblin during this step.</returns>
     private bool Notice(Hero hero, GoblinPresence? goblin, TileLight light, double seconds)
     {
-        if (goblin is null || Activity == HeroState.PANIC || hero.Raging || hero.KnockedOut)
+        hero.DazedSeconds = Math.Max(0, hero.DazedSeconds - seconds);
+        if (goblin is null || Activity == HeroState.PANIC || hero.Raging || hero.KnockedOut || hero.Dazed)
         {
             hero.Meter = _detection.Step(hero.Meter, 0, seconds);
             return false;
@@ -492,7 +527,8 @@ public partial class HeroSquad
             ? Attention(hero) * hero.Def.SightMult * _detection.SightPerSecond(
                 Level, _detection.Zone(DegreesOffFacing(hero, goblin.Position)), light, visibility, distance, goblin.Glow)
             : 0;
-        var heard = _detection.Hears(Level, goblin.NoiseRadiusM, distance, blocked: !clear);
+        var heard = _detection.Hears(Level, goblin.NoiseRadiusM, distance, blocked: !clear) ||
+            (clear && distance < goblin.SmelledWithinM);
 
         hero.Meter = hero.Alert == HeroState.GOBLIN_HUNT
             ? _detection.Step(hero.Meter, sight, seconds)
@@ -855,6 +891,7 @@ public partial class HeroSquad
     {
         DropLoot(fallen);
         (fallen.BaitedSeconds, fallen.RageSeconds, fallen.KnockedOutSeconds, fallen.OffBalanceSeconds) = (0, 0, 0, 0);
+        Fell?.Invoke(fallen);
         if (Activity == HeroState.PANIC || Heroes.Count(hero => hero.Fallen) < _tuning.Value("hero.panicFallen"))
         {
             return;

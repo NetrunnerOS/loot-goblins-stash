@@ -69,6 +69,9 @@ public sealed record HeroSnapshot(
     /// <summary>How long a hex still makes them hit each other.</summary>
     public double RageSeconds { get; init; }
 
+    /// <summary>How long they still notice nothing, after a trick made them forget the goblin.</summary>
+    public double DazedSeconds { get; init; }
+
     /// <summary>True once the goblin has picked their pocket.</summary>
     public bool Robbed { get; init; }
 
@@ -205,4 +208,7 @@ public sealed record FloorState(IReadOnlyList<SquadSnapshot> Squads, HuntedGobli
 
     /// <summary>True once the Rib-Wand has sent skeletons at the heroes, which works once per floor.</summary>
     public bool WandUsed { get; init; }
+
+    /// <summary>True once <see cref="TrickId.NOBODY_HOME"/> has made the heroes forget the goblin, which works once per floor.</summary>
+    public bool Forgotten { get; init; }
 }

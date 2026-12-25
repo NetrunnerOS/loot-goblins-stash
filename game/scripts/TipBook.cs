@@ -61,8 +61,10 @@ public sealed class TipBook
         [
             (new("home", "Your stash", "Pick a goblin and a place, then start the run.\nLoot you bring home lands here. Sell it, or pack it for the next run."),
                 campaign => campaign.Run is null),
-            (new("rewards", "Back home", $"*XP* buys perks. You earn more by coming home overloaded, or by never being hunted.\n*Heat* goes up with what you steal. From {N("heat.boost.firstAt")}, heroes are tougher and vaults are richer."),
+            (new("rewards-depth", "Back home", $"*XP* buys perks. The deeper the floor you come home from, the more you earn. Coming home overloaded or never hunted adds to it.\n*Heat* goes up with what you steal. From {N("heat.boost.firstAt")}, heroes are tougher and vaults are richer."),
                 campaign => campaign.Xp > 0 || campaign.Heat > 0),
+            (new("streak", "Hot streak!", "You made it home from a third floor, so one of your tricks comes along on the next trip. Click the one you want.", "ui.trick.one-goblin-riot"),
+                campaign => campaign.Streak.Count > 0),
             (new("cogs", "Cogs", "They build up your *Burrow* for raids. Break clockwork down here, or find loose Cogs on your trips. Those are safe even if you are caught."),
                 campaign => campaign.Cogs > 0 || campaign.Stash.Any(item => campaign.CogsIn(item) > 0)),
             (new("raid-due", "Heroes at your door!", "They followed the loot. No more trips until you have defended your stash."),
@@ -89,17 +91,19 @@ public sealed class TipBook
         _whenCalm =
         [
             (new("hurt", "You're hurt", "At 0 health you are caught, and keep only what is in the secret pocket. Potions and food heal you."),
-                now => now.Trip.Hp * 2 <= data.Catalog.GoblinVariants[now.Trip.Goblin].HpMax),
+                now => now.Trip.Hp * 2 <= now.Trip.Perks.HpMax),
             (new("heroes", "Heroes", "*?* They are looking for you.   *!* They are after you.\nThe ring around you is how far they can hear you. Sneaking makes it smaller.", "fx.marker.suspicious"),
                 now => now.Heroes.Any()),
             (new("strain", "The sack can tear", "Every step like this can tear it, and then loot falls out. Drop something. A Sinew-and-Needle Kit or Barnaby mends it."),
                 now => tears.IsAtRisk(now.Goblin.Load.Ratio, now.Trip.Perks.TearThresholdL)),
             (new("heavy", "Over your safe load", "You are slower and louder now. But coming home like this earns extra XP."),
-                now => now.Goblin.Load.Ratio > 1),
+                now => now.Goblin.LoadRatio > 1),
             (new("barnaby", "Barnaby", "He buys cursed things for credit, which only he takes. He also sells supplies and mends your sack."),
                 now => now.Run.Play.Shop is not null),
             (new("monsters", "Monsters", "Most leave you alone until you annoy them. Press *B* to bribe one. Each has its own price, and its own favour.", "fx.marker.bribed"),
                 now => now.Run.Play.Monsters.Any(monster => FloorPlay.DealsWith(monster).Count > 0 && now.Near(monster.Position, talkM))),
+            (new("junk", "Throw your junk", "*T* throws the least valuable thing in your sack at the mouse. Point at something in the open sack and press *T* to throw that first.", "ui.trick.junk-thrower"),
+                now => now.Run.Play.Supplies.Junk is not null && now.Heroes.Any()),
             (new("passage", "A hidden passage", "Heroes never go in here. You can smash a cracked wall, but it is loud. A bolted door takes a Pry-Bar or acid."),
                 now => now.Goblin.PassageSpotted),
             (new("dumbwaiter", "The dumbwaiter", "It takes you and your loot home. Call it, and it comes after a few seconds. Heroes hear its bell."),
@@ -149,6 +153,10 @@ public sealed class TipBook
     public Tip? AtPerks() => New(new Tip(
         "perks", "Perks", $"All your goblins share the XP, and a perk is yours for good. Each goblin wears up to {PerkLoadoutValidator.MaxEquippedSlots}.\nPoint at a perk for the details."));
 
+    /// <summary>The tip for picking tricks, or null once it is read.</summary>
+    public Tip? AtStairs() => New(new Tip(
+        "tricks", "Tricks", "Pick one before every floor. They last until the trip is over.\nTwo of a family bring up its master, the strongest of them. Point at a trick for the details.", "ui.trick.nobody-home"));
+
     /// <summary>The tip that fits what is going on in the run, or null.</summary>
     public Tip? InRun(Moment now) =>
         First(_atOnce, now) ?? (now.Calm ? First(_whenCalm, now) ?? ForPerk(now) ?? ForItem(now) : null);
@@ -175,7 +183,7 @@ public sealed class TipBook
             (PerkIds.SnuffDart, tricks.LightTarget is not null),
             (PerkIds.PlayPossum, now.Heroes.Any()),
             (PerkIds.VolatileRecycling, now.Sack.Items.Any(item => tricks.CanCrush(item.Instance.InstanceId))),
-            (PerkIds.ShoulderCharge, now.Goblin.Load.Ratio >= N("perk.charge.minL") && now.Goblin.Load.CanSprint),
+            (PerkIds.ShoulderCharge, now.Goblin.LoadRatio >= N("perk.charge.minL") && now.Goblin.Load.CanSprint),
         };
         return ready
             .Where(ability => ability.Now && now.Trip.Perks.Has(ability.Perk))

@@ -54,6 +54,8 @@ public partial class Hud : Control
         (PerkIds.VolatileRecycling, "C", "crush something shattered"),
     ];
 
+    private static readonly (string Key, string Does) Junk = ("T", "throw loot at a hero");
+
     private static readonly (string Key, string Does)[] LastKeys =
     [
         ("Wheel", "zoom"),
@@ -66,8 +68,6 @@ public partial class Hud : Control
 
     private readonly GameData _data = null!;
     private readonly HeadlessStage _stage = null!;
-    private readonly int _maxHp;
-    private readonly double _safeKg;
     private readonly double _overtime;
     private readonly double _known;
     private readonly double _maxStamina;
@@ -78,6 +78,12 @@ public partial class Hud : Control
     private readonly Label _prompt = Look.Text(size: 18);
     private readonly Label _messages = Look.Text(size: 16);
     private readonly List<(string Text, double Until)> _said = [];
+    private readonly TrickText _trickText = null!;
+    private readonly HBoxContainer _tricks = new() { MouseFilter = MouseFilterEnum.Ignore };
+    private readonly GridContainer _keys = new() { Columns = 2, MouseFilter = MouseFilterEnum.Ignore };
+
+    /// <summary>What the pictures of tricks and the list of keys were made for.</summary>
+    private GoblinPerks? _shown;
     private Control _help = null!;
     private Rect2 _plate;
     private double _now;
@@ -91,8 +97,7 @@ public partial class Hud : Control
     {
         _data = data;
         _stage = stage;
-        _maxHp = data.Catalog.GoblinVariants[stage.Goblin].HpMax;
-        _safeKg = data.Catalog.GoblinVariants[stage.Goblin].SafeLoadKg;
+        _trickText = new TrickText(data.Catalog, data.Tuning);
         _overtime = data.Tuning.Value("floor.overtimeSeconds");
         _known = data.Tuning.Value("floor.knownSeconds");
         _maxStamina = data.Tuning.Value("stamina.max");
@@ -125,24 +130,48 @@ public partial class Hud : Control
             label.AddThemeColorOverride("font_outline_color", Look.Ink);
         }
 
-        var keys = new GridContainer { Columns = 2, MouseFilter = MouseFilterEnum.Ignore };
-        keys.AddThemeConstantOverride("h_separation", 24);
-        var perks = _stage.Trip!.Perks;
-        foreach (var (key, does) in Keys.Where(key => key.Key != "B" || Dungeon is not null)
-            .Append(_stage.Goblin == GoblinVariantId.HOBGOBLIN ? Brawl : Shiv)
-            .Concat(PerkKeys.Where(perk => perks.Has(perk.Perk)).Select(perk => (perk.Key, perk.Does)))
-            .Concat(LastKeys))
-        {
-            keys.AddChild(Look.Text(key, 14, Look.Amber));
-            keys.AddChild(Look.Text(does, 14));
-        }
-
-        _help = Look.Box(keys, slim: true);
+        AddChild(_tricks);
+        _tricks.Position = new Vector2(20, 142);
+        _tricks.AddThemeConstantOverride("separation", 6);
+        _keys.AddThemeConstantOverride("h_separation", 24);
+        ShowPerks();
+        _help = Look.Box(_keys, slim: true);
         _help.Visible = _showHelp;
         _help.MouseFilter = MouseFilterEnum.Ignore;
         AddChild(_help);
         _help.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterLeft, LayoutPresetMode.Minsize, 20);
         _help.GrowVertical = GrowDirection.Both;
+    }
+
+    /// <summary>The list of keys, and pictures of the tricks. Both change when the goblin picks a trick.</summary>
+    private void ShowPerks()
+    {
+        var perks = _stage.Trip!.Perks;
+        if (perks == _shown)
+        {
+            return;
+        }
+
+        _shown = perks;
+        Look.Clear(_keys);
+        foreach (var (key, does) in Keys.Where(key => key.Key != "B" || Dungeon is not null)
+            .Append(_stage.Goblin == GoblinVariantId.HOBGOBLIN ? Brawl : Shiv)
+            .Concat(PerkKeys.Where(perk => perks.Has(perk.Perk)).Select(perk => (perk.Key, perk.Does)))
+            .Concat(perks.Has(TrickId.JUNK_THROWER) ? [Junk] : [])
+            .Concat(LastKeys))
+        {
+            _keys.AddChild(Look.Text(key, 14, Look.Amber));
+            _keys.AddChild(Look.Text(does, 14));
+        }
+
+        Look.Clear(_tricks);
+        foreach (var trick in perks.Tricks)
+        {
+            var picture = Look.Picture(_data, TrickText.PictureOf(trick, small: true), 32);
+            picture.MouseFilter = MouseFilterEnum.Stop;
+            Look.Hint(picture, $"{_trickText.Name(trick)}. {_trickText.Of(trick)}");
+            _tricks.AddChild(picture);
+        }
     }
 
     public override void _Process(double delta)
@@ -170,7 +199,7 @@ public partial class Hud : Control
         Bar(
             0,
             "Health",
-            (double)run.Hp / _maxHp,
+            (double)run.Hp / run.Perks.HpMax,
             poisoned ? "ui.bar.poison" : "ui.bar.health",
             $"{run.Hp}" + (poisoned ? $"   poison {Math.Ceiling(run.PoisonSeconds)} s" : ""));
         Bar(1, "Stamina", goblin.Stamina.Value / _maxStamina, goblin.Stamina.WornOut ? "ui.bar.breathless" : "ui.bar.stamina",
@@ -178,9 +207,9 @@ public partial class Hud : Control
         Bar(2, "Sack", run.SackDurability / run.Perks.NewSack, "ui.bar.sack", $"{run.SackDurability:0%}");
 
         // Full at the safe load. Its colour tells how far above that the goblin is.
-        var load = goblin.Load.Ratio;
-        Bar(3, "Load", load, _tears.IsAtRisk(load, run.Perks.TearThresholdL) ? "ui.bar.load-tearing" : load > 1 ? "ui.bar.load-heavy" : "ui.bar.load",
-            $"{run.Sack.CarriedKg:0.0} / {_safeKg:0.#} kg");
+        var load = goblin.LoadRatio;
+        Bar(3, "Load", load, _tears.IsAtRisk(goblin.Load.Ratio, run.Perks.TearThresholdL) ? "ui.bar.load-tearing" : load > 1 ? "ui.bar.load-heavy" : "ui.bar.load",
+            $"{run.Sack.CarriedKg:0.0} / {run.Perks.SafeLoadKg:0.#} kg");
     }
 
     public void ToggleHelp()
@@ -214,7 +243,18 @@ public partial class Hud : Control
             _stage.Campaign.Cogs,
             _stage.Campaign.TunnelsCrawled,
             [.. _stage.Campaign.Unlocked],
-            _stage.Play.Moves.JustParried);
+            _stage.Play.Moves.JustParried,
+            run.Slipped,
+            run.FloorNow?.Forgotten == true,
+            _stage.Play.Monsters.Count(monster => monster.Mood == MonsterMood.ATTACKING));
+    }
+
+    /// <summary>The goblin is on another floor now.</summary>
+    public void Enter()
+    {
+        _said.Clear();
+        ShowPerks();
+        Say($"Floor {_stage.Trip!.Floor}");
     }
 
     public void After(Snapshot before)
@@ -222,8 +262,7 @@ public partial class Hud : Control
         var after = Before();
         if (after.Floor != before.Floor)
         {
-            _said.Clear();
-            Say($"Floor {after.Floor}");
+            // It is still at the top of the stairs.
             return;
         }
 
@@ -237,7 +276,10 @@ public partial class Hud : Control
         hurt -= Math.Max(0, Math.Ceiling(before.Poison) - Math.Ceiling(after.Poison)) * _data.Tuning.Value("monsters.poison.damagePerSecond");
 
         // What a draught healed in the same moment.
-        hurt += Math.Clamp(Math.Ceiling(before.Food.HealthLeft) - Math.Ceiling(after.Food.HealthLeft), 0, _maxHp - before.Hp);
+        hurt += Math.Clamp(Math.Ceiling(before.Food.HealthLeft) - Math.Ceiling(after.Food.HealthLeft), 0, _stage.Trip!.Perks.HpMax - before.Hp);
+        Tell(after.Slipped && !before.Slipped, "You slip away! Your best things fall out.");
+        Tell(after.Forgotten && !before.Forgotten, "Nobody home. They forget you!");
+        Tell(after.Attacking > before.Attacking + 1, "The dump rises! Every monster goes after the heroes.");
         Tell(hurt > 0, $"-{hurt:0} health");
         TellFood(before.Food, after.Food);
         Tell(before.Food.HealthLeft == 0 && after.Food.HealthLeft == 0 && after.Hp > before.Hp, $"+{after.Hp - before.Hp} health");
@@ -408,6 +450,11 @@ public partial class Hud : Control
     /// <summary>What the goblin's perks are ready for.</summary>
     private IEnumerable<string> PerkLines()
     {
+        if (_stage.Play.Supplies.Junk is { } junk)
+        {
+            yield return $"T  Throw {junk.Def.Name}" + (_stage.Play.Goblin.UseSeconds > 0 ? $": {Math.Ceiling(_stage.Play.Goblin.UseSeconds)} s" : "");
+        }
+
         var goblin = _stage.Play.Goblin;
         var perks = _stage.Trip!.Perks;
         if (goblin.FrenzySeconds > 0)
@@ -509,5 +556,8 @@ public partial class Hud : Control
         int Cogs,
         int Tunnels,
         IReadOnlyList<GoblinVariantId> Unlocked,
-        Hero? Parried);
+        Hero? Parried,
+        bool Slipped,
+        bool Forgotten,
+        int Attacking);
 }

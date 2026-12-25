@@ -74,15 +74,7 @@ public partial class TipWindow : Control
         row.AddThemeConstantOverride("separation", 16);
         if (_tip.Picture is { } picture)
         {
-            var (atlas, region) = _data.Picture(picture);
-            row.AddChild(new TextureRect
-            {
-                Texture = new AtlasTexture { Atlas = atlas, Region = region },
-                CustomMinimumSize = new Vector2(PictureSize, PictureSize),
-                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-                SizeFlagsVertical = SizeFlags.ShrinkBegin,
-            });
+            row.AddChild(Look.Picture(_data, picture, PictureSize));
         }
 
         row.AddChild(Look.Rich(_tip.Text, TextWidth));

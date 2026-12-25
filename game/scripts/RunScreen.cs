@@ -12,18 +12,16 @@ public partial class RunScreen : StageScreen
 
     private readonly HeadlessRun _run = null!;
     private DealPanel _deals = null!;
+    private StairsPanel _stairs = null!;
+    private ColorRect _shade = null!;
     private FloorExit? _confirming;
 
     public RunScreen()
     {
     }
 
-    public RunScreen(GameData data, Campaign campaign)
-        : this(data, new HeadlessRun(data.Catalog, data.Tuning, campaign))
-    {
-    }
-
-    private RunScreen(GameData data, HeadlessRun run)
+    /// <param name="run">On a floor already, see <see cref="HeadlessRun.Choosing"/>.</param>
+    public RunScreen(GameData data, HeadlessRun run)
         : base(data, run, new RunReach(data, run), FirstZoom)
     {
         _run = run;
@@ -31,15 +29,30 @@ public partial class RunScreen : StageScreen
 
     protected override string? Dealer => _deals.Monster;
 
+    protected override bool Waits => _run.Choosing;
+
     protected override FloorDrawing NewDrawing() => new(Data, _run);
 
-    protected override IEnumerable<Control> MorePanels() => [_deals = new DealPanel(Data, _run, Do, Hud.Say) { Visible = false }];
+    protected override IEnumerable<Control> MorePanels()
+    {
+        _deals = new DealPanel(Data, _run, Do, Hud.Say) { Visible = false };
+
+        // The floor just left stays in the background.
+        _shade = new ColorRect { Color = new Color(Look.Ink, 0.85f), Visible = false };
+        _shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _stairs = new StairsPanel(Data, _run, action => Do(action));
+        return [_deals, _shade, _stairs];
+    }
 
     protected override Tip? NextTip(TipBook book, Moment now) => book.InRun(now);
 
     protected override void PressMore(Key key)
     {
-        if (key == Key.B)
+        if (Waits)
+        {
+            _stairs.Press(key);
+        }
+        else if (key == Key.B)
         {
             ToggleDeals();
         }
@@ -76,7 +89,16 @@ public partial class RunScreen : StageScreen
 
     protected override void Entered() => _deals.Visible = false;
 
-    protected override void Refreshed() => _deals.Refresh();
+    protected override void Refreshed()
+    {
+        _deals.Refresh();
+        if (_shade.Visible || Waits)
+        {
+            ClosePanels();
+            _shade.Visible = Waits;
+            _stairs.Refresh();
+        }
+    }
 
     protected override bool ClosePanels()
     {
@@ -112,7 +134,7 @@ public partial class RunScreen : StageScreen
             RunEnd.FINISHED => $"All floors done! {loot}",
             _ => $"Home early. {loot}",
         };
-        return $"{end}\n{Tell(result.Xp)}";
+        return end + (result.BonusGP > 0 ? $", +{result.BonusGP:N0} gold for the Paper Skin" : "") + $"\n{Tell(result.Xp)}";
     }
 
     private static string Tell(EarnedXp xp)
@@ -126,6 +148,11 @@ public partial class RunScreen : StageScreen
         if (xp.Unseen > 0)
         {
             parts.Add($"{xp.Unseen:N0} never hunted");
+        }
+
+        if (xp.Depth > 0)
+        {
+            parts.Add($"{xp.Depth:N0} for going deeper");
         }
 
         if (xp.DogTags > 0)

@@ -22,8 +22,8 @@ public sealed class HeadlessRun : HeadlessStage
     private readonly CatalogBundle _catalog;
     private readonly Tuning _tuning;
     private readonly IReadOnlyList<RunFloor> _floors;
-    private RunFloor _floor = null!;
-    private FloorPlay _play = null!;
+    private RunFloor? _floor;
+    private FloorPlay? _play;
 
     /// <summary>Starts a new game and a run in it.</summary>
     public HeadlessRun(CatalogBundle catalog, Tuning tuning, RunSetup setup)
@@ -40,15 +40,22 @@ public sealed class HeadlessRun : HeadlessStage
         var run = campaign.Run ?? throw new ArgumentException("The goblin is at home.", nameof(campaign));
         Goblin = run.Goblin;
         _floors = new RunGenerator(catalog, tuning).Generate(catalog.ThemeOf(run.Floor)!, run.Seed, run.StartHeat);
-        Enter(run.Floor);
+        EnterWhenReady();
     }
 
     public override GoblinVariantId Goblin { get; }
 
-    public override RunFloor Floor => _floor;
+    /// <summary>
+    /// True at the top of the stairs, before the first floor too, while the goblin has a trick to pick. Until then only
+    /// <see cref="PickTrick"/> does anything.
+    /// </summary>
+    public bool Choosing => Campaign.TrickOffer.Count > 0;
 
-    /// <summary>The floor being played. Change it only through <see cref="HeadlessStage.Do"/>.</summary>
-    public override FloorPlay Play => _play;
+    /// <summary>The floor being played. While <see cref="Choosing"/> it is the one just left, and there is none before the first.</summary>
+    public override RunFloor Floor => _floor ?? throw NotEntered();
+
+    /// <summary>What goes on on <see cref="Floor"/>. Change it only through <see cref="HeadlessStage.Do"/>.</summary>
+    public override FloorPlay Play => _play ?? throw NotEntered();
 
     public override Run? Trip => Campaign.Run;
 
@@ -56,6 +63,8 @@ public sealed class HeadlessRun : HeadlessStage
     public RunResult? Result { get; private set; }
 
     public override bool IsOver => Result is not null;
+
+    private protected override bool TimePasses => !Choosing;
 
     private protected override void Step(GoblinInput input)
     {
@@ -65,8 +74,21 @@ public sealed class HeadlessRun : HeadlessStage
 
     private protected override bool Act(PlayerAction action)
     {
+        if (Choosing)
+        {
+            if (action is not PickTrick pick || !Campaign.PickTrick(pick.Trick))
+            {
+                return false;
+            }
+
+            EnterWhenReady();
+            return true;
+        }
+
         switch (action)
         {
+            case PickTrick:
+                return false;
             case OpenPassage open:
                 return Play.Goblin.Open(open.Method);
             case CallDumbwaiter:
@@ -128,15 +150,22 @@ public sealed class HeadlessRun : HeadlessStage
         }
         else
         {
-            Enter(Campaign.Run!.Floor);
+            EnterWhenReady();
         }
 
         return true;
     }
 
-    private void Enter(int number)
+    private void EnterWhenReady()
     {
-        _floor = _floors.Single(floor => floor.Dungeon.FloorNumber == number);
-        _play = new FloorPlay(Campaign, Floor, _catalog, _tuning, Tax);
+        if (Choosing)
+        {
+            return;
+        }
+
+        _floor = _floors.Single(floor => floor.Dungeon.FloorNumber == Trip!.Floor);
+        _play = new FloorPlay(Campaign, _floor, _catalog, _tuning, Tax);
     }
+
+    private static InvalidOperationException NotEntered() => new("The goblin has not picked a trick yet.");
 }

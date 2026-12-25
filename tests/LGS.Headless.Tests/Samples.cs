@@ -1,4 +1,5 @@
 using LGS.Core.Data;
+using LGS.Core.Model;
 
 namespace LGS.Headless.Tests;
 
@@ -14,6 +15,19 @@ internal static class Samples
     {
         var run = new HeadlessRun(Catalog, Balance, setup);
         new AutoPlayer(run, Catalog, Balance, maxLoad, staySeconds).PlayToEnd();
+        return run;
+    }
+
+    /// <summary>Picks a trick whenever there is one to pick, if possible one that gets in nobody's way.</summary>
+    public static HeadlessRun Enter(this HeadlessRun run)
+    {
+        while (run.Choosing)
+        {
+            var offer = run.Campaign.TrickOffer;
+            TrickId[] quiet = [TrickId.GOLD_NOSE, TrickId.STOLEN_MAP, TrickId.JUNK_THROWER, TrickId.STRONG_BACK];
+            Assert.True(run.Do(new PickTrick(quiet.FirstOrDefault(offer.Contains, offer[0]))));
+        }
+
         return run;
     }
 

@@ -466,8 +466,8 @@ public sealed class DungeonGenerator
     }
 
     /// <summary>
-    /// Shares what the dens leave, with none at the entrance. A vault takes a big share. Without
-    /// one, the side rooms get larger parts instead, so that leaving the main route still pays.
+    /// Shares what the dens leave, with none at the entrance. A vault's gold comes on top of that. Without
+    /// one, the side rooms get larger parts, so that leaving the main route still pays.
     /// </summary>
     private int[] RoomLoot(Plan plan, int amount, RandomStream random)
     {
@@ -480,7 +480,7 @@ public sealed class DungeonGenerator
 
         var vaultShare = _vaultMin + (random.NextDouble() * (_vaultMax - _vaultMin));
         var vault = (int)Math.Round(plan.Theme.LootBudgetGP * vaultShare);
-        var others = Split(amount - vault, count - 2 + branches, random);
+        var others = Split(amount, count - 2 + branches, random);
         return [0, .. others[..(count - 2)], vault, .. others[(count - 2)..]];
     }
 

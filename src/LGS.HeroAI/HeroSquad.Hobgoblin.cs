@@ -32,6 +32,7 @@ public partial class HeroSquad
         hero.Path.Clear();
         StartSearch(hero);
         Hear(from, _tuning.Value("knockOut.noiseM"));
+        Fell?.Invoke(hero);
     }
 
     /// <summary>A hero who comes to looks around where they lie. One whose squad panics gets up and runs.</summary>

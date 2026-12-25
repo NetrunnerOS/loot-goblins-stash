@@ -39,7 +39,7 @@ public sealed class ReplayTests
     [Fact]
     public void ARunCutShortInItsFirstSeconds_CanBePlayedAgain()
     {
-        var run = new HeadlessRun(Samples.Catalog, Samples.Balance, new RunSetup(GoblinVariantId.SNEAK, 1, 1));
+        var run = new HeadlessRun(Samples.Catalog, Samples.Balance, new RunSetup(GoblinVariantId.SNEAK, 1, 1)).Enter();
         run.Do(new Go(1, 0, Stance.WALK, 5));
         Assert.Empty(run.Fingerprints);
 
@@ -63,7 +63,7 @@ public sealed class ReplayTests
     [Fact]
     public void BribesAndTrades_AreRecorded_EvenWhenRefused()
     {
-        var run = new HeadlessRun(Samples.Catalog, Samples.Balance, new RunSetup(GoblinVariantId.SNEAK, 1, 1));
+        var run = new HeadlessRun(Samples.Catalog, Samples.Balance, new RunSetup(GoblinVariantId.SNEAK, 1, 1)).Enter();
         var deal = FloorPlay.DealsWith(run.Play.Monsters[0])[0];
         PlayerAction[] refused =
         [
@@ -83,8 +83,8 @@ public sealed class ReplayTests
         run.Do(Go.Wait(100));
 
         var replay = Replay.FromJson(run.ToReplay().ToJson());
-        Assert.Equal(refused.Length + 1, replay.Actions.Count);
-        Assert.Equal(["a"], ((Bribe)replay.Actions[1]).ForItems);
+        Assert.Equal(refused.Length + 2, replay.Actions.Count); // with the first trick and the wait
+        Assert.Equal(["a"], ((Bribe)replay.Actions[2]).ForItems);
         Assert.True(replay.Check(Samples.Catalog, Samples.Balance).Matches);
     }
 
@@ -103,7 +103,7 @@ public sealed class ReplayTests
                 new PackedLoot("kris", SackArea.MAIN, new GridPoint(0, 0), 0),
                 new PackedLoot("glass", SackArea.MAIN, new GridPoint(4, 0), 0),
             ]);
-        var run = new HeadlessRun(Samples.Catalog, Samples.Balance, campaign);
+        var run = new HeadlessRun(Samples.Catalog, Samples.Balance, campaign).Enter();
         var ids = campaign.Run!.Sack.Items.ToDictionary(item => item.Def.Id, item => item.Instance.InstanceId);
         Assert.True(run.Do(new Flip(ids["068"])));
         for (var i = 0; run.Result is null; i++)

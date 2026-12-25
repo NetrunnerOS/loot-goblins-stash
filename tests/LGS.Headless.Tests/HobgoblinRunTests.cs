@@ -29,7 +29,7 @@ public sealed class HobgoblinRunTests
     [Fact]
     public void OtherGoblins_CannotStrike()
     {
-        var run = new HeadlessRun(Samples.Catalog, Samples.Balance, new RunSetup(GoblinVariantId.SNEAK, 1, 1));
+        var run = new HeadlessRun(Samples.Catalog, Samples.Balance, new RunSetup(GoblinVariantId.SNEAK, 1, 1)).Enter();
 
         Assert.False(run.Do(new Strike()));
         Assert.Equal(StrikeResult.NOT_THIS_GOBLIN, run.Play.Moves.Check().Result);
@@ -53,9 +53,10 @@ public sealed class HobgoblinRunTests
         var (knockOuts, robberies, parries) = (0, 0, 0);
         foreach (var action in actions)
         {
+            var playing = !run.Choosing;
             var next = action is Strike ? run.Play.Moves.Check().Result : StrikeResult.NOBODY;
-            var stolen = run.Play.Tricks.Stolen;
-            if (!run.Do(action) || run.Result is not null)
+            var stolen = playing ? run.Play.Tricks.Stolen : null;
+            if (!run.Do(action) || run.Result is not null || run.Choosing)
             {
                 continue;
             }

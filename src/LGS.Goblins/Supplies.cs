@@ -22,6 +22,7 @@ public sealed class Supplies
     private readonly IReadOnlyList<HeroSquad> _squads;
     private readonly MonstersOnFloor _monsters;
     private readonly Tuning _tuning;
+    private readonly ValuationRules _valuation;
     private readonly Action<FloorNoise> _hear;
     private readonly Action _changed;
     private readonly List<FloorHazard> _hazards;
@@ -46,6 +47,7 @@ public sealed class Supplies
         _squads = squads;
         _monsters = monsters;
         _tuning = tuning;
+        _valuation = new ValuationRules(tuning);
         _hear = hear;
         _changed = changed;
         _hazards = [.. run.FloorNow?.Hazards ?? []];
@@ -163,6 +165,43 @@ public sealed class Supplies
         return true;
     }
 
+    /// <summary>True for something carried that the Junk Thrower trick can throw: anything but coins and what a curse holds.</summary>
+    public bool IsJunk(SackItem item) => _run.Perks.Has(TrickId.JUNK_THROWER) && !item.Placement.Locked && item.Def.Stack?.Unit != StackUnit.GOLD;
+
+    /// <summary>What the goblin would miss least, or null when it has nothing to throw. Supplies and the secret pocket come last.</summary>
+    public SackItem? Junk => _run.Sack.Items.Where(IsJunk)
+        .OrderBy(item => item.Area == SackArea.SECRET_POCKET || !Run.HasCondition(item.Def))
+        .ThenBy(item => _valuation.GrossGP(new LootItem(item.Def, item.Instance)))
+        .FirstOrDefault();
+
+    /// <summary>The first hero in the way of something thrown at a spot, or null.</summary>
+    public Hero? HeroInTheWay(WorldPoint aim) => InTheWay(LandingSpot(aim))?.Hero;
+
+    /// <summary>
+    /// Throws anything at a spot, see <see cref="IsJunk"/>. The first hero in its way falls, except the Vanguard. The thing
+    /// shatters where it lands. Drops any task.
+    /// </summary>
+    /// <returns>False when it cannot be thrown, or it is too soon after the last one.</returns>
+    public bool ThrowJunk(string instanceId, WorldPoint aim)
+    {
+        var item = _run.Sack.Items.FirstOrDefault(item => item.Instance.InstanceId == instanceId);
+        if (item is null || !IsJunk(item) || !_goblin.StartUse())
+        {
+            return false;
+        }
+
+        var spot = LandingSpot(aim);
+        var hit = InTheWay(spot);
+        _run.Smash(instanceId, (hit?.Hero.Position ?? spot).Tile);
+        if (hit is { } struck && struck.Hero.Def.CanBeKnockedOver)
+        {
+            struck.Squad.Trip(struck.Hero, _tuning.Value("trick.junk.downSeconds"));
+        }
+
+        _changed();
+        return true;
+    }
+
     /// <summary>
     /// Breaks a carried Effigy Hex over the nearest squad, however far away it is. It is used up. Drops any task.
     /// </summary>
@@ -263,6 +302,21 @@ public sealed class Supplies
 
         bool IsInFlash(WorldPoint spot) => _goblin.CanSee(spot, range) &&
             Math.Abs(Math.IEEERemainder(_goblin.Position.DirectionTo(spot) - degrees, 360)) <= cone / 2;
+    }
+
+    private (HeroSquad Squad, Hero Hero)? InTheWay(WorldPoint spot)
+    {
+        var (from, metres) = (_goblin.Position, _goblin.Position.DistanceTo(spot));
+        return HeroesUp
+            .Select(entry => (entry.Squad, entry.Hero, Along: metres == 0 ? 0 : Math.Clamp(
+                (((entry.Hero.Position.X - from.X) * (spot.X - from.X)) + ((entry.Hero.Position.Y - from.Y) * (spot.Y - from.Y))) / metres,
+                0,
+                metres)))
+            .Where(entry => entry.Hero.Position.DistanceTo(from.Toward(spot, entry.Along)) <= _tuning.Value("trick.junk.hitM") &&
+                _goblin.Map.CanSee(from, entry.Hero.Position))
+            .OrderBy(entry => entry.Along)
+            .Select(entry => ((HeroSquad, Hero)?)(entry.Squad, entry.Hero))
+            .FirstOrDefault();
     }
 
     private void Splash(WorldPoint spot)

@@ -51,7 +51,7 @@ public sealed class PerkRunTests
     private static HeadlessRun Play(RunSetup setup, HashSet<Type> done)
     {
         var random = new RandomStream(setup.Seed, "tricks");
-        var run = new HeadlessRun(Samples.Catalog, Samples.Balance, setup);
+        var run = new HeadlessRun(Samples.Catalog, Samples.Balance, setup).Enter();
         for (var start = 0; run.Result is null && run.Ticks < 3 * TicksPerFloor;)
         {
             foreach (var trick in new PlayerAction[] { new SnuffLight(), new Steal(), new PlayDead() })
@@ -77,6 +77,7 @@ public sealed class PerkRunTests
             if (run.Result is null && run.Ticks - start > TicksPerFloor)
             {
                 run.Do(new Leave(FloorExit.DOWN));
+                run.Enter();
                 start = run.Ticks;
             }
         }

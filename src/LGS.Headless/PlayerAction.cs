@@ -35,6 +35,8 @@ namespace LGS.Headless;
 [JsonDerivedType(typeof(Appraise), "appraise")]
 [JsonDerivedType(typeof(GiveJerky), "giveJerky")]
 [JsonDerivedType(typeof(Leave), "leave")]
+[JsonDerivedType(typeof(PickTrick), "pickTrick")]
+[JsonDerivedType(typeof(ThrowJunk), "throwJunk")]
 [JsonDerivedType(typeof(PullRope), "pull")]
 [JsonDerivedType(typeof(SetTrap), "setTrap")]
 public abstract record PlayerAction;
@@ -116,6 +118,12 @@ public sealed record Appraise(string Item) : PlayerAction;
 public sealed record GiveJerky(string Item) : PlayerAction;
 
 public sealed record Leave(FloorExit Exit) : PlayerAction;
+
+/// <summary>Picks one of <see cref="Campaign.TrickOffer"/>, while <see cref="HeadlessRun.Choosing"/>.</summary>
+public sealed record PickTrick(TrickId Trick) : PlayerAction;
+
+/// <summary>Throws anything from the sack at a spot, with the trick for it.</summary>
+public sealed record ThrowJunk(string Item, double X, double Y) : PlayerAction;
 
 /// <summary>Sets off the trap whose rope is in reach. Only in a raid.</summary>
 public sealed record PullRope : PlayerAction;

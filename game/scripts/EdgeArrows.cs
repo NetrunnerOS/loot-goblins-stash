@@ -5,7 +5,10 @@ using LGS.HeroAI;
 
 namespace LGS.Game;
 
-/// <summary>Arrows to places the goblin can find without seeing them: the dumbwaiter by compass, and its newest chalk mark.</summary>
+/// <summary>
+/// Arrows to places the goblin can find without seeing them: the dumbwaiter by compass, its newest chalk mark, and the best
+/// loot left with a Gold Nose.
+/// </summary>
 public partial class EdgeArrows : Control
 {
     /// <summary>How far inside the screen the arrows stay, which keeps them clear of the bars and the number keys.</summary>
@@ -42,17 +45,22 @@ public partial class EdgeArrows : Control
 
         if (_floor.Sight.CompassPoint is { } home)
         {
-            Point(TreasureIds.StarCompass, WorldPoint.MiddleOf(home), Look.Gold, known: _floor.Sight.Explored.Contains(home));
+            Point($"item.icon.{TreasureIds.StarCompass}", WorldPoint.MiddleOf(home), Look.Gold, known: _floor.Sight.Explored.Contains(home));
         }
 
         if (_stage.Play.Supplies.Marks is [.., var mark])
         {
-            Point(SupplyIds.ChalkStub, mark, Look.Ivory, known: true);
+            Point($"item.icon.{SupplyIds.ChalkStub}", mark, Look.Ivory, known: true);
+        }
+
+        if (_stage.Play.Tricks.BestLeft is { } best)
+        {
+            Point(TrickText.PictureOf(TrickId.GOLD_NOSE, small: true), WorldPoint.MiddleOf(best.Tile), Look.Gold, known: _floor.Sight.Loot.Any(loot => loot.Item.InstanceId == best.Item.InstanceId));
         }
     }
 
     /// <summary>An arrow at the edge of the screen. A place on the screen only needs one when the player can't see what is there.</summary>
-    private void Point(string item, WorldPoint place, Color color, bool known)
+    private void Point(string picture, WorldPoint place, Color color, bool known)
     {
         var target = GetGlobalTransformWithCanvas().AffineInverse() * (_floor.GetGlobalTransformWithCanvas() * Look.ToScreen(place));
         var inside = new Rect2(Side, Top, Size.X - (2 * Side), Size.Y - Top - Bottom);
@@ -84,7 +92,7 @@ public partial class EdgeArrows : Control
         DrawColoredPolygon(arrow, color);
         DrawPolyline([.. arrow, tip], Look.Ink, 2, antialiased: true);
 
-        var (atlas, region) = _data.Picture($"item.icon.{item}");
+        var (atlas, region) = _data.Picture(picture);
         var size = region.Size * Math.Min(1, IconSize / Math.Max(region.Size.X, region.Size.Y));
         DrawTextureRectRegion(atlas, new Rect2(tip - (direction * 42) - (size / 2), size), region);
     }

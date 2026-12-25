@@ -15,6 +15,7 @@ public partial class HomeScreen : MarginContainer
     private readonly string? _news;
     private readonly TipBook _book = null!;
     private readonly PerkText _perkText = null!;
+    private readonly TrickText _trickText = null!;
     private readonly HashSet<string> _packed = [];
     private GoblinVariantId _goblin = GoblinVariantId.SNEAK;
     private int _theme;
@@ -34,6 +35,7 @@ public partial class HomeScreen : MarginContainer
         _news = news;
         _book = new TipBook(data);
         _perkText = new PerkText(data.Catalog, data.Tuning);
+        _trickText = new TrickText(data.Catalog, data.Tuning);
         _theme = campaign.DeepestTheme;
     }
 
@@ -50,9 +52,9 @@ public partial class HomeScreen : MarginContainer
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Theme = _data.Skin.Theme;
-        foreach (var side in new[] { "left", "right", "top", "bottom" })
+        foreach (var (side, margin) in new[] { ("left", 40), ("right", 40), ("top", 24), ("bottom", 24) })
         {
-            AddThemeConstantOverride($"margin_{side}", 40);
+            AddThemeConstantOverride($"margin_{side}", margin);
         }
 
         Rebuild();
@@ -212,13 +214,38 @@ public partial class HomeScreen : MarginContainer
             box.AddChild(choice);
         }
 
-        box.AddChild(new Control { CustomMinimumSize = new Vector2(0, 8) });
+        box.AddChild(_campaign.Streak.Count > 0 ? StreakRow() : new Control { CustomMinimumSize = new Vector2(0, 8) });
         var go = new HBoxContainer();
         go.AddThemeConstantOverride("separation", 8);
         go.AddChild(Look.Button("Start the run", Start));
         go.AddChild(PracticeButton());
         box.AddChild(go);
         return box;
+    }
+
+    /// <summary>The tricks of the last trip, to choose the one that comes along.</summary>
+    private HBoxContainer StreakRow()
+    {
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 8);
+        var title = Look.Text("Hot streak", 20, Look.Gold);
+        title.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        row.AddChild(title);
+        foreach (var trick in _campaign.Streak)
+        {
+            var fits = _campaign.CanUse(_goblin, trick);
+            var choice = Choice("", trick == _campaign.KeptTrick, () => _campaign.KeepTrick(trick));
+            choice.CustomMinimumSize = new Vector2(40, 40);
+            var picture = Look.Picture(_data, TrickText.PictureOf(trick, small: true), 32);
+            picture.Modulate = fits ? Colors.White : new Color(1, 1, 1, 0.35f);
+            choice.AddChild(picture);
+            picture.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 4);
+            Look.Hint(choice, $"{_trickText.Name(trick)}. {_trickText.Of(trick)}" +
+                (fits ? "" : $" The {_data.Catalog.GoblinVariants[_goblin].DisplayName} can't use it now. It waits for a later trip."));
+            row.AddChild(choice);
+        }
+
+        return row;
     }
 
     private Button PracticeButton()

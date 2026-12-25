@@ -78,7 +78,7 @@ internal sealed class MonstersOnFloor
     /// <summary>Only ordinary groups and oozes at their post fight a squad that walks in.</summary>
     public Monster? FightersIn(int room) => All.FirstOrDefault(monster =>
         monster.Room == room && monster.Mood is MonsterMood.CALM or MonsterMood.ANGRY or MonsterMood.GUARDING &&
-        monster.Def.Role is DenizenRole.CORE_FACTION or DenizenRole.ANOMALY);
+        IsOrdinary(monster));
 
     /// <summary>Heroes beat every group in a room at once.</summary>
     public void Beat(int room)
@@ -128,7 +128,8 @@ internal sealed class MonstersOnFloor
                     }
 
                     // On its way back from a chase it does not start another one.
-                    if (!monster.Bribed && isHome && Provocation(monster, goblin, seconds) is { } anchor)
+                    if (!monster.Bribed && isHome && !_run.Perks.Has(TrickId.SWAMP_STINK) &&
+                        Provocation(monster, goblin, seconds) is { } anchor)
                     {
                         Turn(monster, MonsterMood.ANGRY, anchor);
                         noises.Add(Noise(monster));
@@ -158,6 +159,16 @@ internal sealed class MonstersOnFloor
         }
 
         return (damage, noises);
+    }
+
+    /// <summary>Sends every ordinary group and ooze at the heroes. None of them makes a deal after that.</summary>
+    public void March()
+    {
+        foreach (var monster in All.Where(monster => monster.Mood is MonsterMood.CALM or MonsterMood.ANGRY && IsOrdinary(monster)))
+        {
+            monster.Bribed = true;
+            Turn(monster, MonsterMood.ATTACKING);
+        }
     }
 
     /// <summary>Makes a monster stand there and do nothing for a while.</summary>
@@ -536,6 +547,9 @@ internal sealed class MonstersOnFloor
                 return _campaign.Pay(GoldPrice(goblin)) ? BribeResult.OK : BribeResult.CANNOT_AFFORD;
         }
     }
+
+    /// <summary>False for a lair's owner.</summary>
+    private static bool IsOrdinary(Monster monster) => monster.Def.Role is DenizenRole.CORE_FACTION or DenizenRole.ANOMALY;
 
     /// <summary>How long bribed orcs stand guard.</summary>
     private static int GuardSeconds(Monster monster) =>

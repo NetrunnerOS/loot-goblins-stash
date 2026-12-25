@@ -70,8 +70,7 @@ public abstract class HeadlessStage
         Record(action);
         if (action is Go go)
         {
-            Move(go);
-            return true;
+            return Move(go);
         }
 
         var done = Act(action);
@@ -82,6 +81,9 @@ public abstract class HeadlessStage
 
         return done;
     }
+
+    /// <summary>False while nothing can move, because the player has something to choose first.</summary>
+    private protected virtual bool TimePasses => true;
 
     /// <summary>Moves time forward by one tick.</summary>
     private protected abstract void Step(GoblinInput input);
@@ -101,6 +103,7 @@ public abstract class HeadlessStage
             MendSack => goblin.MendSack(),
             Consume consume => goblin.Consume(consume.Item),
             Use use => Play.Supplies.Use(use.Item, new WorldPoint(use.X, use.Y)),
+            ThrowJunk junk => Play.Supplies.ThrowJunk(junk.Item, new WorldPoint(junk.X, junk.Y)),
             UseOn use => Play.Supplies.UseOn(use.Item, use.Target),
             CastHex hex => Play.Supplies.CastHex(hex.Item, hex.Kind),
             Stab => Play.Stab() is not null,
@@ -125,9 +128,14 @@ public abstract class HeadlessStage
         _actions.Add(action);
     }
 
-    private void Move(Go go)
+    private bool Move(Go go)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(go.Ticks);
+        if (!TimePasses)
+        {
+            return false;
+        }
+
         for (var i = 0; i < go.Ticks && !IsOver; i++)
         {
             Step(new GoblinInput(go.X, go.Y, go.Stance));
@@ -137,6 +145,8 @@ public abstract class HeadlessStage
                 TakeFingerprint();
             }
         }
+
+        return true;
     }
 
     private void TakeFingerprint() =>

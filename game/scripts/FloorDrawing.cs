@@ -20,6 +20,7 @@ public partial class FloorDrawing : Node2D
     /// <summary>How far the Wisp-Lantern's glow is drawn. Heroes notice it from anywhere they could see the goblin.</summary>
     private const double GlowM = 3;
     private const double BurstMilliseconds = 700;
+    private const double FlightMilliseconds = 250;
 
     /// <summary>How big what the Hobgoblin holds is drawn at most, in pixels.</summary>
     private const float HeldSize = 28;
@@ -45,6 +46,7 @@ public partial class FloorDrawing : Node2D
     private readonly Dictionary<object, Walker> _walkers = [];
     private readonly Blows _blows = null!;
     private readonly List<(string DefId, WorldPoint From, WorldPoint Aim, WorldPoint Lands, ulong Since)> _bursts = [];
+    private readonly List<(string DefId, WorldPoint From, WorldPoint Lands, ulong Since)> _flying = [];
     private RunFloor? _floor;
     private GoblinSight _sight = null!;
     private IReadOnlyList<BodyScent> _scents = [];
@@ -96,6 +98,7 @@ public partial class FloorDrawing : Node2D
             _floor = _stage.Floor;
             _walkers.Clear();
             _bursts.Clear();
+            _flying.Clear();
             _sight = NewSight(_floor);
         }
         else
@@ -162,6 +165,9 @@ public partial class FloorDrawing : Node2D
     /// <summary>Shows for a moment that something was thrown which leaves nothing on the floor.</summary>
     public void Burst(string defId, WorldPoint from, WorldPoint aim, WorldPoint lands) =>
         _bursts.Add((defId, from, aim, lands, Time.GetTicksMsec()));
+
+    /// <summary>Shows an item flying from one place to another.</summary>
+    public void Throw(string defId, WorldPoint from, WorldPoint lands) => _flying.Add((defId, from, lands, Time.GetTicksMsec()));
 
     public override void _Draw()
     {
@@ -244,6 +250,8 @@ public partial class FloorDrawing : Node2D
                 DrawBlow(hero, At(hero), left);
             }
         }
+
+        DrawFlying();
 
         // On top of everything, because walls do not stop a smell.
         foreach (var scent in _scents)
@@ -351,6 +359,19 @@ public partial class FloorDrawing : Node2D
                     DrawPolyline(Circle(Look.ToScreen(from), 6 * (1 - left)), new Color(Look.Violet, left), 5);
                     break;
             }
+        }
+    }
+
+    /// <summary>In front of everyone, because it is in the air.</summary>
+    private void DrawFlying()
+    {
+        var now = Time.GetTicksMsec();
+        _flying.RemoveAll(thrown => now - thrown.Since > FlightMilliseconds);
+        foreach (var (defId, from, lands, since) in _flying)
+        {
+            var way = (float)((now - since) / FlightMilliseconds);
+            var at = Look.ToScreen(from).Lerp(Look.ToScreen(lands), way) - new Vector2(0, 24 + (30 * MathF.Sin(way * MathF.PI)));
+            DrawPicture($"item.icon.{defId}", at, 32);
         }
     }
 

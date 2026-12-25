@@ -49,14 +49,26 @@ public sealed class Run
         _crawled = [.. state.Crawled];
         Restocks = state.Restocks;
         _handed = state.Handed;
+        PicksLeft = state.PicksLeft;
+        Picked = state.Picked;
+        Slipped = state.Slipped;
     }
 
     public GoblinVariantId Goblin => _goblin.Id;
 
     public Sack Sack { get; }
 
-    /// <summary>What the goblin's perks change. They stay the same for the whole run.</summary>
-    public GoblinPerks Perks { get; }
+    /// <summary>What the goblin's perks and tricks change. Perks stay the same for the whole run, and it picks tricks between floors.</summary>
+    public GoblinPerks Perks { get; private set; }
+
+    /// <summary>How many tricks the goblin still has to pick before it goes on. See <see cref="Campaign.TrickOffer"/>.</summary>
+    public int PicksLeft { get; private set; }
+
+    /// <summary>How many tricks it has picked on this trip.</summary>
+    internal int Picked { get; private set; }
+
+    /// <summary>True once <see cref="TrickId.SLIPPERY"/> has saved the goblin on this trip.</summary>
+    public bool Slipped { get; private set; }
 
     /// <summary>With <see cref="StartHeat"/>, generates all three floors.</summary>
     public long Seed { get; }
@@ -68,6 +80,9 @@ public sealed class Run
     public int Floor { get; private set; }
 
     public int Theme => ((Floor - 1) / FloorDef.FloorsPerTheme) + 1;
+
+    /// <summary>1 to 3.</summary>
+    public int FloorOfTrip => ((Floor - 1) % FloorDef.FloorsPerTheme) + 1;
 
     public bool OnLastFloor => Floor % FloorDef.FloorsPerTheme == 0;
 
@@ -265,7 +280,7 @@ public sealed class Run
     /// <summary>True for something carried that the goblin could eat or drink, and that would do something now.</summary>
     public bool CanConsume(string instanceId) => Find(instanceId) is { } food && food.Def.Id switch
     {
-        SupplyIds.HealingDraught or SupplyIds.RatJerky => Hp + Food.HealthLeft < _goblin.HpMax,
+        SupplyIds.HealingDraught or SupplyIds.RatJerky => Hp + Food.HealthLeft < Perks.HpMax,
         SupplyIds.AntivenomMoss => PoisonSeconds > 0,
         _ => FoodRules.IsFood(food.Def.Id),
     };
@@ -281,7 +296,7 @@ public sealed class Run
 
         var id = Find(instanceId)!.Def.Id;
         UseUp(instanceId);
-        Hp = Math.Min(_goblin.HpMax, Hp + rules.HealthFrom(id));
+        Hp = Math.Min(Perks.HpMax, Hp + rules.HealthFrom(id));
         Food = rules.After(id, Food);
         PoisonSeconds = id == SupplyIds.AntivenomMoss ? 0 : PoisonSeconds;
         _changed();
@@ -294,7 +309,7 @@ public sealed class Run
         RequireActive();
         var (left, health, stamina) = rules.Step(Food, seconds);
         Food = left;
-        Hp = Math.Min(_goblin.HpMax, Hp + health);
+        Hp = Math.Min(Perks.HpMax, Hp + health);
         return stamina;
     }
 
@@ -438,10 +453,11 @@ public sealed class Run
         return true;
     }
 
-    /// <summary>Supplies and stacks have no condition to improve.</summary>
-    public static bool CanImprove(SackItem item) =>
-        item.Def.Stack is null && item.Def.Category is not (ItemCategory.E or ItemCategory.F) &&
-        item.Instance.Condition != ConditionTier.MASTERWORK;
+    public static bool CanImprove(SackItem item) => HasCondition(item.Def) && item.Instance.Condition != ConditionTier.MASTERWORK;
+
+    /// <summary>False for supplies and stacks.</summary>
+    public static bool HasCondition(ItemDef item) =>
+        item.Stack is null && item.Category is not (ItemCategory.E or ItemCategory.F);
 
     /// <summary>Lifts a carried item's curse for good.</summary>
     /// <returns>False when it has none.</returns>
@@ -508,6 +524,29 @@ public sealed class Run
 
     private string NextHandedId() => $"handed{++_handed}";
 
+    /// <summary>
+    /// Takes one item, or one unit of a stack, out of the sack and breaks it on a tile. It lies there shattered. What was
+    /// shattered before is gone, and so is what has no condition, such as a supply.
+    /// </summary>
+    /// <returns>False when a curse keeps it in the sack.</returns>
+    public bool Smash(string instanceId, GridPoint tile)
+    {
+        RequireActive();
+        var item = Sack.Items.First(item => item.Instance.InstanceId == instanceId);
+        if (Sack.RemoveOne(instanceId, out var thrown) != SackResult.OK)
+        {
+            return false;
+        }
+
+        if (HasCondition(item.Def) && item.Instance.Condition != ConditionTier.SHATTERED)
+        {
+            _dropped.Add(new DroppedItem(thrown! with { Condition = ConditionTier.SHATTERED }, tile));
+        }
+
+        _changed();
+        return true;
+    }
+
     /// <summary>A hero picks up loot. <see cref="KeepFloor"/> saves it together with who carries it.</summary>
     /// <returns>The item as it lay there.</returns>
     public ItemInstance HeroTakes(ItemInstance loot)
@@ -550,15 +589,32 @@ public sealed class Run
     {
         RequireActive();
         ArgumentOutOfRangeException.ThrowIfNegative(hp);
-        Hp = (int)Math.Min((long)Hp + hp, _goblin.HpMax);
+        Hp = (int)Math.Min((long)Hp + hp, Perks.HpMax);
         _changed();
     }
 
+    /// <summary>A goblin that would be caught slips away once per trip, if it has the trick for it.</summary>
     internal void Hurt(int damage)
     {
         RequireActive();
         ArgumentOutOfRangeException.ThrowIfNegative(damage);
         Hp = Math.Max(0, Hp - damage);
+        if (Hp == 0 && Perks.Has(TrickId.SLIPPERY) && !Slipped)
+        {
+            Slipped = true;
+            Hp = Perks.SlipperyHealth;
+        }
+    }
+
+    /// <summary>Adds a trick for the rest of the run. One that changes the most health keeps the share that is left.</summary>
+    /// <param name="perks">With the new trick.</param>
+    internal void Learn(GoblinPerks perks)
+    {
+        RequireActive();
+        Hp = (int)Math.Ceiling((double)Hp * perks.HpMax / Perks.HpMax);
+        Perks = perks;
+        PicksLeft--;
+        Picked++;
     }
 
     internal void GoDown()
@@ -572,6 +628,7 @@ public sealed class Run
         PassageOpen = false;
         _crawled.Clear();
         FloorNow = null;
+        PicksLeft = 1;
     }
 
     /// <summary>Leaves something out when this floor is rebuilt, without putting it in the sack.</summary>
@@ -619,6 +676,10 @@ public sealed class Run
         SpottedHere = SpottedHere,
         UnseenFloors = UnseenFloors,
         Crawled = [.. _crawled],
+        Tricks = Perks.Tricks,
+        PicksLeft = PicksLeft,
+        Picked = Picked,
+        Slipped = Slipped,
     };
 
     // A dropped item is used as it was dropped, because it can differ from the generated one.

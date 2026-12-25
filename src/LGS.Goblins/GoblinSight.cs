@@ -8,7 +8,7 @@ namespace LGS.Goblins;
 
 /// <summary>
 /// What the player knows of a floor. A room stays dark until the goblin has been in it, and tunnels and
-/// corridors until it has been near. Loot stays where it was last seen. Only for showing the floor: it
+/// corridors until it has been near, except for a goblin with the Stolen Map trick. Loot stays where it was last seen. Only for showing the floor: it
 /// changes nothing and is not saved, so a loaded floor starts dark again.
 /// </summary>
 public sealed class GoblinSight
@@ -53,6 +53,11 @@ public sealed class GoblinSight
         if (run.Perks.Has(PerkIds.VentGremlin))
         {
             FindGrates();
+        }
+
+        if (run.Perks.Has(TrickId.STOLEN_MAP))
+        {
+            _explored.UnionWith(goblin.Map.Tiles);
         }
 
         Look();

@@ -29,6 +29,8 @@ You need Godot 4.8 or later, .NET edition, and the .NET 10 SDK.
 | F | With Snuff-Dart: put out the Mage's light |
 | X | With Play Possum: play dead, for as long as you lie still |
 | C | With Volatile Recycling: crush something shattered into dust. It takes what the mouse points at in the sack, or else the least valuable thing. |
+| T | With Junk Thrower: throw the least valuable thing in the sack at the mouse. In the open sack, point at something and press T to throw that first. |
+| 1, 2 or 3 at the stairs | Pick a trick, like a click on its card |
 | Mouse wheel | Zoom |
 | Esc | Pause, or close an open panel |
 | F1 | Show or hide the keys |
@@ -40,7 +42,14 @@ The ring around the goblin is how far it can be heard. The bar over a hero is th
 suspicious and "!" means they are after you. The load bar is full at the safe load, orange above it, and striped once
 the sack can tear, which red stitches around the open sack show too. The small ring at the mouse is where something you
 throw lands. Arrows at the edge
-of the screen point to the dumbwaiter, if you carry the compass, and to your newest chalk mark. The game goes on while the sack is open.
+of the screen point to the dumbwaiter, if you carry the compass, to your newest chalk mark, and to the best loot left with
+the Gold Nose trick. The game goes on while the sack is open.
+
+## Tricks
+
+Before the first floor and at every staircase you pick one of three tricks, which last for that trip. Those you have
+show below the health bars; rest the mouse on one for the details. Come home from a third floor and **Hot streak** on the
+home screen lets you take one along on the next trip. The rules are in [tricks.md](../docs/contracts/tricks.md).
 
 ## Perks
 
@@ -101,6 +110,8 @@ All rules stay in the `LGS.*` projects under `src/`. This folder only reads keys
 
 - `Main` opens the save and switches between `HomeScreen`, `RunScreen`, `RaidSetupScreen` and `RaidScreen`.
 - `PerkScreen` buys and equips perks. `PerkText` says what each one does, with numbers from `data/`.
+- `StairsPanel` shows the cards to choose from at the stairs: in `StairsScreen` before the first floor, and over the floor just left in
+  `RunScreen`. While the player chooses, `StageScreen.Waits` stops the clock. `TrickText` has the words about tricks.
 - `StageScreen` is what trips and raids share: keys, camera, tips and the pause menu. It steps a `HeadlessStage` 30 times a second, and
   `Walker` draws the moves in between. `StageScreen.Do` is the only way anything changes. `RunScreen` adds deals and leaving a floor,
   and `RaidScreen` adds `RaidPanel` and `RaidResultPanel`.

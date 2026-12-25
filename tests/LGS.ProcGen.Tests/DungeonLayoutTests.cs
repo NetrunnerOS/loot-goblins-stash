@@ -28,7 +28,9 @@ public sealed class DungeonLayoutTests
             var camp = Assert.Single(rooms, room => room.Archetype == RoomArchetypeId.CAMP_ALCOVE);
             Assert.InRange(camp.Index / (double)last, 0.5, 0.8);
 
-            Assert.Equal(floor.LootBudgetGP, dungeon.AllRooms.Sum(room => room.LootBudgetGP));
+            // The vault's gold comes on top.
+            Assert.Equal(floor.LootBudgetGP, dungeon.AllRooms
+                .Where(room => room.Archetype != RoomArchetypeId.HIGH_SECURITY_VAULT).Sum(room => room.LootBudgetGP));
             Assert.Equal(0, rooms[0].LootBudgetGP);
             Assert.All(dungeon.AllRooms.Skip(1), room => Assert.True(room.LootBudgetGP > 0));
             if (hasVault)

@@ -12,13 +12,14 @@ All goblins share one pot. A trip earns, once it is over (`XpRules.Earn`):
 - **50% more** for coming home over the safe load, or **100% more** above 1.35 times the safe load. The lighter of two loads
   counts: when the dumbwaiter was called and when the goblin left.
 - **10% more for every floor** that was left without any hero hunting the goblin there.
+- **50% more** for coming home from the second floor of a trip, or **100% more** from the third.
 - **1% more for each Guild Dog-Tag** on the shelf at home, up to 10%, counted over all of the above.
 
 A caught goblin earns XP for what still gets home, and no bonuses. XP and perks are never lost.
 
 ## Buying and wearing
 
-A tier 1 perk costs 400 XP, tier 2 costs 1,000 and tier 3 costs 2,500. It is bought once, for all goblins that can wear it:
+A tier 1 perk costs 600 XP, tier 2 costs 2,500 and tier 3 costs 7,000. Prices went up when depth began to pay XP. It is bought once, for all goblins that can wear it:
 those of its own tree, or any goblin. A goblin wears up to five, besides its starting perk. Swapping is free at home and
 impossible during a trip (`Campaign.BuyPerk`, `Campaign.Equip`). Nothing but the price stands in the way of a perk.
 

@@ -56,7 +56,8 @@ public sealed class HiddenPassageTests
             Assert.Equal(secret.Room.Index, hidden.Route.ToRoom);
             Assert.InRange(hidden.Route.FromRoom, 0, dungeon.Rooms.Count - 1);
             Assert.Contains(Around(hidden.Route.Path[^1]), secret.Room.Contains);
-            Assert.Equal(Theme(number).LootBudgetGP, rooms.Sum(room => room.LootBudgetGP));
+            Assert.Equal(Theme(number).LootBudgetGP, rooms
+                .Where(room => room.Archetype != RoomArchetypeId.HIGH_SECURITY_VAULT).Sum(room => room.LootBudgetGP));
 
             Passage[] open = [.. dungeon.Corridors, .. dungeon.Tunnels];
             var floor = rooms.SelectMany(Tiles).Concat(open.SelectMany(passage => passage.Tiles)).ToHashSet();

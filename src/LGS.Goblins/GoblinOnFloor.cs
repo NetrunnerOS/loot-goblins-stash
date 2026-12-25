@@ -176,7 +176,7 @@ public sealed class GoblinOnFloor
     /// <summary>Heavy, and fast for long enough to run a hero over.</summary>
     internal bool CanRunOver => _run.Perks.Has(PerkIds.ShoulderCharge) && ChargeSeconds <= Tolerance &&
         _sprintedSeconds >= _tuning.Value("perk.charge.sprintSeconds") - Tolerance &&
-        Load.Ratio >= _tuning.Value("perk.charge.minL") - Tolerance;
+        LoadRatio >= _tuning.Value("perk.charge.minL") - Tolerance;
 
     /// <summary>A carried curse bars the way into vents. A goblin already in one can still crawl out.</summary>
     public bool KeptOutOfVents => CurseRules.Carried<VentLockCurseEffect>(_run.Sack).Any();
@@ -185,7 +185,12 @@ public sealed class GoblinOnFloor
 
     internal GoblinVariantDef Variant => _goblin;
 
-    public LoadProfile Load => _load.Evaluate(_run.Sack.CarriedKg, _goblin.SafeLoadKg);
+    /// <summary>What the load does to it. A goblin that <see cref="GoblinPerks.CarriesAnything"/> never feels more than the safe load.</summary>
+    public LoadProfile Load => _load.Evaluate(
+        _run.Perks.CarriesAnything ? Math.Min(_run.Sack.CarriedKg, _run.Perks.SafeLoadKg) : _run.Sack.CarriedKg, _run.Perks.SafeLoadKg);
+
+    /// <summary>Carried weight divided by the safe load, whether the goblin feels it or not.</summary>
+    public double LoadRatio => LoadRules.Ratio(_run.Sack.CarriedKg, _run.Perks.SafeLoadKg);
 
     /// <summary>Null when it is not busy with anything.</summary>
     public GoblinTask? Task => _work?.Task;
@@ -233,7 +238,10 @@ public sealed class GoblinOnFloor
 
             var posture = _crouched ? Posture.CROUCH : Posture.STAND;
             return new GoblinPresence(
-                Position, DetectionRules.Visibility(_goblin, posture), Math.Max(moving, _work?.NoiseM ?? 0), PlayingDead)
+                Position,
+                DetectionRules.Visibility(_goblin, posture),
+                Math.Max(moving, _work?.NoiseM ?? 0) * _run.Perks.NoiseMult,
+                PlayingDead)
             {
                 PutsOutLightM = CurseRules.Carried<TorchSnubCurseEffect>(_run.Sack).Select(curse => curse.RadiusM).DefaultIfEmpty(0).Max(),
                 ShadowSightMult = _run.Food.ShadowSeconds > 0 ? 0
@@ -241,6 +249,7 @@ public sealed class GoblinOnFloor
                 Glow = Glows ? _tuning.Value("carry.lantern.glow") : 0,
                 IsHiddenFrom = IsHiddenFrom,
                 Parries = Parries,
+                SmelledWithinM = _run.Perks.Has(TrickId.SWAMP_STINK) ? _tuning.Value("trick.stink.noticeM") : 0,
             };
         }
     }
@@ -284,7 +293,7 @@ public sealed class GoblinOnFloor
         {
             _work = null;
             var haste = _run.Food.HasteSeconds > 0 ? _tuning.Value("use.haste.speedMult") : 1;
-            var metres = seconds * GreedSpeedMult() * haste * ground switch
+            var metres = seconds * _run.Perks.SpeedMult * GreedSpeedMult() * haste * ground switch
             {
                 Ground.CANAL => _tuning.Value("movement.canalPct") / 100,
                 Ground.VENT => _run.Perks.VentSpeedMult,
@@ -305,7 +314,12 @@ public sealed class GoblinOnFloor
             }
         }
 
-        Stamina = _staminaRules.Step(Stamina, seconds, Stance, load, InStench ? 0 : _goblin.StaminaRegenMult);
+        Stamina = _staminaRules.Step(
+            Stamina,
+            seconds,
+            Stance,
+            load with { StaminaDrainMult = load.StaminaDrainMult * _run.Perks.SprintDrainMult },
+            InStench ? 0 : _goblin.StaminaRegenMult);
         Stamina = _staminaRules.Restore(Stamina, _run.StepFood(seconds, _food));
         _sinceCall += seconds;
         _nextStabSeconds = Math.Max(0, _nextStabSeconds - seconds);
@@ -593,7 +607,7 @@ public sealed class GoblinOnFloor
 
         PlayingDead = false;
         _sinceCall = 0;
-        _loadWhenCalled = Load.Ratio;
+        _loadWhenCalled = LoadRatio;
         return new FloorNoise(WorldPoint.MiddleOf(tile), _run.Perks.BellM);
     }
 

@@ -73,6 +73,18 @@ public sealed record RunState(
     /// <summary>Tunnels on the current floor that the goblin has crawled from end to end, by their index.</summary>
     public IReadOnlyList<int> Crawled { get; init; } = [];
 
+    /// <summary>The trick kept from the last trip, if any, and then those picked on this one, in order.</summary>
+    public IReadOnlyList<TrickId> Tricks { get; init; } = [];
+
+    /// <summary>How many tricks the goblin still has to pick before it goes on.</summary>
+    public int PicksLeft { get; init; }
+
+    /// <summary>How many it has picked, so that every pick gets its own offer and quitting never changes one.</summary>
+    public int Picked { get; init; }
+
+    /// <summary>True once <see cref="TrickId.SLIPPERY"/> has saved the goblin, which it does once per trip.</summary>
+    public bool Slipped { get; init; }
+
     /// <summary>Null on a floor nothing has happened on yet, and in older saves.</summary>
     public FloorState? FloorNow { get; init; }
 }
@@ -133,4 +145,10 @@ public sealed record CampaignState(
 
     /// <summary>How many of the <see cref="BurrowUpgrade"/>s are built.</summary>
     public int BurrowLevel { get; init; }
+
+    /// <summary>Tricks held when a goblin last came home from a third floor. One of them goes along on the next trip.</summary>
+    public IReadOnlyList<TrickId> Streak { get; init; } = [];
+
+    /// <summary>The one of <see cref="Streak"/> that goes along, or null when that is empty.</summary>
+    public TrickId? KeptTrick { get; init; }
 }

@@ -53,7 +53,7 @@ public sealed class SupplyRunTests
         campaign.Hurt(20, new TaxStatus());
         trip.Poison(8);
         var random = new RandomStream(seed, "supplies");
-        var run = new HeadlessRun(Samples.Catalog, Samples.Balance, campaign);
+        var run = new HeadlessRun(Samples.Catalog, Samples.Balance, campaign).Enter();
         while (run.Result is null && run.Ticks < MostTicks)
         {
             var carried = trip.Sack.Items.ToArray();

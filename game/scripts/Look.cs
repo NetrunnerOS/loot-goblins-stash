@@ -102,6 +102,21 @@ public static partial class Look
         return button;
     }
 
+    /// <summary>A picture by its key, in a square of this size. It lets the mouse through.</summary>
+    public static TextureRect Picture(GameData data, string key, float size)
+    {
+        var (atlas, region) = data.Picture(key);
+        return new TextureRect
+        {
+            Texture = new AtlasTexture { Atlas = atlas, Region = region },
+            CustomMinimumSize = new Vector2(size, size),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            SizeFlagsVertical = Control.SizeFlags.ShrinkBegin,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        };
+    }
+
     public static PanelContainer Box(Control content, bool slim = false)
     {
         var box = new PanelContainer { ThemeTypeVariation = slim ? Skin.SlimPanel : "" };

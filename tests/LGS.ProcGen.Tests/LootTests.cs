@@ -186,7 +186,7 @@ public sealed class LootTests
                 AssertPlacedWell(floor);
                 var bonus = floor.Contents.Loot.Where(loot => loot.Bonus).ToArray();
                 Assert.InRange(
-                    floor.Contents.Loot.Except(bonus).Sum(Value), 0, theme.LootBudgetGP);
+                    floor.Contents.Loot.Except(bonus).Sum(Value), 0, floor.Dungeon.AllRooms.Sum(room => room.LootBudgetGP));
                 if (floor.Dungeon.HiddenPassage?.SecretRoom is not { } secret)
                 {
                     Assert.Empty(bonus);

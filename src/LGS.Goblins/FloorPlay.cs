@@ -26,6 +26,7 @@ public sealed class FloorPlay : IGoblinPlay
     private readonly BarnabyShop _shop;
     private readonly List<HeroSquad> _squads;
     private double _sinceKept;
+    private bool _forgotten;
 
     /// <param name="floor">The floor the campaign's run is on, rebuilt from the run's seed and starting Heat.</param>
     /// <param name="tax">For the secret pocket's loot, if the goblin is caught here.</param>
@@ -45,6 +46,7 @@ public sealed class FloorPlay : IGoblinPlay
         if (_run.FloorNow is { } saved)
         {
             Seconds = saved.Seconds;
+            _forgotten = saved.Forgotten;
             _squads = [.. saved.Squads.Select(
                 squad => new HeroSquad(floor.Dungeon, catalog.Heroes, squad, tuning, _world))];
         }
@@ -55,6 +57,7 @@ public sealed class FloorPlay : IGoblinPlay
         }
 
         Tricks = new PerkTricks(_run, floor, Goblin, _squads, catalog, tuning, Keep);
+        _squads.ForEach(Tricks.Watch);
         Moves = new HobgoblinMoves(_run, Goblin, _squads, tuning, _ => Keep());
         Supplies = new Supplies(_run, floor, Goblin, _squads, _monsters, tuning, Hear, Keep);
     }
@@ -112,15 +115,23 @@ public sealed class FloorPlay : IGoblinPlay
         }
 
         var before = Milestones;
+        var marchAt = _tuning.Value("trick.dump.afterSeconds");
+        if (_run.Perks.Has(TrickId.KING_OF_THE_DUMP) && Seconds < marchAt && Seconds + seconds >= marchAt)
+        {
+            _monsters.March();
+        }
+
         Seconds += seconds;
         if (Overtime && !_squads.Exists(squad => squad.Searching))
         {
-            _squads.Add(new HeroSquad(
+            var second = new HeroSquad(
                 _floor.Dungeon,
                 _catalog.Heroes,
                 HeroLevel + (int)_tuning.Value("floor.overtimeLevels"),
                 _tuning,
-                searching: true));
+                searching: true);
+            _squads.Add(second);
+            Tricks.Watch(second);
         }
 
         if (Goblin.Step(seconds, input) is { } crash)
@@ -260,7 +271,7 @@ public sealed class FloorPlay : IGoblinPlay
             : [];
         if (Curses.Count > 0)
         {
-            Caught = _campaign.Hurt(DamageOf(Curses), _tax);
+            Suffer(DamageOf(Curses));
         }
 
         return result;
@@ -285,19 +296,37 @@ public sealed class FloorPlay : IGoblinPlay
     private void AfterStep((bool, int, int, int, int) before, double seconds, int damage)
     {
         _sinceKept += seconds;
+        var forgets = IsHunted && !_forgotten && !Known && _run.Perks.Has(TrickId.NOBODY_HOME);
+        if (forgets)
+        {
+            // It is as if they had never seen it, so this does not count as being hunted.
+            _forgotten = true;
+            _squads.ForEach(squad => squad.Forget(_tuning.Value("trick.nobodyHome.forgetSeconds")));
+        }
+
         if (IsHunted)
         {
             Spotted();
         }
 
-        if (Milestones != before || damage > 0 || Curses.Count > 0 || _sinceKept >= KeepEverySeconds)
+        if (forgets || Milestones != before || damage > 0 || Curses.Count > 0 || _sinceKept >= KeepEverySeconds)
         {
             Keep();
         }
 
         if (damage > 0)
         {
-            Caught = _campaign.Hurt(damage, _tax);
+            Suffer(damage);
+        }
+    }
+
+    private void Suffer(int damage)
+    {
+        var slipped = _run.Slipped;
+        Caught = _campaign.Hurt(damage, _tax);
+        if (_run.Slipped != slipped)
+        {
+            Tricks.SlipAway();
         }
     }
 
@@ -339,6 +368,7 @@ public sealed class FloorPlay : IGoblinPlay
             Hazards = [.. Supplies.Hazards],
             Marks = [.. Supplies.Marks],
             WandUsed = _monsters.WandUsed,
+            Forgotten = _forgotten,
         });
     }
 

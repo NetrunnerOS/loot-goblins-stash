@@ -28,7 +28,11 @@ public sealed record RunResult(
     double HeatGained,
     IReadOnlyList<ItemInstance> Kept,
     IReadOnlyList<ItemInstance> Lost,
-    EarnedXp Xp);
+    EarnedXp Xp)
+{
+    /// <summary>Gold on top, for a goblin whose loot is worth more than usual. It counts in <see cref="NetGP"/>.</summary>
+    public int BonusGP { get; init; }
+}
 
 public enum PerkPurchase { OK, NOT_FOR_SALE, OWNED, NOT_ENOUGH_XP }
 
@@ -100,6 +104,8 @@ public sealed partial class Campaign
         _unlocked = [.. state.Unlocked];
         TunnelsCrawled = state.TunnelsCrawled;
         _perks = [.. state.Perks];
+        Streak = [.. state.Streak];
+        KeptTrick = state.KeptTrick;
         foreach (var (goblin, perks) in state.Equipped)
         {
             _equipped[goblin] = [.. perks];
@@ -221,7 +227,10 @@ public sealed partial class Campaign
         OnChanged();
     }
 
-    /// <summary>Starts on the theme's first floor with full health, carrying only what is packed.</summary>
+    /// <summary>
+    /// Starts on the theme's first floor with full health, carrying only what is packed. The goblin still has a trick to
+    /// pick, see <see cref="TrickOffer"/>.
+    /// </summary>
     /// <param name="seed">Use a fresh seed for every run, so that no two are the same.</param>
     /// <param name="pack">Stash items to bring. They take up sack space and can be lost like any other loot.</param>
     /// <exception cref="ArgumentException">
@@ -251,8 +260,12 @@ public sealed partial class Campaign
         _stash.RemoveAll(item => packed.Contains(item.InstanceId));
         var firstFloor = ((theme - 1) * FloorDef.FloorsPerTheme) + 1;
         (LedgerCounts, LedgerSold) = (LedgerSold, false);
+        perks = PerksOf(goblin, perks.Equipped, TakeStreak(goblin));
         Run = new Run(
-            new RunState(seed, Heat, firstFloor, goblin, def.HpMax, false, [], packed, [], []) { SackDurability = perks.NewSack },
+            new RunState(seed, Heat, firstFloor, goblin, perks.HpMax, false, [], packed, [], [])
+            {
+                SackDurability = perks.NewSack, PicksLeft = 1,
+            },
             def,
             sack,
             perks,
@@ -294,7 +307,7 @@ public sealed partial class Campaign
         return EndRun(RunEnd.CAUGHT, tax);
     }
 
-    /// <summary>A goblin with no health left is caught.</summary>
+    /// <summary>A goblin with no health left is caught, unless a trick saves it. See <see cref="Run.Slipped"/>.</summary>
     /// <returns>What came home, or null when the run goes on.</returns>
     public RunResult? Hurt(int damage, TaxStatus tax)
     {
@@ -350,6 +363,8 @@ public sealed partial class Campaign
             TaxFree = TaxFree,
             Cogs = Cogs,
             BurrowLevel = BurrowLevel,
+            Streak = Streak,
+            KeptTrick = KeptTrick,
         };
 
     /// <summary>Pays from the purse, which the goblin can use during a run too.</summary>
@@ -397,7 +412,7 @@ public sealed partial class Campaign
     {
         var run = Run!;
         var caught = end == RunEnd.CAUGHT;
-        var load = LoadRules.Ratio(run.Sack.CarriedKg, _catalog.GoblinVariants[run.Goblin].SafeLoadKg);
+        var load = LoadRules.Ratio(run.Sack.CarriedKg, run.Perks.SafeLoadKg);
         DodgesTax = run.Perks.Has(PerkIds.TaxDodger);
         tax = AtHome(tax);
         var home = run.Sack.Items.Where(item => !caught || item.Area == SackArea.SECRET_POCKET).ToArray();
@@ -410,13 +425,15 @@ public sealed partial class Campaign
 
         // A Jade Serpent brings in more gold, but the loot is not worth more, so it adds no Heat and no XP.
         var net = _valuation.Extract(newLoot, tax with { HasJadeSerpent = false }).NetGP;
+        var bonus = (int)Math.Floor((net * (run.Perks.LootWorthMult - 1)) + 1e-9);
+        net = checked(net + bonus);
         var before = Heat;
         Heat = _heat.AfterExtraction(before, net, HeatRules.CountRoyal(newLoot), run.Spotted && !caught);
-        GoldGP = checked(GoldGP + coins);
+        GoldGP = checked(GoldGP + coins + bonus);
         var dogTags = _stash.Where(item => item.DefId == TreasureIds.DogTags).Sum(item => item.StackUnits);
         var xp = caught
             ? _xp.Earn(net, 0, 0, dogTags)
-            : _xp.Earn(net, Math.Min(load, loadWhenCalled), run.UnseenFloors + (run.SpottedHere ? 0 : 1), dogTags);
+            : _xp.Earn(net, Math.Min(load, loadWhenCalled), run.UnseenFloors + (run.SpottedHere ? 0 : 1), dogTags, run.FloorOfTrip);
         Xp = checked(Xp + xp.Total);
 
         var kept = loot.Where(item => !IsCoins(item)).Select(item => item.Instance with
@@ -425,11 +442,15 @@ public sealed partial class Campaign
             InstanceId = $"stash{_nextItemNumber++}", Placement = null, Wrap = null,
         }).ToArray();
         _stash.AddRange(kept);
+        if (end == RunEnd.FINISHED)
+        {
+            (Streak, KeptTrick) = (run.Perks.Tricks, run.Perks.Tricks.Select(trick => (TrickId?)trick).LastOrDefault());
+        }
 
         run.End();
         Run = null;
         OnChanged();
-        return new RunResult(end, coins, net, Heat - before, kept, lost, xp);
+        return new RunResult(end, coins, net, Heat - before, kept, lost, xp) { BonusGP = bonus };
     }
 
     /// <summary>What perks, a sold ledger, a repelled raid and the shelf change about tax and income right now.</summary>
@@ -482,8 +503,8 @@ public sealed partial class Campaign
         return sack;
     }
 
-    private GoblinPerks PerksOf(GoblinVariantId goblin, IReadOnlyList<int> perkIds) =>
-        new(_catalog.GoblinVariants[goblin], perkIds, _catalog.Perks, _tuning);
+    private GoblinPerks PerksOf(GoblinVariantId goblin, IReadOnlyList<int> perkIds, IReadOnlyList<TrickId>? tricks = null) =>
+        new(_catalog.GoblinVariants[goblin], perkIds, _catalog.Perks, _tuning, tricks);
 
     private IReadOnlyList<string> CheckLoadout(GoblinVariantId goblin, IReadOnlyList<int> perkIds, IReadOnlyList<int> bought)
     {
@@ -531,6 +552,9 @@ public sealed partial class Campaign
             state.Unlocked.All(_catalog.GoblinVariants.ContainsKey),
             "unlocked is invalid.");
         Require(state.TunnelsCrawled >= 0, "tunnelsCrawled cannot be negative.");
+        Require(
+            AreTricks(state.Streak) && (state.KeptTrick is { } kept ? state.Streak.Contains(kept) : state.Streak.Count == 0),
+            "streak or keptTrick is invalid.");
 
         // The goblin on a run is not checked, because a trip that has begun may always be finished.
         if (state.Run is { } run)
@@ -591,6 +615,7 @@ public sealed partial class Campaign
             Require(run.Handed >= 0 && run.Sold is not null, $"{path}.handed or {path}.sold is invalid.");
             Require(run.Restocks >= 0, $"{path}.restocks cannot be negative.");
             Require(IsLoadout(run.Goblin, run.Perks), $"{path}.perks is invalid.");
+            Require(AreTricks(run.Tricks) && run is { PicksLeft: >= 0, Picked: >= 0 }, $"{path}.tricks, picksLeft or picked is invalid.");
             Require(run.UnseenFloors is >= 0 and < FloorDef.FloorsPerTheme, $"{path}.unseenFloors is out of range.");
             Require(
                 run.Crawled is not null && run.Crawled.All(tunnel => tunnel >= 0) && run.Crawled.Distinct().Count() == run.Crawled.Count,
@@ -653,6 +678,9 @@ public sealed partial class Campaign
         fight.Traps.Index().All(entry => entry.Item is not { } trap || (Enum.IsDefined(trap.Kind) &&
             RaidRules.ZoneOf(trap.Kind) == RaidRules.Places[entry.Index] && RaidRules.IsBuilt(entry.Index, burrowLevel)));
 
+    private static bool AreTricks(IReadOnlyList<TrickId>? tricks) =>
+        tricks is not null && tricks.All(Enum.IsDefined) && tricks.Distinct().Count() == tricks.Count;
+
     private static bool IsTime(double seconds) => seconds >= 0 && double.IsFinite(seconds);
 
     private static bool IsValid(FloorState floor)
@@ -678,7 +706,7 @@ public sealed partial class Campaign
             {
                 hero.OnRoute ?? 0, hero.RejoinAt, hero.SearchedSeconds, hero.NextHitSeconds, hero.StaggeredSeconds, hero.SteadySeconds,
                 hero.BlindSeconds, hero.StuckSeconds, hero.BaitedSeconds, hero.RageSeconds, hero.KnockedOutSeconds,
-                hero.OffBalanceSeconds, hero.RaiseSeconds ?? 0,
+                hero.OffBalanceSeconds, hero.RaiseSeconds ?? 0, hero.DazedSeconds,
             }.All(IsTime);
 
         static bool IsMonster(MonsterSnapshot? monster) =>
@@ -696,7 +724,7 @@ public sealed partial class Campaign
     private Run Restore(RunState state, string path, List<string> errors)
     {
         var goblin = _catalog.GoblinVariants[state.Goblin];
-        var perks = PerksOf(state.Goblin, state.Perks);
+        var perks = PerksOf(state.Goblin, state.Perks, state.Tricks);
         var sack = new Sack(goblin, _catalog.Items, perks);
         foreach (var carried in state.Carried)
         {

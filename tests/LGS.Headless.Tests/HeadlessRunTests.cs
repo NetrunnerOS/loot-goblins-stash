@@ -65,7 +65,7 @@ public sealed class HeadlessRunTests
     [Fact]
     public void ARefusedAction_ReturnsFalse()
     {
-        var run = new HeadlessRun(Samples.Catalog, Samples.Balance, new RunSetup(GoblinVariantId.SNEAK, 1, 1));
+        var run = new HeadlessRun(Samples.Catalog, Samples.Balance, new RunSetup(GoblinVariantId.SNEAK, 1, 1)).Enter();
 
         Assert.False(run.Do(new Leave(FloorExit.DOWN)));
         Assert.False(run.Do(new PickUp("nothing", SackArea.MAIN, 0, 0, 0)));

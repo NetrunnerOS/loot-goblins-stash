@@ -27,7 +27,7 @@ and also changes the dungeon in any saved run.** If that is intended, run the te
 | Way down | In the last room, on every floor without a vault |
 | Lairs | At most one per floor, and each at most once per run, with its owner inside |
 | Barnaby | Once per run, on the first or second floor |
-| Loot | No room goes over its budget. Only secret rooms and the vault bonus from Heat come on top of the floor's gold |
+| Loot | No room goes over its budget. Secret rooms and the vault come on top of the floor's gold. A vault holds about 30% as much as the rest of its floor, and more with Heat |
 | Placement | Loot, mess, monsters and exits never share a tile |
 
 The tests in `LGS.ProcGen.Tests` check these promises. Most use 1,000 seeds for each of the 12 floors.

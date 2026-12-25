@@ -45,6 +45,9 @@ public abstract partial class StageScreen : Node
     private double _sinceTip = TipGapSeconds;
     private IReadOnlyList<Option> _options = [];
     private string? _picked;
+
+    /// <summary>What the player wants to throw first, or null for the least valuable thing.</summary>
+    private string? _junk;
     private double _waiting;
     private double _sinceRecorded;
     private bool _over;
@@ -78,6 +81,9 @@ public abstract partial class StageScreen : Node
 
     /// <summary>Goblins that were unlocked since this began.</summary>
     protected virtual IEnumerable<GoblinVariantId> Joined => _stage.Campaign.Unlocked.Except(_stage.Start.Unlocked);
+
+    /// <summary>True while time stands still until the player has chosen something. Only <see cref="PressMore"/> gets keys then.</summary>
+    protected virtual bool Waits => false;
 
     /// <summary>What the middle of the screen shows.</summary>
     protected virtual Vector2 Watched => _floor.GoblinAt;
@@ -128,7 +134,7 @@ public abstract partial class StageScreen : Node
             return;
         }
 
-        if (!_pause.Visible && _tip is null)
+        if (!_pause.Visible && _tip is null && !Waits)
         {
             _waiting += Math.Min(delta, LongestFrame) * Speed;
             _sinceRecorded += delta;
@@ -153,7 +159,7 @@ public abstract partial class StageScreen : Node
             SaveRecording();
         }
 
-        _floor.Aim = _belt.CanThrow && !_sack.CoversMouse ? Aim() : null;
+        _floor.Aim = !Waits && (_belt.CanThrow || _stage.Play.Supplies.Junk is not null) && !_sack.CoversMouse ? Aim() : null;
         _floor.Show((float)(_waiting / HeadlessStage.TickSeconds), delta);
         _camera.Position = _camera.Position.Lerp(Watched, 1 - (float)Math.Exp(-CameraPull * delta));
     }
@@ -181,6 +187,13 @@ public abstract partial class StageScreen : Node
         if (key.PhysicalKeycode == Key.Escape)
         {
             Escape();
+        }
+        else if (Waits)
+        {
+            if (!_pause.Visible)
+            {
+                PressMore(key.PhysicalKeycode);
+            }
         }
         else if (!_pause.Visible)
         {
@@ -299,6 +312,9 @@ public abstract partial class StageScreen : Node
                 break;
             case Key.C:
                 _sack.Crush();
+                break;
+            case Key.T:
+                ThrowJunk();
                 break;
             case Key.M:
                 if (!Do(new MendSack()))
@@ -428,6 +444,48 @@ public abstract partial class StageScreen : Node
         else if (Do(new Use(item.Instance.InstanceId, aim.X, aim.Y)))
         {
             _floor.Burst(item.Def.Id, from, aim, lands);
+        }
+    }
+
+    /// <summary>Throws something from the sack at the mouse. With the sack open, it chooses what goes first instead.</summary>
+    private void ThrowJunk()
+    {
+        var supplies = _stage.Play.Supplies;
+        if (!_stage.Trip!.Perks.Has(TrickId.JUNK_THROWER))
+        {
+            _hud.Say("This goblin doesn't throw its loot.");
+            return;
+        }
+
+        if (_sack.Pointed is { } pointed)
+        {
+            var fits = supplies.IsJunk(pointed);
+            _junk = fits ? pointed.Instance.InstanceId : _junk;
+            _hud.Say(fits ? $"{pointed.Def.Name} goes first." : $"You can't throw {pointed.Def.Name}.");
+            return;
+        }
+
+        var junk = _stage.Trip.Sack.Items.FirstOrDefault(item => item.Instance.InstanceId == _junk && supplies.IsJunk(item)) ?? supplies.Junk;
+        if (junk is null)
+        {
+            _hud.Say("Nothing to throw.");
+        }
+        else if (_sack.CoversMouse)
+        {
+            _hud.Say("Point at the floor to throw.");
+        }
+        else
+        {
+            var (from, aim) = (_stage.Play.Goblin.Position, Aim());
+            var hit = supplies.HeroInTheWay(aim);
+            var lands = hit?.Position ?? supplies.LandingSpot(aim);
+            if (Do(new ThrowJunk(junk.Instance.InstanceId, aim.X, aim.Y)))
+            {
+                _floor.Throw(junk.Def.Id, from, lands);
+                _hud.Say(hit is null ? $"There goes the {junk.Def.Name}."
+                    : hit.Def.CanBeKnockedOver ? $"The {hit.Def.DisplayName} goes down!"
+                    : $"The {hit.Def.DisplayName} doesn't even blink.");
+            }
         }
     }
 
@@ -585,10 +643,14 @@ public abstract partial class StageScreen : Node
             {
                 _picked = null;
                 _hex.Visible = false;
+                _hud.Enter();
                 Entered();
             }
+            else
+            {
+                _hud.After(before);
+            }
 
-            _hud.After(before);
             _floor.AfterStep();
             if (entered)
             {
