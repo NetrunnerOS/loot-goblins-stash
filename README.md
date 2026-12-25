@@ -88,7 +88,8 @@ docs/adr/                      Architecture decision records
 ## Adding art
 
 The item icons are made with [tools/icon-maker](tools/icon-maker/README.md), the frames, buttons and bars with
-[tools/ui-maker](tools/ui-maker/README.md), the floors and walls with
+[tools/ui-maker](tools/ui-maker/README.md), the cards at the stairs with
+[tools/card-maker](tools/card-maker/README.md), the floors and walls with
 [tools/tile-maker](tools/tile-maker/README.md), the goblin with
 [tools/goblin-maker](tools/goblin-maker/README.md), and the monsters and the Hobgoblin with
 [tools/monster-maker](tools/monster-maker/README.md). What the game expects from pictures is in the

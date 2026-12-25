@@ -26433,8 +26433,8 @@
     },
     "ui.bar.breathless": {
       "atlas": "assets/runtime/atlas/ui_0.png",
-      "x": 306,
-      "y": 222,
+      "x": 142,
+      "y": 394,
       "width": 48,
       "height": 12,
       "pivot": [
@@ -26453,8 +26453,8 @@
     },
     "ui.bar.frame": {
       "atlas": "assets/runtime/atlas/ui_0.png",
-      "x": 254,
-      "y": 222,
+      "x": 90,
+      "y": 394,
       "width": 48,
       "height": 20,
       "pivot": [
@@ -26473,8 +26473,8 @@
     },
     "ui.bar.health": {
       "atlas": "assets/runtime/atlas/ui_0.png",
-      "x": 358,
-      "y": 222,
+      "x": 194,
+      "y": 394,
       "width": 48,
       "height": 12,
       "pivot": [
@@ -26493,8 +26493,8 @@
     },
     "ui.bar.load": {
       "atlas": "assets/runtime/atlas/ui_0.png",
-      "x": 410,
-      "y": 222,
+      "x": 246,
+      "y": 394,
       "width": 48,
       "height": 12,
       "pivot": [
@@ -26513,8 +26513,8 @@
     },
     "ui.bar.load-heavy": {
       "atlas": "assets/runtime/atlas/ui_0.png",
-      "x": 462,
-      "y": 222,
+      "x": 298,
+      "y": 394,
       "width": 48,
       "height": 12,
       "pivot": [
@@ -26533,8 +26533,8 @@
     },
     "ui.bar.load-tearing": {
       "atlas": "assets/runtime/atlas/ui_0.png",
-      "x": 2,
-      "y": 258,
+      "x": 350,
+      "y": 394,
       "width": 48,
       "height": 12,
       "pivot": [
@@ -26553,8 +26553,8 @@
     },
     "ui.bar.poison": {
       "atlas": "assets/runtime/atlas/ui_0.png",
-      "x": 54,
-      "y": 258,
+      "x": 402,
+      "y": 394,
       "width": 48,
       "height": 12,
       "pivot": [
@@ -26573,8 +26573,8 @@
     },
     "ui.bar.sack": {
       "atlas": "assets/runtime/atlas/ui_0.png",
-      "x": 106,
-      "y": 258,
+      "x": 454,
+      "y": 394,
       "width": 48,
       "height": 12,
       "pivot": [
@@ -26593,8 +26593,8 @@
     },
     "ui.bar.stamina": {
       "atlas": "assets/runtime/atlas/ui_0.png",
-      "x": 158,
-      "y": 258,
+      "x": 506,
+      "y": 394,
       "width": 48,
       "height": 12,
       "pivot": [
@@ -26613,8 +26613,8 @@
     },
     "ui.belt.slot": {
       "atlas": "assets/runtime/atlas/ui_0.png",
-      "x": 138,
-      "y": 154,
+      "x": 342,
+      "y": 290,
       "width": 56,
       "height": 56,
       "pivot": [
@@ -26627,8 +26627,8 @@
     },
     "ui.belt.slot-empty": {
       "atlas": "assets/runtime/atlas/ui_0.png",
-      "x": 198,
-      "y": 154,
+      "x": 402,
+      "y": 290,
       "width": 56,
       "height": 56,
       "pivot": [
@@ -26641,8 +26641,8 @@
     },
     "ui.button.chosen": {
       "atlas": "assets/runtime/atlas/ui_0.png",
-      "x": 318,
-      "y": 154,
+      "x": 782,
+      "y": 290,
       "width": 64,
       "height": 32,
       "pivot": [
@@ -26661,8 +26661,8 @@
     },
     "ui.button.disabled": {
       "atlas": "assets/runtime/atlas/ui_0.png",
-      "x": 386,
-      "y": 154,
+      "x": 850,
+      "y": 290,
       "width": 64,
       "height": 32,
       "pivot": [
@@ -26681,8 +26681,8 @@
     },
     "ui.button.hover": {
       "atlas": "assets/runtime/atlas/ui_0.png",
-      "x": 2,
-      "y": 222,
+      "x": 918,
+      "y": 290,
       "width": 64,
       "height": 32,
       "pivot": [
@@ -26701,8 +26701,8 @@
     },
     "ui.button.normal": {
       "atlas": "assets/runtime/atlas/ui_0.png",
-      "x": 70,
-      "y": 222,
+      "x": 2,
+      "y": 358,
       "width": 64,
       "height": 32,
       "pivot": [
@@ -26721,8 +26721,8 @@
     },
     "ui.button.pressed": {
       "atlas": "assets/runtime/atlas/ui_0.png",
-      "x": 138,
-      "y": 222,
+      "x": 70,
+      "y": 358,
       "width": 64,
       "height": 32,
       "pivot": [
@@ -26738,6 +26738,244 @@
       "placeholder": false,
       "source": "game/assets/runtime/ui-01/ui/button/pressed@1x.png",
       "sha256": "60957030b3f5a0dbf39c4e873fd7496627b4e8bb02d04b120614f0b3e5ba20c2"
+    },
+    "ui.head.cleric": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 522,
+      "y": 290,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/head/cleric@1x.png",
+      "sha256": "72b94f2a905180024cc663d1d1934ac08e94562746d8a4c1a449a0fabe47a5c1"
+    },
+    "ui.head.hound": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 574,
+      "y": 290,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/head/hound@1x.png",
+      "sha256": "2ee823883e433d02e0b1ed6a40d9a1646f707a6cc155662a7988b9ca861e15c0"
+    },
+    "ui.head.mage": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 626,
+      "y": 290,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/head/mage@1x.png",
+      "sha256": "0a6ed1377e90ca1aaaee25bec2457cb73775029f5992bdeab535fc7b0ca4022f"
+    },
+    "ui.head.rogue": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 678,
+      "y": 290,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/head/rogue@1x.png",
+      "sha256": "fffe6bd39ae5d8236d0b65a1ebe7f6fd41144b590df5549b6b0f3d0c28409254"
+    },
+    "ui.head.vanguard": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 730,
+      "y": 290,
+      "width": 48,
+      "height": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/head/vanguard@1x.png",
+      "sha256": "bfeced32d6d0fa151df5a5bfa33d31480ba73ff5a5f9fc63e878b6f6a0b91efa"
+    },
+    "ui.mark.off": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 34,
+      "y": 394,
+      "width": 24,
+      "height": 24,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/mark/off@1x.png",
+      "sha256": "9276e3cc8fa236b4c0c839faa677b028da3fc8cabf0b3f39c99ae10d65a43695"
+    },
+    "ui.mark.on": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 62,
+      "y": 394,
+      "width": 24,
+      "height": 24,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/mark/on@1x.png",
+      "sha256": "8a03c5ca9bab2831625881caa3d8d67977068c9d325660e13fac8e6566d3285f"
+    },
+    "ui.mood.bright-lights": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 490,
+      "y": 2,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/mood/bright-lights@1x.png",
+      "sha256": "883ee815ba6735d4debb665029256463c7dd714704924db550739ad99ab7d101"
+    },
+    "ui.mood.calm": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 558,
+      "y": 2,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/mood/calm@1x.png",
+      "sha256": "ec54151bb0dc2b14a961ad84485ba61a0d14402bdcd341602fe4fddc8f807fbd"
+    },
+    "ui.mood.echo": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 626,
+      "y": 2,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/mood/echo@1x.png",
+      "sha256": "8204c04decfc34893303132e930acc21f04599e561a723aaa43f70f3b77e43c2"
+    },
+    "ui.mood.flooded": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 694,
+      "y": 2,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/mood/flooded@1x.png",
+      "sha256": "6f5e26512b69df1bb45bc04f65e9e1fe25868ae8477111a1c2f481672bf1d776"
+    },
+    "ui.mood.full-house": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 762,
+      "y": 2,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/mood/full-house@1x.png",
+      "sha256": "6c3eb1652e560ed816aa7b52bcaadee237d8b3cd7a9c546b568a4e62fdf8353e"
+    },
+    "ui.mood.haul-day": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 830,
+      "y": 2,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/mood/haul-day@1x.png",
+      "sha256": "53d793e454f929710cfe2d6fbd7d59084faec443bda3d09591d9b80cbda2a636"
+    },
+    "ui.mood.no-way-home": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 898,
+      "y": 2,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/mood/no-way-home@1x.png",
+      "sha256": "33c0d61cca2dadedb30b3c5474b7ffdecfb5061c0b244d4aa9dbdfe0d76103a0"
+    },
+    "ui.mood.rat-warren": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 2,
+      "y": 154,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/mood/rat-warren@1x.png",
+      "sha256": "d6943f60d522b789641594dd697833f2443c9ee7e87d587f01cb4252f6109253"
+    },
+    "ui.mood.short-candle": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 70,
+      "y": 154,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/mood/short-candle@1x.png",
+      "sha256": "9bc32492f3a4cd9eb6ce9a82342795fa629258a7df5efdb0c0757fdcb1b73af0"
+    },
+    "ui.mood.two-parties": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 138,
+      "y": 154,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/mood/two-parties@1x.png",
+      "sha256": "03a9e74ee565acef261f39418d7baa595044281364623cfda5b3b0781b11314f"
     },
     "ui.panel.board": {
       "atlas": "assets/runtime/atlas/ui_0.png",
@@ -26779,10 +27017,94 @@
       "source": "game/assets/runtime/ui-01/ui/panel/slim@1x.png",
       "sha256": "c9977d1db258e1b6a4ce01fe07b4a10b2c19a36242d043d6167c7d3b40e3bf92"
     },
+    "ui.prize.cogs": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 206,
+      "y": 154,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/prize/cogs@1x.png",
+      "sha256": "18e6b56130151ef3f3c901333fe65938d9a5ccede669b870f61227ae4525a391"
+    },
+    "ui.prize.cold-trail": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 274,
+      "y": 154,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/prize/cold-trail@1x.png",
+      "sha256": "24371f0d18773962d53e64606c4dcbfbbc77436e06242c27a7d2f8c1e8610a39"
+    },
+    "ui.prize.fame": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 342,
+      "y": 154,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/prize/fame@1x.png",
+      "sha256": "49fbcdf13b6704dcb1fc9703f4689686dbbdb1d53485cc3074d0ec38efbbd70b"
+    },
+    "ui.prize.rich-floor": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 410,
+      "y": 154,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/prize/rich-floor@1x.png",
+      "sha256": "562efbfd36f6034c8ef1f7c86e0838bf427849d16cbbb3955ade085b3f3cef59"
+    },
+    "ui.prize.spare-trick": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 478,
+      "y": 154,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/prize/spare-trick@1x.png",
+      "sha256": "22f1b750cfa39c154501f9abfc40850b72bc684af19d1bb2f80fc440fe0b65d2"
+    },
+    "ui.prize.treasure": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 546,
+      "y": 154,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/prize/treasure@1x.png",
+      "sha256": "01e1297b87b6c63b5cc8255cf4ec8c081fde6457749e3ed6e6d766e36c2bddc3"
+    },
     "ui.rule.stitch": {
       "atlas": "assets/runtime/atlas/ui_0.png",
-      "x": 210,
-      "y": 258,
+      "x": 558,
+      "y": 394,
       "width": 48,
       "height": 4,
       "pivot": [
@@ -26821,7 +27143,7 @@
     },
     "ui.sack.pocket": {
       "atlas": "assets/runtime/atlas/ui_0.png",
-      "x": 2,
+      "x": 614,
       "y": 154,
       "width": 64,
       "height": 64,
@@ -26841,7 +27163,7 @@
     },
     "ui.sack.potions": {
       "atlas": "assets/runtime/atlas/ui_0.png",
-      "x": 70,
+      "x": 682,
       "y": 154,
       "width": 64,
       "height": 64,
@@ -26861,8 +27183,8 @@
     },
     "ui.sack.squares": {
       "atlas": "assets/runtime/atlas/ui_0.png",
-      "x": 258,
-      "y": 154,
+      "x": 462,
+      "y": 290,
       "width": 56,
       "height": 56,
       "pivot": [
@@ -26901,8 +27223,8 @@
     },
     "ui.scroll.grabber": {
       "atlas": "assets/runtime/atlas/ui_0.png",
-      "x": 206,
-      "y": 222,
+      "x": 1002,
+      "y": 358,
       "width": 12,
       "height": 32,
       "pivot": [
@@ -26921,8 +27243,8 @@
     },
     "ui.scroll.grabber-hover": {
       "atlas": "assets/runtime/atlas/ui_0.png",
-      "x": 222,
-      "y": 222,
+      "x": 2,
+      "y": 394,
       "width": 12,
       "height": 32,
       "pivot": [
@@ -26941,8 +27263,8 @@
     },
     "ui.scroll.track": {
       "atlas": "assets/runtime/atlas/ui_0.png",
-      "x": 238,
-      "y": 222,
+      "x": 18,
+      "y": 394,
       "width": 12,
       "height": 32,
       "pivot": [
@@ -26958,6 +27280,678 @@
       "placeholder": false,
       "source": "game/assets/runtime/ui-01/ui/scroll/track@1x.png",
       "sha256": "a806933d92c37d5d63dcfc49e1cafa4a900de3cecd49204c27888ca3902d32fe"
+    },
+    "ui.trick-small.bottomless": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 138,
+      "y": 358,
+      "width": 32,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick-small/bottomless@1x.png",
+      "sha256": "0ab324e6a083e7e73a717d8727614255de0363ab27bcf52ecf29b5970e5744c0"
+    },
+    "ui.trick-small.curse-lover": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 174,
+      "y": 358,
+      "width": 32,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick-small/curse-lover@1x.png",
+      "sha256": "78d084b93ed3e64600f556df49d2645eb985f4dcbfc97a07909f6552a34a2a65"
+    },
+    "ui.trick-small.dumbwaiter-overdrive": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 210,
+      "y": 358,
+      "width": 32,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick-small/dumbwaiter-overdrive@1x.png",
+      "sha256": "a56e6bde46184677ab280ea2ec3d72d08b37a7b3116d93784f62844c0beff7d4"
+    },
+    "ui.trick-small.gold-nose": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 246,
+      "y": 358,
+      "width": 32,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick-small/gold-nose@1x.png",
+      "sha256": "47cc5272b0ca67592dc79ca05f587648a2a572f962f57acce55678e83d7a1926"
+    },
+    "ui.trick-small.greed-momentum": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 282,
+      "y": 358,
+      "width": 32,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick-small/greed-momentum@1x.png",
+      "sha256": "fa69589e3ecc1e1b7fd24178bdc2f6aded5210c993d4f5a7e41859e74c035cb7"
+    },
+    "ui.trick-small.junk-thrower": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 318,
+      "y": 358,
+      "width": 32,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick-small/junk-thrower@1x.png",
+      "sha256": "424fe85d9db1ee69da8934bccb389fbe80b9c79d3708a1b1cf58f689196e3ee2"
+    },
+    "ui.trick-small.king-of-the-dump": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 354,
+      "y": 358,
+      "width": 32,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick-small/king-of-the-dump@1x.png",
+      "sha256": "ddbd1d783926cd5072d84eb8d0bbeb0e608ca4763dd4d7630a4384fcb27feca8"
+    },
+    "ui.trick-small.living-shadow": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 390,
+      "y": 358,
+      "width": 32,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick-small/living-shadow@1x.png",
+      "sha256": "514f464c81c66d15937ebd0503b2582ddd4e95846691c74155f9ba09bd39df8d"
+    },
+    "ui.trick-small.loud-mouth": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 426,
+      "y": 358,
+      "width": 32,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick-small/loud-mouth@1x.png",
+      "sha256": "e41e0d778094d70c4c06afe8432c515f093b7c9622b5b3ee630868793c5bb5d1"
+    },
+    "ui.trick-small.nobody-home": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 462,
+      "y": 358,
+      "width": 32,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick-small/nobody-home@1x.png",
+      "sha256": "76f2ce03a32480068e9423050ac437f9c68413dd366de9b0fc3e9388ce5ac58b"
+    },
+    "ui.trick-small.old-friends": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 498,
+      "y": 358,
+      "width": 32,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick-small/old-friends@1x.png",
+      "sha256": "767b0bb85b321805cc6cd84988161681beab8dad994c0e97d1b02976d2a6c518"
+    },
+    "ui.trick-small.one-goblin-riot": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 534,
+      "y": 358,
+      "width": 32,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick-small/one-goblin-riot@1x.png",
+      "sha256": "def2e6b82bb8300e44ab0b493376a78ef6992ad63b4d60dad1523705d32aa053"
+    },
+    "ui.trick-small.paper-skin": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 570,
+      "y": 358,
+      "width": 32,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick-small/paper-skin@1x.png",
+      "sha256": "8efbd4468af6984f95fdf8c5e80156fdb3e992c945dbfb1076e4e3609d0a4e09"
+    },
+    "ui.trick-small.play-possum": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 606,
+      "y": 358,
+      "width": 32,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick-small/play-possum@1x.png",
+      "sha256": "08aaafe5f5c0d65cbdd86137f2b932fcb49ac71a8537ff72fdfbef7655750b5e"
+    },
+    "ui.trick-small.quick-feet": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 642,
+      "y": 358,
+      "width": 32,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick-small/quick-feet@1x.png",
+      "sha256": "e0fe9a36aabe6c4988b1cf0283b7b9ea6a1129856ca641ead7387502c58b758d"
+    },
+    "ui.trick-small.second-basket": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 678,
+      "y": 358,
+      "width": 32,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick-small/second-basket@1x.png",
+      "sha256": "a30a329a9afe17fa813c220b75e83f8a1c9d59d0c2992b89507498e15ab41887"
+    },
+    "ui.trick-small.shoulder-charge": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 714,
+      "y": 358,
+      "width": 32,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick-small/shoulder-charge@1x.png",
+      "sha256": "b6ac2fda707d6147b6a3907639bfdb235405c1f57ffb3d12d4e835fe9b5f4d2c"
+    },
+    "ui.trick-small.slippery": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 750,
+      "y": 358,
+      "width": 32,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick-small/slippery@1x.png",
+      "sha256": "d7993ea777cb3679f9dc9f29dd035362b921d636ad95ae9676cd603e33cef56f"
+    },
+    "ui.trick-small.snuff-dart": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 786,
+      "y": 358,
+      "width": 32,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick-small/snuff-dart@1x.png",
+      "sha256": "d2e1c5a59e4959a7eae937bd7016949476d43d35eca122d2eb451bd850bcb4d2"
+    },
+    "ui.trick-small.stolen-map": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 822,
+      "y": 358,
+      "width": 32,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick-small/stolen-map@1x.png",
+      "sha256": "8d24d1a42f0e09cc23bdc75ad62522b7d1e4076c5d71b546f297b6d3842746dd"
+    },
+    "ui.trick-small.strong-back": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 858,
+      "y": 358,
+      "width": 32,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick-small/strong-back@1x.png",
+      "sha256": "c8c54e99ecd8e712a317b31ab3fa8e0e01a148d055ffded21ca4ea7ab09b89aa"
+    },
+    "ui.trick-small.swamp-stink": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 894,
+      "y": 358,
+      "width": 32,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick-small/swamp-stink@1x.png",
+      "sha256": "eeada2333579241f6240c11a0f9f06fbb9cb0ad19d8fb3371f40dbee0c85c645"
+    },
+    "ui.trick-small.vent-gremlin": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 930,
+      "y": 358,
+      "width": 32,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick-small/vent-gremlin@1x.png",
+      "sha256": "aab8cbf6517f7a4856dcfc17a4b375d2aac8b35f75d7033856ab3f814b219fea"
+    },
+    "ui.trick-small.volatile-recycling": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 966,
+      "y": 358,
+      "width": 32,
+      "height": 32,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick-small/volatile-recycling@1x.png",
+      "sha256": "83dca5a335c4e22db90290bc81c63cab82bf4b601f10dcbe17754e381f69e33b"
+    },
+    "ui.trick.bottomless": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 750,
+      "y": 154,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick/bottomless@1x.png",
+      "sha256": "9e70a314f2f6da1912945b19b56b69bd909040f4a42e8c0c7652977c4a3f9eb0"
+    },
+    "ui.trick.curse-lover": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 818,
+      "y": 154,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick/curse-lover@1x.png",
+      "sha256": "ee6a5ef60bc249035e96a43638da2384c1d933cc84dc785154a297145a61825d"
+    },
+    "ui.trick.dumbwaiter-overdrive": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 886,
+      "y": 154,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick/dumbwaiter-overdrive@1x.png",
+      "sha256": "0910221ed7e6dd16bb13f8356a88d454e079e75d4e80c0b5e7688f018bf98e9c"
+    },
+    "ui.trick.gold-nose": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 954,
+      "y": 154,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick/gold-nose@1x.png",
+      "sha256": "56c8fa562f52788f57f5f6f3c480a7f665a3bcda67e2584877dd4427edaa5492"
+    },
+    "ui.trick.greed-momentum": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 2,
+      "y": 222,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick/greed-momentum@1x.png",
+      "sha256": "f2699fd576ae1ed38f56440d81f2a02ae6a5238ffb73ada6ea4d29963180a10c"
+    },
+    "ui.trick.junk-thrower": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 70,
+      "y": 222,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick/junk-thrower@1x.png",
+      "sha256": "dbef448ea1a971be9a72e73366a5fd1ed7d9cfd5c56b51a3341c65b47de334b2"
+    },
+    "ui.trick.king-of-the-dump": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 138,
+      "y": 222,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick/king-of-the-dump@1x.png",
+      "sha256": "9976f72d7c7eba854176fbf7e3d7999f5e1f0d5732521496cc3c9f9fd4e7802a"
+    },
+    "ui.trick.living-shadow": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 206,
+      "y": 222,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick/living-shadow@1x.png",
+      "sha256": "a24fcc687a979b81b804e64122e5cf975a84bb28f65901695ca005c59da0d204"
+    },
+    "ui.trick.loud-mouth": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 274,
+      "y": 222,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick/loud-mouth@1x.png",
+      "sha256": "911ffa9b0ff2900e6c6f52aec6bbf12a71bd409aa94254e0d8af968042639c21"
+    },
+    "ui.trick.nobody-home": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 342,
+      "y": 222,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick/nobody-home@1x.png",
+      "sha256": "f0629c1e68c4aedc6e7fb2219ae65b5d8f13673c0efca626ca0883ffca759b59"
+    },
+    "ui.trick.old-friends": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 410,
+      "y": 222,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick/old-friends@1x.png",
+      "sha256": "a6e2ad011ddfff8ed388608a22b8a91ef4b634ec1eb99f9b727b4639dea189b7"
+    },
+    "ui.trick.one-goblin-riot": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 478,
+      "y": 222,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick/one-goblin-riot@1x.png",
+      "sha256": "030d30fa6e761ca519ffa0004890fc8d1c72534996cbf1aaee3de77f05835b9a"
+    },
+    "ui.trick.paper-skin": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 546,
+      "y": 222,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick/paper-skin@1x.png",
+      "sha256": "40e0fba32aa594aed78d3e53e54c4cfb78e251fb1c040258a4bbf1acbe9d5b5c"
+    },
+    "ui.trick.play-possum": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 614,
+      "y": 222,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick/play-possum@1x.png",
+      "sha256": "50ee924ef545102315a54c3e52e1fb17a031d07bfba644d1598b009c911edaed"
+    },
+    "ui.trick.quick-feet": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 682,
+      "y": 222,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick/quick-feet@1x.png",
+      "sha256": "9e29d0b2f2b4eaf82780ca7967ea8cc003b443c779c490dba3734641a00e3e2e"
+    },
+    "ui.trick.second-basket": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 750,
+      "y": 222,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick/second-basket@1x.png",
+      "sha256": "cd8437a779b20d47fbed98d449ba26aa561174bb64a31bebcd928a6e9d7f102a"
+    },
+    "ui.trick.shoulder-charge": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 818,
+      "y": 222,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick/shoulder-charge@1x.png",
+      "sha256": "2ffedeaa11d1ec5ddc13a080676c785f438ddecc2ecb2022cf30b703f75d7d27"
+    },
+    "ui.trick.slippery": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 886,
+      "y": 222,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick/slippery@1x.png",
+      "sha256": "abeaeba921fdfc42244688c24a6bf8ac928c10a5728e0495563f08486ae62516"
+    },
+    "ui.trick.snuff-dart": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 954,
+      "y": 222,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick/snuff-dart@1x.png",
+      "sha256": "11d7c215b5bbdc493cc3ff6f3d29a1fed2531b9ed91ddf5b64f706ff104ce243"
+    },
+    "ui.trick.stolen-map": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 2,
+      "y": 290,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick/stolen-map@1x.png",
+      "sha256": "42fba2b2e8a2830c07918eede942e0a9fadb244ca5124de471ba2123d09ef713"
+    },
+    "ui.trick.strong-back": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 70,
+      "y": 290,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick/strong-back@1x.png",
+      "sha256": "7ccb419aeb561f83d8ffc843ef216af8e1f8143d66819f227947034454b27ba9"
+    },
+    "ui.trick.swamp-stink": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 138,
+      "y": 290,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick/swamp-stink@1x.png",
+      "sha256": "f8bc2140aeaec89eb93e10b860a55f60c7c09ef6208d16b6dbffffaab95d11f9"
+    },
+    "ui.trick.vent-gremlin": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 206,
+      "y": 290,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick/vent-gremlin@1x.png",
+      "sha256": "2c080dbbb0dfe227c55197373e3997747a3d71081c4a77edd2dd0f6dc12e1f2e"
+    },
+    "ui.trick.volatile-recycling": {
+      "atlas": "assets/runtime/atlas/ui_0.png",
+      "x": 274,
+      "y": 290,
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0,
+        0
+      ],
+      "placeholder": false,
+      "source": "game/assets/runtime/cards-01/ui/trick/volatile-recycling@1x.png",
+      "sha256": "41156c88a94f4b66b074638348fcd4d6a4cc7756fa61ee6556b04296de3963e5"
     }
   }
 }
