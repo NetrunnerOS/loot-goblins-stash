@@ -33,6 +33,9 @@ public sealed class DungeonGenerator
     private readonly int _minDen;
     private readonly int _maxDen;
     private readonly double _denLoot;
+    private readonly int _warrenDens;
+    private readonly double _warrenLoot;
+    private readonly double _haulShare;
     private readonly double _culvertShare;
     private readonly int _minShortcuts;
     private readonly int _maxShortcuts;
@@ -60,6 +63,9 @@ public sealed class DungeonGenerator
         _minDen = (int)tuning.Value("procgen.den.minTiles");
         _maxDen = (int)tuning.Value("procgen.den.maxTiles");
         _denLoot = tuning.Value("procgen.den.lootShare");
+        _warrenDens = (int)tuning.Value("mood.ratWarren.dens");
+        _warrenLoot = tuning.Value("mood.ratWarren.lootShare");
+        _haulShare = tuning.Value("mood.haulDay.campShare");
         _culvertShare = tuning.Value("procgen.tunnel.culvertShare");
         _minShortcuts = (int)tuning.Value("procgen.tunnel.shortcutsMin");
         _maxShortcuts = (int)tuning.Value("procgen.tunnel.shortcutsMax");
@@ -73,7 +79,8 @@ public sealed class DungeonGenerator
         var space = _plot - 4;
         if (_minRoom < 5 || _maxRoom < _minRoom || _maxRoom > space || (2 * _minRoom) - space < 2 ||
             _branchLoot < 1 || _minBranches < 1 || _maxBranches < _minBranches || _maxLoops < 1 ||
-            _minDens < 1 || _maxDens < _minDens || _maxDens > 4 || _minDen < 3 || _maxDen < _minDen ||
+            _minDens < 1 || _maxDens < _minDens || _maxDens > 4 || _warrenDens is < 1 or > 4 ||
+            _warrenLoot is < 0 or >= 1 || _haulShare is < 0 or > 1 || _minDen < 3 || _maxDen < _minDen ||
             _maxDen > _plot - 4 || _vaultMax + _denLoot >= 1 ||
             _minShortcuts < 0 || _maxShortcuts < _minShortcuts || _culvertShare is < 0 or > 0.5 ||
             _tunnelsKept is < 0 or > 1 || _hiddenChance is < 0 or > 1 ||
@@ -86,7 +93,7 @@ public sealed class DungeonGenerator
 
     /// <summary>Use <see cref="RandomStream.FreshSeed"/> for a new run, or an old seed to replay one.</summary>
     /// <param name="floorNumber">1 to 12, and one of the theme's own floors.</param>
-    public Dungeon Generate(FloorDef theme, int floorNumber, long seed)
+    public Dungeon Generate(FloorDef theme, int floorNumber, long seed, MoodId mood = MoodId.CALM)
     {
         if (!theme.Covers(floorNumber))
         {
@@ -106,12 +113,13 @@ public sealed class DungeonGenerator
         var guardsVault = lair is not null && theme.SpecialistLairs.Contains(RoomArchetypeId.HIGH_SECURITY_VAULT);
         var plan = new Plan(
             theme,
+            mood,
             lair,
             guardsVault,
             streams.Layout.Next(theme.MinRooms, theme.MaxRooms),
             streams.Layout.Next(_minBranches, _maxBranches) + (lair is null || guardsVault ? 0 : 1),
             streams.Layout.Next(1, _maxLoops),
-            streams.Dens.Next(_minDens, _maxDens),
+            streams.Dens.Next(_minDens, _maxDens) is var dens && mood == MoodId.RAT_WARREN ? _warrenDens : dens,
             hiddenKind,
             HasVault: theme.HasVault(floorNumber),
             HasSecretRoom: streams.Secret.NextDouble() < _secretRoomChance && hiddenKind is not null);
@@ -142,6 +150,7 @@ public sealed class DungeonGenerator
 
     private sealed record Plan(
         FloorDef Theme,
+        MoodId Mood,
         RoomArchetypeId? Lair,
         bool LairGuardsVault,
         int RoomCount,
@@ -189,8 +198,14 @@ public sealed class DungeonGenerator
         plots = [.. plots.Select(plot => new GridPoint(plot.X - left, plot.Y - top))];
 
         var archetypes = Archetypes(plan, layout);
-        var denLoot = Split((int)Math.Round(theme.LootBudgetGP * _denLoot), plan.DenCount, streams.Loot);
+        var denShare = plan.Mood == MoodId.RAT_WARREN ? _warrenLoot : _denLoot;
+        var denLoot = Split((int)Math.Round(theme.LootBudgetGP * denShare), plan.DenCount, streams.Loot);
         var roomLoot = RoomLoot(plan, theme.LootBudgetGP - denLoot.Sum(), streams.Loot);
+        if (plan.Mood == MoodId.HAUL_DAY)
+        {
+            HaulToCamp(roomLoot, archetypes);
+        }
+
         var rooms = Enumerable.Range(0, firstDen)
             .Select(index => Place(
                 index, plots[index], _minRoom, _maxRoom, Shape(theme, layout), roomLoot[index], layout) with
@@ -228,7 +243,10 @@ public sealed class DungeonGenerator
                 kind, size, roomsAndDens, secretRoom, [.. corridors, .. tunnels], count, joined, streams.Hidden)
             : null;
         var dungeon = new Dungeon(
-            seed, floorNumber, theme.Id, size, rooms[..count], rooms[count..], dens, corridors, tunnels, hidden);
+            seed, floorNumber, theme.Id, size, rooms[..count], rooms[count..], dens, corridors, tunnels, hidden)
+        {
+            Mood = plan.Mood,
+        };
         return Populator.WaysHome(dungeon).Count > 0 ? dungeon : null;
     }
 
@@ -482,6 +500,21 @@ public sealed class DungeonGenerator
         var vault = (int)Math.Round(plan.Theme.LootBudgetGP * vaultShare);
         var others = Split(amount, count - 2 + branches, random);
         return [0, .. others[..(count - 2)], vault, .. others[(count - 2)..]];
+    }
+
+    /// <summary>The heroes have already carried a share of every room but the vault to their camp.</summary>
+    private void HaulToCamp(int[] roomLoot, RoomArchetypeId[] archetypes)
+    {
+        var camp = Array.IndexOf(archetypes, RoomArchetypeId.CAMP_ALCOVE);
+        for (var room = 0; room < roomLoot.Length; room++)
+        {
+            if (archetypes[room] is not (RoomArchetypeId.CAMP_ALCOVE or RoomArchetypeId.HIGH_SECURITY_VAULT))
+            {
+                var hauled = (int)(roomLoot[room] * _haulShare);
+                roomLoot[room] -= hauled;
+                roomLoot[camp] += hauled;
+            }
+        }
     }
 
     /// <summary>Splits an amount into uneven parts that add up to it exactly.</summary>

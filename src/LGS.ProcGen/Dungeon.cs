@@ -117,6 +117,19 @@ public sealed record Dungeon(
     IReadOnlyList<Passage> Tunnels,
     HiddenPassage? HiddenPassage)
 {
+    /// <summary>What is odd about the floor.</summary>
+    public MoodId Mood { get; init; }
+
+    /// <summary>Every tile of a corridor that is under water. Rooms and tunnels stay dry. Empty on most floors.</summary>
+    public IEnumerable<GridPoint> Flooded => Mood == MoodId.FLOODED
+        ? Corridors.SelectMany(corridor => corridor.Tiles)
+            .Except(Rooms.Concat(Branches).SelectMany(room => room.Floor))
+        : [];
+
+    /// <summary>True in main rooms and side rooms when the floor has its lights on.</summary>
+    public bool IsLit(GridPoint tile) => Mood == MoodId.BRIGHT_LIGHTS &&
+        (Rooms.Any(room => room.Contains(tile)) || Branches.Any(room => room.Contains(tile)));
+
     /// <summary>Main rooms, side rooms and dens, in index order. Leaves out a secret room.</summary>
     public IEnumerable<DungeonRoom> AllRooms => Rooms.Concat(Branches).Concat(Dens);
 }

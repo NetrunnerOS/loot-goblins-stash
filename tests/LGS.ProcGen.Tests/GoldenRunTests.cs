@@ -14,6 +14,15 @@ public sealed class GoldenRunTests
 {
     private static readonly (long Seed, double Heat)[] Inputs = [(0, 0), (42, 0), (42, 80), (999_999_999_999, 0)];
 
+    /// <summary>Every mood once, and both prizes that change the floor itself.</summary>
+    private static readonly Way[][] Chosen =
+    [
+        [Odd(MoodId.RAT_WARREN), Odd(MoodId.BRIGHT_LIGHTS), Odd(MoodId.HAUL_DAY)],
+        [Odd(MoodId.SHORT_CANDLE), Odd(MoodId.ECHO), Odd(MoodId.FLOODED)],
+        [Odd(MoodId.NO_WAY_HOME), Odd(MoodId.FULL_HOUSE), Odd(MoodId.TWO_PARTIES)],
+        [Odd(MoodId.CALM, PrizeId.RICH_FLOOR), Odd(MoodId.CALM, PrizeId.TREASURE), Odd(MoodId.ECHO, PrizeId.TREASURE)],
+    ];
+
     [Fact]
     public void Runs_MatchGoldenRuns()
     {
@@ -25,7 +34,12 @@ public sealed class GoldenRunTests
             from floor in generator.Generate(theme, input.Seed, input.Heat)
             select string.Create(
                 CultureInfo.InvariantCulture,
-                $"floor {floor.Dungeon.FloorNumber} seed {input.Seed} heat {input.Heat} {Hash(floor)}")).ToArray();
+                $"floor {floor.Dungeon.FloorNumber} seed {input.Seed} heat {input.Heat} {Hash(floor)}")).Concat(
+            from theme in Catalog.Floors.Values.OrderBy(theme => theme.Index)
+            from ways in Chosen
+            from entry in generator.Generate(theme, 42, ways: ways).Zip(ways)
+            select $"floor {entry.First.Dungeon.FloorNumber} seed 42 mood {entry.Second.Mood} prize {entry.Second.Prize?.ToString() ?? "none"} {Hash(entry.First)}")
+            .ToArray();
 
         if (Environment.GetEnvironmentVariable("LGS_UPDATE_CONTRACTS") == "1")
         {
@@ -50,6 +64,8 @@ public sealed class GoldenRunTests
         Assert.NotEqual(
             Hash(floor), Hash(floor with { Contents = floor.Contents with { Loot = [moved, .. loot.Skip(1)] } }));
     }
+
+    private static Way Odd(MoodId mood, PrizeId? prize = null) => new(SquadId.VETERANS, mood) { Prize = prize };
 
     private static string Hash(RunFloor floor)
     {

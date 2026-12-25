@@ -48,6 +48,10 @@ public static class TreasureIds
 
     /// <summary>Only while it is whole.</summary>
     public const string JadeSerpent = "048";
+
+    /// <summary>What can be in the chest of a way that pays a treasure: any goblin gets something out of these.</summary>
+    public static IReadOnlyList<string> ForChests { get; } =
+        [Runehammer, RibWand, JadeSerpent, RoyalWrit, StarCompass, WispLantern, DebtLedger];
 }
 
 /// <summary>What a Bottled Effigy Hex does to a group of heroes. The player picks one.</summary>

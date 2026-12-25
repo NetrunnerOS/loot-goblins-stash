@@ -125,9 +125,12 @@ public partial class RunScreen : StageScreen
         }
     }
 
-    private static string Tell(RunResult result)
+    private string Tell(RunResult result)
     {
-        var loot = $"{Count(result.Kept.Count)}, +{result.CoinsGP} gold, +{result.HeatGained:0.#} Heat";
+        var rules = new WayRules(Data.Tuning);
+        var cogs = result.Prizes.Where(way => way.Prize == PrizeId.COGS).Sum(rules.Amount);
+        var loot = $"{Count(result.Kept.Count)}, +{result.CoinsGP} gold, {result.HeatGained:+0.#;-0.#;+0} Heat" +
+            (cogs > 0 ? $", +{cogs:0} Cogs" : "");
         var end = result.End switch
         {
             RunEnd.CAUGHT => $"Caught! Lost {Count(result.Lost.Count)}. Kept {loot}",
@@ -158,6 +161,11 @@ public partial class RunScreen : StageScreen
         if (xp.DogTags > 0)
         {
             parts.Add($"{xp.DogTags:N0} dog-tags");
+        }
+
+        if (xp.Fame > 0)
+        {
+            parts.Add($"{xp.Fame:N0} fame");
         }
 
         return $"+{xp.Total:N0} XP" + (parts.Count > 1 ? $" ({string.Join(", ", parts)})" : "");

@@ -11,6 +11,10 @@ runs against `golden-runs.txt`. **A change to the generator, its numbers or the 
 and also changes the dungeon in any saved run.** If that is intended, run the tests once with
 `LGS_UPDATE_CONTRACTS=1`, commit the file, and say so in the commit.
 
+From the second trip on, players [choose the way](ways.md) into each floor. `Generate(theme, seed, heat, ways)` makes the floors down to
+the last way given, and the usual way gives the same floor as before. The table describes a calm floor. Moods change dens, gold, monsters and
+the dumbwaiter, and never the main route.
+
 ## What every floor guarantees
 
 | Subject | Promise |

@@ -18,6 +18,10 @@ public sealed class GoldenReplayTests
         (new RunSetup(GoblinVariantId.SNEAK, 4, 999_999_999_999), 1.6),
         (new RunSetup(GoblinVariantId.HOARDER, 1, 6) { Perks = [8, 9, 11, 12, 26] }, 1.5),
         (new RunSetup(GoblinVariantId.PRY_RAT, 2, 7) { Perks = [20, 22, 24, 27, 28] }, 1),
+        (new RunSetup(GoblinVariantId.SNEAK, 2, 11) { TripsBefore = 1 }, 1),
+        (new RunSetup(GoblinVariantId.HOARDER, 3, 12) { TripsBefore = 5 }, 1.3),
+        (new RunSetup(GoblinVariantId.ALCHEMIST, 4, 13, Heat: 40) { TripsBefore = 9 }, 1),
+        (new RunSetup(GoblinVariantId.HOBGOBLIN, 3, 14) { TripsBefore = 9 }, 1.3),
     ];
 
     [Fact]
@@ -31,7 +35,7 @@ public sealed class GoldenReplayTests
             Assert.True(check.Matches, $"{setup} differs after {check.DifferentAfterSeconds} s.");
             Assert.Equal(run.Result!.End, ((HeadlessRun)check.Stage).Result!.End);
             Assert.Equal(run.Ticks, check.Stage.Ticks);
-            return $"{setup.Goblin} theme {setup.Theme} seed {setup.Seed} heat {setup.Heat} perks [{string.Join(' ', setup.Perks)}] " +
+            return $"{setup.Goblin} theme {setup.Theme} seed {setup.Seed} heat {setup.Heat} perks [{string.Join(' ', setup.Perks)}] {Ways(run)}" +
                 $"{run.Result.End} after {run.Ticks} ticks {run.Fingerprints[^1]}";
         }).ToArray();
 
@@ -42,5 +46,12 @@ public sealed class GoldenReplayTests
         }
 
         Assert.Equal(File.ReadAllLines(path), lines);
+    }
+
+    /// <summary>The ways chosen, on trips where there was something to choose.</summary>
+    private static string Ways(HeadlessRun run)
+    {
+        var ways = run.ToReplay().Actions.OfType<TakeWay>().Select(way => $"{way.Squad}/{way.Mood}").ToArray();
+        return ways.Length == 0 ? "" : $"ways [{string.Join(' ', ways)}] ";
     }
 }

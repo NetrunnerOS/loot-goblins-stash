@@ -92,7 +92,7 @@ public sealed class ReplayTests
     public void ACurseThatBitesInTheSack_CanEndTheRun_AndIsRecorded()
     {
         var campaign = new Campaign(
-            new CampaignState(0, 0, 0, 10, [new ItemInstance("kris", "065"), new ItemInstance("glass", "068")], null),
+            new CampaignState(0, 0, 0, 10, [new ItemInstance("kris", "065"), new ItemInstance("glass", "068")], null) { Trips = 0 },
             Samples.Catalog,
             Samples.Balance);
         campaign.StartRun(
@@ -137,7 +137,7 @@ public sealed class ReplayTests
             File.Delete(file);
         }
 
-        Assert.Contains("0 problems on 24 floors", Command(0, "check", "2"));
+        Assert.Contains("0 problems on 48 floors", Command(0, "check", "2"));
         Assert.Contains("of 2 runs", Command(0, "play", "sneak", "1", "x2"));
         Command(2, "play", "sneak", "5");
         Command(2, "play", "nobody", "1");

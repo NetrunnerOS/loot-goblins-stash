@@ -85,6 +85,12 @@ public sealed record RunState(
     /// <summary>True once <see cref="TrickId.SLIPPERY"/> has saved the goblin, which it does once per trip.</summary>
     public bool Slipped { get; init; }
 
+    /// <summary>
+    /// The way into each floor of the trip so far. One short while the player still has to choose the next. Null in older
+    /// saves, whose floors were all <see cref="Way.Usual"/>.
+    /// </summary>
+    public IReadOnlyList<Way>? Ways { get; init; }
+
     /// <summary>Null on a floor nothing has happened on yet, and in older saves.</summary>
     public FloorState? FloorNow { get; init; }
 }
@@ -151,4 +157,10 @@ public sealed record CampaignState(
 
     /// <summary>The one of <see cref="Streak"/> that goes along, or null when that is empty.</summary>
     public TrickId? KeptTrick { get; init; }
+
+    /// <summary>Trips started, the one under way included. Null in older saves, which did not count them.</summary>
+    public int? Trips { get; init; }
+
+    /// <summary>The squad on the last floor the goblin was on, or null when there was none yet.</summary>
+    public SquadId? LastSquad { get; init; }
 }

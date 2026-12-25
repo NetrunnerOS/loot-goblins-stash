@@ -240,7 +240,7 @@ public sealed class GoblinOnFloor
             return new GoblinPresence(
                 Position,
                 DetectionRules.Visibility(_goblin, posture),
-                Math.Max(moving, _work?.NoiseM ?? 0) * _run.Perks.NoiseMult,
+                Math.Max(moving, _work?.NoiseM ?? 0) * _run.Perks.NoiseMult * EchoMult,
                 PlayingDead)
             {
                 PutsOutLightM = CurseRules.Carried<TorchSnubCurseEffect>(_run.Sack).Select(curse => curse.RadiusM).DefaultIfEmpty(0).Max(),
@@ -296,6 +296,7 @@ public sealed class GoblinOnFloor
             var metres = seconds * _run.Perks.SpeedMult * GreedSpeedMult() * haste * ground switch
             {
                 Ground.CANAL => _tuning.Value("movement.canalPct") / 100,
+                Ground.FLOODED => _tuning.Value("mood.flooded.speedMult"),
                 Ground.VENT => _run.Perks.VentSpeedMult,
                 _ => 1,
             } * Stance switch
@@ -596,11 +597,11 @@ public sealed class GoblinOnFloor
     }
 
     /// <summary>Calls the dumbwaiter. It comes on its own, so the goblin can wait elsewhere.</summary>
-    /// <returns>The bell, or null when it is out of reach or already called.</returns>
+    /// <returns>The bell, or null when it is broken, out of reach or already called.</returns>
     public FloorNoise? CallDumbwaiter()
     {
         var tile = _floor.Population.WayHome.Tile;
-        if (_campaign is null || DumbwaiterCalled || !InReach(tile))
+        if (_campaign is null || !_floor.HasWayHome || DumbwaiterCalled || !InReach(tile))
         {
             return null;
         }
@@ -608,7 +609,7 @@ public sealed class GoblinOnFloor
         PlayingDead = false;
         _sinceCall = 0;
         _loadWhenCalled = LoadRatio;
-        return new FloorNoise(WorldPoint.MiddleOf(tile), _run.Perks.BellM);
+        return new FloorNoise(WorldPoint.MiddleOf(tile), _run.Perks.BellM * EchoMult);
     }
 
     public bool CanLeave(FloorExit exit) => _campaign is not null && (exit == FloorExit.HOME
@@ -627,6 +628,9 @@ public sealed class GoblinOnFloor
         _work = null;
         PlayingDead = false;
     }
+
+    /// <summary>On a floor with an echo, all the noise it makes carries further.</summary>
+    private double EchoMult => _floor.Dungeon.Mood == MoodId.ECHO ? _tuning.Value("mood.echo.noiseMult") : 1;
 
     /// <summary>A Cave-Shroom makes it pick up, open and mend faster.</summary>
     private double WorkSpeedMult => _run.Food.ShroomSeconds > 0 ? _tuning.Value("use.shroom.workSpeedMult") : 1;
@@ -654,7 +658,7 @@ public sealed class GoblinOnFloor
             if (tear.Outcome.Torn)
             {
                 LastTear = tear;
-                crash = new FloorNoise(Position, tear.Outcome.CrashRadiusM);
+                crash = new FloorNoise(Position, tear.Outcome.CrashRadiusM * EchoMult);
             }
         }
 

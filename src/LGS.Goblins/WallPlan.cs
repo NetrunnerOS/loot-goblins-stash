@@ -102,7 +102,7 @@ public sealed class WallPlan(GoblinMap map, IReadOnlySet<GridPoint> explored)
         GridPoint[] behind = side == WallSide.LEFT
             ? [Beside(tile, -1, -1), Beside(tile, -2, -1), Beside(tile, -2, -2)]
             : [Beside(tile, -1, -1), Beside(tile, -1, -2), Beside(tile, -2, -2)];
-        return map.GroundAt(WorldPoint.MiddleOf(tile)) != Ground.FLOOR || behind.Any(explored.Contains)
+        return map.GroundAt(WorldPoint.MiddleOf(tile)) is not (Ground.FLOOR or Ground.FLOODED) || behind.Any(explored.Contains)
             ? WallHeight.LOW
             : WallHeight.TALL;
     }

@@ -39,7 +39,7 @@ internal sealed class FloorGraph
                     continue;
                 }
 
-                var slow = GroundAt(next) is Ground.VENT or Ground.CANAL or Ground.RAFTERS ? 2 : 1;
+                var slow = GroundAt(next) is Ground.VENT or Ground.CANAL or Ground.RAFTERS or Ground.FLOODED ? 2 : 1;
                 ways.Add((next, slow * WorldPoint.TileM / tuning.Value("movement.walkMetresPerSecond")));
                 if (_ways.TryAdd(next, []))
                 {

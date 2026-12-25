@@ -12,6 +12,9 @@ public sealed record RunSetup(GoblinVariantId Goblin, int Theme, long Seed, doub
 {
     /// <summary>What the goblin has equipped, without its starting perk.</summary>
     public IReadOnlyList<int> Perks { get; init; } = [];
+
+    /// <summary>Trips before this one. After the first the goblin chooses its way down.</summary>
+    public int TripsBefore { get; init; }
 }
 
 /// <summary>Plays one whole run with no screen.</summary>
@@ -21,7 +24,7 @@ public sealed class HeadlessRun : HeadlessStage
 
     private readonly CatalogBundle _catalog;
     private readonly Tuning _tuning;
-    private readonly IReadOnlyList<RunFloor> _floors;
+    private readonly RunGenerator _generator;
     private RunFloor? _floor;
     private FloorPlay? _play;
 
@@ -39,17 +42,17 @@ public sealed class HeadlessRun : HeadlessStage
         _tuning = tuning;
         var run = campaign.Run ?? throw new ArgumentException("The goblin is at home.", nameof(campaign));
         Goblin = run.Goblin;
-        _floors = new RunGenerator(catalog, tuning).Generate(catalog.ThemeOf(run.Floor)!, run.Seed, run.StartHeat);
+        _generator = new RunGenerator(catalog, tuning);
         EnterWhenReady();
     }
 
     public override GoblinVariantId Goblin { get; }
 
     /// <summary>
-    /// True at the top of the stairs, before the first floor too, while the goblin has a trick to pick. Until then only
-    /// <see cref="PickTrick"/> does anything.
+    /// True at the top of the stairs, before the first floor too, while the goblin has a trick to pick or a way to choose.
+    /// Until then only <see cref="PickTrick"/> and <see cref="TakeWay"/> do anything.
     /// </summary>
-    public bool Choosing => Campaign.TrickOffer.Count > 0;
+    public bool Choosing => Campaign.TrickOffer.Count > 0 || Campaign.WayOffer.Count > 0;
 
     /// <summary>The floor being played. While <see cref="Choosing"/> it is the one just left, and there is none before the first.</summary>
     public override RunFloor Floor => _floor ?? throw NotEntered();
@@ -76,18 +79,20 @@ public sealed class HeadlessRun : HeadlessStage
     {
         if (Choosing)
         {
-            if (action is not PickTrick pick || !Campaign.PickTrick(pick.Trick))
+            var chosen = action switch
             {
-                return false;
-            }
-
+                PickTrick pick => Campaign.PickTrick(pick.Trick),
+                TakeWay take => Campaign.WayOffer.FirstOrDefault(way => way.Squad == take.Squad && way.Mood == take.Mood) is { } way &&
+                    Campaign.TakeWay(way),
+                _ => false,
+            };
             EnterWhenReady();
-            return true;
+            return chosen;
         }
 
         switch (action)
         {
-            case PickTrick:
+            case PickTrick or TakeWay:
                 return false;
             case OpenPassage open:
                 return Play.Goblin.Open(open.Method);
@@ -129,7 +134,12 @@ public sealed class HeadlessRun : HeadlessStage
     private static Campaign NewGame(CatalogBundle catalog, Tuning tuning, RunSetup setup)
     {
         var campaign = new Campaign(
-            new CampaignState(0, setup.Heat, setup.Theme - 1, 1, [], null) { Perks = setup.Perks, Unlocked = [setup.Goblin] },
+            new CampaignState(0, setup.Heat, setup.Theme - 1, 1, [], null)
+            {
+                Perks = setup.Perks,
+                Unlocked = [setup.Goblin],
+                Trips = setup.TripsBefore,
+            },
             catalog,
             tuning);
         campaign.Equip(setup.Goblin, setup.Perks);
@@ -163,9 +173,11 @@ public sealed class HeadlessRun : HeadlessStage
             return;
         }
 
-        _floor = _floors.Single(floor => floor.Dungeon.FloorNumber == Trip!.Floor);
+        // All floors of the trip so far, because a floor's loot depends on what the ones above it held.
+        var run = Trip!;
+        _floor = _generator.Generate(_catalog.ThemeOf(run.Floor)!, run.Seed, run.StartHeat, run.Ways)[^1];
         _play = new FloorPlay(Campaign, _floor, _catalog, _tuning, Tax);
     }
 
-    private static InvalidOperationException NotEntered() => new("The goblin has not picked a trick yet.");
+    private static InvalidOperationException NotEntered() => new("The goblin has not picked a trick or a way yet.");
 }

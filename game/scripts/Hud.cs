@@ -68,7 +68,6 @@ public partial class Hud : Control
 
     private readonly GameData _data = null!;
     private readonly HeadlessStage _stage = null!;
-    private readonly double _overtime;
     private readonly double _known;
     private readonly double _maxStamina;
     private readonly SeamTearRules _tears = null!;
@@ -79,11 +78,12 @@ public partial class Hud : Control
     private readonly Label _messages = Look.Text(size: 16);
     private readonly List<(string Text, double Until)> _said = [];
     private readonly TrickText _trickText = null!;
+    private readonly WayText _wayText = null!;
     private readonly HBoxContainer _tricks = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly GridContainer _keys = new() { Columns = 2, MouseFilter = MouseFilterEnum.Ignore };
 
     /// <summary>What the pictures of tricks and the list of keys were made for.</summary>
-    private GoblinPerks? _shown;
+    private (GoblinPerks Perks, Way Way)? _shown;
     private Control _help = null!;
     private Rect2 _plate;
     private double _now;
@@ -98,7 +98,7 @@ public partial class Hud : Control
         _data = data;
         _stage = stage;
         _trickText = new TrickText(data.Catalog, data.Tuning);
-        _overtime = data.Tuning.Value("floor.overtimeSeconds");
+        _wayText = new WayText(data.Tuning);
         _known = data.Tuning.Value("floor.knownSeconds");
         _maxStamina = data.Tuning.Value("stamina.max");
         _tears = new SeamTearRules(data.Tuning);
@@ -143,16 +143,19 @@ public partial class Hud : Control
         _help.GrowVertical = GrowDirection.Both;
     }
 
-    /// <summary>The list of keys, and pictures of the tricks. Both change when the goblin picks a trick.</summary>
+    /// <summary>
+    /// The list of keys, and pictures of the tricks and of what is odd about the floor. They change when the goblin picks a
+    /// trick or a way.
+    /// </summary>
     private void ShowPerks()
     {
-        var perks = _stage.Trip!.Perks;
-        if (perks == _shown)
+        var (perks, way) = (_stage.Trip!.Perks, _stage.Trip.Way);
+        if ((perks, way) == _shown)
         {
             return;
         }
 
-        _shown = perks;
+        _shown = (perks, way);
         Look.Clear(_keys);
         foreach (var (key, does) in Keys.Where(key => key.Key != "B" || Dungeon is not null)
             .Append(_stage.Goblin == GoblinVariantId.HOBGOBLIN ? Brawl : Shiv)
@@ -167,9 +170,31 @@ public partial class Hud : Control
         Look.Clear(_tricks);
         foreach (var trick in perks.Tricks)
         {
-            var picture = Look.Picture(_data, TrickText.PictureOf(trick, small: true), 32);
+            Add(TrickText.PictureOf(trick, small: true), $"{_trickText.Name(trick)}. {_trickText.Of(trick)}");
+        }
+
+        if (Dungeon is null || way == Way.Usual)
+        {
+            return;
+        }
+
+        _tricks.AddChild(new Control { CustomMinimumSize = new Vector2(8, 0), MouseFilter = MouseFilterEnum.Ignore });
+        Add(WayText.HeadsOf(way.Squad).First(), $"{WayText.Name(way.Squad)}. {_wayText.Of(way.Squad)}");
+        if (way.Mood != MoodId.CALM)
+        {
+            Add(WayText.PictureOf(way.Mood), $"{WayText.Name(way.Mood)}. {_wayText.Of(way.Mood)}");
+        }
+
+        if (way.Prize is { } prize)
+        {
+            Add(WayText.PictureOf(prize), $"{WayText.Name(prize)}. {_wayText.PrizeOf(way)}");
+        }
+
+        void Add(string key, string hint)
+        {
+            var picture = Look.Picture(_data, key, 32);
             picture.MouseFilter = MouseFilterEnum.Stop;
-            Look.Hint(picture, $"{_trickText.Name(trick)}. {_trickText.Of(trick)}");
+            Look.Hint(picture, hint);
             _tricks.AddChild(picture);
         }
     }
@@ -246,7 +271,8 @@ public partial class Hud : Control
             _stage.Play.Moves.JustParried,
             run.Slipped,
             run.FloorNow?.Forgotten == true,
-            _stage.Play.Monsters.Count(monster => monster.Mood == MonsterMood.ATTACKING));
+            _stage.Play.Monsters.Count(monster => monster.Mood == MonsterMood.ATTACKING),
+            Dungeon?.OnTrail == true);
     }
 
     /// <summary>The goblin is on another floor now.</summary>
@@ -254,7 +280,9 @@ public partial class Hud : Control
     {
         _said.Clear();
         ShowPerks();
-        Say($"Floor {_stage.Trip!.Floor}");
+        var (floor, way) = (_stage.Trip!.Floor, _stage.Trip.Way);
+        Say(way == Way.Usual ? $"Floor {floor}"
+            : $"Floor {floor}: {WayText.Name(way.Squad)}" + (way.Mood == MoodId.CALM ? "" : $", {WayText.Name(way.Mood)}"));
     }
 
     public void After(Snapshot before)
@@ -317,7 +345,10 @@ public partial class Hud : Control
                 : $"You steal {_data.Name(stolen)}. No room: it lies at your feet.");
         }
 
-        Tell(after.Squads > before.Squads, "Overtime! A second squad is here.");
+        Tell(after.Squads > before.Squads, _stage.Play.Squads[^1].Searching
+            ? $"Overtime! {(after.Squads > 2 ? "Another" : "A second")} squad is here."
+            : "A second squad comes in behind you!");
+        Tell(!before.OnTrail && after.OnTrail, "The Hound has your scent!");
         Tell(!before.Known && after.Known, "They know where you are!");
         if (after.Tear is { } tear && tear != before.Tear)
         {
@@ -343,11 +374,11 @@ public partial class Hud : Control
         _perks.Text = string.Join('\n', FoodLines().Concat(PerkLines()));
         if (Dungeon is not null)
         {
-            var seconds = _stage.Play.Seconds;
-            _timer.Text = $"Floor {run.Floor}   " + (seconds < _overtime
-                ? Clock(_overtime - seconds)
+            var (seconds, overtime) = (_stage.Play.Seconds, Dungeon.OvertimeAt);
+            _timer.Text = $"Floor {run.Floor}   " + (seconds < overtime
+                ? Clock(overtime - seconds)
                 : seconds < _known ? $"OVERTIME\nfound in {Clock(_known - seconds)}" : "\nTHEY KNOW WHERE YOU ARE");
-            _timer.AddThemeColorOverride("font_color", seconds < _overtime ? Look.Ivory : Look.Amber);
+            _timer.AddThemeColorOverride("font_color", seconds < overtime ? Look.Ivory : Look.Amber);
             FitPlate();
         }
 
@@ -559,5 +590,6 @@ public partial class Hud : Control
         Hero? Parried,
         bool Slipped,
         bool Forgotten,
-        int Attacking);
+        int Attacking,
+        bool OnTrail);
 }

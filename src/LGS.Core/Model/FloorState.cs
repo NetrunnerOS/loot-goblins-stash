@@ -98,6 +98,9 @@ public sealed record HeroSnapshot(
 /// <param name="ProgressM">How far along the route the front of the line has got.</param>
 public sealed record SquadSnapshot(int Level, double ProgressM, IReadOnlyList<HeroSnapshot> Heroes)
 {
+    /// <summary>Which squad this is. Older saves leave it out, when there was only one kind.</summary>
+    public SquadId Squad { get; init; }
+
     /// <summary>What heroes with nothing suspicious to check are doing.</summary>
     public HeroState Activity { get; init; }
 
@@ -106,6 +109,9 @@ public sealed record SquadSnapshot(int Level, double ProgressM, IReadOnlyList<He
 
     /// <summary>The next main room to stop in, or the one they are in now.</summary>
     public int NextRoom { get; init; }
+
+    /// <summary>How many things they have taken from the room they are in.</summary>
+    public int TookHere { get; init; }
 
     /// <summary>A second squad, which only looks for the goblin, in every room.</summary>
     public bool Searching { get; init; }

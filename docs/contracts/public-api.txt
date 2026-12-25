@@ -28,6 +28,7 @@ BurrowUpgrade enum OILED_ROPES=1, BIGGER_LOCKBOX=2, SECOND_CHUTE_TRAP=3, MEANER_
 Campaign new(CampaignState state, CatalogBundle catalog, Tuning tuning)
 Campaign new(CatalogBundle catalog, Tuning tuning)
 Campaign type
+Campaign.AmountOf(Way way) Double
 Campaign.ArmTrap(TrapOrder order) TrapResult
 Campaign.BarnabyCredit get Int32
 Campaign.BreakDown(IEnumerable<String> instanceIds) Int32
@@ -56,6 +57,7 @@ Campaign.Hurt(Int32 damage, TaxStatus tax) RunResult
 Campaign.IsUnlocked(GoblinVariantId goblin) Boolean
 Campaign.KeepTrick(TrickId trick) Void
 Campaign.KeptTrick get Nullable<TrickId>
+Campaign.LastSquad get Nullable<SquadId>
 Campaign.Leave(FloorExit exit, TaxStatus tax, Double loadWhenCalled?) RunResult
 Campaign.LedgerCounts get Boolean
 Campaign.LedgerSold get Boolean
@@ -78,14 +80,17 @@ Campaign.StartRaid(RaidSetup setup, Int64 seed) Raid
 Campaign.StartRun(GoblinVariantId goblin, Int32 theme, Int64 seed, IReadOnlyList<PackedLoot> pack?) Run
 Campaign.Stash get IReadOnlyList<ItemInstance>
 Campaign.Streak get IReadOnlyList<TrickId>
+Campaign.TakeWay(Way way) Boolean
 Campaign.TaxFree get Boolean
 Campaign.TaxFreeTrips get Int32
 Campaign.ToState() CampaignState
 Campaign.TrapGold get Int32
 Campaign.TrickOffer get IReadOnlyList<TrickId>
+Campaign.Trips get Int32
 Campaign.TunnelsCrawled get Int32
 Campaign.TunnelsToUnlock get Int32
 Campaign.Unlocked get IReadOnlySet<GoblinVariantId>
+Campaign.WayOffer get IReadOnlyList<Way>
 Campaign.Xp get Int32
 CampaignState new(Int32 GoldGP, Double Heat, Int32 FinishedThemes, Int32 NextItemNumber, IReadOnlyList<ItemInstance> Stash, RunState Run)
 CampaignState type
@@ -98,6 +103,7 @@ CampaignState.FinishedThemes get set Int32
 CampaignState.GoldGP get set Int32
 CampaignState.Heat get set Double
 CampaignState.KeptTrick get set Nullable<TrickId>
+CampaignState.LastSquad get set Nullable<SquadId>
 CampaignState.LedgerCounts get set Boolean
 CampaignState.LedgerSold get set Boolean
 CampaignState.NextItemNumber get set Int32
@@ -110,6 +116,7 @@ CampaignState.Stash get set IReadOnlyList<ItemInstance>
 CampaignState.Streak get set IReadOnlyList<TrickId>
 CampaignState.TaxFree get set Boolean
 CampaignState.TaxFreeTrips get set Int32
+CampaignState.Trips get set Nullable<Int32>
 CampaignState.TunnelsCrawled get set Int32
 CampaignState.Unlocked get set IReadOnlyList<GoblinVariantId>
 CampaignState.Xp get set Int32
@@ -256,6 +263,7 @@ EarnedXp new(Int32 Loot, Int32 Overload, Int32 Unseen)
 EarnedXp type
 EarnedXp.Depth get set Int32
 EarnedXp.DogTags get set Int32
+EarnedXp.Fame get set Int32
 EarnedXp.Loot get set Int32
 EarnedXp.Overload get set Int32
 EarnedXp.Total get Int32
@@ -450,10 +458,11 @@ HeroClassId enum VANGUARD=0, ROGUE=1, MAGE=2, CLERIC=3
 HeroRules new(Tuning tuning)
 HeroRules type
 HeroRules.ChaseMetresPerSecond(HeroClassDef hero) Double
+HeroRules.ExtraLevels(SquadId squad) Int32
 HeroRules.HeatBoost(Double heat) Int32
 HeroRules.HitDamage(HeroClassDef hero, Int32 level) Int32
 HeroRules.Level(Int32 floorLevel, Double heat) Int32
-HeroRules.MaxHealth(HeroClassDef hero, Int32 level) Int32
+HeroRules.MaxHealth(HeroClassDef hero, Int32 level, SquadId squad?) Int32
 HeroRules.MonsterDamage(Int32 level) Int32
 HeroRules.VaultGoldMultiplier(Double heat) Double
 HeroSnapshot new(HeroClassId Class, Int32 Health, WorldPoint Position, Double FacingDegrees, Double Meter)
@@ -579,6 +588,13 @@ MonsterSnapshot.Position get set WorldPoint
 MonsterSnapshot.Prey get set String
 MonsterSnapshot.Seconds get set Double
 MonsterSnapshot.StunSeconds get set Double
+MoodDef new(MoodId Id, Int32 Marks, Int32 FromTrip?, Int32 AfterThemes?)
+MoodDef type
+MoodDef.AfterThemes get set Int32
+MoodDef.FromTrip get set Int32
+MoodDef.Id get set MoodId
+MoodDef.Marks get set Int32
+MoodId enum CALM=0, RAT_WARREN=1, BRIGHT_LIGHTS=2, HAUL_DAY=3, SHORT_CANDLE=4, ECHO=5, FLOODED=6, FULL_HOUSE=7, NO_WAY_HOME=8, TWO_PARTIES=9
 MoveMode enum CROUCH=0, ALL=1, SPRINT_RECOVERY=2
 MoveSpeedMultiplierEffect new(MoveMode Mode, Double Value)
 MoveSpeedMultiplierEffect type
@@ -675,6 +691,7 @@ Placement.Locked get set Boolean
 Placement.Origin get set GridPoint
 Placement.Rotation get set Int32
 Posture enum CROUCH=0, STAND=1, LIMP=2
+PrizeId enum RICH_FLOOR=0, SPARE_TRICK=1, TREASURE=2, COGS=3, COLD_TRAIL=4, FAME=5
 Raid type
 Raid.Defender get Run
 Raid.Fight get RaidFight
@@ -790,6 +807,7 @@ Run.CanConsume(String instanceId) Boolean
 Run.CanImprove(SackItem item) Boolean
 Run.CanWrap(String wrapId, String instanceId) Boolean
 Run.CheckSeam(SeamTearRules rules, Double loadRatio, GridPoint tile) SeamTear
+Run.ChoosesWay get Boolean
 Run.Consume(String instanceId, FoodRules rules) Void
 Run.Crawled get IReadOnlySet<Int32>
 Run.Drop(String instanceId, GridPoint tile) SackResult
@@ -841,6 +859,8 @@ Run.TakeOnto(ItemInstance loot, GridPoint tile, String intoId) SackResult
 Run.Taken get IReadOnlySet<String>
 Run.Theme get Int32
 Run.Use(String instanceId) Void
+Run.Way get Way
+Run.Ways get IReadOnlyList<Way>
 Run.Wrap(String wrapId, String instanceId) Boolean
 RunEnd enum WENT_HOME=0, FINISHED=1, CAUGHT=2
 RunResult new(RunEnd End, Int32 CoinsGP, Int32 NetGP, Double HeatGained, IReadOnlyList<ItemInstance> Kept, IReadOnlyList<ItemInstance> Lost, EarnedXp Xp)
@@ -852,6 +872,7 @@ RunResult.HeatGained get set Double
 RunResult.Kept get set IReadOnlyList<ItemInstance>
 RunResult.Lost get set IReadOnlyList<ItemInstance>
 RunResult.NetGP get set Int32
+RunResult.Prizes get set IReadOnlyList<Way>
 RunResult.Xp get set EarnedXp
 RunState new(Int64 Seed, Double StartHeat, Int32 Floor, GoblinVariantId Goblin, Int32 Hp, Boolean Spotted, IReadOnlyList<CarriedItem> Carried, IReadOnlyList<String> Packed, IReadOnlyList<String> Taken, IReadOnlyList<DroppedItem> Dropped)
 RunState type
@@ -883,6 +904,7 @@ RunState.Taken get set IReadOnlyList<String>
 RunState.TearChecks get set Int32
 RunState.Tricks get set IReadOnlyList<TrickId>
 RunState.UnseenFloors get set Int32
+RunState.Ways get set IReadOnlyList<Way>
 Sack new(GoblinVariantDef goblin, IReadOnlyDictionary<String, ItemDef> catalog, GoblinPerks perks?)
 Sack new(GridFootprint mainGrid, GridFootprint pocketGrid, IReadOnlyDictionary<String, ItemDef> catalog)
 Sack type
@@ -974,6 +996,14 @@ SpecialPerkEffect new(String Hook, Nullable<JsonElement> Params)
 SpecialPerkEffect type
 SpecialPerkEffect.Hook get set String
 SpecialPerkEffect.Params get set Nullable<JsonElement>
+SquadDef new(SquadId Id, IReadOnlyList<HeroClassId> Members, Int32 Marks, Int32 FromTrip?, Int32 AfterThemes?)
+SquadDef type
+SquadDef.AfterThemes get set Int32
+SquadDef.FromTrip get set Int32
+SquadDef.Id get set SquadId
+SquadDef.Marks get set Int32
+SquadDef.Members get set IReadOnlyList<HeroClassId>
+SquadId enum USUAL_FOUR=0, ROOKIES=1, TIN_LIDS=2, CANDLE_CLUB=3, GOLD_DIGGERS=4, QUIET_KNIVES=5, HOUND=6, VETERANS=7
 SquadSnapshot new(Int32 Level, Double ProgressM, IReadOnlyList<HeroSnapshot> Heroes)
 SquadSnapshot type
 SquadSnapshot.Activity get set HeroState
@@ -983,6 +1013,8 @@ SquadSnapshot.Level get set Int32
 SquadSnapshot.NextRoom get set Int32
 SquadSnapshot.ProgressM get set Double
 SquadSnapshot.Searching get set Boolean
+SquadSnapshot.Squad get set SquadId
+SquadSnapshot.TookHere get set Int32
 StackProfile new(Int32 MaxUnits, StackUnit Unit)
 StackProfile type
 StackProfile.GoldPerCell get set Nullable<Int32>
@@ -1057,6 +1089,7 @@ TreasureIds type
 TreasureIds.ClockworkChakram field String
 TreasureIds.DebtLedger field String
 TreasureIds.DogTags field String
+TreasureIds.ForChests get IReadOnlyList<String>
 TreasureIds.GoldTeeth field String
 TreasureIds.JadeSerpent field String
 TreasureIds.KettleHelm field String
@@ -1113,6 +1146,24 @@ VisionDetectionMultiplierEffect new(Double Value, String Requires)
 VisionDetectionMultiplierEffect type
 VisionDetectionMultiplierEffect.Requires get set String
 VisionDetectionMultiplierEffect.Value get set Double
+Way new(SquadId Squad, MoodId Mood)
+Way type
+Way.Mood get set MoodId
+Way.Prize get set Nullable<PrizeId>
+Way.Squad get set SquadId
+Way.Usual get Way
+WayRules new(Tuning tuning)
+WayRules type
+WayRules.Amount(Way way) Double
+WayRules.DangerousMarks field Int32
+WayRules.FirstTrip field Int32
+WayRules.Marks(Way way) Int32
+WayRules.MaxMarks field Int32
+WayRules.Moods get IReadOnlyList<MoodDef>
+WayRules.Of(MoodId mood) MoodDef
+WayRules.Of(SquadId squad) SquadDef
+WayRules.Offer(RandomStream random, Int32 trip, Int32 finishedThemes, Nullable<SquadId> last, Boolean lastFloor, IReadOnlyList<PrizeId> prizes) IReadOnlyList<Way>
+WayRules.Squads get IReadOnlyList<SquadDef>
 WeightGrowthCurseEffect new(Double KgPerMinute, Double MaxKg)
 WeightGrowthCurseEffect type
 WeightGrowthCurseEffect.KgPerMinute get set Double
@@ -1130,5 +1181,5 @@ WorldPoint.X get set Double
 WorldPoint.Y get set Double
 XpRules new(Tuning tuning)
 XpRules type
-XpRules.Earn(Int32 netGP, Double loadRatio, Int32 unseenFloors, Int32 dogTags?, Int32 floors?) EarnedXp
+XpRules.Earn(Int32 netGP, Double loadRatio, Int32 unseenFloors, Int32 dogTags?, Int32 floors?, Double fame?) EarnedXp
 XpRules.Price(PerkTier tier) Int32

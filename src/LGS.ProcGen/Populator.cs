@@ -13,12 +13,14 @@ public sealed class Populator
     private readonly CatalogBundle _catalog;
     private readonly int _minGroups;
     private readonly int _maxGroups;
+    private readonly int _fullHouse;
 
     public Populator(CatalogBundle catalog, Tuning tuning)
     {
         _catalog = catalog;
         _minGroups = (int)tuning.Value("monsters.groupsMin");
         _maxGroups = (int)tuning.Value("monsters.groupsMax");
+        _fullHouse = (int)tuning.Value("mood.fullHouse.groups");
     }
 
     public DungeonPopulation Fill(Dungeon dungeon, FloorDef theme)
@@ -50,7 +52,8 @@ public sealed class Populator
         var fights = dungeon.AllRooms.Where(room => room.Archetype == RoomArchetypeId.SKIRMISH).ToArray();
         monsters.Shuffle(fights);
         var factions = Living(DenizenRole.CORE_FACTION);
-        foreach (var room in fights.Take(monsters.Next(_minGroups, _maxGroups)))
+        var groups = monsters.Next(_minGroups, _maxGroups);
+        foreach (var room in dungeon.Mood == MoodId.FULL_HOUSE ? FullHouse() : fights.Take(groups))
         {
             Place(factions[monsters.Next(0, factions.Length - 1)].Id, room);
         }
@@ -75,6 +78,17 @@ public sealed class Populator
         ];
 
         ExitSpot PlaceExit(DungeonRoom room) => new(room.Index, spots[room.Index].TakeForExit(exits)!.Value);
+
+        // Once the fight rooms are full, halls and storerooms get a group too. The first rooms and the stairs stay free.
+        IEnumerable<DungeonRoom> FullHouse()
+        {
+            var others = dungeon.Rooms.Skip(2).SkipLast(1).Where(room => room.Archetype == RoomArchetypeId.HERO_SPINE_HUB)
+                .Concat(dungeon.Branches.Where(room => room.Archetype == RoomArchetypeId.STOREROOM))
+                .Where(room => !placed.Exists(denizen => denizen.RoomIndex == room.Index))
+                .ToArray();
+            monsters.Shuffle(others);
+            return fights.Concat(others).Take(_fullHouse).ToArray();
+        }
 
         void Place(DenizenId id, DungeonRoom room) =>
             placed.Add(new PlacedDenizen(id, room.Index, spots[room.Index].Take(monsters)!.Value));

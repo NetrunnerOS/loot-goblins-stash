@@ -29,7 +29,7 @@ A squad shares one `Activity`. A hero's own suspicion overrides it. `HeroSquad.S
 
 | Subject | Promise |
 |---|---|
-| Squad | One hero of each class. The first squad starts in the second main room, ahead of the goblin |
+| Squad | One hero of each class, or another of the [eight squads](ways.md) that the player chose. The first squad starts in the second main room, ahead of the goblin |
 | Where they go | Main rooms, side rooms and corridors. Never tunnels, dens or hidden passages, and they cannot strike into them |
 | Attention | Half as fast during a fight. At the camp only one hero looks around, but all can hear. In a panic, none |
 | Hits | Only a hunter who notices the goblin and has it in reach, once every 2 s |
@@ -37,7 +37,7 @@ A squad shares one `Activity`. A hero's own suspicion overrides it. `HeroSquad.S
 | Caught | At 0 health, whatever the cause. Being seen, chased or hit is not being caught |
 | Shiv | Not the Hobgoblin. 8 damage, or 16 to a hero with no suspicion. Counts as being spotted |
 | Fallen heroes | Stay where they fell, with their loot beside them |
-| Clock | Starts anew on each floor. At 5 minutes a second squad, one level higher, comes in and searches every main and side room. It never leaves by itself. From 8 minutes every hero knows where the goblin is |
+| Clock | Starts anew on each floor. At 5 minutes, or sooner by the floor's mood, a second squad, one level higher, comes in and searches every main and side room. It never leaves by itself. From 8 minutes every hero knows where the goblin is |
 | Saving | Squads, their loot, monsters, traps and the clock are saved on every event, and otherwise every 5 s. A hunted goblin comes back where it was. Any other goblin comes back at the entrance |
 | Same rolls | Monster hits depend only on the seed, floor, room and hit number, so loading a save never rolls one again |
 

@@ -66,7 +66,7 @@ public sealed class TreasureRunTests
     {
         for (var seed = 1; seed <= 200; seed++)
         {
-            var campaign = new Campaign(new CampaignState(0, 0, 3, 1, [], null), Samples.Catalog, Samples.Balance);
+            var campaign = new Campaign(new CampaignState(0, 0, 3, 1, [], null) { Trips = 0 }, Samples.Catalog, Samples.Balance);
             var trip = campaign.StartRun(GoblinVariantId.SNEAK, theme, seed);
             var floor = new HeadlessRun(Samples.Catalog, Samples.Balance, campaign).Enter().Floor;
             if (floor.Population.Denizens.FirstOrDefault(denizen => denizen.Id == id) is not { } there)

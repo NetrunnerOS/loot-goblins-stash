@@ -88,7 +88,7 @@ public sealed class RunReach(GameData data, HeadlessRun run) : Reach(data, run)
         {
             options.Add(new Option("home", "go home", null, new Leave(FloorExit.HOME)));
         }
-        else if (!goblin.DumbwaiterCalled && goblin.InReach(run.Floor.Population.WayHome.Tile))
+        else if (run.Floor.HasWayHome && !goblin.DumbwaiterCalled && goblin.InReach(run.Floor.Population.WayHome.Tile))
         {
             options.Add(new Option("call", "call the dumbwaiter", null, new CallDumbwaiter()));
         }

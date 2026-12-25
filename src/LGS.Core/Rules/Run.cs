@@ -18,6 +18,7 @@ public sealed class Run
     private readonly List<ItemInstance> _sentHome;
     private readonly SortedSet<int> _sold;
     private readonly SortedSet<int> _crawled;
+    private readonly List<Way> _ways;
     private int _handed;
     private int _tearChecks;
     private bool _ended;
@@ -52,6 +53,7 @@ public sealed class Run
         PicksLeft = state.PicksLeft;
         Picked = state.Picked;
         Slipped = state.Slipped;
+        _ways = [.. state.Ways ?? Enumerable.Repeat(Way.Usual, FloorOfTrip)];
     }
 
     public GoblinVariantId Goblin => _goblin.Id;
@@ -70,7 +72,16 @@ public sealed class Run
     /// <summary>True once <see cref="TrickId.SLIPPERY"/> has saved the goblin on this trip.</summary>
     public bool Slipped { get; private set; }
 
-    /// <summary>With <see cref="StartHeat"/>, generates all three floors.</summary>
+    /// <summary>The ways into the floors of this trip so far, the current one last.</summary>
+    public IReadOnlyList<Way> Ways => _ways.AsReadOnly();
+
+    /// <summary>The way into the current floor.</summary>
+    public Way Way => ChoosesWay || _ways.Count == 0 ? Way.Usual : _ways[^1];
+
+    /// <summary>True until the player has chosen the way into the current floor. See <see cref="Campaign.WayOffer"/>.</summary>
+    public bool ChoosesWay => _ways.Count < FloorOfTrip;
+
+    /// <summary>With <see cref="StartHeat"/> and <see cref="Ways"/>, generates the floors.</summary>
     public long Seed { get; }
 
     /// <summary>The player's Heat when the run began, which sets the vault's gold and the heroes' level.</summary>
@@ -617,9 +628,21 @@ public sealed class Run
         Picked++;
     }
 
+    /// <summary>The first thing on each floor, before the floor is made.</summary>
+    internal void Enter(Way way)
+    {
+        RequireActive();
+        _ways.Add(way);
+    }
+
     internal void GoDown()
     {
         RequireActive();
+        if (ChoosesWay)
+        {
+            Enter(Way.Usual);
+        }
+
         UnseenFloors += SpottedHere ? 0 : 1;
         SpottedHere = false;
         Floor++;
@@ -628,8 +651,11 @@ public sealed class Run
         PassageOpen = false;
         _crawled.Clear();
         FloorNow = null;
-        PicksLeft = 1;
+        PicksLeft = SparePick is null ? 1 : 2;
     }
+
+    /// <summary>The way that was left behind last, when it pays one more trick. The spare one is picked last.</summary>
+    internal Way? SparePick => FloorOfTrip > 1 && _ways[FloorOfTrip - 2] is { Prize: PrizeId.SPARE_TRICK } way ? way : null;
 
     /// <summary>Leaves something out when this floor is rebuilt, without putting it in the sack.</summary>
     /// <returns>False when it was already taken.</returns>
@@ -680,6 +706,7 @@ public sealed class Run
         PicksLeft = PicksLeft,
         Picked = Picked,
         Slipped = Slipped,
+        Ways = [.. _ways],
     };
 
     // A dropped item is used as it was dropped, because it can differ from the generated one.

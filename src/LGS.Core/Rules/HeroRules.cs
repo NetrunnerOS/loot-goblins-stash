@@ -18,7 +18,17 @@ public sealed class HeroRules
         }
     }
 
-    public int MaxHealth(HeroClassDef hero, int level) => AtLevel(hero.Health, level, "hero.healthPerLevel");
+    public int MaxHealth(HeroClassDef hero, int level, SquadId squad = SquadId.USUAL_FOUR) => (int)Math.Round(
+        AtLevel(hero.Health, level, "hero.healthPerLevel") * (squad == SquadId.ROOKIES ? _tuning.Value("squad.rookies.healthMult") : 1),
+        MidpointRounding.AwayFromZero);
+
+    /// <summary>Levels that a squad has more than other heroes on the same floor.</summary>
+    public int ExtraLevels(SquadId squad) => squad switch
+    {
+        SquadId.CANDLE_CLUB => (int)_tuning.Value("squad.candleClub.levels"),
+        SquadId.VETERANS => (int)_tuning.Value("squad.veterans.levels"),
+        _ => 0,
+    };
 
     /// <summary>What one hit takes from a goblin.</summary>
     public int HitDamage(HeroClassDef hero, int level) => AtLevel(hero.HitDamage, level, "hero.hit.damagePerLevel");

@@ -6,8 +6,8 @@ using LGS.HeroAI;
 namespace LGS.Game;
 
 /// <summary>
-/// Arrows to places the goblin can find without seeing them: the dumbwaiter by compass, its newest chalk mark, and the best
-/// loot left with a Gold Nose.
+/// Arrows to places the goblin can find without seeing them: the dumbwaiter by compass, its newest chalk mark, the best
+/// loot left with a Gold Nose, and the treasure that a dangerous way pays.
 /// </summary>
 public partial class EdgeArrows : Control
 {
@@ -53,9 +53,25 @@ public partial class EdgeArrows : Control
             Point($"item.icon.{SupplyIds.ChalkStub}", mark, Look.Ivory, known: true);
         }
 
+        PointAtTreasure();
         if (_stage.Play.Tricks.BestLeft is { } best)
         {
             Point(TrickText.PictureOf(TrickId.GOLD_NOSE, small: true), WorldPoint.MiddleOf(best.Tile), Look.Gold, known: _floor.Sight.Loot.Any(loot => loot.Item.InstanceId == best.Item.InstanceId));
+        }
+    }
+
+    /// <summary>Not where it lies once someone has moved it.</summary>
+    private void PointAtTreasure()
+    {
+        var contents = _stage.Floor.Contents;
+        if (contents.Chests.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var chest in contents.Loot.Where(loot => contents.Chests.Contains(loot.Item.InstanceId) && !_stage.Trip!.Taken.Contains(loot.Item.InstanceId)))
+        {
+            Point(WayText.PictureOf(PrizeId.TREASURE), WorldPoint.MiddleOf(chest.Tile), Look.Gold, known: _floor.Sight.Loot.Any(loot => loot.Item.InstanceId == chest.Item.InstanceId));
         }
     }
 

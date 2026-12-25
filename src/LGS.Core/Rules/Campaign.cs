@@ -32,6 +32,9 @@ public sealed record RunResult(
 {
     /// <summary>Gold on top, for a goblin whose loot is worth more than usual. It counts in <see cref="NetGP"/>.</summary>
     public int BonusGP { get; init; }
+
+    /// <summary>The dangerous ways of this trip whose Cogs, Cold Trail or Fame were paid.</summary>
+    public IReadOnlyList<Way> Prizes { get; init; } = [];
 }
 
 public enum PerkPurchase { OK, NOT_FOR_SALE, OWNED, NOT_ENOUGH_XP }
@@ -54,7 +57,7 @@ public sealed partial class Campaign
 
     /// <summary>Starts a new game.</summary>
     public Campaign(CatalogBundle catalog, Tuning tuning)
-        : this(new CampaignState(0, 0, 0, 1, [], null), catalog, tuning)
+        : this(new CampaignState(0, 0, 0, 1, [], null) { Trips = 0 }, catalog, tuning)
     {
     }
 
@@ -67,6 +70,7 @@ public sealed partial class Campaign
         _heat = new HeatRules(tuning);
         _xp = new XpRules(tuning);
         _raids = new RaidRules(tuning);
+        _ways = new WayRules(tuning);
         _tuning = tuning;
 
         var errors = Validate(state, tuning.Value("heat.max"));
@@ -106,6 +110,8 @@ public sealed partial class Campaign
         _perks = [.. state.Perks];
         Streak = [.. state.Streak];
         KeptTrick = state.KeptTrick;
+        Trips = state.Trips ?? GuessTrips(state);
+        LastSquad = state.LastSquad;
         foreach (var (goblin, perks) in state.Equipped)
         {
             _equipped[goblin] = [.. perks];
@@ -229,7 +235,7 @@ public sealed partial class Campaign
 
     /// <summary>
     /// Starts on the theme's first floor with full health, carrying only what is packed. The goblin still has a trick to
-    /// pick, see <see cref="TrickOffer"/>.
+    /// pick, see <see cref="TrickOffer"/>, and from the second trip on a way to choose, see <see cref="WayOffer"/>.
     /// </summary>
     /// <param name="seed">Use a fresh seed for every run, so that no two are the same.</param>
     /// <param name="pack">Stash items to bring. They take up sack space and can be lost like any other loot.</param>
@@ -264,12 +270,14 @@ public sealed partial class Campaign
         Run = new Run(
             new RunState(seed, Heat, firstFloor, goblin, perks.HpMax, false, [], packed, [], [])
             {
-                SackDurability = perks.NewSack, PicksLeft = 1,
+                SackDurability = perks.NewSack, PicksLeft = 1, Ways = [],
             },
             def,
             sack,
             perks,
             OnChanged);
+        Trips++;
+        EnterWithoutChoice(Run);
         OnChanged();
         return Run;
     }
@@ -283,6 +291,12 @@ public sealed partial class Campaign
     public RunResult? Leave(FloorExit exit, TaxStatus tax, double loadWhenCalled = 0)
     {
         var run = RequireRun();
+        if (exit == FloorExit.DOWN && run.OnLastFloor)
+        {
+            throw new InvalidOperationException("The last floor of a theme has no way down.");
+        }
+
+        PayCogs(run);
         switch (exit)
         {
             case FloorExit.HOME when run.OnLastFloor:
@@ -290,10 +304,9 @@ public sealed partial class Campaign
                 return EndRun(RunEnd.FINISHED, tax, loadWhenCalled);
             case FloorExit.HOME:
                 return EndRun(RunEnd.WENT_HOME, tax, loadWhenCalled);
-            case FloorExit.DOWN when run.OnLastFloor:
-                throw new InvalidOperationException("The last floor of a theme has no way down.");
             case FloorExit.DOWN:
                 run.GoDown();
+                EnterWithoutChoice(run);
                 OnChanged();
                 return null;
             default:
@@ -365,6 +378,8 @@ public sealed partial class Campaign
             BurrowLevel = BurrowLevel,
             Streak = Streak,
             KeptTrick = KeptTrick,
+            Trips = Trips,
+            LastSquad = LastSquad,
         };
 
     /// <summary>Pays from the purse, which the goblin can use during a run too.</summary>
@@ -428,12 +443,23 @@ public sealed partial class Campaign
         var bonus = (int)Math.Floor((net * (run.Perks.LootWorthMult - 1)) + 1e-9);
         net = checked(net + bonus);
         var before = Heat;
-        Heat = _heat.AfterExtraction(before, net, HeatRules.CountRoyal(newLoot), run.Spotted && !caught);
+
+        // A floor pays its prize once the goblin has left it on its feet. Only Cogs need no goblin that comes home.
+        var paid = run.Ways.Take(caught ? run.FloorOfTrip - 1 : run.FloorOfTrip)
+            .Where(way => way.Prize == PrizeId.COGS || (!caught && way.Prize is PrizeId.COLD_TRAIL or PrizeId.FAME)).ToArray();
+        Heat = Math.Max(0, _heat.AfterExtraction(before, net, HeatRules.CountRoyal(newLoot), run.Spotted && !caught) -
+            Won(paid, PrizeId.COLD_TRAIL));
         GoldGP = checked(GoldGP + coins + bonus);
         var dogTags = _stash.Where(item => item.DefId == TreasureIds.DogTags).Sum(item => item.StackUnits);
         var xp = caught
             ? _xp.Earn(net, 0, 0, dogTags)
-            : _xp.Earn(net, Math.Min(load, loadWhenCalled), run.UnseenFloors + (run.SpottedHere ? 0 : 1), dogTags, run.FloorOfTrip);
+            : _xp.Earn(
+                net,
+                Math.Min(load, loadWhenCalled),
+                run.UnseenFloors + (run.SpottedHere ? 0 : 1),
+                dogTags,
+                run.FloorOfTrip,
+                Won(paid, PrizeId.FAME));
         Xp = checked(Xp + xp.Total);
 
         var kept = loot.Where(item => !IsCoins(item)).Select(item => item.Instance with
@@ -450,7 +476,7 @@ public sealed partial class Campaign
         run.End();
         Run = null;
         OnChanged();
-        return new RunResult(end, coins, net, Heat - before, kept, lost, xp) { BonusGP = bonus };
+        return new RunResult(end, coins, net, Heat - before, kept, lost, xp) { BonusGP = bonus, Prizes = paid };
     }
 
     /// <summary>What perks, a sold ledger, a repelled raid and the shelf change about tax and income right now.</summary>
@@ -565,6 +591,8 @@ public sealed partial class Campaign
             CheckRun(run, "run", minHp: 1);
         }
 
+        Require(state.Trips is null or >= 0, "trips cannot be negative.");
+        Require(state.LastSquad is not { } squad || Enum.IsDefined(squad), "lastSquad is invalid.");
         Require(state.RaidLevel >= 1 && state.RaidLevel <= _raids.MaxLevel, "raidLevel is out of range.");
         Require(state.RaidsSurvived >= 0 && state.TaxFreeTrips >= 0, "raidsSurvived or taxFreeTrips cannot be negative.");
         Require(
@@ -616,6 +644,7 @@ public sealed partial class Campaign
             Require(run.Restocks >= 0, $"{path}.restocks cannot be negative.");
             Require(IsLoadout(run.Goblin, run.Perks), $"{path}.perks is invalid.");
             Require(AreTricks(run.Tricks) && run is { PicksLeft: >= 0, Picked: >= 0 }, $"{path}.tricks, picksLeft or picked is invalid.");
+            Require(run.Ways is null || AreWays(run.Ways, run.Floor), $"{path}.ways is invalid.");
             Require(run.UnseenFloors is >= 0 and < FloorDef.FloorsPerTheme, $"{path}.unseenFloors is out of range.");
             Require(
                 run.Crawled is not null && run.Crawled.All(tunnel => tunnel >= 0) && run.Crawled.Distinct().Count() == run.Crawled.Count,
@@ -681,6 +710,10 @@ public sealed partial class Campaign
     private static bool AreTricks(IReadOnlyList<TrickId>? tricks) =>
         tricks is not null && tricks.All(Enum.IsDefined) && tricks.Distinct().Count() == tricks.Count;
 
+    private static bool AreWays(IReadOnlyList<Way> ways, int floor) =>
+        ways.Count <= FloorDef.FloorsPerTheme && ways.Count <= Math.Max(0, floor) && ways.All(way => way is not null &&
+            Enum.IsDefined(way.Squad) && Enum.IsDefined(way.Mood) && (way.Prize is not { } prize || Enum.IsDefined(prize)));
+
     private static bool IsTime(double seconds) => seconds >= 0 && double.IsFinite(seconds);
 
     private static bool IsValid(FloorState floor)
@@ -694,10 +727,10 @@ public sealed partial class Campaign
                 IsSpot(floor.Hunted.Position)));
 
         static bool IsSquad(SquadSnapshot? squad) =>
-            squad is { Level: >= 1 and <= 100, ProgressM: >= 0, Heroes: not null, ActivitySeconds: >= 0, NextRoom: >= 0 } &&
-            Enum.IsDefined(squad.Activity) && double.IsFinite(squad.ActivitySeconds) && double.IsFinite(squad.ProgressM) &&
+            squad is { Level: >= 1 and <= 100, ProgressM: >= 0, Heroes: not null, ActivitySeconds: >= 0, NextRoom: >= 0, TookHere: >= 0 } &&
+            Enum.IsDefined(squad.Squad) && Enum.IsDefined(squad.Activity) && double.IsFinite(squad.ActivitySeconds) && double.IsFinite(squad.ProgressM) &&
             squad.Heroes.All(IsHero) &&
-            squad.Heroes.Select(hero => hero.Class).SequenceEqual(Enum.GetValues<HeroClassId>());
+            squad.Heroes.Select(hero => hero.Class).SequenceEqual(WayRules.Of(squad.Squad).Members);
 
         static bool IsHero(HeroSnapshot? hero) =>
             hero is { Health: >= 0, Meter: >= 0 and <= 100, Alert: null or HeroState.INVESTIGATE or HeroState.GOBLIN_HUNT, Carried: not null } &&

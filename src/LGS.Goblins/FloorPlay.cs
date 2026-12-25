@@ -53,7 +53,7 @@ public sealed class FloorPlay : IGoblinPlay
         else
         {
             // The heroes went in first, and are already in the second main room.
-            _squads = [new HeroSquad(floor.Dungeon, catalog.Heroes, HeroLevel, tuning, startRoom: 1, _world)];
+            _squads = [NewSquad(_run.Way.Squad, startRoom: 1)];
         }
 
         Tricks = new PerkTricks(_run, floor, Goblin, _squads, catalog, tuning, Keep);
@@ -91,7 +91,11 @@ public sealed class FloorPlay : IGoblinPlay
     /// <summary>Time since the goblin entered the floor.</summary>
     public double Seconds { get; private set; }
 
-    public bool Overtime => Seconds >= _tuning.Value("floor.overtimeSeconds");
+    /// <summary>When a second squad comes in to search every room.</summary>
+    public double OvertimeAt => _tuning.Value(
+        _floor.Dungeon.Mood == MoodId.SHORT_CANDLE ? "mood.shortCandle.overtimeSeconds" : "floor.overtimeSeconds");
+
+    public bool Overtime => Seconds >= OvertimeAt;
 
     /// <summary>Heroes always know where the goblin is.</summary>
     public bool Known => Seconds >= _tuning.Value("floor.knownSeconds");
@@ -122,16 +126,20 @@ public sealed class FloorPlay : IGoblinPlay
         }
 
         Seconds += seconds;
+        if (_floor.Dungeon.Mood == MoodId.TWO_PARTIES && Seconds >= _tuning.Value("mood.twoParties.seconds") &&
+            _squads.Count(squad => !squad.Searching) < 2)
+        {
+            Join(NewSquad(SquadId.USUAL_FOUR, startRoom: 0));
+        }
+
         if (Overtime && !_squads.Exists(squad => squad.Searching))
         {
-            var second = new HeroSquad(
+            Join(new HeroSquad(
                 _floor.Dungeon,
                 _catalog.Heroes,
                 HeroLevel + (int)_tuning.Value("floor.overtimeLevels"),
                 _tuning,
-                searching: true);
-            _squads.Add(second);
-            Tricks.Watch(second);
+                searching: true));
         }
 
         if (Goblin.Step(seconds, input) is { } crash)
@@ -154,7 +162,12 @@ public sealed class FloorPlay : IGoblinPlay
         }
 
         var presence = Goblin.Presence;
-        var hits = _squads.SelectMany(squad => squad.Step(seconds, presence, Known)).ToArray();
+        var hits = _squads.SelectMany(squad => squad.Step(seconds, presence, Known || IsOnTrail(squad))).ToArray();
+        if (hits.Length > 0)
+        {
+            Spotted();
+        }
+
         var poison = _run.StepPoison(seconds) * (int)_tuning.Value("monsters.poison.damagePerSecond");
         var (damage, noises) = _monsters.Step(seconds, Goblin, _squads);
         foreach (var noise in noises)
@@ -293,10 +306,34 @@ public sealed class FloorPlay : IGoblinPlay
 
     private bool IsHunted => _squads.Exists(squad => squad.IsHunting);
 
+    /// <summary>A Hound who follows the goblin has not caught up with it yet, so that does not count until he strikes.</summary>
+    private bool IsSeen => _squads.Exists(squad => squad.IsHunting && squad.Squad != SquadId.HOUND);
+
+    /// <summary>True once a Hound on the floor always knows where the goblin is.</summary>
+    public bool OnTrail => _squads.Exists(squad => IsOnTrail(squad) && !squad.IsOver);
+
+    private bool IsOnTrail(HeroSquad squad) =>
+        squad.Squad == SquadId.HOUND && Seconds >= _tuning.Value("squad.hound.knownSeconds");
+
+    private HeroSquad NewSquad(SquadId squad, int startRoom) => new(
+        _floor.Dungeon,
+        _catalog.Heroes,
+        HeroLevel + new HeroRules(_tuning).ExtraLevels(squad),
+        _tuning,
+        startRoom,
+        _world,
+        squad: squad);
+
+    private void Join(HeroSquad squad)
+    {
+        _squads.Add(squad);
+        Tricks.Watch(squad);
+    }
+
     private void AfterStep((bool, int, int, int, int) before, double seconds, int damage)
     {
         _sinceKept += seconds;
-        var forgets = IsHunted && !_forgotten && !Known && _run.Perks.Has(TrickId.NOBODY_HOME);
+        var forgets = IsSeen && !_forgotten && !Known && _run.Perks.Has(TrickId.NOBODY_HOME);
         if (forgets)
         {
             // It is as if they had never seen it, so this does not count as being hunted.
@@ -304,7 +341,7 @@ public sealed class FloorPlay : IGoblinPlay
             _squads.ForEach(squad => squad.Forget(_tuning.Value("trick.nobodyHome.forgetSeconds")));
         }
 
-        if (IsHunted)
+        if (IsSeen)
         {
             Spotted();
         }

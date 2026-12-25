@@ -19,7 +19,8 @@ public sealed partial class Campaign
         ? TrickRules.Offer(
             new RandomStream(run.Seed, $"run.trick{run.Picked}"),
             run.Perks.Tricks,
-            TrickRules.All.Select(trick => trick.Id).Where(trick => CanUse(run.Goblin, run.Perks.Equipped, trick)).ToHashSet())
+            TrickRules.All.Select(trick => trick.Id).Where(trick => CanUse(run.Goblin, run.Perks.Equipped, trick)).ToHashSet(),
+            run is { PicksLeft: 1, SparePick: { } spare } ? (int)_ways.Amount(spare) : TrickRules.Offered)
         : [];
 
     /// <summary>False for a trick that is of no use to a goblin, or that does what a perk it wears already does.</summary>

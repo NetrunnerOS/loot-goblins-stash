@@ -119,7 +119,7 @@ public static class RunCommand
         }
 
         output.WriteLine(Text(
-            $"{found.Length} problems on {seeds * FloorDef.ThemeCount * FloorDef.FloorsPerTheme} floors from {seeds} seeds, in {clock.Elapsed.TotalSeconds:0} s"));
+            $"{found.Length} problems on {seeds * FloorDef.ThemeCount * FloorCheck.FloorsPerSeed} floors from {seeds} seeds, in {clock.Elapsed.TotalSeconds:0} s"));
         return found.Length == 0 ? 0 : 1;
     }
 

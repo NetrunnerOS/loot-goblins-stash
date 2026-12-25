@@ -28,6 +28,7 @@ internal sealed class MonstersOnFloor
     private readonly HeroMap _map;
     private readonly List<WorldPoint> _traps = [];
     private readonly double _speed;
+    private readonly HashSet<GridPoint> _flooded;
 
     public MonstersOnFloor(Campaign campaign, Run run, RunFloor floor, CatalogBundle catalog, Tuning tuning)
     {
@@ -40,6 +41,7 @@ internal sealed class MonstersOnFloor
         _valuation = new ValuationRules(tuning);
         _map = new HeroMap(floor.Dungeon);
         _speed = tuning.Value("movement.walkMetresPerSecond");
+        _flooded = [.. floor.Dungeon.Flooded];
         All =
         [
             .. floor.Population.Denizens
@@ -124,7 +126,7 @@ internal sealed class MonstersOnFloor
                     var isHome = monster.Position.DistanceTo(monster.Home) <= HomeM;
                     if (!isHome)
                     {
-                        monster.Walk(_map, monster.Home, _speed * seconds);
+                        Walk(monster, monster.Home, seconds);
                     }
 
                     // On its way back from a chase it does not start another one.
@@ -273,11 +275,16 @@ internal sealed class MonstersOnFloor
         return framed is null ? null : (custodian, framed);
     }
 
-    /// <summary>Everyone still on their feet, with a name that stays the same in a save.</summary>
+    /// <summary>
+    /// Everyone still on their feet, with a name that stays the same in a save, such as "hero0.MAGE" and "hero0.MAGE2"
+    /// for the second Mage of the first squad.
+    /// </summary>
     public static IEnumerable<(HeroSquad Squad, Hero Hero, string Name)> HeroesUp(IReadOnlyList<HeroSquad> squads) =>
         squads.SelectMany((squad, index) => squad.Heroes
-            .Where(hero => !hero.Fallen && !hero.Gone)
-            .Select(hero => (squad, hero, $"hero{index}.{hero.Def.Id}")));
+            .Select((hero, place) => (squad, hero, Name(index, hero, squad.Heroes.Take(place).Count(other => other.Def == hero.Def))))
+            .Where(entry => !entry.hero.Fallen && !entry.hero.Gone));
+
+    private static string Name(int squad, Hero hero, int before) => $"hero{squad}.{hero.Def.Id}{(before == 0 ? "" : before + 1)}";
 
     public int GoldPrice(GoblinOnFloor goblin) => (int)Math.Round(
         _tuning.Value("monsters.bribe.goldPerTheme") * _run.Theme * goblin.Variant.BribeCostMultiplier,
@@ -412,7 +419,7 @@ internal sealed class MonstersOnFloor
         var reach = _tuning.Value("monsters.hit.reachM");
         if (!monster.Stunned && !IsNear(monster, goblin.Position, reach))
         {
-            monster.Walk(_map, goblin.Position, _speed * seconds);
+            Walk(monster, goblin.Position, seconds);
         }
 
         if (monster.Stunned || monster.NextHitSeconds > Tolerance || !Sees(monster, goblin, reach))
@@ -444,7 +451,7 @@ internal sealed class MonstersOnFloor
         var hold = _tuning.Value("monsters.attack.holdM");
         if (!IsNear(monster, target.Position, hold))
         {
-            monster.Walk(_map, target.Position, _speed * seconds);
+            Walk(monster, target.Position, seconds);
             return;
         }
 
@@ -560,6 +567,9 @@ internal sealed class MonstersOnFloor
         monster.Turn(mood, anchor);
         Changes++;
     }
+
+    private void Walk(Monster monster, WorldPoint goal, double seconds) => monster.Walk(
+        _map, goal, _speed * seconds * (_flooded.Contains(monster.Position.Tile) ? _tuning.Value("mood.flooded.speedMult") : 1));
 
     private FloorNoise Noise(Monster monster) => new(monster.Position, _tuning.Value("monsters.noiseM"));
 

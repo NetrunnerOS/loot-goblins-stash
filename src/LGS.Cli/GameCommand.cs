@@ -13,7 +13,7 @@ public static class GameCommand
     private const string Usage = """
         Usage: game <save file> [step ...]
           start:<goblin>:<theme 1-4>[:<stash id>@<column>,<row> ...]
-          take:<item>   trick:<name>   down   home   caught   spotted   hurt:<hp>   sell
+          take:<item>   trick:<name>   way:<squad>   down   home   caught   spotted   hurt:<hp>   sell
           A taken item is written as for the sack: [pocket:]<id>[x<units>]@<column>,<row>[r<turn>]
         Example: game my.save start:SNEAK:1 take:046@0,0 down take:041x100@1,0 home sell
         """;
@@ -81,6 +81,14 @@ public static class GameCommand
                 }
 
                 break;
+            case ("way", _):
+                var squad = Enum.Parse<SquadId>(rest, ignoreCase: true);
+                if (campaign.WayOffer.FirstOrDefault(way => way.Squad == squad) is not { } chosen || !campaign.TakeWay(chosen))
+                {
+                    throw new InvalidOperationException($"Not on offer. Pick from: {string.Join(", ", campaign.WayOffer.Select(way => way.Squad))}");
+                }
+
+                break;
             case ("down", ""):
                 Report(campaign.Leave(FloorExit.DOWN, tax));
                 break;
@@ -131,6 +139,11 @@ public static class GameCommand
         if (campaign.TrickOffer is { Count: > 0 } offer)
         {
             output.WriteLine($"Tricks to pick from: {string.Join(", ", offer)}");
+        }
+
+        foreach (var way in campaign.WayOffer)
+        {
+            output.WriteLine($"A way down: {way.Squad}, {way.Mood}, {WayRules.Marks(way)} marks, {way.Prize?.ToString() ?? "no prize"}");
         }
 
         foreach (var item in campaign.Stash)

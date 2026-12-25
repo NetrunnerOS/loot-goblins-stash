@@ -36,6 +36,9 @@ public partial class FloorDrawing : Node2D
 
     private static readonly Vector2 Up = new(0, -1);
 
+    /// <summary>In ui.prize.treasure.</summary>
+    private static readonly Rect2 ChestInPicture = new(14, 20, 36, 28);
+
     private readonly GameData _data = null!;
     private readonly HeadlessStage _stage = null!;
     private readonly Stonework _stone = null!;
@@ -799,6 +802,15 @@ public partial class FloorDrawing : Node2D
     {
         DrawEllipse(at, 14, 6, new Color(Look.Ink, 0.5f));
         var dim = _sight.InSight.Contains(loot.Tile) ? Colors.White : new Color(1, 1, 1, 0.5f);
+        if (_floor!.Contents.Chests.Contains(loot.Item.InstanceId) && !_stage.Trip!.Taken.Contains(loot.Item.InstanceId))
+        {
+            // The chest from the middle of its picture, without the ring around it. The treasure lies on top.
+            var (chest, region) = _data.Picture(WayText.PictureOf(PrizeId.TREASURE));
+            region = new Rect2(region.Position + ChestInPicture.Position, ChestInPicture.Size);
+            DrawTextureRectRegion(chest, new Rect2(at - new Vector2(region.Size.X / 2, region.Size.Y - 6), region.Size), region, dim);
+            at += new Vector2(0, -region.Size.Y + 4);
+        }
+
         var size = DrawIcon(loot.Item.DefId, at + new Vector2(0, 4), 40, dim);
         if (_data.IsCursed(loot.Item))
         {
@@ -851,7 +863,7 @@ public partial class FloorDrawing : Node2D
         var (atlas, region) = _data.Picture(here ? "env.prop.dumbwaiter-here" : "env.prop.dumbwaiter");
         var dim = _sight.InSight.Contains(exit.Tile) ? Colors.White : Stonework.OutOfSight;
         DrawTextureRectRegion(atlas, new Rect2(at - new Vector2(region.Size.X / 2, 88), region.Size), region, dim);
-        DrawWords(at + new Vector2(0, -92), here ? "Dumbwaiter is here" : "Dumbwaiter", Look.Ivory);
+        DrawWords(at + new Vector2(0, -92), !_floor.HasWayHome ? "Broken dumbwaiter" : here ? "Dumbwaiter is here" : "Dumbwaiter", Look.Ivory);
     }
 
     /// <summary>A rounded post with a head on top and two feet that step out from under it.</summary>

@@ -23,6 +23,7 @@ public sealed class LootPlacer
     private readonly ItemDef[] _items;
     private readonly ItemDef _coins;
     private readonly int _maxItems;
+    private readonly int _haulItems;
     private readonly int _maxCopies;
 
     public LootPlacer(CatalogBundle catalog, Tuning tuning)
@@ -36,6 +37,7 @@ public sealed class LootPlacer
             .Where(item => item.Id != CoinPouchId)
             .OrderBy(item => item.Id, StringComparer.Ordinal)];
         _maxItems = (int)tuning.Value("loot.maxItemsPerRoom");
+        _haulItems = (int)tuning.Value("mood.haulDay.campItems");
         _maxCopies = (int)tuning.Value("loot.maxCopiesPerRun");
     }
 
@@ -43,8 +45,9 @@ public sealed class LootPlacer
     /// How often each item has turned up in this run so far. Updated with this floor's loot.
     /// </param>
     /// <param name="population">Already placed, so loot and mess keep off their tiles.</param>
+    /// <param name="chests">How many treasures to put in a side room, on top of the floor's budget.</param>
     public DungeonContents Fill(
-        Dungeon dungeon, FloorDef theme, DungeonPopulation population, IDictionary<string, int> timesSeen)
+        Dungeon dungeon, FloorDef theme, DungeonPopulation population, IDictionary<string, int> timesSeen, int chests = 0)
     {
         var random = new RandomStream(dungeon.Seed, $"floor{dungeon.FloorNumber}.items");
         var messRandom = new RandomStream(dungeon.Seed, $"floor{dungeon.FloorNumber}.mess");
@@ -62,7 +65,8 @@ public sealed class LootPlacer
                 PlaceMess(contents, room, spots, dungeon.FloorNumber, messRandom);
             }
 
-            FillRoom(contents, room, spots, theme, timesSeen, random);
+            var hauled = dungeon.Mood == MoodId.HAUL_DAY && room.Archetype == RoomArchetypeId.CAMP_ALCOVE;
+            FillRoom(contents, room, spots, theme, timesSeen, random, hauled);
         }
 
         if (dungeon.HiddenPassage?.SecretRoom is { } secret)
@@ -70,7 +74,49 @@ public sealed class LootPlacer
             FillSecretRoom(contents, secret, new RoomSpots(secret.Room, dungeon), theme, random);
         }
 
-        return new DungeonContents(contents.Loot, contents.Mess) { Cogs = PlaceCogs(contents, dungeon, population) };
+        var first = contents.Loot.Count;
+        PlaceChests(contents, dungeon, population, chests);
+        return new DungeonContents(contents.Loot, contents.Mess)
+        {
+            Chests = [.. contents.Loot.Skip(first).Select(loot => loot.Item.InstanceId)],
+            Cogs = PlaceCogs(contents, dungeon, population),
+        };
+    }
+
+    /// <summary>
+    /// All in one side room, where heroes don't look for loot, and not in a lair. Comes last and has its own random
+    /// stream, so that it changes no other loot on the floor.
+    /// </summary>
+    private static void PlaceChests(Builder contents, Dungeon dungeon, DungeonPopulation population, int count)
+    {
+        var random = new RandomStream(dungeon.Seed, $"floor{dungeon.FloorNumber}.chests");
+        string[] treasures = [.. TreasureIds.ForChests];
+        random.Shuffle(treasures);
+        DungeonRoom[] rooms =
+            [.. dungeon.Branches.Where(room => room.Archetype is RoomArchetypeId.SKIRMISH or RoomArchetypeId.STOREROOM)];
+        random.Shuffle(rooms);
+        var spots = rooms.Select(room => (Room: room, Spots: FreeSpots(room, dungeon, contents, population)))
+            .MaxBy(entry => Math.Min(count, entry.Spots.Count));
+        foreach (var treasure in treasures.Take(count))
+        {
+            if (spots.Spots?.Take(random) is { } tile)
+            {
+                contents.Add(new ItemInstance("", treasure, ConditionTier.INTACT), spots.Room, tile, bonus: true);
+            }
+        }
+    }
+
+    /// <summary>What is left of a room once everything else on the floor is in its place.</summary>
+    private static RoomSpots FreeSpots(DungeonRoom room, Dungeon dungeon, Builder contents, DungeonPopulation population)
+    {
+        var spots = new RoomSpots(room, dungeon);
+        foreach (var tile in population.Tiles.Concat(contents.Loot.Select(loot => loot.Tile))
+            .Concat(contents.Mess.Select(mess => mess.Tile)).Where(tile => room.Contains(tile)))
+        {
+            spots.Remove(tile);
+        }
+
+        return spots;
     }
 
     /// <summary>Has its own random stream, so that it changes nothing else on the floor.</summary>
@@ -84,19 +130,11 @@ public sealed class LootPlacer
         }
 
         var cogs = random.Next((int)_tuning.Value("cogs.loose.min"), (int)_tuning.Value("cogs.loose.max"));
-        var taken = population.Tiles.Concat(contents.Loot.Select(loot => loot.Tile)).Concat(contents.Mess.Select(mess => mess.Tile))
-            .ToHashSet();
         DungeonRoom[] rooms = [.. dungeon.AllRooms];
         random.Shuffle(rooms);
         foreach (var room in rooms)
         {
-            var spots = new RoomSpots(room, dungeon);
-            foreach (var tile in taken.Where(tile => room.Contains(tile)))
-            {
-                spots.Remove(tile);
-            }
-
-            if (spots.Take(random) is { } spot)
+            if (FreeSpots(room, dungeon, contents, population).Take(random) is { } spot)
             {
                 return new CogPile($"floor{dungeon.FloorNumber}.cogs", cogs, spot);
             }
@@ -137,12 +175,13 @@ public sealed class LootPlacer
         RoomSpots spots,
         FloorDef theme,
         IDictionary<string, int> timesSeen,
-        RandomStream random)
+        RandomStream random,
+        bool hauled)
     {
         double left = room.LootBudgetGP;
-        for (var i = 0; i < _maxItems; i++)
+        for (var i = 0; i < (hauled ? _haulItems : _maxItems); i++)
         {
-            if (Pick(room, theme, left, timesSeen, random) is not { } item || spots.Take(random) is not { } tile)
+            if (Pick(room, theme, left, timesSeen, random, hauled) is not { } item || spots.Take(random) is not { } tile)
             {
                 break;
             }
@@ -162,11 +201,16 @@ public sealed class LootPlacer
     }
 
     private ItemInstance? Pick(
-        DungeonRoom room, FloorDef theme, double budget, IDictionary<string, int> timesSeen, RandomStream random)
+        DungeonRoom room,
+        FloorDef theme,
+        double budget,
+        IDictionary<string, int> timesSeen,
+        RandomStream random,
+        bool anyKind)
     {
         var condition = RollCondition(room, random);
         var affordable = _items
-            .Where(def => Suits(room, def) && Seen(timesSeen, def.Id) < _maxCopies)
+            .Where(def => (anyKind || Suits(room, def)) && Seen(timesSeen, def.Id) < _maxCopies)
             .Select(def => (Def: def, Item: new ItemInstance("", def.Id, HasCondition(def) ? condition : ConditionTier.INTACT)))
             .Where(entry => GrossGP(entry.Item, entry.Def) <= budget)
             .ToArray();

@@ -33,6 +33,9 @@ public sealed record Moment(HeadlessStage Stage, GoblinSight Sight, bool SackOpe
     public IEnumerable<Hero> Heroes => Stage.Play.Squads.SelectMany(squad => squad.Heroes)
         .Where(hero => !hero.Gone && !hero.Fallen && !hero.KnockedOut && Sight.CanSee(hero.Position));
 
+    /// <summary>The Hound on the goblin's trail does not count until he has caught up with it, or tips would never show again.</summary>
+    public bool IsHunted => Stage.Play.Squads.Any(squad => squad.IsHunting && squad.Squad != SquadId.HOUND);
+
     public bool Near(WorldPoint spot, double metres) => Goblin.Position.DistanceTo(spot) <= metres && Sight.CanSee(spot);
 }
 
@@ -75,7 +78,9 @@ public sealed class TipBook
             (new("start", "Fill your sack and get out", "*W A S D* move     *Shift* sprint     *Ctrl* sneak\n*E* use or pick up     *Tab* sack     *F1* all keys"),
                 _ => true),
             (new("hunted", "They're after you!", "Get out of sight and stay quiet for a few seconds, and they lose you. Heroes can't follow you into tunnels.\nAt 0 health you are caught, and lose your sack.", "fx.marker.hunting"),
-                now => now.Run.Play.Squads.Any(squad => squad.IsHunting)),
+                now => now.IsHunted),
+            (new("hound", "The Hound has your scent", "He always knows where you are, but you walk faster than he does. He can't follow you into tunnels.\nIt only counts as being hunted once he hits you.", "ui.head.hound"),
+                now => now.Run.Play.OnTrail),
             (new("sack", "Your sack", "Drag to move, *R* turns, drag it out to drop it.\nThe secret pocket is safe, even if you are caught.\nThe game goes on while the sack is open."),
                 now => now.SackOpen),
             (new("potion-slots", "Potion slots", "Potions and flasks make no noise in here."),
@@ -107,7 +112,7 @@ public sealed class TipBook
             (new("passage", "A hidden passage", "Heroes never go in here. You can smash a cracked wall, but it is loud. A bolted door takes a Pry-Bar or acid."),
                 now => now.Goblin.PassageSpotted),
             (new("dumbwaiter", "The dumbwaiter", "It takes you and your loot home. Call it, and it comes after a few seconds. Heroes hear its bell."),
-                now => now.Near(WorldPoint.MiddleOf(now.Run.Floor.Population.WayHome.Tile), CloseM)),
+                now => now.Run.Floor.HasWayHome && now.Near(WorldPoint.MiddleOf(now.Run.Floor.Population.WayHome.Tile), CloseM)),
             (new("stairs", "Stairs down", "There is more loot below, but no way back up. With a full sack, take the dumbwaiter home."),
                 now => now.Run.Floor.Population.WayDown is { } stairs && now.Near(WorldPoint.MiddleOf(stairs.Tile), CloseM)),
             (new("shiv", "Your shiv", "*Space* stabs. It hurts most when they don't suspect you, but then they hunt you."),
@@ -156,6 +161,10 @@ public sealed class TipBook
     /// <summary>The tip for picking tricks, or null once it is read.</summary>
     public Tip? AtStairs() => New(new Tip(
         "tricks", "Tricks", "Pick one before every floor. They last until the trip is over.\nTwo of a family bring up its master, the strongest of them. Point at a trick for the details.", "ui.trick.nobody-home"));
+
+    /// <summary>The tip for choosing the way down, or null once it is read.</summary>
+    public Tip? AtWays() => New(new Tip(
+        "ways", "Two ways down", "The calm way pays nothing extra. The dangerous one has a *prize*, which is yours once you leave that floor on your feet.\nThe other way closes behind you. Point at a card for the details.", "ui.mark.on"));
 
     /// <summary>The tip that fits what is going on in the run, or null.</summary>
     public Tip? InRun(Moment now) =>

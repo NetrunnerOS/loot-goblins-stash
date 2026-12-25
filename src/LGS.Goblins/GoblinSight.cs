@@ -71,9 +71,9 @@ public sealed class GoblinSight
     /// <summary>Loot in explored places, where the goblin last saw it.</summary>
     public IReadOnlyCollection<LootOnFloor> Loot => _loot.Values;
 
-    /// <summary>Where a carried Astral Compass points: at the dumbwaiter, even before the goblin has found it. Null without one.</summary>
+    /// <summary>Where a carried Astral Compass points: at the dumbwaiter, even before the goblin has found it. Null without a compass or a dumbwaiter that works.</summary>
     public GridPoint? CompassPoint =>
-        _run.Sack.Items.Any(item => item.Def.Id == TreasureIds.StarCompass) ? _floor.Population.WayHome.Tile : null;
+        _floor.HasWayHome && _run.Sack.Items.Any(item => item.Def.Id == TreasureIds.StarCompass) ? _floor.Population.WayHome.Tile : null;
 
     /// <summary>Null in a corridor, a tunnel or a hidden passage.</summary>
     public DungeonRoom? RoomAt(GridPoint tile) => _roomAt.GetValueOrDefault(tile);

@@ -42,8 +42,9 @@ public sealed record GoblinPresence(
 public sealed record HeroHit(HeroClassId By, int Damage);
 
 /// <summary>
-/// Four heroes, one of each class, who walk the main route in line. In each main room they fight, take the best
+/// Heroes who walk the main route in line. In each main room they fight, take the best
 /// item, and rest if it is the camp and they need it. Each has their own suspicion.
+/// Who they are and what sets them apart depends on <see cref="Squad"/>.
 /// A suspicious hero walks over to check the last place they noticed the goblin while the others carry on. A
 /// hunting hero chases it, hits it when it is in reach, and shouts once so that squadmates nearby come and look.
 /// </summary>
@@ -60,6 +61,10 @@ public partial class HeroSquad
     private readonly HeroRules _rules;
     private readonly DetectionRules _detection;
     private readonly double _spacing;
+
+    // Until a long line has walked far enough, it is close together. This is where its first hero starts, or 0.
+    private readonly double _lineFromM;
+    private readonly double _closeUpM;
     private readonly double _brightM;
     private readonly double _dimM;
     private readonly double _shoutM;
@@ -69,9 +74,19 @@ public partial class HeroSquad
     private readonly double _wall;
     private readonly double _openAir;
     private readonly bool _canCutOff;
+    private readonly bool _fights;
+
+    // The Hound does not go home without the goblin. He waits at the end of the route.
+    private readonly bool _stays;
+    private readonly double _hearing;
+    private readonly double _panicFallen;
+    private readonly double _itemsPerRoom;
+    private readonly double _huntSpeed;
     private Dungeon _dungeon;
     private HeroMap _map;
     private double[] _routeM;
+    private HashSet<GridPoint> _flooded;
+    private int _tookHere;
     private Hero? _looter;
     private HeroLoot? _wanted;
 
@@ -79,6 +94,7 @@ public partial class HeroSquad
     /// <param name="startRoom">The main room whose middle the front of the line starts from.</param>
     /// <param name="searching">Only looks for the goblin, in side rooms too, and never leaves.</param>
     /// <param name="world">Null for heroes who find neither monsters nor loot.</param>
+    /// <param name="squad">Its extra levels are not added here, see <see cref="HeroRules.ExtraLevels"/>.</param>
     public HeroSquad(
         Dungeon dungeon,
         IReadOnlyDictionary<HeroClassId, HeroClassDef> classes,
@@ -86,15 +102,24 @@ public partial class HeroSquad
         Tuning tuning,
         int startRoom = 0,
         IHeroWorld? world = null,
-        bool searching = false)
+        bool searching = false,
+        SquadId squad = SquadId.USUAL_FOUR)
     {
+        Squad = squad;
         Searching = searching;
         _world = world;
         _tuning = tuning;
         _rules = new HeroRules(tuning);
         _detection = new DetectionRules(tuning);
-        _routeSpeed = tuning.Value("movement.walkMetresPerSecond") * tuning.Value("hero.routeSpeedPct") / 100;
-        _spacing = tuning.Value("hero.spacingM");
+        _routeSpeed = tuning.Value("movement.walkMetresPerSecond") * tuning.Value("hero.routeSpeedPct") / 100 *
+            (squad == SquadId.GOLD_DIGGERS ? tuning.Value("squad.goldDiggers.speedMult") : 1);
+        _spacing = tuning.Value(squad == SquadId.QUIET_KNIVES ? "squad.quietKnives.spacingM" : "hero.spacingM");
+        _hearing = squad == SquadId.QUIET_KNIVES ? tuning.Value("squad.quietKnives.hearingMult") : 1;
+        _panicFallen = tuning.Value(squad == SquadId.ROOKIES ? "squad.rookies.panicFallen" : "hero.panicFallen");
+        _itemsPerRoom = squad == SquadId.GOLD_DIGGERS ? tuning.Value("squad.goldDiggers.itemsPerRoom") : 1;
+        _huntSpeed = squad == SquadId.HOUND ? tuning.Value("squad.hound.speedMult") : 1;
+        _fights = squad is not (SquadId.QUIET_KNIVES or SquadId.HOUND);
+        _stays = squad == SquadId.HOUND;
         _brightM = tuning.Value("hero.light.brightM");
         _dimM = tuning.Value("hero.light.dimM");
         _shoutM = tuning.Value("hero.shout.radiusM");
@@ -107,11 +132,18 @@ public partial class HeroSquad
 
         Enter(dungeon);
         Level = level;
-        Heroes = [.. Enum.GetValues<HeroClassId>().Select(id => new Hero(
+        Heroes = [.. WayRules.Of(squad).Members.Select(id => new Hero(
             classes[id],
-            _rules.MaxHealth(classes[id], level),
+            _rules.MaxHealth(classes[id], level, squad),
             _rules.ChaseMetresPerSecond(classes[id]),
             _map.Route[0]))];
+
+        // The last of a long line would start right behind the goblin, so they catch up with their places instead.
+        var tailM = (WayRules.Of(SquadId.USUAL_FOUR).Members.Count - 1) * tuning.Value("hero.spacingM");
+        if ((Heroes.Count - 1) * _spacing > tailM)
+        {
+            (_lineFromM, _closeUpM) = (StopM(Math.Min(1, _map.Stops.Count - 1)), tailM / (Heroes.Count - 1));
+        }
 
         _nextRoom = startRoom;
         ProgressM = StopM(startRoom);
@@ -129,8 +161,9 @@ public partial class HeroSquad
         SquadSnapshot saved,
         Tuning tuning,
         IHeroWorld? world = null)
-        : this(dungeon, classes, saved.Level, tuning, world: world, searching: saved.Searching)
+        : this(dungeon, classes, saved.Level, tuning, world: world, searching: saved.Searching, squad: saved.Squad)
     {
+        _tookHere = saved.TookHere;
         ProgressM = Math.Min(saved.ProgressM, RouteLengthM);
         Activity = saved.Activity;
         _activitySeconds = saved.ActivitySeconds;
@@ -144,6 +177,8 @@ public partial class HeroSquad
             }
         }
     }
+
+    public SquadId Squad { get; }
 
     public int Level { get; }
 
@@ -441,6 +476,8 @@ public partial class HeroSquad
         ActivitySeconds = _activitySeconds,
         NextRoom = _nextRoom,
         Searching = Searching,
+        Squad = Squad,
+        TookHere = _tookHere,
     };
 
     /// <summary>
@@ -450,7 +487,7 @@ public partial class HeroSquad
     public void Hear(WorldPoint source, double radiusM)
     {
         SendToLook(source, hero => _detection.Hears(
-            Level, radiusM, hero.Position.DistanceTo(source), blocked: !_map.CanSee(hero.Position, source)));
+            Level, radiusM * _hearing, hero.Position.DistanceTo(source), blocked: !_map.CanSee(hero.Position, source)));
     }
 
     /// <summary>Something strange makes all of them go and look, unless they are already hunting.</summary>
@@ -472,9 +509,17 @@ public partial class HeroSquad
         }
     }
 
-    /// <summary>Only a hero on their feet who carries a burning light and is not blinded lights the floor.</summary>
+    /// <summary>
+    /// Only a hero on their feet who carries a burning light and is not blinded lights the floor, except where it has
+    /// lights of its own.
+    /// </summary>
     public TileLight LightAt(WorldPoint point)
     {
+        if (_dungeon.IsLit(point.Tile))
+        {
+            return TileLight.TORCHLIT;
+        }
+
         var nearest = Heroes
             .Where(hero => hero.Def.CarriesLight && hero.Awake && !hero.Blinded && !hero.LightOut && _map.CanSee(hero.Position, point))
             .Select(hero => hero.Position.DistanceTo(point))
@@ -484,10 +529,11 @@ public partial class HeroSquad
     }
 
     /// <summary>Finds the route through a dungeon, which may have opened up since they came in.</summary>
-    [MemberNotNull(nameof(_dungeon), nameof(_map), nameof(_routeM))]
+    [MemberNotNull(nameof(_dungeon), nameof(_map), nameof(_routeM), nameof(_flooded))]
     private protected void Enter(Dungeon dungeon)
     {
         _dungeon = dungeon;
+        _flooded = [.. dungeon.Flooded];
         _map = new HeroMap(dungeon, everyRoom: Searching);
         _routeM = new double[_map.Route.Count];
         for (var i = 1; i < _routeM.Length; i++)
@@ -527,7 +573,7 @@ public partial class HeroSquad
             ? Attention(hero) * hero.Def.SightMult * _detection.SightPerSecond(
                 Level, _detection.Zone(DegreesOffFacing(hero, goblin.Position)), light, visibility, distance, goblin.Glow)
             : 0;
-        var heard = _detection.Hears(Level, goblin.NoiseRadiusM, distance, blocked: !clear) ||
+        var heard = _detection.Hears(Level, goblin.NoiseRadiusM * _hearing, distance, blocked: !clear) ||
             (clear && distance < goblin.SmelledWithinM);
 
         hero.Meter = hero.Alert == HeroState.GOBLIN_HUNT
@@ -745,7 +791,7 @@ public partial class HeroSquad
         switch (Activity)
         {
             case HeroState.DELVE:
-                WalkOn(_routeSpeed * seconds);
+                WalkOn(_routeSpeed * GroundMult(line[0]) * seconds);
                 break;
             case HeroState.COMBAT_ENGAGED:
                 Fight(seconds);
@@ -773,6 +819,11 @@ public partial class HeroSquad
     {
         while (metres > 0 && Activity == HeroState.DELVE)
         {
+            if (_stays && ProgressM >= RouteLengthM)
+            {
+                return;
+            }
+
             var stop = Searching ? RouteLengthM : StopM(_nextRoom);
             var before = ProgressM;
             ProgressM = Math.Min(before + metres, stop);
@@ -790,7 +841,7 @@ public partial class HeroSquad
     private void Start(HeroState activity)
     {
         _activitySeconds = 0;
-        if (activity == HeroState.COMBAT_ENGAGED && _world?.MonstersIn(_nextRoom) is null)
+        if (activity == HeroState.COMBAT_ENGAGED && (!_fights || _world?.MonstersIn(_nextRoom) is null))
         {
             activity = HeroState.LOOT;
         }
@@ -802,7 +853,7 @@ public partial class HeroSquad
 
         if (activity == HeroState.CAMP_RECOVERY && !NeedsRest())
         {
-            activity = _nextRoom == _map.Stops.Count - 1 ? HeroState.EXTRACT : HeroState.DELVE;
+            activity = _nextRoom == _map.Stops.Count - 1 && !_stays ? HeroState.EXTRACT : HeroState.DELVE;
             _nextRoom = Math.Min(_nextRoom + 1, _map.Stops.Count - 1);
         }
 
@@ -892,7 +943,7 @@ public partial class HeroSquad
         DropLoot(fallen);
         (fallen.BaitedSeconds, fallen.RageSeconds, fallen.KnockedOutSeconds, fallen.OffBalanceSeconds) = (0, 0, 0, 0);
         Fell?.Invoke(fallen);
-        if (Activity == HeroState.PANIC || Heroes.Count(hero => hero.Fallen) < _tuning.Value("hero.panicFallen"))
+        if (Activity == HeroState.PANIC || Heroes.Count(hero => hero.Fallen) < _panicFallen)
         {
             return;
         }
@@ -1001,8 +1052,14 @@ public partial class HeroSquad
 
             _world.Take(best.Item);
             hero.Loot.Add(best.Item);
+            if (++_tookHere < _itemsPerRoom && _world.BestLootIn(_nextRoom) is { } more)
+            {
+                (_wanted, _activitySeconds) = (more, 0);
+                return;
+            }
         }
 
+        _tookHere = 0;
         _looter = null;
         if (hero.OnRoute is null)
         {
@@ -1033,9 +1090,12 @@ public partial class HeroSquad
         MoveTo(hero, RoutePoint(after));
     }
 
-    private protected double WalkSpeed(Hero hero) => _routeSpeed * SlowMult(hero);
+    private protected double WalkSpeed(Hero hero) => _routeSpeed * SlowMult(hero) * GroundMult(hero);
 
-    private double RunSpeed(Hero hero) => hero.ChaseMetresPerSecond * SlowMult(hero);
+    private double RunSpeed(Hero hero) => hero.ChaseMetresPerSecond * SlowMult(hero) * GroundMult(hero) *
+        (hero.Alert == HeroState.GOBLIN_HUNT ? _huntSpeed : 1);
+
+    private double GroundMult(Hero hero) => _flooded.Contains(hero.Position.Tile) ? _tuning.Value("mood.flooded.speedMult") : 1;
 
     private double SlowMult(Hero hero) => hero.SlowSeconds > 0 ? _tuning.Value("perk.dust.speedMult") : 1;
 
@@ -1110,7 +1170,7 @@ public partial class HeroSquad
     }
 
     private protected double SlotM(int index) =>
-        Math.Max(0, (Activity == HeroState.CAMP_RECOVERY && CampStinks ? OutsideCampM : ProgressM) - (index * _spacing));
+        Math.Max(Math.Clamp(_lineFromM - (index * _closeUpM), 0, ProgressM), (Activity == HeroState.CAMP_RECOVERY && CampStinks ? OutsideCampM : ProgressM) - (index * _spacing));
 
     /// <summary>How far along the route the middle of a main room is.</summary>
     private protected double StopM(int room) => _routeM[_map.Stops[room]];

@@ -15,7 +15,10 @@ public sealed record EarnedXp(int Loot, int Overload, int Unseen)
     /// <summary>For Guild Dog-Tags on the shelf at home.</summary>
     public int DogTags { get; init; }
 
-    public int Total => checked(Loot + Overload + Unseen + Depth + DogTags);
+    /// <summary>For the Fame prize of dangerous floors.</summary>
+    public int Fame { get; init; }
+
+    public int Total => checked(Loot + Overload + Unseen + Depth + DogTags + Fame);
 }
 
 /// <summary>PROPOSED: how trips earn XP and what perks cost. All goblins share one pot of XP.</summary>
@@ -28,7 +31,8 @@ public sealed class XpRules(Tuning tuning)
     /// <param name="loadRatio">0 when no bonus is due, such as for a goblin that was caught.</param>
     /// <param name="dogTags">Guild Dog-Tags on the shelf at home. Each adds a little to everything else.</param>
     /// <param name="floors">The floor of the trip that the goblin went home from, 1 to 3. 1 for one that was caught.</param>
-    public EarnedXp Earn(int netGP, double loadRatio, int unseenFloors, int dogTags = 0, int floors = 1)
+    /// <param name="fame">What Fame adds, as a share of everything else.</param>
+    public EarnedXp Earn(int netGP, double loadRatio, int unseenFloors, int dogTags = 0, int floors = 1, double fame = 0)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(netGP);
         ArgumentOutOfRangeException.ThrowIfNegative(loadRatio);
@@ -36,6 +40,7 @@ public sealed class XpRules(Tuning tuning)
         ArgumentOutOfRangeException.ThrowIfNegative(dogTags);
         ArgumentOutOfRangeException.ThrowIfLessThan(floors, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(floors, FloorDef.FloorsPerTheme);
+        ArgumentOutOfRangeException.ThrowIfNegative(fame);
         var overload = loadRatio > tuning.Value("xp.overload.highAboveL") + Tolerance ? tuning.Value("xp.overload.highShare")
             : loadRatio > 1 + Tolerance ? tuning.Value("xp.overload.share")
             : 0;
@@ -43,10 +48,11 @@ public sealed class XpRules(Tuning tuning)
         {
             Depth = Share(netGP, floors switch { 1 => 0, 2 => tuning.Value("xp.depth.second"), _ => tuning.Value("xp.depth.third") }),
         };
-        return earned with
+        earned = earned with
         {
             DogTags = Share(earned.Total, Math.Min(tuning.Value("xp.dogTags.most"), tuning.Value("xp.dogTags.share") * dogTags)),
         };
+        return earned with { Fame = Share(earned.Total, fame) };
 
         static int Share(int xp, double share) => checked((int)Math.Floor((xp * share) + Tolerance));
     }

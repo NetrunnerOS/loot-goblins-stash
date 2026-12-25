@@ -683,8 +683,9 @@ public abstract partial class StageScreen : Node
             return;
         }
 
-        var calm = _sinceTip >= TipGapSeconds && _stage.Play.Goblin.Task is null && !_stage.Play.Squads.Any(squad => squad.IsHunting);
-        if (NextTip(_book, new Moment(_stage, _floor.Sight, _sack.Visible, calm, _belt.KeyOf)) is not { } tip)
+        var now = new Moment(_stage, _floor.Sight, _sack.Visible, Calm: false, _belt.KeyOf);
+        now = now with { Calm = _sinceTip >= TipGapSeconds && _stage.Play.Goblin.Task is null && !now.IsHunted };
+        if (NextTip(_book, now) is not { } tip)
         {
             return;
         }

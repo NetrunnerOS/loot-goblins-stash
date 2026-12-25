@@ -24,6 +24,9 @@ public sealed partial class Stonework : Node2D
     private readonly HeadlessStage _stage = null!;
     private readonly List<Piece> _pieces = [];
     private readonly HashSet<GridPoint> _lit = [];
+
+    /// <summary>Where the floor has lamps of its own, as on a floor with Bright Lights.</summary>
+    private readonly HashSet<GridPoint> _lamps = [];
     private readonly List<(Vector2 At, string Name)> _doors = [];
     private (GoblinSight? Sight, int Explored, bool Door) _laid;
     private string _theme = "";
@@ -44,6 +47,8 @@ public sealed partial class Stonework : Node2D
 
     /// <summary>What was seen before but is out of sight now is darker.</summary>
     public static Color OutOfSight { get; } = new(0.55f, 0.55f, 0.55f);
+
+    private static Color LampLight { get; } = new(1.25f, 1.1f, 0.75f);
 
     /// <summary>Call this after every step.</summary>
     public void Update(GoblinSight sight)
@@ -70,7 +75,8 @@ public sealed partial class Stonework : Node2D
     {
         foreach (var piece in _pieces)
         {
-            DrawTextureRectRegion(piece.Atlas, piece.Place, piece.Region, IsLit(piece.Tile) ? Colors.White : OutOfSight);
+            var light = IsLit(piece.Tile) ? Colors.White : OutOfSight;
+            DrawTextureRectRegion(piece.Atlas, piece.Place, piece.Region, _lamps.Contains(piece.Tile) ? light * LampLight : light);
         }
     }
 
@@ -87,6 +93,8 @@ public sealed partial class Stonework : Node2D
         _theme = $"env.{floor.Dungeon.Theme.ToString()[..2].ToLowerInvariant()}";
         _pieces.Clear();
         _doors.Clear();
+        _lamps.Clear();
+        _lamps.UnionWith(sight.Explored.Where(floor.Dungeon.IsLit));
         var pillars = sight.Explored.SelectMany(Around).Where(plan.IsPillar).ToHashSet();
         GridPoint[] tiles = [.. sight.Explored.Concat(pillars).OrderBy(tile => tile.X + tile.Y).ThenBy(tile => tile.X)];
         foreach (var tile in tiles)
@@ -136,7 +144,9 @@ public sealed partial class Stonework : Node2D
             return;
         }
 
+        // Water looks the same wherever it stands.
         var ground = map.GroundAt(WorldPoint.MiddleOf(tile));
+        ground = ground == Ground.FLOODED ? Ground.CANAL : ground;
         var repeat = ground == Ground.FLOOR ? FloorRepeat : TunnelRepeat;
         var number = (Mod(tile.Y, repeat) * repeat) + Mod(tile.X, repeat);
         Add(tile, $"{_theme}.{ground.ToString().ToLowerInvariant()}.{number}", -32, 0);

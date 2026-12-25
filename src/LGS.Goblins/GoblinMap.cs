@@ -17,6 +17,9 @@ public enum Ground
 
     /// <summary>Beams that are only safe to cross crouched.</summary>
     RAFTERS,
+
+    /// <summary>A corridor under water, which slows everyone down.</summary>
+    FLOODED,
 }
 
 /// <summary>
@@ -71,6 +74,10 @@ public sealed class GoblinMap
         }
 
         Add(dungeon.Corridors.SelectMany(corridor => corridor.Tiles).Concat(rooms), Ground.FLOOR);
+        foreach (var tile in dungeon.Flooded.Where(tile => !rooms.Contains(tile)))
+        {
+            _open[tile] = Ground.FLOODED;
+        }
     }
 
     public IReadOnlyCollection<GridPoint> Tiles => _open.Keys;
@@ -238,7 +245,7 @@ public sealed class GoblinMap
         foreach (var tile in tiles)
         {
             // Opening a passage later must not flood the rooms it joins.
-            if (ground == Ground.FLOOR || _open.GetValueOrDefault(tile, Ground.CULVERT) != Ground.FLOOR)
+            if (ground == Ground.FLOOR || _open.GetValueOrDefault(tile, Ground.CULVERT) is not (Ground.FLOOR or Ground.FLOODED))
             {
                 _open[tile] = ground;
             }

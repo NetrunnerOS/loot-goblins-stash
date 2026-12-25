@@ -11,13 +11,15 @@ namespace LGS.Headless;
 /// A simple stand-in for a player, to try out whole runs. It knows the whole floor and where the heroes
 /// are, so it is a test tool and not a measure of how hard the game is. It takes the most valuable loot
 /// for the time it costs, swaps poor things for better ones once the sack is full, keeps away from heroes, hides in a
-/// tunnel when hunted, and leaves before overtime. It eats what heals it, and throws one thing at a time at heroes who
+/// tunnel when hunted, and leaves before overtime. From a Hound on its trail it
+/// only walks away, because he is slower. It eats what heals it, and throws one thing at a time at heroes who
 /// hunt it. As the Hobgoblin it knocks out whoever it runs into, robs them, and parries with an ordinary person's reactions.
 /// </summary>
 /// <param name="maxLoad">How full it packs the sack, as a share of the safe load. Above 1.35 the sack can tear.</param>
-/// <param name="staySeconds">With nothing left to take, it hides on each floor until then. Up to 270.</param>
+/// <param name="staySeconds">With nothing left to take, it hides on each floor until then, or until it is time to go.</param>
 /// <param name="supplies">False for a player who never eats or throws anything but a cure.</param>
 /// <param name="pickTrick">Picks from the tricks on offer. Null for one at random.</param>
+/// <param name="takeWay">Picks from the ways on offer. Null for one at random.</param>
 public sealed class AutoPlayer(
     HeadlessRun run,
     CatalogBundle catalog,
@@ -25,11 +27,14 @@ public sealed class AutoPlayer(
     double maxLoad = 1,
     double staySeconds = 0,
     bool supplies = true,
-    Func<IReadOnlyList<TrickId>, TrickId>? pickTrick = null)
+    Func<IReadOnlyList<TrickId>, TrickId>? pickTrick = null,
+    Func<IReadOnlyList<Way>, Way>? takeWay = null)
 {
     private const double StuckSeconds = 1200;
-    private const double LeaveSeconds = 270;
+    private const double LeaveBeforeOvertimeSeconds = 30;
     private const double KeepAwayM = 10;
+    private const double HoundM = 5;
+    private const double OutOfHisWayM = 15;
     private const double DangerSeconds = 60;
     private const double CloseEnoughM = 0.3;
     private const int MaxTicksPerSpot = 40 * HeadlessRun.TicksPerSecond;
@@ -70,13 +75,15 @@ public sealed class AutoPlayer(
 
     private bool Fights => run.Goblin == GoblinVariantId.HOBGOBLIN;
 
-    private bool Hunted => run.Play.Squads.Any(squad => squad.IsHunting);
+    private bool Hunted => run.Play.Squads.Any(squad => squad.IsHunting && squad.Squad != SquadId.HOUND);
+
+    private bool HoundIsClose => Heroes.Any(hero => IsOnTrail(hero) && hero.Position.DistanceTo(Goblin.Position) < HoundM);
 
     private bool Chased => run.Play.Monsters.Any(monster => monster.Mood == MonsterMood.ANGRY);
 
     private bool BadlyHurt => Trip.Hp * 3 < Trip.Perks.HpMax;
 
-    private bool TimeToGo => run.Play.Seconds >= LeaveSeconds || BadlyHurt;
+    private bool TimeToGo => run.Play.Seconds >= run.Play.OvertimeAt - LeaveBeforeOvertimeSeconds || BadlyHurt;
 
     private double MostKg => Trip.Perks.SafeLoadKg * (Trip.Perks.CarriesAnything ? Math.Max(maxLoad, BottomlessLoad) : maxLoad);
 
@@ -85,10 +92,14 @@ public sealed class AutoPlayer(
     {
         while (run.Result is null)
         {
-            if (run.Choosing)
+            if (run.Campaign.TrickOffer is { Count: > 0 } offer)
             {
-                var offer = run.Campaign.TrickOffer;
                 run.Do(new PickTrick(pickTrick?.Invoke(offer) ?? offer[_whims.Next(0, offer.Count - 1)]));
+            }
+            else if (run.Campaign.WayOffer is { Count: > 0 } ways)
+            {
+                var way = takeWay?.Invoke(ways) ?? ways[_whims.Next(0, ways.Count - 1)];
+                run.Do(new TakeWay(way.Squad, way.Mood));
             }
             else
             {
@@ -139,9 +150,9 @@ public sealed class AutoPlayer(
             return;
         }
 
-        // A badly hurt goblin goes home early with what it has.
-        var exit = Trip.OnLastFloor || BadlyHurt ? FloorExit.HOME : FloorExit.DOWN;
-        WorldPoint[] heroes = [.. Heroes.Select(hero => hero.Position)];
+        // A badly hurt goblin goes home early with what it has, if it can.
+        var exit = Trip.OnLastFloor || (BadlyHurt && run.Floor.HasWayHome) ? FloorExit.HOME : FloorExit.DOWN;
+        (WorldPoint, double)[] heroes = [.. Heroes.Select(hero => (hero.Position, IsOnTrail(hero) ? HoundM : KeepAwayM))];
         var routes = _graph.From(_graph.Nearest(Goblin.Position), spot => Danger(spot, heroes));
         if (Fights && !Hunted && Rob())
         {
@@ -176,7 +187,12 @@ public sealed class AutoPlayer(
 
         if (TimeToGo)
         {
-            GoOut(routes, exit, Stance.WALK);
+            GoOut(routes, exit, HoundIsClose ? Stance.SPRINT : Stance.WALK);
+        }
+        else if (HoundIsClose)
+        {
+            WorldPoint[] far = [.. _graph.Spots.Where(spot => heroes.All(hero => hero.Item1.DistanceTo(spot) > OutOfHisWayM))];
+            MoveTo(routes, routes.Cheapest(far)?.Spot ?? Goblin.Position, Stance.SPRINT);
         }
         else if (!Chased && Trip.Sack.Items.FirstOrDefault(IsWorthEating) is { } cure)
         {
@@ -540,7 +556,7 @@ public sealed class AutoPlayer(
     /// <summary>Stands still until a task is done or a hero starts to hunt.</summary>
     private void Work()
     {
-        while (run.Result is null && Goblin.Task is not null && !Hunted)
+        while (run.Result is null && Goblin.Task is not null && !Hunted && !HoundIsClose)
         {
             Wait();
         }
@@ -557,7 +573,7 @@ public sealed class AutoPlayer(
             return;
         }
 
-        if (stance == Stance.WALK && Heroes.Any(hero => hero.Position.DistanceTo(Goblin.Position) < 2 * KeepAwayM))
+        if (stance == Stance.WALK && Heroes.Any(hero => !IsOnTrail(hero) && hero.Position.DistanceTo(Goblin.Position) < 2 * KeepAwayM))
         {
             stance = Stance.CROUCH;
         }
@@ -587,8 +603,12 @@ public sealed class AutoPlayer(
     private IEnumerable<Hero> Heroes =>
         run.Play.Squads.SelectMany(squad => squad.Heroes).Where(hero => !hero.Fallen && !hero.Gone);
 
-    private double Danger(WorldPoint spot, WorldPoint[] heroes) =>
-        Array.Exists(heroes, hero => hero.DistanceTo(spot) < KeepAwayM) && _graph.GroundAt(spot) is not (Ground.VENT or Ground.CULVERT)
+    /// <summary>True for a Hound who knows where the goblin is.</summary>
+    private bool IsOnTrail(Hero hero) =>
+        run.Play.Squads.Any(squad => squad.Squad == SquadId.HOUND && squad.IsHunting && squad.Heroes.Contains(hero));
+
+    private double Danger(WorldPoint spot, (WorldPoint At, double KeepAwayM)[] heroes) =>
+        Array.Exists(heroes, hero => hero.At.DistanceTo(spot) < hero.KeepAwayM) && _graph.GroundAt(spot) is not (Ground.VENT or Ground.CULVERT)
             ? DangerSeconds
             : 0;
 
