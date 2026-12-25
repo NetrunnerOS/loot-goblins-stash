@@ -34,6 +34,7 @@ internal static class Fingerprint
                 goblin.PlayingDead,
                 goblin.PossumSeconds,
                 goblin.DartSeconds,
+                goblin.VoiceSeconds,
                 goblin.UseSeconds,
                 goblin.SlamSeconds,
                 goblin.ChargeSeconds,

@@ -81,7 +81,10 @@ public partial class StairsPanel : CenterContainer
         }
 
         var tricks = _run.Campaign.TrickOffer;
-        page.AddChild(Middle(Look.Text(tricks.Count > 0 ? "Pick a trick" : trip.FloorOfTrip > 1 ? "Choose the way down" : "Choose the way in", 20)));
+        var isSpare = trip is { FloorOfTrip: > 1, PicksLeft: 1 } && trip.Ways[trip.FloorOfTrip - 2].Prize == PrizeId.SPARE_TRICK;
+        var title = tricks.Count > 0 ? isSpare ? "Pick one more" : "Pick a trick"
+            : trip.FloorOfTrip > 1 ? "Choose the way down" : "Choose the way in";
+        page.AddChild(Middle(Look.Text(title, 20)));
         var cards = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         cards.AddThemeConstantOverride("separation", 18);
         page.AddChild(cards);

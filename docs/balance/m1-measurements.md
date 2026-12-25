@@ -178,6 +178,52 @@ What he starts with makes a big difference. 60 trips each, as above:
 
 Nothing changed for the other goblins: the golden replays take as many steps and end the same way as before.
 
+## What the roguelite rules change
+
+Measured on 2026-12-25 with [tricks](../contracts/tricks.md), [two ways down](../contracts/ways.md) and earned tricks in the game. The test
+player picks tricks at random and swaps worse loot for better once its sack is full, which it did not do in the sections above. It uses the voice, the
+basket, free deals and Living Shadow in a simple way, and never throws junk or puts up with a risk on purpose. Trips go on until the third floor.
+
+**The two ways.** 60 trips each on Floors 7 to 9, always the same way:
+
+| Goblin | Way | Caught | Gold after tax | XP |
+|---|---|---|---|---|
+| Sneak | calm | 25% | 1,196 | 2,628 |
+| Sneak | dangerous | 32% | 1,069 | 2,682 |
+| Hoarder | calm | 38% | 1,353 | 2,853 |
+| Hoarder | dangerous | 49% | 1,189 | 2,869 |
+
+The dangerous way costs this player about a tenth of its gold. In return it gets one prize on each floor, and most of those don't show in the table:
+Cogs, less Heat, a treasure or one more trick. So the prizes decide whether it is worth it, as they should.
+
+**Earned tricks.** 80 trips each with that trick from the start, and a random way on every floor:
+
+| Trick | Sneak, Floors 7 to 9: caught | Gold | XP | Hoarder, Floors 4 to 6: caught | Gold | XP |
+|---|---|---|---|---|---|---|
+| none | 44% | 882 | 2,069 | 33% | 1,419 | 3,155 |
+| Living Shadow | 34% | 987 | 2,404 | 35% | 1,329 | 3,097 |
+| Snuff-Dart | 33% | 1,024 | 2,420 | – | – | – |
+| Loud Mouth | 25% | 1,121 | 2,631 | 20% | 1,698 | 3,968 |
+| Volatile Recycling | 28% | 1,085 | 2,517 | – | – | – |
+| Second Basket | 36% | 1,390 | 3,249 | 34% | 1,616 | 3,927 |
+| Dumbwaiter Overdrive | 30% | 1,060 | 2,535 | – | – | – |
+| Curse Lover | 21% | 1,201 | 2,906 | 18% | 1,707 | 4,053 |
+| Old Friends | 24% | 1,395 | 3,384 | 25% | 1,874 | 4,408 |
+| Strong Back, for comparison | 35% | 1,064 | 2,536 | – | – | – |
+| Slippery, for comparison | 21% | 1,090 | 2,566 | – | – | – |
+
+- The test player has no use for Volatile Recycling, so the gap between its row and the first one is chance. For the Sneak, compare the tricks with
+  something between the two: about 36% caught and 980 gold.
+- **Old Friends and Second Basket bring the Sneak the most**, about 40% more gold. The Hoarder gains most from Old Friends, about 30%, then from Curse Lover and
+  Loud Mouth, about 20%. These tricks have to be earned, so they may be stronger than the others. The test player only asks its old friends to fight
+  the heroes, and the Rooks for their gem.
+- Curse Lover needs cursed loot. There are about 2, 8, 27 and 14 such things in a trip's rooms, by theme, so it does little on Floors 1 to 3.
+- Living Shadow does nothing for a noisy Hoarder, who is heard rather than seen.
+
+In one trip on Floors 7 to 9, the Sneak leaves 2 floors unhunted, meets the Candle Club on every third trip, brings home 1 cursed thing, and its best
+trips pass 1,000 gold. So the feats for Living Shadow, Snuff-Dart, Second Basket and Curse Lover come by themselves after a few trips. The other four need a player who
+goes for them.
+
 ## How long the Pry-Rat takes
 
 The Pry-Rat joins after 15 different tunnels crawled from one end to the other (M2.7). 60 trips each on Floors 1 to 3 at the

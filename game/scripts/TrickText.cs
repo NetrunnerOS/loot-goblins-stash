@@ -59,7 +59,7 @@ public sealed class TrickText(CatalogBundle catalog, Tuning tuning)
     /// <summary>One line for the card.</summary>
     public string Short(TrickId trick) => TrickRules.Of(trick).PerkId is { } perk ? _perks.Short(catalog.Perks[perk]) : trick switch
     {
-        TrickId.PAPER_SKIN => $"Loot worth {More("trick.paperSkin.worthMult")} more. {Share("trick.paperSkin.healthMult")} of your health.",
+        TrickId.PAPER_SKIN => $"Loot worth {More("trick.paperSkin.worthMult")} more. You have {Share("trick.paperSkin.healthMult")} of your health.",
         TrickId.STOLEN_MAP => "You know the whole floor.",
         TrickId.NOBODY_HOME => "The first time they hunt you, they all forget you.",
         TrickId.QUICK_FEET => $"{More("trick.quickFeet.speedMult")} faster. Heard {More("trick.quickFeet.noiseMult")} further.",

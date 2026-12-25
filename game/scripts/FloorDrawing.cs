@@ -650,10 +650,13 @@ public partial class FloorDrawing : Node2D
             HeroClassId.MAGE => Look.Violet,
             _ => Look.Ivory,
         };
+
+        // He hunts in his own way, so the player should know him from other Rogues.
+        var name = squad.Squad == SquadId.HOUND ? "Hound" : hero.Def.DisplayName;
         if (hero.Fallen)
         {
             DrawEllipse(at, 20, 9, color.Darkened(0.4f));
-            DrawWords(at + new Vector2(0, -14), $"Fallen {hero.Def.DisplayName}", Look.Bone);
+            DrawWords(at + new Vector2(0, -14), $"Fallen {name}", Look.Bone);
             return;
         }
 
@@ -663,13 +666,13 @@ public partial class FloorDrawing : Node2D
             DrawCircle(at + new Vector2(20, -3), 8, color.Lightened(0.15f));
             DrawMore(hero, at + new Vector2(8, 22));
             DrawPicture("fx.actor.stunned", at + new Vector2(20, -12), 32);
-            DrawWords(at + new Vector2(0, -28), $"{hero.Def.DisplayName}, out {Math.Ceiling(hero.KnockedOutSeconds)} s", Look.Ivory);
+            DrawWords(at + new Vector2(0, -28), $"{name}, out {Math.Ceiling(hero.KnockedOutSeconds)} s", Look.Ivory);
             return;
         }
 
         var facing = WalkerOf(hero).FacingAt(_between) * Math.PI / 180;
         DrawLine(at, at + (Look.ToScreen(new WorldPoint(Math.Cos(facing), Math.Sin(facing))) * 1.2f), color, 4);
-        DrawBody(at, hero.Raging ? color.Lerp(Look.Red, 0.7f) : color, 44, 11, hero.Def.DisplayName, PoseOf(hero));
+        DrawBody(at, hero.Raging ? color.Lerp(Look.Red, 0.7f) : color, 44, 11, name, PoseOf(hero));
         if (hero.Def.CarriesLight && !hero.LightOut && !hero.Blinded)
         {
             DrawCircle(at + new Vector2(16, -34), 9, new Color(Look.Amber, 0.35f));

@@ -80,7 +80,7 @@ public sealed class WayText(Tuning tuning)
     {
         MoodId.RAT_WARREN => $"{Of("mood.ratWarren.dens")} dens hold {Share("mood.ratWarren.lootShare")} of the gold.",
         MoodId.BRIGHT_LIGHTS => "Every room is lit.",
-        MoodId.HAUL_DAY => $"{Share("mood.haulDay.campShare")} of the gold is in their camp.",
+        MoodId.HAUL_DAY => $"Their camp has {Share("mood.haulDay.campShare")} of the gold.",
         MoodId.SHORT_CANDLE => $"Overtime after {Clock("mood.shortCandle.overtimeSeconds")}.",
         MoodId.ECHO => $"You are heard {More("mood.echo.noiseMult")} further.",
         MoodId.FLOODED => "Slow corridors, dry tunnels.",
